@@ -2,6 +2,7 @@
 import { join, normalize, extname } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
+import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -82,6 +83,7 @@ type BallotComment = {
   author: string;
   text: string;
   createdAt: string;
+  editId?: string; // set when the comment asked for an edit (/edit, /add, or the "fork it" box)
 };
 
 type BallotEntry = {
@@ -91,6 +93,9 @@ type BallotEntry = {
 };
 
 const ballotStore = new Map<string, BallotEntry>();
+
+// Comments that ask for an edit become forks of the painting. See edits.ts.
+const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
@@ -141,15 +146,30 @@ function getOrCreateBallotEntry(artwork: string): BallotEntry {
   return created;
 }
 
-function getBallotEntrySnapshot(entry: BallotEntry): BallotEntry {
+function getBallotCommentSnapshot(comment: BallotComment) {
+  const { editId, ...rest } = comment;
+  const edit = editId ? edits.peek(editId) : null;
+  return edit ? { ...rest, edit } : rest;
+}
+
+function getBallotEntrySnapshot(entry: BallotEntry) {
   return {
     artwork: entry.artwork,
     votes: entry.votes,
-    comments: entry.comments.map((comment) => ({ ...comment })),
+    comments: entry.comments.map(getBallotCommentSnapshot),
   };
 }
 
-function ballotEntriesSorted(): BallotEntry[] {
+function clientIp(req: Request, server: { requestIP(req: Request): { address: string } | null }): string {
+  return req.headers.get("fly-client-ip") || server.requestIP(req)?.address || "unknown";
+}
+
+function requestOrigin(req: Request, url: URL): string {
+  const proto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+  return `${proto}://${req.headers.get("host") || url.host}`;
+}
+
+function ballotEntriesSorted() {
   return [...ballotStore.values()]
     .sort((a, b) => a.artwork.localeCompare(b.artwork, undefined, { sensitivity: "base" }))
     .map(getBallotEntrySnapshot);
@@ -591,11 +611,15 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
 const server = Bun.serve({
   port: PORT,
   hostname: "0.0.0.0",
-  async fetch(req) {
+  async fetch(req, server) {
     const url = new URL(req.url);
     const { pathname } = url;
 
     if (pathname === "/healthz") return new Response("ok\n");
+
+    // /api/edits*, /edits/<id>/file
+    const editResponse = await edits.handle(req, url);
+    if (editResponse) return editResponse;
 
     if (pathname === "/api/visualizations") {
       try {
@@ -667,12 +691,34 @@ const server = Bun.serve({
         createdAt: new Date().toISOString(),
       };
 
+      // "/edit …", "/add …", or a ticked "fork it" box turns the comment into a fork of the painting.
+      let editError: string | undefined;
+      const trigger = detectEditTrigger(text, (payload as { edit?: unknown })?.edit);
+      if (trigger) {
+        const parent = (payload as { parentEdit?: unknown })?.parentEdit;
+        const result = edits.requestEdit({
+          artwork,
+          instruction: trigger.instruction,
+          command: trigger.command,
+          author,
+          commentId: comment.id,
+          parent: isEditId(parent) ? parent : null,
+          ip: clientIp(req, server),
+          origin: requestOrigin(req, url),
+        });
+        if (result.ok) comment.editId = result.edit.id;
+        else editError = result.error;
+      }
+
       entry.comments.push(comment);
       if (entry.comments.length > BALLOT_MAX_COMMENTS_PER_ARTWORK) {
         entry.comments.splice(0, entry.comments.length - BALLOT_MAX_COMMENTS_PER_ARTWORK);
       }
 
-      return Response.json({ entry: getBallotEntrySnapshot(entry), comment: { ...comment } }, { headers: apiHeaders() });
+      return Response.json(
+        { entry: getBallotEntrySnapshot(entry), comment: getBallotCommentSnapshot(comment), ...(editError ? { editError } : {}) },
+        { headers: apiHeaders() }
+      );
     }
 
     if (pathname === "/api/one-voice-labels" && req.method === "POST") {
@@ -723,6 +769,14 @@ const server = Bun.serve({
 
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
 
+    // /edits opens the hall with the edits navigator; /edits/<id> walks to that fork and hangs it in place.
+    if (pathname === "/edits" || pathname === "/edits/" || /^\/edits\/[a-z0-9-]+\/?$/.test(pathname)) {
+      return (await serveFile(req, "/mueseum-mode/index.html")) ?? new Response("Not found", { status: 404 });
+    }
+    if (/^\/edits\/[a-z0-9-]+\/compare\/?$/.test(pathname)) {
+      return (await serveFile(req, "/mueseum-mode/edit-compare.html")) ?? new Response("Not found", { status: 404 });
+    }
+
     if (pathname === "/") {
       return (
         (await serveFile(req, "/mueseum-mode/index.html")) ??
@@ -757,4 +811,5 @@ const openaiKeyPreview = process.env.OPENAI_API_KEY
 console.log(`[one-voice][server] ANTHROPIC_API_KEY: ${anthropicKeyPreview}`);
 console.log(`[one-voice][server] GEMINI_API_KEY: ${geminiKeyPreview}`);
 console.log(`[one-voice][server] OPENAI_API_KEY: ${openaiKeyPreview}`);
+console.log(`[edits] ${edits.describe()}`);
 console.log(`Petal Wind listening on http://${server.hostname}:${server.port}`);

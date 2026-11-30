@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Side by side · Pensieve</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;600;700&display=swap">
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    :root{
+      --night:#0b0f13;--label:#ebe6dc;--label-ink:#1b1814;--brass:#c9a46a;--mist:#a9b6bf;--rule:rgba(235,230,220,.16);
+      --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+      color-scheme:dark;
+    }
+    html,body{margin:0;background:var(--night);color:var(--label);font-family:var(--body);-webkit-font-smoothing:antialiased}
+    main{max-width:1480px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+    a{color:var(--brass)}
+    .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .back{text-decoration:none;color:var(--label);font:600 12px/1 var(--body);letter-spacing:.03em;border:1px solid var(--rule);padding:10px 13px;border-radius:999px}
+    .back:hover{border-color:rgba(201,164,106,.6)}
+    .eyebrow{font:400 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+    h1{margin:6px 0 10px;font:italic 400 clamp(28px,4vw,44px)/1.05 var(--display)}
+    .quote{margin:0 0 6px;font-size:17px;line-height:1.45;max-width:70ch;overflow-wrap:anywhere}
+    .meta{margin:0 0 6px;font:400 12px/1.5 var(--mono);color:var(--mist);overflow-wrap:anywhere}
+    .summary{margin:0;max-width:70ch;font-size:14px;line-height:1.55;color:var(--mist)}
+    .status{margin:10px 0 0;font-size:13px;color:var(--brass)}
+    .panes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+    .pane{min-width:0}
+    .pane h2{margin:0 0 8px;display:flex;align-items:baseline;gap:8px;font:600 13px/1.3 var(--body)}
+    .pane h2 span{font:400 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+    .frame{position:relative;width:100%;aspect-ratio:16/10;background:#090b16;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+    .frame.after{outline:3px solid rgba(201,164,106,.9);outline-offset:-3px}
+    .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#090b16}
+    .frame .wait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--mist);font-size:14px}
+    .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-size:13px}
+    .links a{text-decoration:none}
+    .links a:hover{text-decoration:underline}
+    section.branches{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+    section.branches h2{margin:0 0 10px}
+    .tree{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5}
+    .tree li{padding:3px 0;color:var(--mist)}
+    .tree li a{color:var(--label);text-decoration:none}
+    .tree li a:hover{text-decoration:underline}
+    .tree li[aria-current="true"] a{color:var(--brass)}
+    .tree .v{font:400 11px/1 var(--mono);color:var(--brass);margin-left:6px}
+    @media (max-width:860px){ .panes{grid-template-columns:1fr} }
+  </style>
+</head>
+<body class="edit-compare">
+  <main>
+    <div class="top">
+      <a class="back" id="back" href="/edits">← Hang it in the hall</a>
+      <span class="eyebrow">Pensieve · side by side</span>
+    </div>
+    <h1 id="title">Loading…</h1>
+    <p class="quote" id="quote"></p>
+    <p class="meta" id="meta"></p>
+    <p class="summary" id="summary"></p>
+    <p class="status" id="status" hidden></p>
+
+    <div class="panes">
+      <div class="pane">
+        <h2><span>Before</span><b id="beforeLabel">Original</b></h2>
+        <div class="frame" id="beforeFrame"></div>
+      </div>
+      <div class="pane">
+        <h2><span>After</span><b>This fork</b></h2>
+        <div class="frame after" id="afterFrame"><div class="wait" id="afterWait">Loading…</div></div>
+      </div>
+    </div>
+
+    <nav class="links" id="links"></nav>
+
+    <section class="branches" id="branches" hidden>
+      <h2 class="eyebrow">Every branch of this painting</h2>
+      <ul class="tree" id="tree"></ul>
+    </section>
+  </main>
+
+  <script type="module">
+    const SANDBOX = 'allow-scripts allow-pointer-lock allow-forms allow-modals allow-popups';
+    const DONE = new Set(['ready', 'failed', 'declined']);
+    const $ = id => document.getElementById(id);
+    const id = (location.pathname.match(/^\/edits\/([a-z0-9-]+)\/compare\/?$/) || [])[1];
+    const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+
+    function frame(container, src, sandboxed, title){
+      const iframe = document.createElement('iframe');
+      if (sandboxed) iframe.setAttribute('sandbox', SANDBOX);
+      iframe.title = title;
+      iframe.src = src;
+      container.replaceChildren(iframe);
+    }
+
+    async function getJSON(url){
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    let shownReady = false;
+
+    function render(edit, family){
+      const parent = edit.parent ? family.find(e => e.id === edit.parent) : null;
+      document.title = `${edit.title} · side by side · Pensieve`;
+      $('back').href = edit.links.hall;
+      $('title').textContent = edit.title;
+      $('quote').textContent = `/${edit.command} ${edit.instruction}`;
+      const by = edit.painter ? ` · painted by ${edit.painter}${edit.director ? ` with ${edit.director}` : ''}` : '';
+      $('meta').textContent = `${edit.author || 'Anonymous'} · ${when(edit.createdAt)}${by}`;
+      $('summary').textContent = edit.summary || '';
+
+      if (!shownReady) {
+        if (parent) {
+          $('beforeLabel').textContent = `Fork: “${parent.instruction.length > 60 ? parent.instruction.slice(0, 59) + '…' : parent.instruction}”`;
+          frame($('beforeFrame'), parent.links.file, parent.kind !== 'image', 'Before: the fork this one branches from');
+        } else {
+          frame($('beforeFrame'), encodeURI(`/visualizations/${edit.artwork}`), false, 'Before: the original painting');
+        }
+      }
+
+      const status = $('status');
+      if (edit.status === 'ready') {
+        status.hidden = true;
+        if (!shownReady) frame($('afterFrame'), edit.links.file, edit.kind !== 'image', 'After: this fork');
+        shownReady = true;
+      } else {
+        status.hidden = false;
+        status.textContent = edit.detail;
+        $('afterWait').textContent = DONE.has(edit.status) ? (edit.error || 'This fork wasn’t painted.') : `${edit.detail} It appears here when it’s ready.`;
+      }
+
+      const links = [['Hang it in the hall', edit.links.hall], ['Fork on GitHub', edit.links.github], ['Diff', edit.links.diff], ['Pull request', edit.links.pr], ['Open the fork alone', edit.status === 'ready' ? edit.links.file : null]];
+      $('links').replaceChildren(...links.filter(([, href]) => href).map(([label, href]) => {
+        const a = document.createElement('a');
+        a.href = href; a.textContent = `${label} ↗`;
+        if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        return a;
+      }));
+
+      renderTree(edit, family);
+    }
+
+    function renderTree(edit, family){
+      const live = family.filter(e => e.status === 'ready' || !DONE.has(e.status));
+      if (live.length < 2) { $('branches').hidden = true; return; }
+      $('branches').hidden = false;
+      const ids = new Set(live.map(e => e.id));
+      const kids = new Map();
+      for (const e of live) { const p = e.parent && ids.has(e.parent) ? e.parent : null; if (!kids.has(p)) kids.set(p, []); kids.get(p).push(e); }
+      for (const list of kids.values()) list.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      const items = [];
+      (function walk(parent, depth){
+        for (const e of kids.get(parent) || []) {
+          const li = document.createElement('li');
+          li.style.paddingLeft = `${depth * 18}px`;
+          if (e.id === edit.id) li.setAttribute('aria-current', 'true');
+          const prefix = document.createTextNode(depth ? '└ ' : '• ');
+          const a = document.createElement('a');
+          a.href = e.links.compare;
+          a.textContent = `/${e.command} ${e.instruction}`;
+          li.append(prefix, a);
+          if (e.status !== 'ready') li.append(document.createTextNode(` · ${e.detail}`));
+          if (e.votes) { const v = document.createElement('span'); v.className = 'v'; v.textContent = `▲${e.votes}`; li.append(v); }
+          items.push(li);
+          walk(e.id, depth + 1);
+        }
+      })(null, 0);
+      $('tree').replaceChildren(...items);
+    }
+
+    async function load(){
+      if (!id) { $('title').textContent = 'No such fork'; return; }
+      let edit;
+      try { edit = (await getJSON(`/api/edits/${id}`)).edit; }
+      catch { $('title').textContent = 'No such fork'; $('afterWait').textContent = 'This fork couldn’t be found.'; return; }
+      let family = [edit];
+      try { family = (await getJSON(`/api/edits?artwork=${encodeURIComponent(edit.artwork)}`)).edits; } catch {}
+      if (!family.some(e => e.id === edit.id)) family.push(edit);
+      render(edit, family);
+      if (!DONE.has(edit.status)) {
+        const timer = setInterval(async () => {
+          try {
+            const latest = (await getJSON(`/api/edits/${id}${edit.machine ? `?m=${encodeURIComponent(edit.machine)}` : ''}`)).edit;
+            family = family.map(e => e.id === latest.id ? latest : e);
+            render(latest, family);
+            if (DONE.has(latest.status)) clearInterval(timer);
+          } catch {}
+        }, 3000);
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
