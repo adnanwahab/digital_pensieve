@@ -1,6 +1,6 @@
 FROM oven/bun:1.2-alpine
 WORKDIR /app
-COPY server.ts ./
+COPY server.ts edits.ts ./
 COPY public ./public
 ENV PORT=8080 NODE_ENV=production
 EXPOSE 8080
