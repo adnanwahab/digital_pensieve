@@ -71,3 +71,18 @@ fly open
 ## Controls
 
 Press and hold, or hold space or the up arrow, to fly. Steer with the pointer or the arrow keys.
+
+## The Digital Pensieve and the memory rooms
+
+The hall at `/` has a **Visit the Digital Pensieve** button. It opens a 3D journal calendar: one sheet per month, and a glowing thread rising from each day for every memory on it. It's built with CSS 3D, not WebGL, so it opens in any browser, including when the hall itself can't start. `/#pensieve=our` (or `your`, `my`, `everyone`) opens it directly.
+
+The other way in is on foot. Turn around at the entrance: a doorway leads up a staircase to a gallery of doors, each signed "View … memories in a pensieve". Every room has a pensieve. Click it, or press E beside it, to open that room's calendar.
+
+| Room | Where its memories come from |
+|---|---|
+| Our memories | `memories` in `public/memories/rooms.json`, plus any file in `public/visualizations/pours/YYYY-MM-DD/`, on that date |
+| Your memories | The visitor's own browser (`localStorage`, the same store as the Pensieve Journal). Nobody else sees them. |
+| My memories | `memories` in `public/memories/rooms.json` |
+| Everyone's memories | Comments left on paintings (`/api/ballot`). These reset whenever the server restarts. |
+
+Add, rename or reorder rooms in `public/memories/rooms.json`; `slot` sets the order of the doors from left to right. The calendar is `public/mueseum-mode/pensieve-calendar.js` and `.css`; the stairs and rooms are built in `public/mueseum-mode/index.html`.

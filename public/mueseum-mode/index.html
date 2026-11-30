@@ -6,7 +6,8 @@
   <title>Mueseum Mode</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=IBM+Plex+Mono:wght@400&family=Manrope:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/mueseum-mode/pensieve-calendar.css?v=1">
   <style>
     *,*::before,*::after{box-sizing:border-box}
     [hidden]{display:none!important}
@@ -130,7 +131,13 @@
 
     @media (pointer:coarse){ .walk{display:flex} .hint{display:none} }
 
-    #err{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;text-align:center;font-size:15px;color:var(--label);background:var(--night)}
+    #err{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;padding:24px;text-align:center;font-size:15px;color:var(--label);background:var(--night)}
+    #err p{margin:0;max-width:46ch;line-height:1.5}
+    #err small{display:block;margin-top:8px;font-size:13px;color:var(--mist)}
+
+    /* Covers the screen for a moment when a walk would cross the whole hall */
+    #fade{position:fixed;inset:0;z-index:30;background:#05070a;opacity:0;pointer-events:none;transition:opacity .32s ease}
+    #fade.on{opacity:1}
 
     @media (max-width:900px){
       .brand .sub{display:none}
@@ -156,6 +163,11 @@
   </div>
 
   <a class="back" href="/visualizations/documenting-pensieve.html">← Back to pensieve</a>
+
+  <button class="pv-visit" type="button" data-pensieve-open aria-haspopup="dialog">
+    <svg width="22" height="20" viewBox="6 5 14 13" aria-hidden="true"><path d="M12 12a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0a4 4 0 0 1-8 0a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg>
+    <span>Visit the Digital Pensieve</span>
+  </button>
 
   <header class="brand">
     <span class="eyebrow">Pensieve · Museum mode</span>
@@ -196,7 +208,7 @@
   </aside>
 
   <aside class="minimap" aria-label="Hall minimap">
-    <h3>Hall Map</h3>
+    <h3 id="mapTitle">Hall Map</h3>
     <canvas id="minimap" width="220" height="148"></canvas>
     <p class="coord" id="minimapCoord">X 0 · Z 0</p>
     <p class="tip">Click map to teleport</p>
@@ -215,7 +227,7 @@
       </div>
       <button id="b-beams" class="pill" type="button" aria-pressed="true">Light beams</button>
     </div>
-    <div class="hint" id="hint"><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump · drag or hold right-click to look · click a frame or statue to approach · click inside a painting to interact</div>
+    <div class="hint" id="hint"><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump · drag or hold right-click to look · click a frame or statue to approach · click inside a painting to interact · the stairs behind you lead up to the memory rooms</div>
   </div>
 
   <div class="walk" aria-label="Walk">
@@ -223,7 +235,14 @@
     <button id="w-b" type="button" aria-label="Walk back"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 6-6"/></svg></button>
   </div>
 
-  <div id="err" hidden></div>
+  <div id="err" hidden>
+    <p><span id="errMsg"></span><small>The Digital Pensieve doesn't need WebGL, so you can still open it.</small></p>
+    <button class="pv-visit pv-visit--inline" type="button" data-pensieve-open aria-haspopup="dialog">
+      <svg width="22" height="20" viewBox="6 5 14 13" aria-hidden="true"><path d="M12 12a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0a4 4 0 0 1-8 0a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg>
+      <span>Visit the Digital Pensieve</span>
+    </button>
+  </div>
+  <div id="fade" aria-hidden="true"></div>
 
   <script type="importmap">
     {
@@ -233,13 +252,17 @@
     }
   </script>
 
+  <!-- The 3D journal calendar. Loads on its own, so it still opens if the hall can't start. -->
+  <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
+
   <script type="module">
     import * as THREE from 'three';
     import { CSS3DRenderer, CSS3DObject } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/renderers/CSS3DRenderer.js';
 
     const T = THREE;
     const errEl = document.getElementById('err');
-    function fail(msg){ errEl.hidden = false; errEl.textContent = msg; }
+    const errMsgEl = document.getElementById('errMsg');
+    function fail(msg){ errEl.hidden = false; errMsgEl.textContent = msg; }
 
     const coarse = matchMedia('(pointer:coarse)').matches;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -256,7 +279,22 @@
       ]);
     } catch {}
 
-    const visualizationFiles = await loadVisualizationFiles();
+    const [visualizationFiles, memoryRooms] = await Promise.all([loadVisualizationFiles(), loadMemoryRooms()]);
+
+    // Rooms for the memory wing come from the pensieve calendar (public/memories/rooms.json).
+    async function loadMemoryRooms(){
+      const fallback = [
+        { id: 'our', slot: 1, name: 'Our memories', sign: 'View our memories in a pensieve', kind: 'Shared', color: '#a9c4ff', memories: [] },
+        { id: 'your', slot: 2, name: 'Your memories', sign: 'View your memories in a pensieve', kind: 'Private to you', color: '#f2abc6', memories: [] },
+        { id: 'my', slot: 0, name: 'My memories', sign: 'View my memories in a pensieve', kind: 'Personal', color: '#e6bf80', memories: [] },
+        { id: 'everyone', slot: 3, name: "Everyone's memories", sign: "View everyone's memories in a pensieve", kind: 'Public', color: '#8fdcc4', memories: [] }
+      ];
+      try {
+        const rooms = await Promise.race([window.PensievePortal?.ready, new Promise(r => setTimeout(() => r(null), 3000))]);
+        if (Array.isArray(rooms) && rooms.length) return rooms;
+      } catch {}
+      return fallback;
+    }
 
     async function loadVisualizationFiles(){
       try {
@@ -494,13 +532,35 @@
     boundaryZs.forEach((z, i) => { dummy.position.set(0, .4, z); dummy.updateMatrix(); bands.setMatrixAt(i, dummy.matrix); });
     bands.receiveShadow = true; scene.add(bands);
 
+    /* The memory wing sits behind the entrance wall: a doorway, a staircase
+       up, a gallery of doors, and one room per kind of memory. */
+    const UP = 380;                  // height of the upper floor
+    const STEPS = 20, RISE = UP / STEPS, RUN = 32;
+    const DOOR_HALF = 150;           // half-width of the doorway and the stairs
+    const DOOR_H = 440;
+    const ROOM_W = 500, ROOM_D = 560;
+    const roomSlotsN = Math.max(1, Math.min(6, memoryRooms.length));
+    const WING = {
+      z0: Z_START + 40,                                  // inner face of the entrance wall
+      stair0: Z_START + 140,                             // first step
+      stair1: Z_START + 140 + STEPS * RUN,               // top of the stairs
+      galFar: Z_START + 140 + STEPS * RUN + 480,         // the wall with the room doors
+      roomFar: Z_START + 140 + STEPS * RUN + 500 + ROOM_D,
+      halfW: roomSlotsN * ROOM_W / 2,
+      ceil: UP + 420,
+      doorW: 180, doorH: 250
+    };
+
     // Walls
     addBox(40, H + 60, L + 80, wallMat, -W / 2 - 20, (H + 60) / 2, Z_MID);
     addBox(40, H + 60, L + 80, wallMat,  W / 2 + 20, (H + 60) / 2, Z_MID);
     addBox(W, H + 60, 40, wallMat, 0, (H + 60) / 2, Z_END - 20);
-    addBox(W, H + 60, 40, wallMat, 0, (H + 60) / 2, Z_START + 20);
+    // Entrance wall, with a doorway to the stairs
+    [-1, 1].forEach(s => addBox(W / 2 - DOOR_HALF, H + 60, 40, wallMat, s * (DOOR_HALF + (W / 2 - DOOR_HALF) / 2), (H + 60) / 2, Z_START + 20));
+    addBox(2 * DOOR_HALF, H + 60 - DOOR_H, 40, wallMat, 0, DOOR_H + (H + 60 - DOOR_H) / 2, Z_START + 20);
     addBox(4, 14, L, baseMat, -W / 2 + 2, 7, Z_MID, false); addBox(4, 14, L, baseMat, W / 2 - 2, 7, Z_MID, false);
-    addBox(W, 14, 4, baseMat, 0, 7, Z_END + 2, false); addBox(W, 14, 4, baseMat, 0, 7, Z_START - 2, false);
+    addBox(W, 14, 4, baseMat, 0, 7, Z_END + 2, false);
+    [-1, 1].forEach(s => addBox(W / 2 - DOOR_HALF, 14, 4, baseMat, s * (DOOR_HALF + (W / 2 - DOOR_HALF) / 2), 7, Z_START - 2, false));
 
     // Pilasters between sections
     const pilasters = new T.InstancedMesh(new T.BoxGeometry(18, H, 46), pilMat, boundaryZs.length * 2);
@@ -874,6 +934,351 @@
       obstacles.push({ x: 0, z, hx: 100, hz: 30 });
     }
 
+    /* ============================================================
+       Memory wing: through the doorway, up the stairs, a gallery of
+       doors. Each door has a sign ("View our memories in a pensieve")
+       and a room with a pensieve that opens that room's calendar.
+       ============================================================ */
+    // A little self-light keeps walls the moonlight misses from going black
+    const wingWallMat = new T.MeshStandardMaterial({ color: 0x1d272d, roughness: .9, emissive: 0x05080a });
+    const riserMat = new T.MeshStandardMaterial({ color: 0x14181c, roughness: .55, emissive: 0x030506 });
+    const stoneMat = new T.MeshStandardMaterial({ color: 0x3b4046, roughness: .62, envMap, envMapIntensity: .3, side: T.DoubleSide });
+    const wingBox = (w, h, d, mat, x, y, z) => addBox(w, h, d, mat, x, y, z, false, true);
+    function marbleFloor(w, d, x, y, z){
+      const tex = carraraTex.clone(); tex.needsUpdate = true; tex.repeat.set(w / 200, d / 200);
+      const m = mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ map: tex, roughness: .16, envMap, envMapIntensity: .4 }), false, true);
+      m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); return m;
+    }
+    function glowPanel(w, d, x, y, z, color, strength){
+      const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(strength), toneMapped: false, ...ADD }));
+      m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 3; m.raycast = noRaycast; scene.add(m); return m;
+    }
+    function spacedText(g, text, x, y, spacing){
+      try { g.letterSpacing = spacing + 'px'; } catch {}
+      g.fillText(text, x, y);
+      try { g.letterSpacing = '0px'; } catch {}
+    }
+
+    // Doorway, foyer and stairwell
+    const stairLen = WING.stair1 - WING.z0;
+    marbleFloor(2 * DOOR_HALF, WING.stair0 - Z_START, 0, .3, (Z_START + WING.stair0) / 2);
+    [-1, 1].forEach(s => wingBox(20, WING.ceil + 20, stairLen, wingWallMat, s * (DOOR_HALF + 10), (WING.ceil + 20) / 2, WING.z0 + stairLen / 2));
+    wingBox(2 * DOOR_HALF + 40, WING.ceil - (H + 60), 20, wingWallMat, 0, (H + 60 + WING.ceil) / 2, WING.z0 - 10);
+    wingBox(2 * DOOR_HALF + 40, 20, stairLen, ceilMat, 0, WING.ceil + 10, WING.z0 + stairLen / 2);
+    glowPanel(2 * DOOR_HALF - 80, stairLen - 140, 0, WING.ceil - .5, WING.z0 + stairLen / 2, 0x9db8ff, .3);
+
+    // Brass architrave and a sign over the doorway, facing the hall
+    [-1, 1].forEach(s => { const f = mesh(new T.BoxGeometry(8, DOOR_H + 8, 6), brass, false, false); f.position.set(s * (DOOR_HALF + 4), (DOOR_H + 8) / 2, Z_START - 3); scene.add(f); });
+    { const f = mesh(new T.BoxGeometry(2 * DOOR_HALF + 16, 8, 6), brass, false, false); f.position.set(0, DOOR_H + 4, Z_START - 3); scene.add(f); }
+
+    // Steps: marble treads, dark risers, a brass nosing on every edge
+    const treadTex = carraraTex.clone(); treadTex.needsUpdate = true; treadTex.repeat.set(2 * DOOR_HALF / 200, RUN / 200);
+    const treadMat = new T.MeshStandardMaterial({ map: treadTex, roughness: .2, envMap, envMapIntensity: .4 });
+    const stepMats = [wingWallMat, wingWallMat, treadMat, riserMat, riserMat, riserMat];
+    const noseGeo = new T.BoxGeometry(2 * DOOR_HALF, 2.4, 4);
+    for (let i = 0; i < STEPS; i++) {
+      const h = (i + 1) * RISE;
+      const step = new T.Mesh(new T.BoxGeometry(2 * DOOR_HALF, h, RUN), stepMats);
+      step.position.set(0, h / 2, WING.stair0 + (i + .5) * RUN);
+      step.receiveShadow = true; scene.add(step);
+      const nose = mesh(noseGeo, brass, false, false); nose.position.set(0, h - 1.1, WING.stair0 + i * RUN + 2); scene.add(nose);
+    }
+    // Handrails
+    const railLen = Math.hypot(STEPS * RUN, UP), railAng = Math.atan2(UP, STEPS * RUN);
+    [-1, 1].forEach(s => {
+      const x = s * (DOOR_HALF - 14);
+      const rail = mesh(new T.CylinderGeometry(2.6, 2.6, railLen, 12), brass, false, false);
+      rail.rotation.x = Math.PI / 2 - railAng;
+      rail.position.set(x, 92 + UP / 2, WING.stair0 + STEPS * RUN / 2); scene.add(rail);
+      [[WING.stair0 + 6, 0], [WING.stair1 - 6, UP]].forEach(([z, y]) => {
+        const post = mesh(new T.CylinderGeometry(3.2, 3.6, 100, 12), brass, false, false); post.position.set(x, y + 50, z); scene.add(post);
+      });
+    });
+
+    // Gallery and rooms
+    const slotX = s => WING.halfW - ROOM_W / 2 - s * ROOM_W;    // left to right, seen from the top of the stairs
+    const ROOM_SLOTS = memoryRooms
+      .map((room, i) => ({ room, order: Number.isFinite(room.slot) ? room.slot : i }))
+      .sort((a, b) => a.order - b.order)
+      .slice(0, roomSlotsN)
+      .map((o, i) => ({ room: o.room, xc: slotX(i), bz: WING.galFar + 20 + 330 }));
+    const wallH = WING.ceil - UP, wallY = UP + wallH / 2;
+
+    marbleFloor(2 * WING.halfW, WING.roomFar - WING.stair1, 0, UP + .3, (WING.stair1 + WING.roomFar) / 2);
+    [-1, 1].forEach(s => {   // wall the stairs come up through, and the two end walls
+      const w = WING.halfW - DOOR_HALF;
+      wingBox(w, WING.ceil + 20, 20, wingWallMat, s * (DOOR_HALF + 20 + w / 2), (WING.ceil + 20) / 2, WING.stair1 - 10);
+      wingBox(20, wallH + 40, WING.roomFar - WING.stair1 + 40, wingWallMat, s * (WING.halfW + 10), wallY, (WING.stair1 + WING.roomFar) / 2);
+    });
+    { // the wall of doors
+      let wx = -WING.halfW - 20;
+      const lintel = wallH - WING.doorH;
+      ROOM_SLOTS.map(r => r.xc).sort((a, b) => a - b).forEach(xc => {
+        const a = xc - WING.doorW / 2;
+        if (a > wx) wingBox(a - wx, wallH, 20, wingWallMat, (wx + a) / 2, wallY, WING.galFar + 10);
+        wingBox(WING.doorW, lintel, 20, wingWallMat, xc, UP + WING.doorH + lintel / 2, WING.galFar + 10);
+        wx = xc + WING.doorW / 2;
+      });
+      wingBox(WING.halfW + 20 - wx, wallH, 20, wingWallMat, (wx + WING.halfW + 20) / 2, wallY, WING.galFar + 10);
+    }
+    for (let k = 1; k < roomSlotsN; k++) wingBox(20, wallH, ROOM_D, wingWallMat, -WING.halfW + k * ROOM_W, wallY, WING.galFar + 20 + ROOM_D / 2);
+    wingBox(2 * WING.halfW + 40, wallH, 20, wingWallMat, 0, wallY, WING.roomFar + 10);
+    wingBox(2 * WING.halfW + 40, 20, WING.roomFar - WING.stair1 + 40, ceilMat, 0, WING.ceil + 10, (WING.stair1 + WING.roomFar) / 2);
+    glowPanel(2 * WING.halfW - 200, 120, 0, WING.ceil - .5, (WING.stair1 + WING.galFar) / 2, 0x9db8ff, .26);
+
+    // Signs
+    function doorSignTex(room){
+      const c = document.createElement('canvas'); c.width = 1320; c.height = 440; const g = c.getContext('2d');
+      g.fillStyle = '#0f1418'; g.fillRect(0, 0, c.width, c.height);
+      g.strokeStyle = 'rgba(201,164,106,.9)'; g.lineWidth = 6; g.strokeRect(18, 18, 1284, 404);
+      g.strokeStyle = 'rgba(201,164,106,.32)'; g.lineWidth = 2; g.strokeRect(36, 36, 1248, 368);
+      g.textAlign = 'center';
+      g.font = '400 30px "IBM Plex Mono", monospace'; g.fillStyle = '#c9a46a';
+      spacedText(g, (room.kind || 'Memory room').toUpperCase(), 660, 106, 7);
+      g.font = 'italic 400 118px "Bodoni Moda", Georgia, serif'; g.fillStyle = '#ebe6dc';
+      g.fillText(room.name, 660, 246, 1180);
+      g.font = '600 44px Manrope, sans-serif'; g.fillStyle = room.color || '#a9c4ff';
+      g.fillText(room.sign || `View ${room.name.toLowerCase()} in a pensieve`, 660, 334, 1180);
+      g.beginPath(); g.arc(660, 380, 7, 0, Math.PI * 2); g.fill();
+      return canvasTex(c);
+    }
+    function stairSignTex(){
+      const c = document.createElement('canvas'); c.width = 1200; c.height = 344; const g = c.getContext('2d');
+      g.fillStyle = '#0f1418'; g.fillRect(0, 0, c.width, c.height);
+      g.strokeStyle = 'rgba(201,164,106,.9)'; g.lineWidth = 5; g.strokeRect(16, 16, 1168, 312);
+      g.textAlign = 'center';
+      g.font = '400 28px "IBM Plex Mono", monospace'; g.fillStyle = '#c9a46a';
+      spacedText(g, 'UPSTAIRS', 600, 88, 9);
+      g.font = 'italic 400 104px "Bodoni Moda", Georgia, serif'; g.fillStyle = '#ebe6dc';
+      g.fillText('The memory rooms', 600, 202, 1100);
+      g.font = '600 30px Manrope, sans-serif'; g.fillStyle = '#a9b6bf';
+      g.fillText(ROOM_SLOTS.map(s => s.room.name).join('  ·  '), 600, 272, 1100);
+      return canvasTex(c);
+    }
+    const signMat = tex => new T.MeshBasicMaterial({ map: tex, toneMapped: false });
+    { const s = new T.Mesh(new T.PlaneGeometry(300, 86), signMat(stairSignTex())); s.rotation.y = Math.PI; s.position.set(0, DOOR_H + 82, Z_START - 1.5); scene.add(s); }
+
+    // Pensieve basins
+    const bowlGeo = new T.LatheGeometry([[0, 0], [30, 0], [52, 6], [68, 16], [76, 28], [79, 36], [73, 36], [66, 27], [50, 18], [28, 13], [0, 13]].map(([x, y]) => new T.Vector2(x, y)), 56);
+    const pedestalGeo = new T.CylinderGeometry(24, 34, 78, 40);
+    const liquidGeo = new T.CircleGeometry(70, 72); liquidGeo.rotateX(-Math.PI / 2);
+    const liquidVS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const liquidFS = `uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
+      void main(){
+        vec2 p = vUv * 2.0 - 1.0; float r = length(p); float a = atan(p.y, p.x);
+        float s1 = sin(a * 3.0 + log(r + .06) * 7.0 - uTime * 1.1) * .5 + .5;
+        float s2 = sin(a * 5.0 - log(r + .06) * 10.0 + uTime * .7) * .5 + .5;
+        float bands = pow(s1, 6.0) * .95 + pow(s2, 10.0) * .6;
+        float core = exp(-r * r * 3.0);
+        vec3 c = uColor * (.12 + bands * .9 * (1.0 - r * .45)) + vec3(.9, .95, 1.0) * core * .32;
+        gl_FragColor = vec4(c * smoothstep(1.0, .9, r), 1.0);
+      }`;
+    const threadVS = `uniform float uTime; uniform float uScale; attribute vec4 aSeed; varying float vA;
+      void main(){
+        float f = fract(aSeed.x + uTime * (.05 + aSeed.y * .05));
+        float ang = aSeed.z * 6.2831853 + uTime * (.35 + aSeed.w * .4) + f * 4.0;
+        float rad = mix(62.0, 6.0, f) * (.35 + aSeed.y * .65);
+        vec4 mv = modelViewMatrix * vec4(cos(ang) * rad, f * 160.0, sin(ang) * rad, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uScale * (1.5 + aSeed.w * 2.5) / -mv.z;
+        vA = sin(3.14159 * f) * (.45 + aSeed.y * .55);
+      }`;
+    const threadFS = `uniform vec3 uColor; varying float vA;
+      void main(){ vec2 c = gl_PointCoord - .5; float d = dot(c, c) * 4.0; if (d > 1.0) discard;
+        gl_FragColor = vec4((uColor * .85 + vec3(.15)) * exp(-d * 3.0) * vA, 1.0); }`;
+    const basinTicks = [];
+    const THREADS_PER_BASIN = coarse ? 50 : 90;
+
+    function memoryCountLine(room){
+      const n = room.memories?.length || 0;
+      return `${room.kind || 'Memory room'} · ${n} ${n === 1 ? 'memory' : 'memories'}`;
+    }
+    function openPensieve(id, here){ window.PensievePortal?.open(id, { here: here ? id : null }); }
+
+    // A board on each room's back wall: that room's year, one lit square per remembered day
+    function drawRoomBoard(slot){
+      const { room } = slot, c = slot.boardCanvas, g = c.getContext('2d');
+      const mems = room.memories || [];
+      const year = mems.length ? Math.max(...mems.map(m => Number(m.key.slice(0, 4)))) : new Date().getFullYear();
+      const counts = new Map();
+      mems.forEach(m => { if (m.key.startsWith(String(year))) counts.set(m.key, (counts.get(m.key) || 0) + 1); });
+      g.fillStyle = '#0e1318'; g.fillRect(0, 0, c.width, c.height);
+      g.strokeStyle = 'rgba(201,164,106,.55)'; g.lineWidth = 3; g.strokeRect(22, 22, c.width - 44, c.height - 44);
+      g.textAlign = 'left';
+      g.font = '400 24px "IBM Plex Mono", monospace'; g.fillStyle = '#c9a46a';
+      spacedText(g, `${(room.kind || 'Memory room').toUpperCase()}  ·  ${year}`, 72, 96, 5);
+      g.font = 'italic 400 84px "Bodoni Moda", Georgia, serif'; g.fillStyle = '#ebe6dc';
+      g.fillText(room.name, 66, 186, c.width - 140);
+      g.font = '400 30px Manrope, sans-serif'; g.fillStyle = '#a9b6bf';
+      g.fillText(room.sign || '', 72, 236, c.width - 140);
+      const col = room.color || '#a9c4ff', today = new Date();
+      for (let m = 0; m < 12; m++) {
+        const ox = 72 + (m % 6) * 180, oy = 300 + Math.floor(m / 6) * 236;
+        g.font = '400 19px "IBM Plex Mono", monospace'; g.fillStyle = '#a9b6bf';
+        spacedText(g, ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][m], ox, oy, 3);
+        const off = new Date(year, m, 1).getDay(), days = new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= days; d++) {
+          const i = off + d - 1, x = ox + (i % 7) * 23, y = oy + 16 + Math.floor(i / 7) * 23;
+          const key = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const n = counts.get(key) || 0;
+          if (n) {
+            g.save(); g.shadowColor = col; g.shadowBlur = 16; g.fillStyle = col; g.globalAlpha = Math.min(1, .55 + n * .15);
+            g.fillRect(x, y, 19, 19); g.restore();
+          } else {
+            g.fillStyle = new Date(year, m, d) > today ? 'rgba(235,230,220,.035)' : 'rgba(235,230,220,.09)';
+            g.fillRect(x, y, 19, 19);
+          }
+        }
+      }
+      const n = mems.length;
+      g.font = '400 22px "IBM Plex Mono", monospace'; g.fillStyle = '#a9b6bf';
+      g.fillText(n ? `${n} ${n === 1 ? 'memory' : 'memories'} · look into the pensieve to read them` : 'Nothing here yet · look into the pensieve to begin', 72, c.height - 56);
+      slot.boardTex.needsUpdate = true;
+      if (slot.ex) slot.ex.metaLine = memoryCountLine(room);
+    }
+
+    ROOM_SLOTS.forEach(slot => {
+      const { room, xc, bz } = slot;
+      const color = new T.Color(room.color || '#a9c4ff');
+
+      // door: brass frame, sign above, a glow on the threshold
+      const fz = WING.galFar - 1.5;
+      [-1, 1].forEach(s => { const f = mesh(new T.BoxGeometry(6, WING.doorH + 6, 4), brass, false, false); f.position.set(xc + s * (WING.doorW / 2 + 3), UP + (WING.doorH + 6) / 2, fz); scene.add(f); });
+      { const f = mesh(new T.BoxGeometry(WING.doorW + 12, 6, 4), brass, false, false); f.position.set(xc, UP + WING.doorH + 3, fz); scene.add(f); }
+      const sign = new T.Mesh(new T.PlaneGeometry(330, 110), signMat(doorSignTex(room)));
+      sign.rotation.y = Math.PI; sign.position.set(xc, UP + 322, WING.galFar - 1); scene.add(sign);
+      // light spills out of each doorway and up the wall in the room's colour, like the washes on the paintings
+      const washMatDoor = washMaterial(460, wallH, .95);
+      washMatDoor.uniforms.color.value = color.clone().lerp(new T.Color(0xffd7a3), .35);
+      washMatDoor.uniforms.strength.value = .5;
+      const wash = new T.Mesh(new T.PlaneGeometry(460, wallH), washMatDoor);
+      wash.rotation.y = Math.PI; wash.position.set(xc, UP + wallH / 2, WING.galFar - .7); wash.renderOrder = 2; wash.raycast = noRaycast; scene.add(wash);
+      const sill = new T.Mesh(poolGeo, new T.ShaderMaterial({ uniforms: { color: { value: color.clone() }, strength: { value: .45 }, fogDensity: fogU }, vertexShader: poolMat.vertexShader, fragmentShader: poolMat.fragmentShader, ...ADD }));
+      sill.position.set(xc, UP + 1, WING.galFar + 40); sill.renderOrder = 2; sill.raycast = noRaycast; scene.add(sill);
+
+      // the pensieve
+      const g = new T.Group(); g.position.set(xc, UP, bz); scene.add(g);
+      const pedestal = mesh(pedestalGeo, stoneMat); pedestal.position.y = 39; g.add(pedestal);
+      const plinth = mesh(new T.CylinderGeometry(48, 52, 8, 40), basalt); plinth.position.y = 4; g.add(plinth);
+      const bowl = mesh(bowlGeo, stoneMat); bowl.position.y = 78; g.add(bowl);
+      const liquidMat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uColor: { value: color.clone() } }, vertexShader: liquidVS, fragmentShader: liquidFS });
+      const liquid = new T.Mesh(liquidGeo, liquidMat); liquid.position.y = 78 + 28; g.add(liquid);
+      const seeds = new Float32Array(THREADS_PER_BASIN * 4), rr = rngFrom(31 + slot.xc);
+      for (let i = 0; i < seeds.length; i++) seeds[i] = rr();
+      const tgeo = new T.BufferGeometry();
+      tgeo.setAttribute('position', new T.BufferAttribute(new Float32Array(THREADS_PER_BASIN * 3), 3));
+      tgeo.setAttribute('aSeed', new T.BufferAttribute(seeds, 4));
+      const threadMat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uScale: { value: 820 * gl.getPixelRatio() }, uColor: { value: color.clone() } }, vertexShader: threadVS, fragmentShader: threadFS, ...ADD });
+      const threads = new T.Points(tgeo, threadMat); threads.position.y = 78 + 30; threads.frustumCulled = false; threads.renderOrder = 5; threads.raycast = noRaycast; g.add(threads);
+      basinTicks.push(t => { liquidMat.uniforms.uTime.value = t; threadMat.uniforms.uTime.value = t; });
+      obstacles.push({ x: xc, z: bz, hx: 60, hz: 60 });
+
+      // the board on the back wall, in a brass frame
+      slot.boardCanvas = document.createElement('canvas'); slot.boardCanvas.width = 1200; slot.boardCanvas.height = 820;
+      slot.boardTex = canvasTex(slot.boardCanvas);
+      const bw = 330, bh = bw * 820 / 1200, by = UP + 190, bzw = WING.roomFar - 1;
+      const board = new T.Mesh(new T.PlaneGeometry(bw, bh), signMat(slot.boardTex)); board.rotation.y = Math.PI; board.position.set(xc, by, bzw); scene.add(board);
+      [[bw + 16, 8, 0, bh / 2 + 4], [bw + 16, 8, 0, -bh / 2 - 4], [8, bh, bw / 2 + 4, 0], [8, bh, -bw / 2 - 4, 0]].forEach(([w, h, dx, dy]) => {
+        const f = mesh(new T.BoxGeometry(w, h, 5), brass, false, false); f.position.set(xc + dx, by + dy, bzw - 2); scene.add(f);
+      });
+
+      const ex = {
+        kind: 'pensieve', room: room.id,
+        title: room.name, byline: room.sign || `View ${room.name.toLowerCase()} in a pensieve`,
+        accLabel: room.kind || 'Memory room', metaLine: memoryCountLine(room),
+        note: coarse ? 'Tap the basin to look in.' : 'Click the basin or press E to look in.',
+        center: new T.Vector3(xc, UP + 110, bz),
+        view: new T.Vector3(xc, UP + EYE, bz - 250),
+        onArrive: () => openPensieve(room.id, true)
+      };
+      [pedestal, plinth, bowl, liquid].forEach(m => { m.userData.ex = ex; });
+      exhibits.push(ex);
+      slot.ex = ex;
+      drawRoomBoard(slot);
+    });
+
+    // Two pooled point lights follow the nearest pensieves, so the hall's shaders never change light counts
+    const basinLights = [0, 1].map(() => { const l = new T.PointLight(0xffffff, 0, 720, 1.4); l.userData = { slot: null, f: 0 }; scene.add(l); return l; });
+    function updateBasinLights(dt){
+      const upstairs = pos.z > WING.stair1 - 200;
+      const want = upstairs ? ROOM_SLOTS.slice().sort((a, b) => Math.hypot(a.xc - pos.x, a.bz - pos.z) - Math.hypot(b.xc - pos.x, b.bz - pos.z)).slice(0, basinLights.length) : [];
+      basinLights.forEach(l => {
+        const u = l.userData;
+        if (u.slot && !want.includes(u.slot)) { u.f = Math.max(0, u.f - dt * 3); if (u.f === 0) u.slot = null; }
+        if (!u.slot) {
+          const free = want.find(s => !basinLights.some(o => o.userData.slot === s));
+          if (free) { u.slot = free; u.f = 0; l.position.set(free.xc, UP + 150, free.bz); l.color.set(free.room.color || '#a9c4ff'); }
+        } else if (want.includes(u.slot)) u.f = Math.min(1, u.f + dt * 1.5);
+        l.intensity = 1.5 * u.f;
+      });
+    }
+
+    // Where you can walk, as overlapping rectangles, and how high the floor is
+    const WALK_RECTS = [
+      { x0: -W / 2 + 45, x1: W / 2 - 45, z0: Z_END + 60, z1: Z_START - 60 },                       // the hall
+      { x0: -DOOR_HALF + 30, x1: DOOR_HALF - 30, z0: Z_START - 100, z1: WING.stair1 + 50 },          // doorway and stairs
+      { x0: -WING.halfW + 30, x1: WING.halfW - 30, z0: WING.stair1 + 30, z1: WING.galFar - 30 },      // gallery
+      ...ROOM_SLOTS.map(s => ({ x0: s.xc - WING.doorW / 2 + 30, x1: s.xc + WING.doorW / 2 - 30, z0: WING.galFar - 40, z1: WING.galFar + 60 })),
+      ...ROOM_SLOTS.map(s => ({ x0: s.xc - ROOM_W / 2 + 40, x1: s.xc + ROOM_W / 2 - 40, z0: WING.galFar + 50, z1: WING.roomFar - 30 }))
+    ];
+    function clampWalk(v){
+      let bx = v.x, bz = v.z, best = Infinity;
+      for (const r of WALK_RECTS) {
+        const cx = Math.max(r.x0, Math.min(r.x1, v.x)), cz = Math.max(r.z0, Math.min(r.z1, v.z));
+        const d = (cx - v.x) ** 2 + (cz - v.z) ** 2;
+        if (d < best) { best = d; bx = cx; bz = cz; if (d === 0) break; }
+      }
+      v.x = bx; v.z = bz;
+      return v;
+    }
+    function groundAt(x, z){
+      if (z <= WING.stair0) return 0;
+      if (z >= WING.stair1) return UP;
+      return UP * (z - WING.stair0) / (WING.stair1 - WING.stair0);
+    }
+    function zoneOf(p){
+      if (p.z < WING.z0 - 10) return { kind: 'hall' };
+      if (p.z < WING.stair1 + 20) return { kind: 'stairs' };
+      if (p.z < WING.galFar) return { kind: 'gallery' };
+      let k = 0;
+      ROOM_SLOTS.forEach((s, i) => { if (Math.abs(s.xc - p.x) < Math.abs(ROOM_SLOTS[k].xc - p.x)) k = i; });
+      return { kind: 'room', k };
+    }
+    function nearestBasin(maxDist){
+      if (pos.z < WING.galFar) return null;
+      let best = null, bd = maxDist;
+      ROOM_SLOTS.forEach(s => { const d = Math.hypot(s.xc - pos.x, s.bz - pos.z); if (d < bd) { bd = d; best = s; } });
+      return best;
+    }
+    // Waypoints between two places, through the doorway, up the stairs and through the room doors
+    function routePoints(from, to){
+      const a = zoneOf(from), b = zoneOf(to);
+      if (a.kind === b.kind && (a.kind !== 'room' || a.k === b.k)) return [to.clone()];
+      const p = (x, z) => new T.Vector3(x, 0, z);
+      const pts = [];
+      const up = z => z.kind === 'gallery' || z.kind === 'room';
+      if (a.kind === 'room') { const s = ROOM_SLOTS[a.k]; pts.push(p(s.xc, WING.galFar + 80), p(s.xc, WING.galFar - 80)); }
+      if (up(a) && !up(b)) {
+        pts.push(p(0, WING.stair1 + 70), p(0, WING.stair1 - 8), p(0, WING.stair0 + 8), p(0, WING.z0 + 40));
+        if (b.kind === 'hall') {
+          pts.push(p(0, Z_START - 90));
+          if (to.z < -700) { const side = to.x >= 0 ? 220 : -220; pts.push(p(side, Z_START - 200), p(side, to.z)); }   // the side aisle misses the statues
+        }
+      } else if (!up(a) && up(b)) {
+        if (a.kind === 'hall') {
+          if (from.z < -700) { const side = from.x >= 0 ? 220 : -220; pts.push(p(side, from.z), p(side, Z_START - 200)); }
+          pts.push(p(0, Z_START - 90));
+        }
+        pts.push(p(0, WING.z0 + 40), p(0, WING.stair0 + 8), p(0, WING.stair1 - 8), p(0, WING.stair1 + 70));
+      } else if (!up(a) && !up(b)) {
+        pts.push(a.kind === 'hall' ? p(0, Z_START - 90) : p(0, WING.z0 + 40));
+      }
+      if (b.kind === 'room') { const s = ROOM_SLOTS[b.k]; pts.push(p(s.xc, WING.galFar - 80), p(s.xc, WING.galFar + 80)); }
+      pts.forEach(v => { v.y = groundAt(v.x, v.z) + EYE; });
+      pts.push(to.clone());
+      return pts;
+    }
+
     /* ---------- dust ---------- */
     const dustN = coarse ? 700 : Math.min(2600, Math.round(L / 100 * 14));
     const dpos = new Float32Array(dustN * 3), dseed = new Float32Array(dustN);
@@ -1105,12 +1510,8 @@
         if (!raw) return null;
         const data = JSON.parse(raw);
         if (![data?.x, data?.z, data?.yaw, data?.pitch].every(Number.isFinite)) return null;
-        return {
-          x: Math.max(WORLD_MIN_X, Math.min(WORLD_MAX_X, data.x)),
-          z: Math.max(WORLD_MIN_Z, Math.min(WORLD_MAX_Z, data.z)),
-          yaw: data.yaw,
-          pitch: data.pitch
-        };
+        const at = clampWalk(new T.Vector3(data.x, 0, data.z));   // the saved spot may be upstairs
+        return { x: at.x, z: at.z, yaw: data.yaw, pitch: data.pitch };
       } catch {
         return null;
       }
@@ -1119,6 +1520,8 @@
     const savedPose = loadSavedPose();
     const keys = {};
     const pos = new T.Vector3(savedPose?.x ?? 0, EYE, savedPose?.z ?? (Z_START - 170));
+    pos.y = groundAt(pos.x, pos.z) + EYE;
+    let pensieveOpen = false;
     const vel = new T.Vector3();
     let yaw = savedPose?.yaw ?? 0, pitch = savedPose?.pitch ?? -0.04;
     let locked = false, grounded = true, bobT = 0;
@@ -1153,7 +1556,7 @@
     function isTypingTarget(t){ return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')); }
 
     function onMoveKeyDown(e){
-      if (!MOVE_CODES.has(e.code) || isTypingTarget(e.target)) return;
+      if (pensieveOpen || !MOVE_CODES.has(e.code) || isTypingTarget(e.target)) return;
       if (e.target?.tagName === 'BUTTON' && e.code === 'Space') return;
       keys[e.code] = true;
       e.preventDefault();
@@ -1225,11 +1628,85 @@
       const d = ex.center.clone().sub(ex.view);
       const tYaw = Math.atan2(-d.x, -d.z);
       const tPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)) * .6;
-      let dy = tYaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      glide = { t: 0, dur: reduce ? .01 : 1.4, p0: pos.clone(), p1: ex.view.clone(), y0: yaw, y1: yaw + dy, q0: pitch, q1: tPitch };
-      vel.set(0, 0, 0);
+      const za = zoneOf(pos), zb = zoneOf(ex.view);
+      if (za.kind === zb.kind && (za.kind !== 'room' || za.k === zb.k)) {
+        let dy = tYaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        glide = { t: 0, dur: reduce ? .01 : 1.4, p0: pos.clone(), p1: ex.view.clone(), y0: yaw, y1: yaw + dy, q0: pitch, q1: tPitch, onDone: ex.onArrive };
+        vel.set(0, 0, 0);
+      } else {
+        routeTo(ex.view, tYaw, tPitch, ex.onArrive);
+      }
       showPlacard(ex);
       if (ex.artwork) selectBallot(ex.artwork);
+      dismissHint();
+    }
+
+    /* ---------- walking a route: through doorways, up and down the stairs ---------- */
+    const fadeEl = document.getElementById('fade');
+    const HALL_DOOR = new T.Vector3(0, EYE, Z_START - 90);
+    const angleTo = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+    function startPath(points, tYaw, tPitch, onDone){
+      const path = [pos.clone(), ...points];
+      const lens = [0];
+      for (let i = 1; i < path.length; i++) lens.push(lens[i - 1] + path[i].distanceTo(path[i - 1]));
+      const total = lens[lens.length - 1];
+      glide = { path, lens, total, t: 0, dur: reduce ? .01 : Math.min(8, Math.max(.9, total / 450)), y1: tYaw, q1: tPitch, onDone };
+      vel.set(0, 0, 0);
+    }
+    function stepPath(dt){
+      const g = glide;
+      g.t = Math.min(1, g.t + dt / g.dur);
+      const s = ease(g.t) * g.total;
+      let i = 1;
+      while (i < g.lens.length - 1 && g.lens[i] < s) i++;
+      const seg = g.lens[i] - g.lens[i - 1];
+      const f = seg > 0 ? Math.min(1, Math.max(0, (s - g.lens[i - 1]) / seg)) : 1;
+      pos.lerpVectors(g.path[i - 1], g.path[i], f);
+      // Look where you're going, then settle onto the view at the end
+      const dir = g.path[i].clone().sub(g.path[i - 1]);
+      const flat = Math.hypot(dir.x, dir.z);
+      const travelYaw = flat > 1 ? Math.atan2(-dir.x, -dir.z) : g.y1;
+      const travelPitch = flat > 1 ? Math.atan2(dir.y, flat) * .45 : g.q1;
+      const w = Math.min(1, Math.max(0, (g.t - .7) / .3));
+      const targetYaw = travelYaw + Math.atan2(Math.sin(g.y1 - travelYaw), Math.cos(g.y1 - travelYaw)) * w;
+      const targetPitch = travelPitch + (g.q1 - travelPitch) * w;
+      const k = reduce ? 1 : Math.min(1, Math.max(0, 1 - Math.pow(.01, dt)));
+      yaw += Math.atan2(Math.sin(targetYaw - yaw), Math.cos(targetYaw - yaw)) * k;
+      pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, pitch + (targetPitch - pitch) * k));
+      if (g.t >= 1) {
+        yaw = angleTo(yaw, g.y1); pitch = g.q1;
+        const done = g.onDone; glide = null; grounded = true; done?.();
+      }
+    }
+    function fadeJump(to, tYaw, tPitch, then){
+      glide = null; vel.set(0, 0, 0);
+      fadeEl.classList.add('on');
+      setTimeout(() => {
+        pos.set(to.x, 0, to.z); clampWalk(pos); pos.y = groundAt(pos.x, pos.z) + EYE;
+        yaw = tYaw; pitch = tPitch; grounded = true;
+        fadeEl.classList.remove('on');
+        then?.();
+      }, reduce ? 0 : 340);
+    }
+    function routeTo(target, tYaw, tPitch, onDone){
+      const a = zoneOf(pos), b = zoneOf(target);
+      if (a.kind === 'hall' && b.kind !== 'hall' && pos.distanceTo(HALL_DOOR) > 2600) {
+        fadeJump(new T.Vector3(0, EYE, Z_START - 160), Math.PI, 0, () => routeTo(target, tYaw, tPitch, onDone));
+        return;
+      }
+      if (b.kind === 'hall' && a.kind !== 'hall' && target.distanceTo(HALL_DOOR) > 2600) {
+        startPath(routePoints(pos, HALL_DOOR.clone()), 0, 0, () => fadeJump(target, tYaw, tPitch, onDone));
+        return;
+      }
+      startPath(routePoints(pos, target), tYaw, tPitch, onDone);
+    }
+    function walkToRoom(id){
+      const slot = ROOM_SLOTS.find(s => s.room.id === id) || ROOM_SLOTS[0];
+      if (!slot) return;
+      const d = slot.ex.center.clone().sub(slot.ex.view);
+      routeTo(slot.ex.view, Math.atan2(-d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z)) * .6, null);
+      showPlacard(slot.ex);
       dismissHint();
     }
 
@@ -1314,8 +1791,8 @@
       activeConceptIndex = conceptIndexForExhibit(ex);
       setTimeout(() => {
         if (shown !== ex) return;
-        plAcc.textContent = 'Acc. ' + ex.acc; plTitle.textContent = ex.title; plArtist.textContent = ex.byline;
-        plMeta.textContent = ex.year + ' · ' + ex.medium + ' · ' + ex.dims; plNote.textContent = ex.note;
+        plAcc.textContent = ex.accLabel ?? ('Acc. ' + ex.acc); plTitle.textContent = ex.title; plArtist.textContent = ex.byline;
+        plMeta.textContent = ex.metaLine ?? (ex.year + ' · ' + ex.medium + ' · ' + ex.dims); plNote.textContent = ex.note;
         pl.classList.remove('fade');
       }, 180);
     }
@@ -1330,13 +1807,51 @@
       return best;
     }
 
-    /* ---------- minimap ---------- */
-    function mapX(x){ return ((x - WORLD_MIN_X) / (WORLD_MAX_X - WORLD_MIN_X)) * minimapCanvas.width; }
-    function mapY(z){ return (1 - (z - WORLD_MIN_Z) / (WORLD_MAX_Z - WORLD_MIN_Z)) * minimapCanvas.height; }
+    /* ---------- minimap ----------
+       Seen from above with the entrance at the top, so +x is drawn to the left
+       (your left and right on the map match the hall's). Upstairs it switches
+       to a plan of the stairs, the gallery and the memory rooms. */
+    const mapTitleEl = document.getElementById('mapTitle');
+    const WING_MAP = { x0: -WING.halfW - 60, x1: WING.halfW + 60, z0: Z_START - 160, z1: WING.roomFar + 60 };
+    const upstairsMap = () => pos.z > Z_START - 20;
+    function wingScale(){
+      const w = minimapCanvas.width, h = minimapCanvas.height;
+      const s = Math.min(w / (WING_MAP.x1 - WING_MAP.x0), h / (WING_MAP.z1 - WING_MAP.z0));
+      return { s, ox: (w - (WING_MAP.x1 - WING_MAP.x0) * s) / 2, oy: (h - (WING_MAP.z1 - WING_MAP.z0) * s) / 2 };
+    }
+    function mapX(x){
+      if (upstairsMap()) { const { s, ox } = wingScale(); return ox + (WING_MAP.x1 - x) * s; }
+      return (1 - (x - WORLD_MIN_X) / (WORLD_MAX_X - WORLD_MIN_X)) * minimapCanvas.width;
+    }
+    function mapY(z){
+      if (upstairsMap()) { const { s, oy } = wingScale(); return oy + (WING_MAP.z1 - z) * s; }
+      return (1 - (z - WORLD_MIN_Z) / (WORLD_MAX_Z - WORLD_MIN_Z)) * minimapCanvas.height;
+    }
     function worldFromMap(px, py){
-      const x = WORLD_MIN_X + (px / minimapCanvas.width) * (WORLD_MAX_X - WORLD_MIN_X);
+      if (upstairsMap()) {
+        const { s, ox, oy } = wingScale();
+        return new T.Vector3(WING_MAP.x1 - (px - ox) / s, EYE, WING_MAP.z1 - (py - oy) / s);
+      }
+      const x = WORLD_MIN_X + (1 - px / minimapCanvas.width) * (WORLD_MAX_X - WORLD_MIN_X);
       const z = WORLD_MIN_Z + (1 - py / minimapCanvas.height) * (WORLD_MAX_Z - WORLD_MIN_Z);
       return new T.Vector3(x, EYE, z);
+    }
+
+    function drawWingMap(ctx, w, h){
+      ctx.fillStyle = 'rgba(235,230,220,0.07)';
+      for (const r of WALK_RECTS.slice(1)) {
+        const x0 = mapX(r.x1 + 30), x1 = mapX(r.x0 - 30), y0 = mapY(r.z1 + 30), y1 = mapY(Math.max(r.z0 - 30, Z_START));
+        ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+      }
+      ctx.strokeStyle = 'rgba(235,230,220,0.18)';               // the steps
+      for (let i = 0; i <= STEPS; i += 2) { const y = mapY(WING.stair0 + i * RUN); ctx.beginPath(); ctx.moveTo(mapX(DOOR_HALF), y); ctx.lineTo(mapX(-DOOR_HALF), y); ctx.stroke(); }
+      ROOM_SLOTS.forEach(s => {
+        const x = mapX(s.xc), y = mapY(s.bz);
+        ctx.fillStyle = s.room.color || '#a9c4ff';
+        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(201,164,106,0.8)';
+      ctx.fillRect(mapX(DOOR_HALF), mapY(Z_START + 20), mapX(-DOOR_HALF) - mapX(DOOR_HALF), 2);
     }
 
     function drawMinimap(){
@@ -1350,6 +1865,21 @@
       ctx.strokeStyle = 'rgba(201,164,106,0.7)';
       ctx.lineWidth = 2;
       ctx.strokeRect(1, 1, w - 2, h - 2);
+
+      const up = upstairsMap();
+      if (mapTitleEl) mapTitleEl.textContent = up ? 'Memory Rooms' : 'Hall Map';
+      if (up) {
+        ctx.lineWidth = 1;
+        drawWingMap(ctx, w, h);
+        drawPlayerOnMap(ctx);
+        const z = zoneOf(pos);
+        if (minimapCoordEl) minimapCoordEl.textContent = z.kind === 'room' ? ROOM_SLOTS[z.k].room.name : z.kind === 'gallery' ? 'Gallery of doors' : 'Stairs';
+        return;
+      }
+
+      // the doorway to the stairs, at the top edge
+      ctx.fillStyle = 'rgba(201,164,106,0.9)';
+      ctx.beginPath(); ctx.moveTo(w / 2, 3); ctx.lineTo(w / 2 - 6, 11); ctx.lineTo(w / 2 + 6, 11); ctx.closePath(); ctx.fill();
 
       ctx.strokeStyle = 'rgba(235,230,220,0.22)';
       ctx.lineWidth = 1;
@@ -1375,26 +1905,25 @@
         ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
       }
 
-      const px = mapX(pos.x), py = mapY(pos.z);
-      const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
-      const hx = px + dx * 11, hy = py - dz * 11;
-      const lx = px + dz * 5.5, ly = py + dx * 5.5;
-      const rx = px - dz * 5.5, ry = py - dx * 5.5;
+      drawPlayerOnMap(ctx);
+      if (minimapCoordEl) minimapCoordEl.textContent = `X ${Math.round(pos.x)} · Z ${Math.round(pos.z)}`;
+    }
 
+    function drawPlayerOnMap(ctx){
+      const px = mapX(pos.x), py = mapY(pos.z);
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw);   // facing, in world x/z
+      const sx = -fx, sy = -fz;                          // the same direction on the map
       ctx.fillStyle = '#ebe6dc';
       ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(lx, ly);
-      ctx.lineTo(rx, ry);
+      ctx.moveTo(px + sx * 11, py + sy * 11);
+      ctx.lineTo(px - sy * 5.5, py + sx * 5.5);
+      ctx.lineTo(px + sy * 5.5, py - sx * 5.5);
       ctx.closePath();
       ctx.fill();
-
       ctx.fillStyle = '#c9a46a';
       ctx.beginPath();
       ctx.arc(px, py, 3, 0, Math.PI * 2);
       ctx.fill();
-
-      if (minimapCoordEl) minimapCoordEl.textContent = `X ${Math.round(pos.x)} · Z ${Math.round(pos.z)}`;
     }
 
     function drawConstellation(){
@@ -1469,8 +1998,8 @@
         const tp = worldFromMap((e.clientX - r.left) * (minimapCanvas.width / r.width), (e.clientY - r.top) * (minimapCanvas.height / r.height));
         glide = null;
         vel.set(0, 0, 0);
-        pos.copy(clampWorld(tp));
-        pos.y = EYE;
+        pos.copy(clampWalk(tp));
+        pos.y = groundAt(pos.x, pos.z) + EYE;
         grounded = true;
         dismissHint();
         showPlacard(nearestExhibit());
@@ -1494,13 +2023,13 @@
       vel.x += wx * a; vel.z += wz * a;
     }
     function collide(){
-      clampWorld(pos);
+      clampWalk(pos);
       const m = 32;
       for (const o of obstacles) {
         const dx = pos.x - o.x, dz = pos.z - o.z, px = o.hx + m - Math.abs(dx), pz = o.hz + m - Math.abs(dz);
         if (px > 0 && pz > 0) { if (px < pz) { pos.x += Math.sign(dx || 1) * px; vel.x = 0; } else { pos.z += Math.sign(dz || 1) * pz; vel.z = 0; } }
       }
-      clampWorld(pos);
+      clampWalk(pos);
     }
     const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
@@ -1515,13 +2044,15 @@
       const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
       const sprinting = keys.ShiftLeft || keys.ShiftRight;
 
-      if (glide) {
+      if (glide?.path) {
+        stepPath(dt);
+      } else if (glide) {
         glide.t = Math.min(1, glide.t + dt / glide.dur);
         const k = ease(glide.t);
         pos.lerpVectors(glide.p0, glide.p1, k);
         yaw = glide.y0 + (glide.y1 - glide.y0) * k;
         pitch = glide.q0 + (glide.q1 - glide.q0) * k;
-        if (glide.t >= 1) glide = null;
+        if (glide.t >= 1) { const done = glide.onDone; glide = null; done?.(); }
       } else {
         const moveSpeed = sprinting ? SPRINT_SPEED : WALK_SPEED;
         moveLocalTmp.set(mx, 0, -mz).applyAxisAngle(MOVE_UP, yaw);
@@ -1529,9 +2060,15 @@
         const wishSpeed = Math.hypot(wishX, wishZ);
         if (grounded) { applyFriction(dt, moving ? GROUND_FRICTION : GROUND_FRICTION * 2.2); accelerate(wishX, wishZ, wishSpeed, GROUND_ACCEL, dt); }
         else { applyFriction(dt, AIR_DRAG); accelerate(wishX, wishZ, wishSpeed, AIR_ACCEL, dt); }
+        pos.x += vel.x * dt; pos.z += vel.z * dt;
+        collide();
+        // The floor follows the stairs: step up onto them, and stay on them walking down
         vel.y -= GRAVITY * dt;
-        pos.x += vel.x * dt; pos.y += vel.y * dt; pos.z += vel.z * dt;
-        if (pos.y <= EYE) { pos.y = EYE; vel.y = 0; grounded = true; }
+        pos.y += vel.y * dt;
+        const floorY = groundAt(pos.x, pos.z) + EYE;
+        if (pos.y <= floorY) { pos.y = floorY; vel.y = 0; grounded = true; }
+        else if (grounded && vel.y <= 0 && pos.y - floorY < 60) { pos.y = floorY; vel.y = 0; }
+        else grounded = false;
       }
       collide();
 
@@ -1555,13 +2092,25 @@
     }
     addEventListener('resize', resize);
 
-    let last = performance.now(), t = 0, nearT = 0, spotT = 1, poseSaveT = 0;
+    let last = performance.now(), t = 0, nearT = 0, spotT = 1, poseSaveT = 0, lastZoneKey = '';
     function frame(now){
-      const dt = Math.min((now - last) / 1000, 0.05);
+      // The calendar covers the hall while it's open, so the hall stops drawing
+      if (pensieveOpen) { last = now; requestAnimationFrame(frame); return; }
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));   // an input event can land after the next frame's timestamp
       last = now;
       t += dt * (reduce ? .3 : 1);
 
       updateWalk(dt);
+      updateBasinLights(dt);
+      basinTicks.forEach(fn => fn(t));
+      const zone = zoneOf(pos), zoneKey = zone.kind + (zone.k ?? '');
+      if (zoneKey !== lastZoneKey) {
+        lastZoneKey = zoneKey;
+        if (zone.kind === 'room') {   // walking into a room re-reads its live memories for the wall board
+          const slot = ROOM_SLOTS[zone.k];
+          window.PensievePortal?.refresh?.(slot.room.id)?.then(() => drawRoomBoard(slot)).catch(() => {});
+        }
+      }
 
       poseSaveT += dt;
       if (poseSaveT > 0.35) { poseSaveT = 0; persistPose(); }
@@ -1604,6 +2153,36 @@
     collide();
     drawMinimap();
     drawConstellation();
+
+    /* ---------- the Digital Pensieve calendar and the hall ---------- */
+    addEventListener('pensieve:open', () => {
+      pensieveOpen = true;
+      clearKeys(); drag = null; lookButton = -1;
+      if (document.pointerLockElement) document.exitPointerLock();
+    });
+    addEventListener('pensieve:close', () => {
+      pensieveOpen = false;
+      stage.focus({ preventScroll: true });
+    });
+    addEventListener('pensieve:walk', e => walkToRoom(e.detail?.room));
+    addEventListener('pensieve:artwork', e => {
+      const ex = findExhibitByArtwork(e.detail?.artwork);
+      if (ex) goTo(ex);
+    });
+    addEventListener('pensieve:changed', e => {
+      const slot = ROOM_SLOTS.find(s => s.room.id === e.detail?.room);
+      if (slot) drawRoomBoard(slot);
+    });
+    addEventListener('keydown', e => {
+      if (e.code !== 'KeyE' || e.repeat || pensieveOpen || isTypingTarget(e.target)) return;
+      const near = nearestBasin(340);
+      if (!near) return;
+      e.preventDefault();
+      openPensieve(near.room.id, true);
+    });
+    window.__hallRoom = () => { const z = zoneOf(pos); return z.kind === 'room' ? ROOM_SLOTS[z.k].room.id : null; };
+    window.__hallReady = true;
+    window.dispatchEvent(new CustomEvent('pensieve:hall-ready'));
 
     addEventListener('pagehide', persistPose);
     addEventListener('beforeunload', persistPose);
