@@ -1,4 +1,4 @@
-
+# Documenting Pensieve 
 # Pensieve can show what lead up to a discovery so its more replicable to do great work!
 # pensieve is funny
 we have 4 properties - digital-pensieve(3.js+neuralink+d3), heliosHTML(landing_pages_mini_game), civic-synthesis,happybearlandia?
@@ -7,9 +7,9 @@ dream is a visualization of what could be
 we're always dreaming - everyone in a shared simulation made from sensory input and thoughts
 past is sealed
 
+# Creativity is the combination of two things
+# Design is grids and typography?
 
-# Petal Wind 
-# Documenting Pensieve 
 
 Each painting is an idea a society runs on. Vote to change how it works.
 
