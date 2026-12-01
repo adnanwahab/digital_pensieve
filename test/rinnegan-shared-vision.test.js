@@ -9,9 +9,10 @@ test('Rinnegan shared-vision painting is portable and interactive', async () => 
  assert.match(html, /Shared vision/);
  assert.match(html, /Single Path/);
  assert.match(html, /Sound \+ body signals/);
- assert.doesNotMatch(html, /<script\\b[^>]*\\bsrc=/i);
- assert.doesNotMatch(html, /<link\\b[^>]*rel=["']stylesheet["'][^>]*href=/i);
- const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
- assert.ok(script, 'inline interaction script exists');
- assert.doesNotThrow(() => new Function(script[1]));
+ assert.equal(html.includes('<script src='), false);
+ assert.equal(html.includes('rel="stylesheet" href='), false);
+ const start = html.indexOf('<script>') + '<script>'.length;
+ const end = html.indexOf('</script>', start);
+ assert.ok(start >= 8 && end > start, 'inline interaction script exists');
+ assert.doesNotThrow(() => new Function(html.slice(start, end)));
 });
