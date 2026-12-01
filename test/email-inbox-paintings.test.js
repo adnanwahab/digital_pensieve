@@ -22,7 +22,7 @@ test("email inbox paintings are portable standalone HTML", async () => {
     expect(html).toContain("<title>" + exhibit.title + "</title>");
     expect(html).toContain('<meta name="description"');
     expect(html).not.toMatch(/__bindings|__effect|claude_artifact|chatgpt_artifact/i);
-    expect(html).not.toMatch(/shel\\.bernstein|eggnogwaberstein|adnan\\.f\\.wahab/i);
+    expect(html).not.toMatch(/shel\.bernstein|eggnogwaberstein|adnan\.f\.wahab/i);
     expect(html).not.toMatch(/<script[^>]+src=/i);
     for (const marker of exhibit.controls) expect(html).toContain(marker);
     const start = html.indexOf("<script>");
