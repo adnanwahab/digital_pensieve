@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 
 const pages = [
   'mini-symphony-research-orchestra.html',
+  'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
@@ -37,7 +38,7 @@ before(async () => {
 
 after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
 
-test('all three paintings are discovered and directly served by the museum', async () => {
+test('all museum paintings in the acceptance set are discovered and directly served by the museum', async () => {
   const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
   assert.equal(response.status, 200);
   const { files } = await response.json();
