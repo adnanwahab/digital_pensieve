@@ -39,7 +39,7 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: flyctl deploy --remote-only --app digital-pensieve --config fly.toml
-      - name: Verify production health and museum exhibit
+      - name: Verify production health, museum gallery and periodic table
         shell: bash
         run: |
           set -euo pipefail
@@ -49,8 +49,14 @@ jobs:
           for attempt in {1..12}; do
             if curl --fail --silent --show-error --max-time 20 "$base/healthz" | grep -qx ok &&
                curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/thought-labyrinth.html" -o "$tmp" &&
-               cmp -s "$tmp" public/visualizations/thought-labyrinth.html; then
-              echo "Production health and exact exhibit content verified."
+               cmp -s "$tmp" public/visualizations/thought-labyrinth.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/gallery.html" -o "$tmp" &&
+               cmp -s "$tmp" public/gallery.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/periodic-table-3d.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/periodic-table-3d.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/periodic-table/elements.json" -o "$tmp" &&
+               cmp -s "$tmp" public/periodic-table/elements.json; then
+              echo "Production health, gallery, periodic table and element snapshot verified against deployed source."
               exit 0
             fi
             sleep 10

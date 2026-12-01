@@ -556,7 +556,8 @@ async function walkVisualizationFiles(dirPath: string, urlPrefix = ""): Promise<
 
 async function listVisualizationFiles(): Promise<string[]> {
   const files = await walkVisualizationFiles(VISUALIZATIONS_DIR);
-  return files.sort(compareVisualizationPaths);
+  // Supporting scripts, datasets and 3D meshes are not standalone paintings.
+  return files.filter(file => /\.(html?|png|jpe?g|gif|webp|avif|svg)$/i.test(file)).sort(compareVisualizationPaths);
 }
 
 async function serveFile(req: Request, urlPath: string): Promise<Response | null> {

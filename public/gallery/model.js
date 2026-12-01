@@ -1,0 +1,23 @@
+// File paths are permanent collection identifiers, including nested directories.
+export const isRenderable = path => typeof path === 'string' && !path.startsWith('/') && !path.includes('\\') && !path.split('/').some(p => !p || p === '.' || p === '..') && /\.(html?|png|jpe?g|gif|webp|avif|svg)$/i.test(path);
+export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
+export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
+export const titleFor = path => {
+  const parts = path.replace(/\.[^.]+$/, '').split('/');
+  const name = parts.at(-1).toLowerCase() === 'index' && parts.length > 1 ? parts.at(-2) : parts.at(-1);
+  return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+};
+export function categoryFor(path) {
+  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
+  if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
+  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal/i.test(path)) return 'Memory & mind';
+  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree/i.test(path)) return 'Nature & life';
+  return 'Art & experiments';
+}
+export function collection(files) {
+  return [...new Set(files.filter(isRenderable))].map(path => ({path, title: titleFor(path), category: categoryFor(path), image: !/\.html?$/i.test(path)})).sort((a,b) => a.title.localeCompare(b.title));
+}
+export function filterCollection(items, query, category) {
+  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  return items.filter(item => (!category || item.category === category) && terms.every(term => `${item.title} ${item.category} ${item.path}`.toLocaleLowerCase().includes(term)));
+}
