@@ -1,7 +1,7 @@
 // File paths are permanent collection identifiers, including nested directories.
 export const isRenderable = path => typeof path === 'string' && !path.startsWith('/') && !path.includes('\\') && !path.split('/').some(p => !p || p === '.' || p === '..') && /\.(html?|png|jpe?g|gif|webp|avif|svg)$/i.test(path);
 export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
-export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
+export const museumUrl = path => '/mueseum-mode/?painting=' + encodeURIComponent(path);
 export const titleFor = path => {
   const parts = path.replace(/\.[^.]+$/, '').split('/');
   const name = parts.at(-1).toLowerCase() === 'index' && parts.length > 1 ? parts.at(-2) : parts.at(-1);
