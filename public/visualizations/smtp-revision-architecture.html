@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMTP Revision Architecture — Digital Pensieve</title>
+<meta name="description" content="An interactive architecture diagram showing how an SMTP revision extension could deliver edits and withdrawal requests while preserving compatibility with legacy servers.">
+<meta name="category" content="Communication">
+<style>
+:root{color-scheme:dark;--bg:#07101a;--panel:#0d1b2b;--line:#28415d;--ink:#e9f3ff;--muted:#91a7c0;--cyan:#6de2db;--violet:#b09aff;--amber:#ffc777;--red:#ff8d9b;--green:#93e0ad;font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 50% -20%,#1a3856,transparent 55%),var(--bg)}
+a{color:var(--cyan);text-decoration:none}.top{height:62px;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,52px);background:#07101acc}.brand{font-weight:800;letter-spacing:.1em;font-size:12px}.brand span{color:var(--cyan)}nav{display:flex;gap:18px;font-size:11px;color:var(--muted)}nav a{color:var(--muted)}
+main{max-width:1300px;margin:auto;padding:38px clamp(16px,3vw,38px) 60px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:750}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.04em;line-height:1.05;margin:8px 0}.lede{max-width:760px;color:var(--muted);margin:0 0 25px}
+.panel{background:linear-gradient(145deg,#11243a,#0a1726);border:1px solid var(--line);border-radius:17px;box-shadow:0 25px 70px #0005}
+.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:15px;margin-bottom:14px}.btn{background:#172b42;border:1px solid #385474;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;font-size:12px;cursor:pointer}.btn:hover{border-color:var(--cyan)}.btn.active{background:linear-gradient(100deg,#5fd7d0,#b09aff);border:0;color:#07121e}.switch{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-left:auto}.switch input{accent-color:#6de2db;width:17px;height:17px}
+.diagram{padding:12px;overflow:hidden}.diagram-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 0}.diagram-head strong{font-size:13px}.diagram-head span{font-size:10px;color:var(--muted)}svg{display:block;width:100%;height:auto;min-height:270px}.node rect{fill:#122941;stroke:#45617f;stroke-width:1.5}.node .node-title{fill:#edf5ff;font-size:15px;font-weight:700}.node .node-sub{fill:#9cb2cb;font-size:11px}.node .node-tag{fill:#6de2db;font-size:9px;letter-spacing:1.4px}.flow{fill:none;stroke:#47617d;stroke-width:2.2;stroke-dasharray:6 8}.packet{fill:var(--cyan);stroke:#fff;stroke-width:2;opacity:0;filter:drop-shadow(0 0 8px #6de2db)}.packet.go{opacity:1;animation:travel 2.2s ease-in-out forwards}.packet.revision{fill:var(--violet)}.packet.withdraw{fill:var(--amber)}@keyframes travel{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.loggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:14px;margin-top:14px}.log,.status{padding:18px}.log h2,.status h2{font-size:13px;margin:0 0 10px}.terminal{background:#050b13;border:1px solid #20354c;border-radius:10px;padding:14px;min-height:178px;font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b7cbe2;white-space:pre-wrap;overflow-wrap:anywhere}.terminal .ok{color:var(--green)}.terminal .new{color:var(--violet)}.terminal .warn{color:var(--amber)}
+.status-line{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:12px}.status-line:last-child{border:0}.light{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px currentColor}.light.warn{background:var(--amber)}.light.off{background:#75849a}
+.note{margin-top:14px;padding:16px 18px;color:var(--muted);font-size:11px;line-height:1.65}.note strong{color:var(--amber)}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7288a3;font-size:10px;margin-top:24px;border-top:1px solid #ffffff18;padding-top:17px}
+@media(max-width:760px){.loggrid{grid-template-columns:1fr}.switch{margin-left:0}nav{display:none}.diagram{padding:5px}.diagram-head{padding:10px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">GITMAIL <span>/ NETWORK MAP</span></div><nav><a href="/visualizations/email-2-0-edit-unsend.html">Email 2.0 demo</a><a href="/visualizations/gitmail-version-history.html">Version history</a><a href="/?painting=smtp-revision-architecture.html">Museum view ↗</a></nav></header>
+<main>
+<div class="eyebrow">Protocol concept · not an SMTP standard</div>
+<h1>How a message <span style="color:var(--cyan)">travels</span> — and how it might change.</h1>
+<p class="lede">SMTP is a store-and-forward delivery protocol. This diagram separates today's delivery path from a proposed ESMTP capability for authenticated revisions and withdrawal requests.</p>
+<section class="panel controls" aria-label="Simulation controls">
+  <button class="btn active" data-event="send">Send original</button>
+  <button class="btn" data-event="edit">Send revision</button>
+  <button class="btn" data-event="withdraw">Request withdrawal</button>
+  <button class="btn" id="reset">Replay from start</button>
+  <label class="switch"><input id="extension" type="checkbox" checked> Receiver advertises <code>XREVISION</code></label>
+</section>
+<section class="panel diagram">
+  <div class="diagram-head"><strong>Federated email delivery</strong><span>Each server owns its local copy and policy</span></div>
+  <svg viewBox="0 0 1000 390" role="img" aria-labelledby="diagramTitle diagramDesc">
+    <title id="diagramTitle">SMTP delivery path with proposed revision support</title>
+    <desc id="diagramDesc">A message travels from a sender's email client through the sending mail transfer agent, DNS mail exchanger lookup, receiving mail transfer agent, and recipient mailbox.</desc>
+    <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#587491" stroke-width="1.2"/></marker></defs>
+    <path class="flow" marker-end="url(#arrow)" d="M165 185 H230 M355 185 H420 M545 185 H610 M735 185 H800"/>
+    <path id="travelPath" d="M105 185 H865" fill="none" stroke="transparent"/>
+    <circle class="packet" id="packet" r="7" cx="105" cy="185"/>
+    <g class="node" transform="translate(35 125)"><rect width="130" height="120" rx="13"/><text class="node-tag" x="14" y="23">USER SPACE</text><text class="node-title" x="14" y="53">Mail app</text><text class="node-sub" x="14" y="76">Compose / revise</text><text class="node-sub" x="14" y="94">Draft + identity</text></g>
+    <g class="node" transform="translate(230 125)"><rect width="125" height="120" rx="13"/><text class="node-tag" x="14" y="23">SENDER DOMAIN</text><text class="node-title" x="14" y="53">Sending MTA</text><text class="node-sub" x="14" y="76">SMTP submission</text><text class="node-sub" x="14" y="94">DKIM signing</text></g>
+    <g class="node" transform="translate(420 125)"><rect width="125" height="120" rx="13"/><text class="node-tag" x="14" y="23">DNS LOOKUP</text><text class="node-title" x="14" y="53">MX records</text><text class="node-sub" x="14" y="76">Find destination</text><text class="node-sub" x="14" y="94">Mail exchanger</text></g>
+    <g class="node" transform="translate(610 125)"><rect width="125" height="120" rx="13"/><text class="node-tag" x="14" y="23">RECIPIENT DOMAIN</text><text class="node-title" x="14" y="53">Receiving MTA</text><text class="node-sub" x="14" y="76">EHLO capabilities</text><text class="node-sub" x="14" y="94" id="receiverMode">XREVISION ✓</text></g>
+    <g class="node" transform="translate(800 125)"><rect width="130" height="120" rx="13"/><text class="node-tag" x="14" y="23">LOCAL STORAGE</text><text class="node-title" x="14" y="53">Inbox</text><text class="node-sub" x="14" y="76">Display current</text><text class="node-sub" x="14" y="94">Retention policy</text></g>
+    <g fill="none" stroke="#3d5877" stroke-width="1.3"><path d="M672 246 V286 H864 V246"/><path d="M672 286 V309 H735"/><path d="M735 286 V309 H864"/></g>
+    <g fill="#8ea5bf" font-size="11"><text x="668" y="332">Local policy boundary</text><text x="668" y="350">May hide active copy; cannot erase recipient-held records</text></g>
+    <g fill="#6de2db" font-size="11"><text x="35" y="83">1 · CLIENT</text><text x="230" y="83">2 · SMTP</text><text x="420" y="83">3 · ROUTING</text><text x="610" y="83">4 · CAPABILITY</text><text x="800" y="83">5 · MAILBOX</text></g>
+    <text id="packetLabel" x="105" y="165" fill="#dff" font-size="10" text-anchor="middle">MESSAGE</text>
+  </svg>
+</section>
+<div class="loggrid">
+  <section class="panel log"><h2>Protocol exchange · illustrative</h2><div class="terminal" id="terminal" aria-live="polite">S: EHLO sender.example
+R: 250-mail.example.net
+R: 250-STARTTLS
+R: 250-SIZE 52428800
+R: 250 XREVISION
+
+S: MAIL FROM:&lt;sender@example.com&gt;
+S: RCPT TO:&lt;alex@example.net&gt;
+S: DATA
+… message body …
+R: 250 2.0.0 queued for delivery</div></section>
+  <section class="panel status"><h2>What happens next?</h2>
+    <div class="status-line"><span class="light" id="statusLight"></span><span id="statusText">Ready · original message delivered</span></div>
+    <div class="status-line"><span class="light"></span><span>SMTP transport: existing standard</span></div>
+    <div class="status-line"><span class="light warn"></span><span>Revision capability: proposed extension</span></div>
+    <div class="status-line"><span class="light off" id="policyLight"></span><span id="policyText">Recipient policy: active inbox copy</span></div>
+    <p class="tiny" id="eventDescription" style="color:var(--muted);font-size:11px;margin:13px 0 0">Choose an event above to animate a packet across the delivery path.</p>
+  </section>
+</div>
+<div class="panel note"><strong>Important boundary:</strong> this is an architecture proposal, not a deployed SMTP feature. Existing SMTP servers ignore unknown extensions unless they explicitly implement them. A withdrawal event can update a cooperating recipient's mailbox view, but cannot guarantee deletion of forwarded copies, backups, screenshots, or legally retained records. Authentication, authorization, replay protection, and retention policy would need to be standardized.</div>
+<footer><span>GITMAIL / SMTP REVISION ARCHITECTURE</span><span><a href="/visualizations/email-2-0-edit-unsend.html">Open the editable email prototype →</a> · <a href="/visualizations/gitmail-version-history.html">Explore message provenance →</a></span></footer>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id),packet=$("packet"),label=$("packetLabel"),terminal=$("terminal");
+  let count=0;
+  const base="S: EHLO sender.example\nR: 250-mail.example.net\nR: 250-STARTTLS\nR: 250-SIZE 52428800\n";
+  function log(lines){terminal.textContent=lines;}
+  function animate(type){
+    packet.classList.remove("go","revision","withdraw");void packet.getBoundingClientRect();
+    packet.classList.add("go");if(type!=="send")packet.classList.add(type==="edit"?"revision":"withdraw");
+    packet.setAttribute("r",type==="withdraw"?"9":"7");
+    label.textContent=type==="send"?"MESSAGE":type==="edit"?"REVISION":"WITHDRAW";label.setAttribute("fill",type==="edit"?"#c8baff":type==="withdraw"?"#ffd59b":"#dff");
+    packet.addEventListener("animationend",()=>packet.classList.remove("go"),{once:true});
+  }
+  function run(type){
+    count+=1;const extended=$("extension").checked;animate(type);
+    $("receiverMode").textContent=extended?"XREVISION ✓":"LEGACY SMTP";
+    if(type==="send"){
+      log(base+(extended?"R: 250 XREVISION\n\n":"R: 250 8BITMIME\n\n")+"S: MAIL FROM:<sender@example.com>\nS: RCPT TO:<alex@example.net>\nS: DATA\nSubject: Meeting plans\nMessage-ID: <msg-001@example.com>\n\nLet's meet on Friday.\n.\nR: 250 2.0.0 queued for delivery");
+      $("statusText").textContent="Original delivered · Message-ID msg-001";$("policyText").textContent="Recipient policy: active inbox copy";$("eventDescription").textContent="The message is accepted by the receiving server and stored in the recipient's mailbox.";
+      $("policyLight").className="light";
+    }else if(type==="edit"){
+      if(extended){
+        log(base+"R: 250 XREVISION\n\nS: MAIL FROM:<sender@example.com>\nS: RCPT TO:<alex@example.net>\nS: DATA\nMessage-ID: <msg-002@example.com>\nRevision-Of: <msg-001@example.com>\nRevision-Number: 2\nRevision-Action: replace\n\nLet's meet on Saturday.\n.\nR: 250 2.0.0 revision accepted");
+        $("statusText").textContent="Revision accepted · V2 supersedes V1 in the active view";$("eventDescription").textContent="A new authenticated message references the original Message-ID. The recipient server records a new version instead of mutating the old message.";
+      }else{
+        log(base+"R: 250 8BITMIME\n\nS: MAIL FROM:<sender@example.com>\nS: RCPT TO:<alex@example.net>\nS: DATA\nSubject: Correction: Meeting plans\nIn-Reply-To: <msg-001@example.com>\n\nCorrection: let's meet on Saturday.\n.\nR: 250 2.0.0 new message queued");
+        $("statusText").textContent="Legacy fallback · correction sent as a new email";$("eventDescription").textContent="The legacy server cannot replace a previously delivered message. A separate correction email is sent and the original remains.";
+      }
+      $("policyText").textContent="Recipient policy: revision event recorded";$("policyLight").className="light warn";
+    }else{
+      if(extended){
+        log(base+"R: 250 XREVISION\n\nS: MAIL FROM:<sender@example.com>\nS: RCPT TO:<alex@example.net>\nS: DATA\nMessage-ID: <withdraw-003@example.com>\nRevision-Of: <msg-001@example.com>\nRevision-Number: 3\nRevision-Action: withdraw\nAuthorization: sender-signature\n.\nR: 250 2.0.0 withdrawal request accepted");
+        $("statusText").textContent="Withdrawal accepted · recipient policy applied";$("eventDescription").textContent="The receiving server verifies authorization, records the withdrawal event, and may hide the active inbox copy. Its retention rules still apply.";
+        $("policyText").textContent="Recipient policy: active copy hidden; retained records may remain";$("policyLight").className="light warn";
+      }else{
+        log(base+"R: 250 8BITMIME\n\nS: MAIL FROM:<sender@example.com>\nS: RCPT TO:<alex@example.net>\nS: DATA\nSubject: Please disregard my previous email\nIn-Reply-To: <msg-001@example.com>\n\nPlease disregard my previous message.\n.\nR: 250 2.0.0 follow-up queued");
+        $("statusText").textContent="Withdrawal unsupported · follow-up notice sent";$("eventDescription").textContent="Standard SMTP has no universal recall command. The recipient still has the original message; a separate request can only ask them to disregard it.";
+        $("policyText").textContent="Recipient policy: original message remains";$("policyLight").className="light off";
+      }
+    }
+  }
+  document.querySelectorAll("[data-event]").forEach(button=>button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-event]").forEach(b=>b.classList.toggle("active",b===button));run(button.dataset.event);
+  }));
+  $("extension").addEventListener("change",()=>{$("receiverMode").textContent=$("extension").checked?"XREVISION ✓":"LEGACY SMTP";});
+  $("reset").addEventListener("click",()=>{count=0;packet.classList.remove("go","revision","withdraw");$("receiverMode").textContent=$("extension").checked?"XREVISION ✓":"LEGACY SMTP";$("statusText").textContent="Ready · original message delivered";$("policyText").textContent="Recipient policy: active inbox copy";$("eventDescription").textContent="Choose an event above to animate a packet across the delivery path.";$("policyLight").className="light off";log("S: EHLO sender.example\nR: 250-mail.example.net\nR: 250-STARTTLS\nR: 250-SIZE 52428800\nR: "+($("extension").checked?"250 XREVISION":"250 8BITMIME")+"\n\nS: MAIL FROM:<sender@example.com>\nS: RCPT TO:<alex@example.net>\nS: DATA\n… waiting for event …");document.querySelectorAll("[data-event]").forEach((b,i)=>b.classList.toggle("active",i===0));});
+})();
+</script>
+</body>
+</html>
