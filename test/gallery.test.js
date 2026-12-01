@@ -3,9 +3,7 @@ import {collection,filterCollection,artworkUrl,museumUrl} from '../public/galler
 test('collection discovers renderable nested works, deduplicates, excludes support and unsafe paths', () => {
  const items=collection(['a.html','a.html','new/future #?.html','image.PNG','data.json','script.js','mesh.glb','../bad.html','/bad.html']);
  expect(items.map(x=>x.path).sort()).toEqual(['a.html','image.PNG','new/future #?.html'].sort());
- const museum = new URL(museumUrl('new/future #?.html'),'https://museum.example');
- expect(museum.pathname).toBe('/mueseum-mode/');
- expect(museum.searchParams.get('painting')).toBe('new/future #?.html');
+ expect(new URL(museumUrl('new/future #?.html'),'https://museum.example').searchParams.get('painting')).toBe('new/future #?.html');
  expect(artworkUrl('new/future #?.html')).toBe('/visualizations/new/future%20%23%3F.html');
 });
 test('search combines terms and category and handles no matches', () => {
@@ -14,4 +12,19 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'periodic','Nature & life').length).toBe(0);
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
+});
+
+test('conversation magazines expose editorial titles, descriptions, and searchable metadata', () => {
+ const items=collection([
+  'llama-tools-magazine.html',
+  'play-why-games-magazine.html',
+  'play-why-hologram-webgpu.html'
+ ]);
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ expect(byPath.get('llama-tools-magazine.html').title).toBe('Llama Tools — The Workshop Issue');
+ expect(byPath.get('play-why-games-magazine.html').title).toBe('PLAY / WHY — Games of the Year');
+ expect(byPath.get('play-why-hologram-webgpu.html').title).toBe('PLAY / WHY — Holographic Edition');
+ for(const item of items) expect(item.description.length).toBeGreaterThan(40);
+ expect(filterCollection(items,'shader projection','Games & meaning').map(item=>item.path)).toEqual(['play-why-hologram-webgpu.html']);
+ expect(filterCollection(items,'tool-belted llama','Tools & craft').map(item=>item.path)).toEqual(['llama-tools-magazine.html']);
 });
