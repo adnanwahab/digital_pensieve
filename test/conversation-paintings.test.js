@@ -2,6 +2,7 @@ import { test, expect, beforeAll, afterAll } from 'bun:test';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { museumLink } from '../public/mueseum-mode/painting-links.js';
 
 const base = 'http://127.0.0.1:18098';
 const paintings = ['hue-shift-studio.html', 'the-invention-of-magic.html'];
@@ -36,6 +37,18 @@ test('both conversation paintings are discovered and directly addressable', asyn
     const html = await response.text();
     expect(html).toContain('<meta name="description"');
     expect(html).toContain('<title>');
+  }
+});
+
+test('both paintings use the canonical museum share route', async () => {
+  const shell = await (await fetch(base + '/mueseum-mode/')).text();
+  for (const file of paintings) {
+    const link = new URL(museumLink(file, base));
+    expect(link.pathname).toBe('/mueseum-mode/');
+    expect(link.searchParams.get('painting')).toBe(file);
+    const response = await fetch(link.href);
+    expect(response.ok).toBe(true);
+    expect(await response.text()).toBe(shell);
   }
 });
 
