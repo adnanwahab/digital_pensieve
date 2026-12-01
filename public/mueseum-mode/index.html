@@ -37,7 +37,9 @@
     #glLayer{z-index:2;pointer-events:none}
     #glLayer canvas{display:block;width:100%;height:100%}
 
-    .canvas-slot{background:#090b16}
+    .canvas-slot{background:#090b16;position:relative}
+    .painting-actions{position:absolute;bottom:0;left:0;right:0;display:flex;gap:12px;align-items:center;background:#101b2ef2;color:white;padding:12px;z-index:2;font:16px system-ui;pointer-events:auto}
+    .painting-actions a,.painting-actions button{color:white;background:#24364e;border:1px solid #91a1b8;border-radius:4px;padding:9px;cursor:pointer;text-decoration:none;font:inherit}
     .canvas-slot iframe{
       width:100%;height:100%;border:0;display:block;background:#090b16;
       pointer-events:auto !important;
@@ -169,6 +171,7 @@
     <span>Visit the Digital Pensieve</span>
   </button>
 
+  <nav id="painting-nav" style="position:fixed;top:12px;right:18px;z-index:30"><a href="/gallery.html" style="color:white;background:#182333;padding:10px 16px;border-radius:6px">Search gallery</a></nav>
   <header class="brand">
     <span class="eyebrow">Pensieve · Museum mode</span>
     <h1>The Long Hall</h1>
@@ -185,6 +188,8 @@
     <div class="ballot-body">
       <p>Vote and comment on each artwork. Click a painting and the ballot follows it.</p>
       <select id="ballotArtwork" aria-label="Select artwork"></select>
+      <div class="ballot-row" style="margin-top:8px"><button id="painting-copy" class="act" type="button">Copy Link</button><a id="painting-full" class="act" target="_blank" rel="noopener">Open Full Screen</a></div>
+      <div id="painting-link-status" role="status"></div>
       <div class="ballot-row" style="margin-top:8px;">
         <button id="ballotVote" class="act" type="button">Vote</button>
         <span class="ballot-stats" id="ballotVotes">Votes: 0</span>
@@ -247,7 +252,7 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js"
+        "three": "/vendor/three.module.js"
       }
     }
   </script>
@@ -256,8 +261,45 @@
   <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
 
   <script type="module">
+    import { paintingPath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
+    const select = document.getElementById('ballotArtwork');
+    const full = document.getElementById('painting-full');
+    const status = document.getElementById('painting-link-status');
+    function update(file) { if (file) full.href = paintingPath(file); }
+    select.addEventListener('change', () => update(select.value));
+    addEventListener('museum:selection', e => update(e.detail.artwork));
+    document.getElementById('painting-copy').onclick = () => { if (select.value) copyPaintingLink(select.value, status); };
+    function showLinkError(message) {
+      const notice = document.createElement('p'); notice.id = 'painting-error'; notice.setAttribute('role', 'alert'); notice.textContent = message;
+      notice.style.cssText = 'position:fixed;top:65px;right:18px;z-index:40;max-width:80vw;padding:16px;background:#392318;color:white';
+      document.body.append(notice);
+    }
+    const file = new URL(location.href).searchParams.get('painting');
+    if (file) {
+      try {
+        const res = await fetch('/api/visualizations', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Gallery unavailable');
+        const { files } = await res.json();
+        if (!files.includes(file)) { showLinkError('Painting not found. Search the gallery for available works.'); }
+        else {
+          update(file);
+          // This accessible viewer also works when the 3D renderer cannot start.
+          const dialog = document.createElement('dialog'); dialog.id = 'painting-viewer';
+          dialog.style.cssText = 'width:94vw;height:90vh;background:#111b29;color:white;padding:12px;border:1px solid #9eaac0;border-radius:8px;';
+          const close = document.createElement('button'); close.textContent = 'Return to museum'; close.onclick = () => dialog.close();
+          const copy = document.createElement('button'); copy.textContent = 'Copy Link';
+          const link = document.createElement('a'); link.textContent = 'Open Full Screen'; link.href = paintingPath(file); link.target = '_blank'; link.rel = 'noopener'; link.style.color = 'white';
+          const message = document.createElement('span'); message.setAttribute('role', 'status'); copy.onclick = () => copyPaintingLink(file, message);
+          const frame = document.createElement('iframe'); frame.title = file; frame.src = paintingPath(file); frame.allow = 'fullscreen'; frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
+          dialog.append(close, ' ', copy, ' ', link, ' ', message, frame); document.body.append(dialog); dialog.showModal();
+        }
+      } catch { showLinkError('Could not load painting. Open the gallery to retry.'); }
+    }
+  </script>
+  <script type="module">
     import * as THREE from 'three';
-    import { CSS3DRenderer, CSS3DObject } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/renderers/CSS3DRenderer.js';
+    import { paintingPath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
+    import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
     const T = THREE;
     const errEl = document.getElementById('err');
@@ -771,13 +813,21 @@
       slot.className = 'canvas-slot';
       slot.style.width = pxW + 'px'; slot.style.height = pxH + 'px';
       const iframe = document.createElement('iframe');
-      iframe.dataset.src = srcUrl || encodeURI(`/visualizations/${artwork}`);
+      iframe.dataset.src = srcUrl || '/visualizations/' + artwork.split('/').map(encodeURIComponent).join('/');
       iframe.dataset.active = '0';
       if (ballotArtwork) iframe.dataset.artwork = artwork;
       iframe.title = iframeTitle || `Mueseum painting ${index + 1}: ${artwork}`;
       hookIframe(iframe);
       iframe.addEventListener('pointerdown', () => { if (ballotArtwork) selectBallot(artwork); });
       slot.appendChild(iframe);
+      if (ballotArtwork) {
+        const actions = document.createElement('div'); actions.className = 'painting-actions';
+        const copy = document.createElement('button'); copy.type = 'button'; copy.textContent = 'Copy Link';
+        const full = document.createElement('a'); full.textContent = 'Open Full Screen'; full.href = paintingPath(artwork); full.target = '_blank'; full.rel = 'noopener';
+        const status = document.createElement('span'); status.setAttribute('role', 'status');
+        copy.onclick = () => copyPaintingLink(artwork, status);
+        actions.append(copy, full, status); slot.append(actions);
+      }
       const obj = new CSS3DObject(slot);
       obj.position.copy(g.localToWorld(new T.Vector3(0, 0, depth * .52)));
       obj.rotation.y = rotY;
@@ -793,10 +843,18 @@
 
     const frames = ['gold', 'black', 'wood'];
     const oneVoiceArtwork = visualizationFiles.find(file => /one-voice/i.test(file)) || null;
-    let sidecarPlaced = false;
 
     function placePaintingByIndex(i){
       const artwork = visualizationFiles[i];
+      if (artwork === 'constitution-neighborhood.html') {
+        hangPainting({
+          artwork, index: i,
+          pos: new T.Vector3(236, 225, 17), rotY: 0,
+          pxW: 960, pxH: 600, scale: .24, frame: 'gold', cy: 225, uplights: [0], viewDist: 300,
+          iframeTitle: 'Constitution Neighborhood'
+        });
+        return;
+      }
       if (oneVoiceArtwork && artwork === oneVoiceArtwork) {
         hangPainting({
           artwork, index: i,
@@ -804,17 +862,6 @@
           pxW: 960, pxH: 600, scale: .24, frame: 'gold', cy: 225, uplights: [0], viewDist: 300
         });
 
-        if (!sidecarPlaced) {
-          sidecarPlaced = true;
-          hangPainting({
-            artwork: 'constitution-neighborhood', index: i,
-            pos: new T.Vector3(236, 225, 17), rotY: 0,
-            pxW: 960, pxH: 600, scale: .24, frame: 'gold', cy: 225, uplights: [0], viewDist: 300,
-            srcUrl: 'https://happybearlandia.fly.dev/game/constitution-neighborhood',
-            iframeTitle: 'Constitution Neighborhood',
-            ballotArtwork: false
-          });
-        }
         return;
       }
 
@@ -1423,6 +1470,7 @@
       const changed = activeBallotArtwork !== artwork;
       if (ballotArtworkEl.value !== artwork) ballotArtworkEl.value = artwork;
       activeBallotArtwork = artwork;
+      window.dispatchEvent(new CustomEvent('museum:selection', { detail: { artwork } }));
       activeConceptIndex = conceptIndexForArtwork(artwork);
       updateVoteButtonLabel(artwork);
       if (!changed) return;
@@ -2183,6 +2231,18 @@
     });
     window.__hallRoom = () => { const z = zoneOf(pos); return z.kind === 'room' ? ROOM_SLOTS[z.k].room.id : null; };
     window.__hallReady = true;
+    const linkedPainting = new URL(location.href).searchParams.get('painting');
+    const linkedExhibit = findExhibitByArtwork(linkedPainting);
+    if (linkedExhibit) {
+      // A permanent link must take precedence over a previously saved visitor pose.
+      pos.copy(linkedExhibit.view); vel.set(0, 0, 0); glide = null;
+      const direction = linkedExhibit.center.clone().sub(pos);
+      yaw = Math.atan2(-direction.x, -direction.z);
+      pitch = Math.atan2(direction.y, Math.hypot(direction.x, direction.z)) * .6;
+      camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0);
+      selectBallot(linkedPainting); showPlacard(linkedExhibit);
+    }
+    window.dispatchEvent(new CustomEvent('museum:selection', { detail: { artwork: activeBallotArtwork } }));
     window.dispatchEvent(new CustomEvent('pensieve:hall-ready'));
 
     addEventListener('pagehide', persistPose);
