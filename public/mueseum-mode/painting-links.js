@@ -1,7 +1,7 @@
 // Filename paths are the permanent identifiers; never use a gallery index.
 export const paintingPath = file => '/visualizations/' + file.split('/').map(encodeURIComponent).join('/');
 export function museumLink(file, base = location.origin) {
-  const url = new URL('/', base);
+  const url = new URL('/mueseum-mode/', base);
   url.searchParams.set('painting', file);
   return url.href;
 }
