@@ -16,7 +16,7 @@ const exhibits = [
   {
     path: "public/visualizations/gitmail-version-history.html",
     title: "GitMail — Message Version History",
-    markers: ["id=\"graphTitle\"", "id=\"retention\"", "Recipient archive", "Illustrative event hash", "APPEND-ONLY"]
+    markers: ["id=\"graphTitle\"", "id=\"retention\"", "id=\"archiveEdge\"", "id=\"archiveCaption\"", "Recipient archive", "Illustrative event hash", "APPEND-ONLY", "setAttribute(\"display\""]
   }
 ];
 
