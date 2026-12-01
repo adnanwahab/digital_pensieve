@@ -12,6 +12,7 @@ const pages = [
   'citizen-lives-wants-memories.html',
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
+  'pachinko.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
