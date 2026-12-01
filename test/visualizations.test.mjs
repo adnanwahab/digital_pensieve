@@ -10,7 +10,11 @@ const pages = [
   'tenfold-morpheus-helios.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
+  'citizen-lives-wants-memories.html',
+  'github-pr-merge-audit.html',
+  'comlink-meridian.html',
 ];
+const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
 
 before(async () => {
@@ -38,7 +42,8 @@ before(async () => {
 
 after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
 
-test('all museum paintings in the acceptance set are discovered and directly served by the museum', async () => {
+
+test('HTML exhibits and concept art are discovered and directly served by the museum', async () => {
   const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
   assert.equal(response.status, 200);
   const { files } = await response.json();
@@ -50,9 +55,17 @@ test('all museum paintings in the acceptance set are discovered and directly ser
     assert.match(direct.headers.get('content-type') || '', /text\/html/);
     assert.match(await direct.text(), /<!doctype html>/i);
   }
+  for (const image of images) {
+    const path = 'visualizations/' + image;
+    assert.ok(files.includes(image), image + ' missing from /api/visualizations');
+    const direct = await fetch('http://127.0.0.1:' + port + '/' + path);
+    assert.equal(direct.status, 200, path + ' did not resolve directly');
+    assert.match(direct.headers.get('content-type') || '', /image\/jpeg/);
+    assert.ok(Number(direct.headers.get('content-length')) > 1000, path + ' is unexpectedly small');
+  }
 });
 
-test('each painting is self-contained, titled, described, and has valid inline scripts', async () => {
+test('each HTML exhibit is titled, described, safe, and has valid inline JavaScript', async () => {
   for (const page of pages) {
     const html = await readFile('public/visualizations/' + page, 'utf8');
     assert.match(html, /<title>[^<]+<\/title>/i, page + ' missing title');
@@ -61,7 +74,7 @@ test('each painting is self-contained, titled, described, and has valid inline s
     assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet["'][^>]*href=/i, page + ' has an external stylesheet dependency');
     assert.doesNotMatch(html, /(?:sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})/, page + ' contains a credential-like string');
 
-    const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+    const ids = [...html.matchAll(/\s+id=["']([^"']+)["']/gi)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length, page + ' has duplicate DOM ids');
     const idSet = new Set(ids);
     for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) {
@@ -73,7 +86,10 @@ test('each painting is self-contained, titled, described, and has valid inline s
 
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (/type=["']application\/json["']/.test(match[1])) continue;
-      assert.doesNotThrow(() => new Function(match[2]), page + ' contains invalid JavaScript');
+      const source = /type=["']module["']/.test(match[1])
+        ? match[2].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '')
+        : match[2];
+      assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
     }
   }
 });
@@ -88,4 +104,14 @@ test('proposal workshop embeds the full public 100-goal catalog and keeps work l
   assert.match(html, /localStorage/);
   assert.match(html, /not a public vote/i);
   assert.match(html, /not enacted laws/i);
+});
+
+test('merge audit painting records the corrected five-repository snapshot and six merges', async () => {
+  const html = await readFile('public/visualizations/github-pr-merge-audit.html', 'utf8');
+  assert.match(html, /198 open PRs/);
+  assert.match(html, /186 of 198/);
+  assert.match(html, /80 other repositories/);
+  assert.match(html, /Digital Pensieve · PR #46/);
+  assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
+  assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
 });

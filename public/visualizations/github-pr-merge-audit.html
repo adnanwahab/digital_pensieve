@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A dated interactive audit of six verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.">
+<meta name="theme-color" content="#090d18">
+<title>Merge Queue Atlas — GitHub PR Audit</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--panel2:#151f33;--line:#29364e;--text:#f2f5ff;--muted:#9caac1;--aqua:#76f3d5;--blue:#7ca9ff;--violet:#b8a0ff;--gold:#f4c477;--pink:#f39ac7;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1b2b4a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
+.topbar{max-width:1240px;margin:auto;padding:22px 5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34425c88}
+.brand{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:800;letter-spacing:.17em}
+.brand-mark{width:28px;height:28px;border:1px solid var(--aqua);border-radius:8px;display:grid;place-items:center;color:var(--aqua);font-size:19px;box-shadow:0 0 24px #76f3d533}
+.top-tag,.eyebrow{font:10px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--aqua)}
+.top-tag{padding:7px 10px;border:1px solid #34565a;border-radius:99px}
+.wrap{max-width:1240px;margin:auto;padding:0 5vw}
+.hero{padding:70px 0 38px}
+.eyebrow{margin:0 0 14px}
+h1{font-size:clamp(42px,7vw,86px);line-height:.98;letter-spacing:-.075em;font-weight:650;max-width:850px;margin:0 0 24px}
+h1 em{font-style:normal;color:var(--aqua);text-shadow:0 0 36px #76f3d533}
+.lede{max-width:760px;color:#b8c4d9;font-size:17px;line-height:1.7;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:38px}
+.stat{padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#16233a,#101827);min-height:126px}
+.stat-label{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.stat strong{display:block;font-size:42px;line-height:1.2;letter-spacing:-.06em;margin:8px 0 3px}
+.stat small{color:#9aa9c0;font-size:12px}
+.stat:nth-child(2) strong{color:var(--aqua)}
+.stat:nth-child(3) strong{color:var(--gold)}
+.panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#121d30ed,#0e1727ed);padding:26px;margin:22px 0;box-shadow:0 18px 60px #0002}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:28px}
+h2{font-size:clamp(25px,3vw,36px);letter-spacing:-.055em;line-height:1.1;margin:0 0 9px}
+.section-head p,.panel-intro{margin:0;color:var(--muted);font-size:13px}
+.toggle{display:flex;gap:5px;padding:4px;border:1px solid #33425b;border-radius:10px;background:#0a1220;flex-shrink:0}
+.toggle button{border:0;border-radius:7px;padding:9px 13px;background:transparent;color:#9baac1;font-size:12px}
+.toggle button[aria-pressed="true"]{background:#203b42;color:#bffff0;box-shadow:inset 0 0 0 1px #477a77}
+.chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.bar-row{min-width:0;padding:16px;border:1px solid #27364e;border-radius:12px;background:#0d1626}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.bar-name{font-weight:650;font-size:14px}
+.bar-sub{display:block;color:#8292ab;font-size:11px;margin-top:2px}
+.bar-value{font:700 20px var(--mono);color:var(--text)}
+.bar-track{height:11px;background:#202c41;border-radius:99px;overflow:hidden;position:relative}
+.bar-fill{display:block;height:100%;border-radius:99px;min-width:0;transition:width .55s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 16px #8deed455}
+.bar-zero{display:block;width:0;height:100%}
+.bar-link{display:inline-block;color:#8fa4c4;text-decoration:none;font-size:11px;margin-top:11px}
+.bar-link:hover{color:var(--aqua)}
+.chart-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #27364e;margin-top:22px;padding-top:15px;color:#9baac1;font:11px var(--mono)}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--aqua);margin-right:8px;box-shadow:0 0 10px #76f3d588}
+.lower{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin:22px 0 58px}
+.lower .panel{margin:0}
+.merge-list{display:grid;gap:0;margin-top:20px}
+.merge-item{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #27364e}
+.merge-check{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#153a37;color:var(--aqua);font-weight:800}
+.merge-title{font-size:13px;font-weight:650;line-height:1.35}
+.merge-meta{font-size:11px;color:#94a4bc;margin-top:4px}
+.merge-link{font:11px var(--mono);color:var(--aqua);text-decoration:none;white-space:nowrap}
+.merge-link:hover{text-decoration:underline}
+.notes{padding-left:19px;margin:20px 0 0;color:#b9c4d7;font-size:13px}
+.notes li{padding:0 0 12px 4px}
+.notes strong{color:#fff}
+.note{margin-top:16px;padding:13px 15px;border-left:2px solid var(--gold);background:#28221666;color:#c9b994;font-size:11px;line-height:1.6}
+.footer{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:24px 0 40px;border-top:1px solid #34425c88;color:#8796ae;font-size:11px}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+.footer a{color:#b6c4dc;text-decoration:none}
+.footer a:hover{color:var(--aqua)}
+@media(max-width:760px){.hero{padding-top:48px}.stats{grid-template-columns:1fr;gap:9px}.stat{min-height:0;padding:16px 18px}.stat strong{font-size:34px}.section-head{align-items:flex-start;flex-direction:column}.chart{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.panel{padding:19px}.merge-item{grid-template-columns:32px 1fr}.merge-link{grid-column:2}.footer{align-items:flex-start;flex-direction:column}.top-tag{font-size:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>DIGITAL PENSIEVE</span></div>
+  <span class="top-tag">FIELD NOTE / 2026.11.30</span>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Repository operations · dated snapshot</p>
+    <h1>Make the merge queue <em>visible.</em></h1>
+    <p class="lede">A map of the GitHub merge pass in this conversation: six pull requests were confirmed merged, while 198 remained open across five repositories. The other 80 repositories in the account inventory had no open pull requests at the time of the check.</p>
+    <div class="stats" aria-label="Audit totals">
+      <article class="stat"><span class="stat-label">Repositories inspected</span><strong>85</strong><small>Account-wide repository inventory</small></article>
+      <article class="stat"><span class="stat-label">Pull requests merged</span><strong>06</strong><small>Confirmed by GitHub merge responses</small></article>
+      <article class="stat"><span class="stat-label">Open pull requests after merge</span><strong>198</strong><small>Across five repositories</small></article>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="queue-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">01 / queue distribution</p>
+        <h2 id="queue-title">Where the work is waiting</h2>
+        <p>Switch between the remaining open queue and the merges completed during this chat.</p>
+      </div>
+      <div class="toggle" role="group" aria-label="Choose chart data">
+        <button id="view-open" type="button" aria-pressed="true">Open backlog</button>
+        <button id="view-merged" type="button" aria-pressed="false">Merged here</button>
+      </div>
+    </div>
+    <div class="chart" id="repo-chart" aria-live="polite" aria-label="Pull request counts by repository"></div>
+    <div class="chart-foot"><span><i class="legend-dot" aria-hidden="true"></i><span id="chart-legend">Open pull requests</span></span><span id="chart-total">198 open PRs</span></div>
+  </section>
+
+  <section class="lower">
+    <article class="panel">
+      <p class="eyebrow">02 / verified merges</p>
+      <h2>Six moved to main</h2>
+      <p class="panel-intro">Each entry links to its public GitHub pull request.</p>
+      <div class="merge-list">
+        <div class="merge-item"><span class="merge-check" aria-hidden="true">✓</span><div><div class="merge-title">Explain Helios benefits and make simulation results independently verifiable</div><div class="merge-meta">HappyBearLandia · PR #575 · c10a609</div></div><a class="merge-link" href="https://github.com/adnanwahab/happybearlandia/pull/575" target="_blank" rel="noopener noreferrer">Open PR ↗</a></div>
+        <div class="merge-item"><span class="merge-check" aria-hidden="true">✓</span><div><div class="merge-title">Reconcile commuter fireflies with current World controls</div><div class="merge-meta">HappyBearLandia · PR #514 · 9ec121a</div></div><a class="merge-link" href="https://github.com/adnanwahab/happybearlandia/pull/514" target="_blank" rel="noopener noreferrer">Open PR ↗</a></div>
+        <div class="merge-item"><span class="merge-check" aria-hidden="true">✓</span><div><div class="merge-title">Complete Helios feature routes, shared workspaces, and research worker</div><div class="merge-meta">HeliosHTML · PR #120 · 31209f8</div></div><a class="merge-link" href="https://github.com/adnanwahab/HeliosHTML/pull/120" target="_blank" rel="noopener noreferrer">Open PR ↗</a></div>
+        <div class="merge-item"><span class="merge-check" aria-hidden="true">✓</span><div><div class="merge-title">Move the /merge S3 layout write-up to architecture.md</div><div class="merge-meta">HeliosHTML · PR #121 · b5845a2</div></div><a class="merge-link" href="https://github.com/adnanwahab/HeliosHTML/pull/121" target="_blank" rel="noopener noreferrer">Open PR ↗</a></div>
+        <div class="merge-item"><span class="merge-check" aria-hidden="true">✓</span><div><div class="merge-title">Footer: tree of light on turning rings (Tailwind + three.js)</div><div class="merge-meta">Blog · PR #11 · 597bb96</div></div><a class="merge-link" href="https://github.com/adnanwahab/blog/pull/11" target="_blank" rel="noopener noreferrer">Open PR ↗</a></div>
+        <div class="merge-item"><span class="merge-check" aria-hidden="true">✓</span><div><div class="merge-title">Add GitHub merge audit painting to the Digital Pensieve</div><div class="merge-meta">Digital Pensieve · PR #46 · 157ae22</div></div><a class="merge-link" href="https://github.com/adnanwahab/digital_pensieve/pull/46" target="_blank" rel="noopener noreferrer">Open PR ↗</a></div>
+      </div>
+    </article>
+    <article class="panel">
+      <p class="eyebrow">03 / audit notes</p>
+      <h2>What the snapshot says</h2>
+      <ul class="notes">
+        <li><strong>186 of 198</strong> open pull requests were concentrated in Dear Congress and HappyBearLandia.</li>
+        <li><strong>80 other repositories</strong> in the account-wide inventory had no open pull requests at audit time.</li>
+        <li>Conflicted, draft, or check-blocked work was left for review; branch protections were not bypassed.</li>
+      </ul>
+      <div class="note">The painting is deployed; its direct URL and API discovery were verified. Repository counts remain a dated snapshot, not live GitHub telemetry.</div>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <span>MERGE QUEUE ATLAS · DIGITAL PENSIEVE · 30 NOV 2026</span>
+    <span class="footer-links"><a href="/visualizations/github-pr-merge-audit.html">Permanent painting URL ↗</a><a href="/mueseum-mode/?painting=github-pr-merge-audit.html">Open in the museum ↗</a></span>
+  </footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  var repositories = [
+    {name:'Dear Congress',open:106,merged:0,color:'#b8a0ff',url:'https://github.com/adnanwahab/dear_congress/pulls',note:'54% of the open queue'},
+    {name:'HappyBearLandia',open:80,merged:2,color:'#76f3d5',url:'https://github.com/adnanwahab/happybearlandia/pulls',note:'40% of the open queue'},
+    {name:'HeliosHTML',open:6,merged:2,color:'#7ca9ff',url:'https://github.com/adnanwahab/HeliosHTML/pulls',note:'Two merges in this chat'},
+    {name:'Digital Pensieve',open:5,merged:1,color:'#f39ac7',url:'https://github.com/adnanwahab/digital_pensieve/pulls',note:'One merge in this chat'},
+    {name:'Blog',open:1,merged:1,color:'#f4c477',url:'https://github.com/adnanwahab/blog/pulls',note:'One merge in this chat'}
+  ];
+  var chart = document.getElementById('repo-chart');
+  var total = document.getElementById('chart-total');
+  var legend = document.getElementById('chart-legend');
+  var openButton = document.getElementById('view-open');
+  var mergedButton = document.getElementById('view-merged');
+  function escapeHtml(value){
+    return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function render(mode){
+    var key = mode === 'merged' ? 'merged' : 'open';
+    var sum = repositories.reduce(function(value,row){return value + row[key];},0);
+    var max = Math.max.apply(null,repositories.map(function(row){return row[key];}).concat([1]));
+    chart.innerHTML = repositories.map(function(row){
+      var value = row[key];
+      var width = value ? Math.max(1,(value / max) * 100) : 0;
+      var fill = value ? '<span class="bar-fill" style="width:' + width + '%;background:' + row.color + '"></span>' : '<span class="bar-zero"></span>';
+      var subtitle = mode === 'merged' ? (value ? value + ' merged in this chat' : 'No merges in this chat') : row.note;
+      return '<article class="bar-row"><div class="bar-top"><div><span class="bar-name">' + escapeHtml(row.name) + '</span><span class="bar-sub">' + escapeHtml(subtitle) + '</span></div><span class="bar-value">' + value + '</span></div><div class="bar-track" role="img" aria-label="' + escapeHtml(row.name + ': ' + value + (mode === 'merged' ? ' merged' : ' open pull requests')) + '">' + fill + '</div><a class="bar-link" href="' + row.url + '" target="_blank" rel="noopener noreferrer">View repository pull requests ↗</a></article>';
+    }).join('');
+    legend.textContent = mode === 'merged' ? 'Pull requests merged during this chat' : 'Open pull requests';
+    total.textContent = sum + (mode === 'merged' ? ' merged PRs' : ' open PRs');
+    openButton.setAttribute('aria-pressed',String(mode !== 'merged'));
+    mergedButton.setAttribute('aria-pressed',String(mode === 'merged'));
+  }
+  openButton.addEventListener('click',function(){render('open');});
+  mergedButton.addEventListener('click',function(){render('merged');});
+  render('open');
+})();
+</script>
+</body>
+</html>
