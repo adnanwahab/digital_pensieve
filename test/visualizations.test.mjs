@@ -103,3 +103,13 @@ test('proposal workshop embeds the full public 100-goal catalog and keeps work l
   assert.match(html, /not a public vote/i);
   assert.match(html, /not enacted laws/i);
 });
+
+test('merge audit painting records the corrected five-repository snapshot and six merges', async () => {
+  const html = await readFile('public/visualizations/github-pr-merge-audit.html', 'utf8');
+  assert.match(html, /198 open PRs/);
+  assert.match(html, /186 of 198/);
+  assert.match(html, /80 other repositories/);
+  assert.match(html, /Digital Pensieve · PR #46/);
+  assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
+  assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
+});

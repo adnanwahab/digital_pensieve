@@ -17,7 +17,7 @@ const featuredMetadata = Object.freeze({
   },
   'github-pr-merge-audit.html': {
     title: 'Merge Queue Atlas — GitHub PR Audit',
-    description: 'A dated interactive audit of five verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.'
+    description: 'A dated interactive audit of six verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.'
   },
   'comlink-meridian.html': {
     title: 'Comlink Meridian — First-Person Simulator',
