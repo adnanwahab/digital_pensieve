@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitMail — Message Version History</title>
+<meta name="description" content="Explore an append-only message revision graph, recipient retention branches, and the difference between a current inbox view and an auditable communication history.">
+<meta name="category" content="Communication">
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121c2d;--panel2:#17243a;--line:#2b3d58;--ink:#edf3ff;--muted:#93a4bd;--cyan:#69ddd4;--violet:#b29cff;--amber:#ffc77b;--red:#ff929d;--green:#8cddb0;font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 85% 0%,#30234b 0,transparent 36%),radial-gradient(ellipse at 10% 15%,#15344b 0,transparent 34%),var(--bg)}
+a{color:var(--cyan);text-decoration:none}.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,52px);border-bottom:1px solid #ffffff18;background:#090d18c9}.brand{font-size:12px;letter-spacing:.12em;font-weight:800}.brand b{color:var(--violet)}nav{display:flex;gap:18px;font-size:11px}nav a{color:var(--muted)}
+main{max-width:1280px;margin:auto;padding:38px clamp(16px,3vw,40px) 60px}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:750}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;line-height:1.04;margin:8px 0}.lede{color:var(--muted);max-width:760px;margin:0 0 25px}
+.panel{background:linear-gradient(150deg,#17253b,#0e1727);border:1px solid var(--line);border-radius:17px;box-shadow:0 22px 70px #0005}
+.controls{padding:14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.btn{border:1px solid #3b5272;background:#1b2b43;color:var(--ink);border-radius:9px;padding:9px 13px;font-size:12px;font-weight:650;cursor:pointer}.btn.active{background:linear-gradient(100deg,#69ddd4,#b29cff);color:#07121d;border-color:transparent}.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-left:auto}.toggle input{accent-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:14px;align-items:stretch}.graph{padding:17px;min-width:0}.graph-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.graph-head h2,.detail h2{font-size:14px;margin:0}.graph-head span{font-size:10px;color:var(--muted)}svg{display:block;width:100%;height:auto;min-height:250px;margin-top:10px}.edge{fill:none;stroke:#617894;stroke-width:2.4}.edge.branch{stroke:var(--amber);stroke-dasharray:5 5}.node{cursor:pointer}.node rect{fill:#1a2b43;stroke:#58718f;stroke-width:1.5}.node.selected rect{stroke:var(--cyan);stroke-width:3;filter:drop-shadow(0 0 9px #69ddd455)}.node.withdraw rect{fill:#3b2635;stroke:var(--red)}.node.archive rect{fill:#342d25;stroke:var(--amber)}.node text{fill:var(--ink);font-size:12px;font-weight:700;pointer-events:none}.node .sub{fill:#a5b6cc;font-size:9px;font-weight:400}.graph-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin:0 4px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--cyan)}.legend-dot.archive{background:var(--amber)}.legend-dot.withdraw{background:var(--red)}
+.detail{padding:19px;display:flex;flex-direction:column}.detail .event-kind{color:var(--violet);font-size:10px;letter-spacing:.16em;text-transform:uppercase}.detail h2{font-size:21px;margin:5px 0 3px}.detail .timestamp{color:var(--muted);font-size:11px}.detail p{font-size:12px;color:#bdcbe0;line-height:1.65}.hash{background:#080f1b;border:1px solid #2a3e59;border-radius:9px;padding:10px;font:10px/1.7 ui-monospace,monospace;color:#9db3cc;overflow-wrap:anywhere;margin-top:auto}.hash b{color:var(--cyan);font-weight:500}
+.compare{padding:18px;margin-top:14px}.compare-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.compare h2{font-size:14px;margin:0}.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.diff article{background:#0a1422;border:1px solid #2a3e59;border-radius:10px;padding:13px;min-width:0}.diff h3{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.13em;margin:0 0 8px}.diff p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7;margin:0}.removed{color:#ff9da8;text-decoration:line-through;text-decoration-thickness:1px}.added{color:#92e6b2}
+.policy{padding:18px;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.policy h2{font-size:13px;margin:0 0 8px}.policy p{font-size:11px;color:var(--muted);margin:0;line-height:1.7}.policy strong{color:var(--amber)}
+footer{margin-top:23px;padding-top:16px;border-top:1px solid #ffffff18;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7287a1;font-size:10px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.toggle{margin-left:0}.policy{grid-template-columns:1fr}nav{display:none}}
+@media(max-width:520px){.diff{grid-template-columns:1fr}.graph{padding:10px}.graph-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">GITMAIL <b>/ HISTORY GRAPH</b></div><nav><a href="/visualizations/email-2-0-edit-unsend.html">Email 2.0 demo</a><a href="/visualizations/smtp-revision-architecture.html">SMTP architecture</a><a href="/?painting=gitmail-version-history.html">Museum view ↗</a></nav></header>
+<main>
+<div class="eyebrow">A message is an evolving record</div>
+<h1>Version history, <span style="color:var(--violet)">not silent rewrites.</span></h1>
+<p class="lede">A Git-inspired model for email: every edit becomes a new event, while the recipient controls what remains visible and what must be retained.</p>
+<section class="panel controls" aria-label="History controls">
+  <button class="btn active" id="currentMode" type="button">Current inbox view</button>
+  <button class="btn" id="auditMode" type="button">Audit history</button>
+  <label class="toggle"><input id="retention" type="checkbox" checked> Show retained-copy branch</label>
+</section>
+<div class="grid">
+  <section class="panel graph">
+    <div class="graph-head"><h2>Message provenance graph</h2><span>Select a node to inspect an event</span></div>
+    <svg viewBox="0 0 720 350" role="img" aria-labelledby="graphTitle graphDesc">
+      <title id="graphTitle">Message version history graph</title>
+      <desc id="graphDesc">Original message V1 is revised into V2 and V3, then a withdrawal event is recorded. A separate retained-copy branch may preserve an earlier version.</desc>
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#617894" stroke-width="1.2"/></marker></defs>
+      <path class="edge" marker-end="url(#arr)" d="M160 105 H210 M335 105 H385 M510 105 H560"/>
+      <path class="edge branch" marker-end="url(#arr)" d="M272 140 V225 H355"/>
+      <g class="node selected" data-id="0" transform="translate(35 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V1 · Original</text><text class="sub" x="15" y="47">Sent · 09:42</text></g>
+      <g class="node" data-id="1" transform="translate(210 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V2 · Edit</text><text class="sub" x="15" y="47">Revision 2</text></g>
+      <g class="node" data-id="2" transform="translate(385 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V3 · Edit</text><text class="sub" x="15" y="47">Revision 3</text></g>
+      <g class="node withdraw" data-id="3" transform="translate(560 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V4 · Withdraw</text><text class="sub" x="15" y="47">Request event</text></g>
+      <g class="node archive" id="archiveNode" data-id="4" transform="translate(355 225)"><rect width="185" height="72" rx="11"/><text x="15" y="28">Recipient archive</text><text class="sub" x="15" y="48">Example retained V2 copy</text></g>
+      <text x="35" y="37" fill="#8da5c0" font-size="10" letter-spacing="1.3">CANONICAL EVENT STREAM</text>
+      <text x="355" y="318" fill="#ffc77b" font-size="10">Independent recipient retention · not a live copy of sender state</text>
+    </svg>
+    <div class="graph-legend"><span><i class="legend-dot"></i> Message version</span><span><i class="legend-dot withdraw"></i> Withdrawal event</span><span><i class="legend-dot archive"></i> Recipient-held copy</span></div>
+  </section>
+  <aside class="panel detail" aria-live="polite">
+    <div class="event-kind" id="eventKind">Original message</div><h2 id="eventTitle">V1 · Sent</h2><div class="timestamp" id="eventTime">Today · 09:42 AM</div>
+    <p id="eventText">The sender delivers the original message. It receives a stable Message-ID and becomes the parent of later revisions.</p>
+    <div class="hash"><b>Illustrative event hash</b><br><span id="eventHash">sha256: 9a81c4…a102</span><br><b>Previous event</b><br><span id="previousHash">none · root event</span></div>
+  </aside>
+</div>
+<section class="panel compare">
+  <div class="compare-head"><h2>Compare message content</h2><span class="tiny" id="compareLabel">V1 → V2</span></div>
+  <div class="diff"><article><h3 id="beforeLabel">Previous version · V1</h3><p id="beforeText"><span class="removed">Let's meet on Friday at 3 PM.</span></p></article><article><h3 id="afterLabel">Selected version · V2</h3><p id="afterText"><span class="added">Let's meet on Saturday at 3 PM.</span></p></article></div>
+</section>
+<section class="panel policy">
+  <div><h2>What a withdrawal can change</h2><p>It can request that a compatible recipient server stop displaying the message as current. It can also add a clear withdrawal event to the record. <strong>It cannot force deletion of independent copies</strong> held by people, backups, archives, or downstream systems.</p></div>
+  <div><h2>Integrity and trust</h2><p>Each event could reference its predecessor and carry a sender signature. The hash values shown here are decorative examples, not computed cryptographic proofs. A real standard needs key management, replay protection, authorization, conflict rules, and retention policy.</p></div>
+</section>
+<footer><span>GITMAIL / APPEND-ONLY MESSAGE HISTORY</span><span><a href="/visualizations/email-2-0-edit-unsend.html">Try editing a message →</a> · <a href="/visualizations/smtp-revision-architecture.html">Trace the SMTP path →</a></span></footer>
+</main>
+<script>
+(function(){
+  const events=[
+    {kind:"Original message",title:"V1 · Sent",time:"Today · 09:42 AM",text:"The sender delivers the original message. It receives a stable Message-ID and becomes the parent of later revisions.",content:"Let's meet on Friday at 3 PM.\n\nI can bring the notes from our last conversation.",hash:"9a81c4…a102",previous:"none · root event"},
+    {kind:"Authenticated revision",title:"V2 · Edited",time:"Today · 09:47 AM",text:"The sender publishes a new version referencing V1. The recipient can display V2 as current while preserving V1 in the history.",content:"Let's meet on Saturday at 3 PM.\n\nI can bring the notes from our last conversation.",hash:"b03e91…7c40",previous:"9a81c4…a102"},
+    {kind:"Authenticated revision",title:"V3 · Edited",time:"Today · 09:51 AM",text:"A second revision changes the meeting time. This is a new event, not a destructive update to the earlier content.",content:"Let's meet on Saturday at 5 PM.\n\nI can bring the notes from our last conversation.",hash:"4d8a2f…ee19",previous:"b03e91…7c40"},
+    {kind:"Withdrawal event",title:"V4 · Withdrawal requested",time:"Today · 10:02 AM",text:"The sender asks the recipient server to withdraw the active message. The server records the request and applies its own retention and display policy.",content:"[Withdrawal event — no new message body]",hash:"f102ab…55c9",previous:"4d8a2f…ee19"},
+    {kind:"Independent recipient copy",title:"Archive · V2 retained",time:"Today · 10:03 AM",text:"An example recipient archive retains V2 independently. This illustrates why a sender cannot guarantee that all copies disappear after withdrawal.",content:"Let's meet on Saturday at 3 PM.\n\nI can bring the notes from our last conversation.",hash:"archive…v2",previous:"recipient-side copy · independent"}
+  ];
+  const $=id=>document.getElementById(id);let selected=0,audit=false;
+  function setText(id,value){$(id).textContent=value;}
+  function render(){
+    document.querySelectorAll(".node[data-id]").forEach(node=>node.classList.toggle("selected",Number(node.dataset.id)===selected));
+    $("archiveNode").style.display=$("retention").checked?"":"none";
+    const e=events[selected],before=events[Math.max(0,selected-1)];
+    setText("eventKind",e.kind);setText("eventTitle",e.title);setText("eventTime",e.time);setText("eventText",e.text);setText("eventHash",e.hash);setText("previousHash",e.previous);
+    setText("beforeLabel",selected===0?"Root state · V1": "Previous event · "+before.title);
+    setText("afterLabel","Selected event · "+e.title);
+    setText("compareLabel",selected===0?"V1 · original":before.title+" → "+e.title);
+    setText("beforeText",selected===0?"No earlier message exists.":before.content);
+    setText("afterText",e.content);
+    $("currentMode").classList.toggle("active",!audit);$("auditMode").classList.toggle("active",audit);
+    $("graphDesc").textContent=audit?"Audit view exposes every recorded revision and the independent recipient retention branch.":"Current inbox view highlights the latest event while preserving provenance.";
+    if(!audit&&selected===3)setText("eventText",e.text+" The active inbox view can hide the message, but the audit trail remains.");
+  }
+  document.querySelectorAll(".node[data-id]").forEach(node=>node.addEventListener("click",()=>{selected=Number(node.dataset.id);render();}));
+  $("currentMode").addEventListener("click",()=>{audit=false;selected=3;render();});
+  $("auditMode").addEventListener("click",()=>{audit=true;selected=0;render();});
+  $("retention").addEventListener("change",render);
+  render();
+})();
+</script>
+</body>
+</html>

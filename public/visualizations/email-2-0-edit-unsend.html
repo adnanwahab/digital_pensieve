@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email 2.0 — Edit, Unsend & Version History</title>
+<meta name="description" content="An interactive prototype for editable and retractable email, with recipient-aware delivery states and an append-only version history.">
+<meta name="category" content="Communication">
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101a2b;--panel2:#142238;--line:#263a55;--ink:#edf4ff;--muted:#91a5bf;--cyan:#6de2db;--violet:#a99aff;--amber:#ffc77a;--red:#ff8e9a;--green:#8ee0ae;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 12% 0%,#1b3151 0,transparent 40%),radial-gradient(ellipse at 95% 25%,#28204a 0,transparent 32%),var(--bg);min-height:100vh}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);border-bottom:1px solid #ffffff15;background:#080d16b8;backdrop-filter:blur(18px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.02em}.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,var(--cyan),var(--violet));color:#08101d;font-size:18px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+.toplinks{display:flex;gap:18px;align-items:center;font-size:12px;color:var(--muted)}.toplinks a{color:var(--muted)}
+.wrap{max-width:1440px;margin:auto;padding:34px clamp(16px,3vw,42px) 60px}
+.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:750}
+h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.045em;line-height:1.03;margin:8px 0 10px}h1 span{background:linear-gradient(90deg,var(--cyan),#c6a6ff);background-clip:text;color:transparent}
+.lede{max-width:740px;color:var(--muted);margin:0 0 26px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #6de2db55;border-radius:99px;padding:6px 10px;color:var(--cyan);font-size:11px;background:#6de2db0c}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr) 290px;gap:16px;align-items:start}
+.panel{background:linear-gradient(160deg,#142238e8,#0d1727f2);border:1px solid var(--line);border-radius:17px;box-shadow:0 20px 70px #0005}
+.sidebar{padding:17px 12px;position:sticky;top:82px}.side-label{font-size:10px;color:#627b9a;letter-spacing:.16em;text-transform:uppercase;padding:7px 10px}.navitem{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;color:var(--muted);font-size:13px}.navitem.active{background:#6de2db13;color:var(--ink);border:1px solid #6de2db26}.navicon{width:23px;text-align:center;color:var(--cyan)}.sidebar-note{margin:20px 8px 4px;padding-top:15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.center{min-width:0}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.toolbar h2{font-size:15px;margin:0}.toolbar .meta{font-size:11px;color:var(--muted)}
+.message{padding:22px}.message-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:17px}.subject{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0 0 10px}.fromrow{display:flex;gap:10px;align-items:center}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#385f79,#7855a4);font-weight:800}.frommeta{font-size:12px}.frommeta strong{font-size:13px}.frommeta span{display:block;color:var(--muted);font-size:11px}
+.status{font-size:10px;text-transform:uppercase;letter-spacing:.1em;border:1px solid #8ee0ae55;color:var(--green);border-radius:99px;padding:5px 8px;white-space:nowrap}.status.edited{border-color:#a99aff66;color:#c3b8ff}.status.withdrawn{border-color:#ff8e9a66;color:var(--red)}
+.message-body{min-height:135px;padding:23px 2px 15px;white-space:pre-wrap;font-size:15px;line-height:1.85;color:#e5eefb}.message-body p{margin:0 0 12px}.notice{padding:11px 13px;border:1px solid #ffc77a55;border-radius:11px;background:#ffc77a0c;color:#f4d5a6;font-size:12px;margin:10px 0}
+.editor{display:grid;gap:10px;margin:16px 0}.field{display:grid;gap:5px}.field label{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.field input,.field textarea,.mode-select{width:100%;border:1px solid #3a506e;background:#0b1422;color:var(--ink);border-radius:9px;padding:11px;outline:none}.field input:focus,.field textarea:focus,.mode-select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #6de2db1a}.field textarea{min-height:120px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:15px;border-top:1px solid var(--line)}.btn{border:1px solid #3b5272;background:#192a41;color:var(--ink);padding:9px 13px;border-radius:9px;font-size:12px;font-weight:650}.btn:hover{border-color:#7895ba;background:#203651}.btn.primary{background:linear-gradient(100deg,#65dcd3,#a89aff);color:#08111e;border:0}.btn.danger{color:#ffb1b8;border-color:#ff8e9a66;background:#ff8e9a0d}.btn:disabled{opacity:.4;cursor:not-allowed}
+.recipient{padding:18px;margin-top:14px}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.section-head h3{margin:0;font-size:13px}.tiny{font-size:10px;color:var(--muted)}.recipient-box{background:#0a1422;border:1px solid #263d58;border-radius:11px;padding:15px}.recipient-box .rlabel{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}.recipient-copy{white-space:pre-wrap;line-height:1.75}.recipient-state{font-size:11px;color:var(--green);margin-top:10px}
+.inspector{padding:18px;position:sticky;top:82px}.inspector h3{font-size:13px;margin:0}.inspector p{font-size:11px;color:var(--muted);margin:7px 0 15px}.mode-select{font-size:12px;padding:9px}.timeline{display:grid;gap:0;margin:15px 0}.event{display:grid;grid-template-columns:18px 1fr;gap:9px;position:relative;padding:0 0 15px;cursor:pointer}.event:not(:last-child):before{content:"";position:absolute;left:7px;top:16px;bottom:0;border-left:1px solid #3a506e}.dot{width:15px;height:15px;border-radius:50%;background:#21334c;border:2px solid #7890b1;z-index:1}.event.current .dot{border-color:var(--cyan);background:#6de2db33;box-shadow:0 0 12px #6de2db44}.event strong{font-size:11px;display:block}.event small{font-size:10px;color:var(--muted)}.event p{margin:3px 0 0;font-size:10px;color:#c0cde0}.integrity{border-top:1px solid var(--line);padding-top:13px;font-size:10px;color:var(--muted)}.integrity b{color:var(--cyan);font-weight:600}
+.dialog-backdrop{position:fixed;inset:0;background:#030711bb;display:none;place-items:center;z-index:20;padding:20px}.dialog-backdrop.open{display:grid}.dialog{width:min(430px,100%);background:#142238;border:1px solid #435c7d;border-radius:17px;padding:22px;box-shadow:0 30px 100px #000a}.dialog h3{margin:0 0 7px}.dialog p{color:var(--muted);font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+footer{border-top:1px solid #ffffff18;margin-top:30px;padding-top:18px;color:#7387a2;font-size:11px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:1050px){.layout{grid-template-columns:160px minmax(0,1fr)}.inspector{grid-column:2;position:static}.sidebar{position:static}}
+@media(max-width:680px){.toplinks{display:none}.layout{grid-template-columns:1fr}.sidebar{display:none}.inspector{grid-column:auto}.message{padding:16px}.message-head{flex-direction:column}.wrap{padding-top:25px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">✉</span><span>GITMAIL <small>an email 2.0 concept</small></span></div>
+  <nav class="toplinks" aria-label="Related exhibits"><a href="/visualizations/smtp-revision-architecture.html">SMTP architecture</a><a href="/visualizations/gitmail-version-history.html">Version history</a><a href="/?painting=email-2-0-edit-unsend.html">Museum view ↗</a></nav>
+</header>
+<main class="wrap">
+  <div class="eyebrow">A more thoughtful communication layer</div>
+  <h1>Email, with <span>room to revise.</span></h1>
+  <p class="lede">A working interaction prototype for editing a sent message, requesting withdrawal, and seeing the history that makes every change accountable.</p>
+  <div class="pill"><span>●</span> Interactive simulation · no real email is sent</div>
+  <div class="layout" style="margin-top:22px">
+    <aside class="panel sidebar" aria-label="Mailbox navigation">
+      <div class="side-label">Mailbox</div>
+      <div class="navitem active"><span class="navicon">▣</span> Sent</div>
+      <div class="navitem"><span class="navicon">▤</span> Inbox</div>
+      <div class="navitem"><span class="navicon">◷</span> Scheduled</div>
+      <div class="navitem"><span class="navicon">⌑</span> Drafts</div>
+      <div class="sidebar-note">The mailbox is a prototype. Controls below change only this page's local state.</div>
+    </aside>
+    <section class="center">
+      <div class="toolbar"><div><div class="eyebrow">Sent · example message</div><h2>Conversation detail</h2></div><span class="tiny" id="versionLabel">Message version 1</span></div>
+      <article class="panel message">
+        <div class="message-head">
+          <div>
+            <div class="subject" id="subjectText">A quick catch-up</div>
+            <div class="fromrow"><div class="avatar">J</div><div class="frommeta"><strong>Jordan (you)</strong><span>To: Alex · alex@example.net · Today, 9:42 AM</span></div></div>
+          </div>
+          <span class="status" id="messageStatus">Delivered</span>
+        </div>
+        <div class="message-body" id="messageBody">Let's meet on Friday at 3 PM.
+
+I can bring the notes from our last conversation.</div>
+        <form class="editor" id="editor" hidden>
+          <div class="field"><label for="editSubject">Subject</label><input id="editSubject" maxlength="180" required></div>
+          <div class="field"><label for="editBody">Message</label><textarea id="editBody" maxlength="10000" required></textarea></div>
+          <div class="actions"><button class="btn primary" type="submit">Send revision</button><button class="btn" type="button" id="cancelEdit">Cancel</button></div>
+        </form>
+        <div class="notice" id="withdrawNotice" hidden></div>
+        <div class="actions" id="messageActions">
+          <button class="btn primary" id="editButton" type="button">✎ Edit message</button>
+          <button class="btn danger" id="unsendButton" type="button">↶ Request unsend</button>
+          <button class="btn" id="historyButton" type="button">◷ Version history</button>
+          <button class="btn" id="resetButton" type="button">Reset demo</button>
+        </div>
+      </article>
+      <section class="panel recipient">
+        <div class="section-head"><h3>Recipient's mailbox</h3><span class="tiny">Alex · receiving side</span></div>
+        <div class="recipient-box">
+          <div class="rlabel" id="recipientLabel">Current delivered version</div>
+          <div class="recipient-copy" id="recipientCopy">Let's meet on Friday at 3 PM.
+
+I can bring the notes from our last conversation.</div>
+          <div class="recipient-state" id="recipientState">✓ Delivered to recipient server</div>
+        </div>
+        <p class="tiny" style="margin:10px 0 0">A compatible recipient server can honor a withdrawal request in its own mailbox view. It cannot erase screenshots, forwarded copies, backups, or other retained records.</p>
+      </section>
+    </section>
+    <aside class="panel inspector">
+      <div class="eyebrow">Delivery policy</div><h3>Receiving server capability</h3>
+      <p>Switch between a server that understands the proposed revision extension and a legacy SMTP server.</p>
+      <select class="mode-select" id="serverMode" aria-label="Receiving server capability">
+        <option value="compatible">Compatible · XREVISION prototype</option>
+        <option value="legacy">Legacy · standard SMTP only</option>
+      </select>
+      <div class="timeline" id="timeline" aria-label="Message event history"></div>
+      <div class="integrity"><b>Append-only record</b><br>Each edit creates a new version. The original is not silently overwritten. Hash and signature ideas are explained in the Version History painting.</div>
+    </aside>
+  </div>
+  <footer><span>GITMAIL / EMAIL 2.0 · CONCEPT STUDY</span><span><a href="/visualizations/smtp-revision-architecture.html">How the servers communicate →</a> · <a href="/visualizations/gitmail-version-history.html">Explore version history →</a></span></footer>
+</main>
+<div class="dialog-backdrop" id="withdrawDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog"><div class="eyebrow">Recipient-aware action</div><h3 id="dialogTitle">Request withdrawal?</h3><p id="dialogCopy">This sends a withdrawal request to the recipient's server. The recipient's retention rules still apply.</p><div class="dialog-actions"><button class="btn" id="keepButton" type="button">Keep message</button><button class="btn danger" id="confirmWithdraw" type="button">Request withdrawal</button></div></div>
+</div>
+<script>
+(function(){
+  const initial={subject:"A quick catch-up",body:"Let's meet on Friday at 3 PM.\n\nI can bring the notes from our last conversation."};
+  let subject=initial.subject,body=initial.body,withdrawn=false,withdrawNotice="",revision=1,history=[{version:1,action:"Sent",detail:"Original message delivered",time:"9:42 AM"}];
+  const $=id=>document.getElementById(id);
+  function stamp(){return new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
+  function addEvent(action,detail){history.push({version:history.length+1,action:action,detail:detail,time:stamp()});}
+  function render(){
+    $("subjectText").textContent=subject;
+    $("messageBody").textContent=withdrawn?"This message has been withdrawn from the compatible recipient inbox view.":body;
+    $("versionLabel").textContent="Message version "+revision;
+    const status=$("messageStatus");status.textContent=withdrawn?"Withdrawn":revision>1?"Edited · delivered":"Delivered";status.className="status"+(withdrawn?" withdrawn":revision>1?" edited":"");
+    $("withdrawNotice").hidden=!withdrawNotice;$("withdrawNotice").textContent=withdrawNotice;
+    $("recipientLabel").textContent=withdrawn?"Withdrawal state":"Current delivered version";
+    $("recipientCopy").textContent=withdrawn?"This message is no longer shown in the recipient's active inbox view.":body;
+    $("recipientState").textContent=withdrawn?"↶ Withdrawal accepted by compatible server · retained copies may remain":withdrawNotice?"! "+withdrawNotice:"✓ "+(revision>1?"Revised message delivered":"Delivered to recipient server");
+    $("editButton").disabled=withdrawn;$("unsendButton").disabled=withdrawn;
+    $("timeline").replaceChildren();
+    history.slice().reverse().forEach((item,index)=>{
+      const row=document.createElement("div");row.className="event"+(index===0?" current":"");
+      const dot=document.createElement("span");dot.className="dot";
+      const copy=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small"),desc=document.createElement("p");
+      title.textContent="V"+item.version+" · "+item.action;meta.textContent=item.time;desc.textContent=item.detail;
+      copy.append(title,meta,desc);row.append(dot,copy);$("timeline").append(row);
+    });
+  }
+  $("editButton").addEventListener("click",function(){
+    $("editSubject").value=subject;$("editBody").value=body;$("editor").hidden=false;$("messageActions").hidden=true;$("editSubject").focus();
+  });
+  $("cancelEdit").addEventListener("click",function(){$("editor").hidden=true;$("messageActions").hidden=false;});
+  $("editor").addEventListener("submit",function(event){
+    event.preventDefault();subject=$("editSubject").value.trim();body=$("editBody").value.trim();revision+=1;withdrawNotice="";
+    addEvent("Edited","A new signed revision is delivered; previous versions remain in the audit history.");
+    $("editor").hidden=true;$("messageActions").hidden=false;render();
+  });
+  $("unsendButton").addEventListener("click",function(){
+    const compatible=$("serverMode").value==="compatible";
+    $("dialogCopy").textContent=compatible?"The compatible server will process a withdrawal event. Its policy may retain audit or legal copies.":"This legacy server cannot retract a delivered message. The demo will show a follow-up correction notice instead.";
+    $("withdrawDialog").classList.add("open");$("keepButton").focus();
+  });
+  function closeDialog(){$("withdrawDialog").classList.remove("open");}
+  $("keepButton").addEventListener("click",closeDialog);
+  $("confirmWithdraw").addEventListener("click",function(){
+    closeDialog();
+    if($("serverMode").value==="compatible"){
+      withdrawn=true;withdrawNotice="Withdrawal request accepted by the compatible server. Recipient retention policy still applies.";
+      addEvent("Withdrawal accepted","Recipient inbox hides the message; retained copies and audit records are not guaranteed to disappear.");
+    }else{
+      withdrawNotice="Withdrawal unsupported by this legacy server. A separate correction notice was sent; the original remains delivered.";
+      addEvent("Withdrawal unsupported","Legacy SMTP has no standard recall command; a separate correction notice is delivered.");
+    }
+    render();
+  });
+  $("historyButton").addEventListener("click",function(){
+    const latest=$("timeline").lastElementChild;
+    if(latest)latest.scrollIntoView({behavior:"smooth",block:"nearest"});
+    $("timeline").style.outline="1px solid #6de2db55";setTimeout(()=>$("timeline").style.outline="",800);
+  });
+  $("resetButton").addEventListener("click",function(){
+    subject=initial.subject;body=initial.body;withdrawn=false;withdrawNotice="";revision=1;
+    history=[{version:1,action:"Sent",detail:"Original message delivered",time:"9:42 AM"}];
+    $("editor").hidden=true;$("messageActions").hidden=false;render();
+  });
+  $("serverMode").addEventListener("change",function(){if(!withdrawn)withdrawNotice="Server capability changed. This setting affects the next withdrawal request.";render();});
+  render();
+})();
+</script>
+</body>
+</html>
