@@ -36,7 +36,10 @@ try{
   const inner=page.frameLocator('#frame');
   const renderer=await inner.locator('body').getAttribute('data-renderer');
   assert.match(renderer,/^(threejs|canvas2d)$/);
-  await page.waitForTimeout(4300);
+  await inner.locator('#scrub').evaluate(el=>{el.value='405';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForTimeout(850);
+  const embeddedTimeline=await inner.locator('.timeline').evaluate(el=>getComputedStyle(el).display);
+  assert.equal(embeddedTimeline,'none','embedded Drop timeline must not overlap gallery arrows');
   const profile=await inner.locator('#profile path:not(.axis)').getAttribute('d');
   assert.ok(profile?.startsWith('M'),'the radial D3 profile must render');
   assert.equal(errors.length,0,'uncaught JavaScript errors: '+errors.join('; '));
@@ -45,10 +48,11 @@ try{
   for(let p=0;p<bitmap.data.length;p+=4){
     if(bitmap.data[p]>100&&bitmap.data[p+1]>100&&bitmap.data[p+2]>100&&bitmap.data[p+3]>100)bright++;
   }
-  assert.ok(bright>20,'canvas should visibly contain the droplet or ripple rings; bright pixel count='+bright);
+  assert.ok(bright>300,'ripple rings must be visibly rendered, not just a single droplet; bright pixel count='+bright);
   await page.screenshot({path:output+'/01-drop-in-gallery.png',fullPage:true});
   await page.getByRole('button',{name:'Next painting'}).click();
   await page.waitForFunction(()=>document.querySelector('#count')?.textContent==='2 / 100');
+  await page.waitForFunction(()=>document.querySelector('#loadMessage')?.hidden===true,undefined,{timeout:30000});
   const second=await page.locator('#frame').getAttribute('src');
   assert.ok(second&&!second.includes('drop-ripple-study.html')&&!second.startsWith('about:'),'Next must load another real painting, not a placeholder');
   await page.screenshot({path:output+'/02-next-painting.png',fullPage:true});
