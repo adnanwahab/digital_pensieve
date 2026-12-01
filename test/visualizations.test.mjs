@@ -42,7 +42,7 @@ test('all three paintings are discovered and directly served by the museum', asy
   const { files } = await response.json();
   for (const page of pages) {
     const path = 'visualizations/' + page;
-    assert.ok(files.includes(path), path + ' missing from /api/visualizations');
+    assert.ok(files.includes(page), page + ' missing from /api/visualizations');
     const direct = await fetch('http://127.0.0.1:' + port + '/' + path);
     assert.equal(direct.status, 200, path + ' did not resolve directly');
     assert.match(direct.headers.get('content-type') || '', /text\/html/);
