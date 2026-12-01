@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive teaching diagram of the chronic pain feedback loop and practical ways to soften it.">
+  <meta name="theme-color" content="#0b1020">
+  <title>The Chronic Pain Feedback Loop — Digital Pensieve</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#131d31;--ink:#edf4ff;--muted:#a5b4ca;--line:#34445f;--coral:#ff927f;--mint:#78e1c0;--violet:#b3a4ff;--gold:#f5ce83}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{padding:clamp(16px,3vw,38px);background:radial-gradient(ellipse at 85% 5%,#30264c 0,transparent 38%),radial-gradient(ellipse at 0 100%,#19344a 0,transparent 36%),var(--bg)}
+    main{max-width:1060px;margin:0 auto}
+    .eyebrow{color:var(--violet);font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    h1{max-width:800px;margin:12px 0 10px;font-size:clamp(2.2rem,6vw,4.4rem);line-height:.98;letter-spacing:-.055em}
+    .lede{max-width:740px;color:var(--muted);font-size:clamp(1rem,2vw,1.16rem);line-height:1.65;margin:0 0 25px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:18px;align-items:stretch}
+    .panel{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#17243aee,#10192aee);box-shadow:0 22px 60px #0003}
+    .diagram{padding:clamp(12px,2vw,24px);display:flex;align-items:center;justify-content:center;min-width:0}
+    svg{display:block;width:100%;height:auto;max-height:530px;overflow:visible}
+    .edge{fill:none;stroke:var(--coral);stroke-width:4;stroke-linecap:round;opacity:.8;transition:stroke .25s,stroke-width .25s,opacity .25s}
+    .edge.is-active{stroke:var(--mint);stroke-width:6;stroke-dasharray:10 8;opacity:1;animation:flow 1.1s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:-36}}
+    .node rect{fill:#1a2941;stroke:#536987;stroke-width:1.5}
+    .node text{fill:var(--ink);text-anchor:middle;font-size:15px;font-weight:750;letter-spacing:.01em}
+    .node .sub{fill:#a5b4ca;font-size:11px;font-weight:500}
+    .center-ring{fill:#101a2b;stroke:#536987;stroke-dasharray:4 6}
+    .center-title{fill:var(--gold);font-size:14px;font-weight:800;text-anchor:middle;letter-spacing:.08em}
+    .center-sub{fill:var(--muted);font-size:11px;text-anchor:middle}
+    .side{padding:clamp(18px,2.5vw,26px);display:flex;flex-direction:column}
+    h2{margin:0 0 8px;font-size:1.18rem;letter-spacing:-.02em}
+    .side-intro{margin:0 0 18px;color:var(--muted);font-size:.9rem;line-height:1.6}
+    .choices{display:grid;gap:9px}
+    button{font:inherit;cursor:pointer}
+    .choice{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid #3a4d69;border-radius:13px;background:#18263c;color:var(--ink);text-align:left;transition:border-color .2s,background .2s,transform .2s}
+    .choice:hover{border-color:var(--mint);transform:translateY(-1px)}
+    .choice[aria-pressed=true]{border-color:var(--mint);background:#78e1c018;box-shadow:inset 3px 0 var(--mint)}
+    .choice .num{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#b3a4ff1c;color:var(--violet);font-size:.8rem;font-weight:800}
+    .choice strong{display:block;font-size:.88rem}.choice small{display:block;margin-top:3px;color:var(--muted);font-size:.75rem}
+    .response{margin-top:16px;padding:15px;border:1px solid #78e1c044;border-radius:15px;background:#78e1c010;min-height:120px}
+    .response .label{color:var(--mint);font-size:.68rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .response p{margin:7px 0 0;color:#d7e5ee;font-size:.88rem;line-height:1.6}
+    .reset{margin-top:12px;padding:9px 12px;border:1px solid #4a5a72;border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem}
+    .reset:hover{color:var(--ink);border-color:var(--ink)}
+    .footnote{margin:18px 2px 0;color:#8999b1;font-size:.77rem;line-height:1.55}
+    @media(max-width:780px){.layout{grid-template-columns:1fr}.diagram{min-height:310px}.side{min-height:0}}
+    @media(prefers-reduced-motion:reduce){.edge.is-active{animation:none}.choice{transition:none}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Field note 02 · Pain and the nervous system</div>
+  <h1>The loop is real. So are the exits.</h1>
+  <p class="lede">Persistent pain can interact with stress, guarding and heightened sensitivity. This simplified model shows how those experiences can reinforce one another—and how small supportive actions may soften the cycle.</p>
+  <section class="layout">
+    <div class="panel diagram">
+      <svg viewBox="0 0 640 430" role="img" aria-labelledby="loop-title loop-desc">
+        <title id="loop-title">A chronic pain feedback loop</title>
+        <desc id="loop-desc">Four connected stages form a cycle: pain, stress and fear, muscle tension, and increased pain sensitivity.</desc>
+        <defs>
+          <marker id="loop-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#ff927f"/></marker>
+          <marker id="loop-arrow-active" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#78e1c0"/></marker>
+        </defs>
+        <path class="edge" id="edge-1" d="M395 92 C438 102 458 133 472 178" marker-end="url(#loop-arrow)"/>
+        <path class="edge" id="edge-2" d="M500 250 C488 292 438 318 394 338" marker-end="url(#loop-arrow)"/>
+        <path class="edge" id="edge-3" d="M246 338 C202 319 158 288 151 250" marker-end="url(#loop-arrow)"/>
+        <path class="edge" id="edge-4" d="M151 178 C165 132 205 103 245 92" marker-end="url(#loop-arrow)"/>
+        <circle class="center-ring" cx="320" cy="215" r="76"/>
+        <text class="center-title" x="320" y="207">FEEDBACK</text>
+        <text class="center-title" x="320" y="226">LOOP</text>
+        <text class="center-sub" x="320" y="246">not a personal failure</text>
+        <g class="node">
+          <rect x="245" y="34" width="150" height="74" rx="18"/>
+          <text x="320" y="65">Pain</text><text class="sub" x="320" y="84">signal or flare</text>
+        </g>
+        <g class="node">
+          <rect x="425" y="178" width="150" height="72" rx="18"/>
+          <text x="500" y="207">Stress &amp; fear</text><text class="sub" x="500" y="227">alarm response</text>
+        </g>
+        <g class="node">
+          <rect x="245" y="322" width="150" height="74" rx="18"/>
+          <text x="320" y="353">Muscle tension</text><text class="sub" x="320" y="373">guarding</text>
+        </g>
+        <g class="node">
+          <rect x="65" y="178" width="150" height="72" rx="18"/>
+          <text x="140" y="207">Pain sensitivity</text><text class="sub" x="140" y="227">more easily triggered</text>
+        </g>
+      </svg>
+    </div>
+    <aside class="panel side">
+      <h2>Try a gentle interruption</h2>
+      <p class="side-intro">Choose one supportive action. The highlighted link is illustrative; these tools do not guarantee that pain will stop.</p>
+      <div class="choices" role="group" aria-label="Ways to soften the feedback loop">
+        <button class="choice" type="button" data-tool="breathing" data-edge="2" aria-pressed="false"><span class="num">01</span><span><strong>Slow breathing</strong><small>Settle the alarm response</small></span></button>
+        <button class="choice" type="button" data-tool="movement" data-edge="3" aria-pressed="false"><span class="num">02</span><span><strong>Gentle movement</strong><small>Reduce guarding gradually</small></span></button>
+        <button class="choice" type="button" data-tool="pacing" data-edge="4" aria-pressed="false"><span class="num">03</span><span><strong>Pacing and support</strong><small>Lower the load where possible</small></span></button>
+      </div>
+      <div class="response" aria-live="polite" aria-atomic="true">
+        <div class="label" id="response-label">A small experiment</div>
+        <p id="response-text">Pick one action that feels safe and manageable. A small shift can be worthwhile even if the pain is still present.</p>
+      </div>
+      <button class="reset" type="button" id="clear">Clear highlight</button>
+    </aside>
+  </section>
+  <p class="footnote">This is a simplified educational model, not a diagnosis. Chronic pain is real and can have multiple interacting causes. A clinician can help identify which approaches are appropriate for a particular condition.</p>
+</main>
+<script>
+  (function(){
+    const buttons=Array.from(document.querySelectorAll(".choice"));
+    const edges=Array.from(document.querySelectorAll(".edge"));
+    const label=document.getElementById("response-label");
+    const text=document.getElementById("response-text");
+    const messages={
+      breathing:["Slow breathing","Try a comfortable inhale and a slightly longer, unforced exhale for a minute or two. Let your jaw and shoulders soften. The aim is to lower arousal, not to force relaxation."],
+      movement:["Gentle movement","Choose a small movement within a comfortable range. Stop if it causes new or concerning symptoms. The aim is to explore tolerable movement—not to push through."],
+      pacing:["Pacing and support","Break a demanding task into smaller pieces, plan pauses before you need them, and ask for help where possible. A repeatable day is more useful than a heroic burst."]
+    };
+    function clear(){
+      buttons.forEach(button=>button.setAttribute("aria-pressed","false"));
+      edges.forEach(edge=>{edge.classList.remove("is-active");edge.setAttribute("marker-end","url(#loop-arrow)");});
+      label.textContent="A small experiment";
+      text.textContent="Pick one action that feels safe and manageable. A small shift can be worthwhile even if the pain is still present.";
+    }
+    buttons.forEach(button=>button.addEventListener("click",function(){
+      clear();
+      button.setAttribute("aria-pressed","true");
+      const edge=document.getElementById("edge-"+button.dataset.edge);
+      if(edge){edge.classList.add("is-active");edge.setAttribute("marker-end","url(#loop-arrow-active)");}
+      const message=messages[button.dataset.tool];
+      label.textContent=message[0];
+      text.textContent=message[1];
+    }));
+    document.getElementById("clear").addEventListener("click",clear);
+  })();
+</script>
+</body>
+</html>
