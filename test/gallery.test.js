@@ -36,3 +36,11 @@ test('Comlink Meridian simulator and concept art have searchable museum metadata
  expect(byPath.get('comlink-meridian-concept.jpg').image).toBe(true);
  expect(filterCollection(items,'Atlas pedestrians','Worlds & simulation').map(item=>item.path)).toEqual(['comlink-meridian.html']);
 });
+
+test('merge audit painting has editorial metadata and is searchable in Tools & craft', () => {
+ const items=collection(['github-pr-merge-audit.html']);
+ expect(items[0].title).toBe('Merge Queue Atlas — GitHub PR Audit');
+ expect(items[0].description.length).toBeGreaterThan(40);
+ expect(items[0].category).toBe('Tools & craft');
+ expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
+});

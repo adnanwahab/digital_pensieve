@@ -9,6 +9,8 @@ const pages = [
   'tenfold-morpheus-helios.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
+  'citizen-lives-wants-memories.html',
+  'github-pr-merge-audit.html',
   'comlink-meridian.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
