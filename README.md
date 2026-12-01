@@ -1,4 +1,9 @@
 # Documenting Pensieve 
+
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+I've been living in a simulator for 6 years. since july 2021~
 # Pensieve can show what lead up to a discovery so its more replicable to do great work!
 # pensieve is funny
 we have 4 properties - digital-pensieve(3.js+neuralink+d3), heliosHTML(landing_pages_mini_game), civic-synthesis,happybearlandia?
@@ -15,6 +20,7 @@ Each painting is an idea a society runs on. Vote to change how it works.
 
 # great unlock
 # Could get systemic-updates in a day instead of decades
+# Dr. stork has been plotting for 6 years since they use visualization in the military to make good decisions.
 
 
 
