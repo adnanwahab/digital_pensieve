@@ -92,3 +92,15 @@ The other way in is on foot. Turn around at the entrance: a doorway leads up a s
 | Everyone's memories | Comments left on paintings (`/api/ballot`). These reset whenever the server restarts. |
 
 Add, rename or reorder rooms in `public/memories/rooms.json`; `slot` sets the order of the doors from left to right. The calendar is `public/mueseum-mode/pensieve-calendar.js` and `.css`; the stairs and rooms are built in `public/mueseum-mode/index.html`.
+
+## Permanent painting links and searchable gallery
+
+Browse `/gallery.html` for search, inferred categories, thumbnails, and visualization counts. Every work has Copy Link and Open Full Screen controls. HTML thumbnails are labeled illustrations; image paintings use their own image.
+
+Share a museum work with `/?painting=<encoded-filename>`, for example `/?painting=Giza%20in%20Particles.html` or `/?painting=periodic-table-3d.html`. The viewer opens immediately and the 3D hall positions itself at the work. The filename is its durable ID; keep existing paths or compatibility files when renaming. Nested paths and special characters are supported. Unknown paintings display an error without loading an arbitrary iframe.
+
+Add an HTML or image file anywhere under `public/visualizations/` to discover it automatically. JS, JSON and GLB support assets are excluded. The gallery refreshes on demand and every visible minute. Existing `/api/visualizations` clients retain the `{ files: string[] }` contract.
+
+The complete periodic table is at `/visualizations/periodic-table-3d.html`. It uses a locally bundled PubChem snapshot for all 118 elements, Three.js, D3 comparisons and illustrative electron shells. See [scientific provenance](public/periodic-table/SOURCES.md). Missing numeric values stay null and appear as Unavailable; zero remains zero.
+
+Run `bun test` for catalog integration, URL encoding, gallery filtering and scientific-data invariants. These tests start a local server on port 18097. Browser acceptance evidence is recorded in `docs/implementation-plan.md`.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive social RPG simulation of an NPC's evolving trust, respect, affection, curiosity, comfort, suspicion, resentment and shared values.">
+<meta name="theme-color" content="#111522">
+<title>The Living Relationship — NPC State Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#111522;--panel:#1b2333;--ink:#f2eadb;--muted:#a9adbb;--gold:#d9b36c;--green:#80c8a5;--pink:#c577a0;--violet:#a99ae8;--blue:#5794cf;--amber:#d69a42;--red:#c65c56;--line:#3b455a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30314b 0,#111522 55%);color:var(--ink);font:15px/1.5 system-ui,sans-serif}button{font:inherit;cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:26px 20px 55px}.top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}.top a{color:var(--gold);text-decoration:none}.hero{text-align:center;padding:40px 0 28px}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:11px}.hero h1{font:clamp(36px,7vw,62px)/1.05 Georgia,serif;font-weight:500;margin:12px 0}.hero p{max-width:690px;color:var(--muted);margin:auto}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel{background:linear-gradient(145deg,#222b3d,#171d2b);border:1px solid var(--line);border-radius:18px;padding:22px}.title{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 15px}.character{display:flex;align-items:center;gap:14px;padding:14px;border-radius:13px;background:#111827;margin-bottom:20px}.avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;border:1px solid #d9b36c88;color:var(--gold);font:26px Georgia,serif}.character b{display:block;font:20px Georgia,serif}.character span{font-size:12px;color:var(--muted)}.meter{margin:14px 0}.meter-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px}.meter-head span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}.track{height:9px;background:#0d1420;border-radius:99px;overflow:hidden;border:1px solid #ffffff0a}.fill{height:100%;border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}.actions{display:grid;gap:9px}.action{display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border-radius:11px;border:1px solid var(--line);background:#151c29;color:var(--ink)}.action:hover{border-color:var(--gold)}.action .symbol{width:32px;height:32px;display:grid;place-items:center;background:#d9b36c17;border-radius:9px;color:var(--gold);font-size:17px}.action b{display:block}.action small{color:var(--muted)}.chart{width:100%;height:auto;display:block;background:#111827;border-radius:12px;margin-top:10px}.chart text{font:10px system-ui;fill:#a9adbb}.log{padding-left:18px;color:var(--muted);font-size:12px}.log li{margin:7px 0}.buttons{display:flex;gap:8px;margin-top:16px}.secondary{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#151c29;color:var(--ink)}.primary{border:0;border-radius:9px;padding:9px 12px;background:var(--gold);color:#201a10;font-weight:700}.note{color:var(--muted);font-size:12px;margin-top:16px}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}@media(max-width:780px){.layout{grid-template-columns:1fr}.panel{padding:16px}.wrap{padding:18px 13px 42px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><a href="/gallery.html">← Digital Pensieve</a><span>Social RPG studies · 03 / 04</span></header>
+<section class="hero"><div class="eyebrow">Relationships are more than one approval score</div><h1>The Living Relationship</h1><p>Model a character as a changing set of feelings, beliefs and expectations. Every conversational choice moves several variables at once, sometimes in opposite directions.</p></section>
+<main class="layout">
+<section class="panel">
+<div class="character"><div class="avatar">E</div><div><b>Elian, the gatekeeper</b><span>Initial state · a person with competing needs, not a quest vending machine</span></div></div>
+<h2 class="title">Relationship state</h2><div id="meters"></div>
+<h2 class="title" style="margin-top:26px">State over the conversation</h2>
+<svg class="chart" id="chart" viewBox="0 0 500 190" role="img" aria-label="Trust and suspicion over conversation turns"></svg>
+<div class="note">The starting values mirror the example relationship dashboard. Changes are illustrative simulation rules, not psychological measurements.</div>
+</section>
+<aside class="panel">
+<h2 class="title">Choose a conversational action</h2>
+<div class="actions" id="actions">
+<button class="action" data-action="apology"><span class="symbol">♡</span><span><b>Offer an honest apology</b><small>Take responsibility and repair harm</small></span></button>
+<button class="action" data-action="curiosity"><span class="symbol">?</span><span><b>Ask with curiosity</b><small>Invite the character to explain their concern</small></span></button>
+<button class="action" data-action="compromise"><span class="symbol">⇄</span><span><b>Offer a shared-goal compromise</b><small>Look for a solution that protects both sides</small></span></button>
+<button class="action" data-action="intimidate"><span class="symbol">!</span><span><b>Use intimidation</b><small>Seek immediate compliance through pressure</small></span></button>
+<button class="action" data-action="bluff"><span class="symbol">◇</span><span><b>Bluff about your leverage</b><small>Try to gain an advantage by misleading them</small></span></button>
+</div>
+<h2 class="title" style="margin-top:26px">What changed?</h2><ol class="log" id="log"><li>The conversation begins. Elian is curious but cautious.</li></ol>
+<div class="buttons"><button class="secondary" id="undo">Undo last choice</button><button class="primary" id="reset">Reset simulation</button></div>
+</aside>
+</main><footer class="footer">A self-contained relationship-state experiment · Nothing is saved or sent</footer>
+</div>
+<script>
+const initial={Trust:72,Respect:85,Affection:58,Curiosity:91,Comfort:64,Suspicion:24,Resentment:12,'Shared values':78};
+const colors={Trust:'#369b80',Respect:'#5794cf',Affection:'#c577a0',Curiosity:'#8b83cf',Comfort:'#369b80',Suspicion:'#d69a42',Resentment:'#c65c56','Shared values':'#5794cf'};
+const actions={
+apology:{label:'Honest apology',delta:{Trust:10,Respect:5,Affection:2,Curiosity:1,Comfort:7,Suspicion:-5,Resentment:-12,'Shared values':2},text:'You acknowledge the harm without demanding instant forgiveness. Elian feels safer being honest.'},
+curiosity:{label:'Curious question',delta:{Trust:3,Respect:2,Affection:1,Curiosity:8,Comfort:2,Suspicion:-3,Resentment:-1,'Shared values':1},text:'You ask what matters to Elian and listen before proposing a solution.'},
+compromise:{label:'Shared-goal compromise',delta:{Trust:7,Respect:6,Affection:2,Curiosity:2,Comfort:4,Suspicion:-3,Resentment:-6,'Shared values':10},text:'You identify a goal both people can support and revise the proposal around it.'},
+intimidate:{label:'Intimidation',delta:{Trust:-12,Respect:-2,Affection:-8,Curiosity:-2,Comfort:-12,Suspicion:12,Resentment:7,'Shared values':-3},text:'Elian may comply in the moment, but the pressure damages trust and comfort.'},
+bluff:{label:'Deceptive bluff',delta:{Trust:-8,Respect:-3,Affection:-2,Curiosity:1,Comfort:-5,Suspicion:14,Resentment:4,'Shared values':-2},text:'The bluff creates short-term leverage. If discovered later, the trust cost may be larger.'}
+};
+let state={...initial},history=[],snapshots=[],turns=[{trust:72,suspicion:24}],log=['The conversation begins. Elian is curious but cautious.'];
+const $=id=>document.getElementById(id);
+function render(){
+ $('meters').innerHTML=Object.entries(state).map(([name,value])=>'<div class="meter"><div class="meter-head"><span>'+name+'</span><span>'+value+'/100</span></div><div class="track"><div class="fill" style="width:'+value+'%;background:'+colors[name]+'"></div></div></div>').join('');
+ const points=(key)=>{const visible=turns.slice(-7);const step=visible.length>1?400/(visible.length-1):0;return visible.map((t,i)=>(35+i*step)+','+(155-t[key]*1.22)).join(' ');};
+ $('chart').innerHTML='<line x1="30" y1="35" x2="470" y2="35" stroke="#ffffff18"/><line x1="30" y1="95" x2="470" y2="95" stroke="#ffffff18"/><line x1="30" y1="155" x2="470" y2="155" stroke="#ffffff18"/><polyline points="'+points('trust')+'" fill="none" stroke="#369b80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+points('suspicion')+'" fill="none" stroke="#d69a42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="20">100</text><text x="32" y="91">50</text><text x="32" y="170">0</text><text x="390" y="183">Conversation turn →</text><text x="330" y="18" fill="#369b80">— Trust</text><text x="410" y="18" fill="#d69a42">— Suspicion</text>';
+ $('log').innerHTML=log.slice(0,8).map(x=>'<li>'+x+'</li>').join('');
+ $('undo').disabled=snapshots.length===0;
+}
+function apply(key){
+ snapshots.push({state:{...state},turns:turns.map(t=>({...t})),log:log.slice()});
+ const action=actions[key];Object.entries(action.delta).forEach(([name,delta])=>{state[name]=Math.max(0,Math.min(100,state[name]+delta));});
+ turns.push({trust:state.Trust,suspicion:state.Suspicion});
+ log.unshift(action.label+': '+action.text);
+ render();
+}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.action)));
+$('undo').addEventListener('click',()=>{const last=snapshots.pop();if(last){state=last.state;turns=last.turns;log=last.log;render();}});
+$('reset').addEventListener('click',()=>{state={...initial};snapshots=[];turns=[{trust:72,suspicion:24}];log=['The conversation begins. Elian is curious but cautious.'];render();});
+render();
+</script></body></html>
