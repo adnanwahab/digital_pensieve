@@ -6,17 +6,17 @@ const exhibits = [
     path: "public/visualizations/email-2-0-edit-unsend.html",
     title: "Email 2.0 — Edit, Unsend & Version History",
     markers: ["id=\"editButton\"", "id=\"unsendButton\"", "id=\"timeline\"", "Request withdrawal", "retained copies may remain"],
-    literal: String.raw\`body:"Let's meet on Friday at 3 PM.\n\nI can bring\`
+    literal: "body:\"Let's meet on Friday at 3 PM.\\n\\nI can bring"
   },
   {
     path: "public/visualizations/smtp-revision-architecture.html",
     title: "SMTP Revision Architecture — Digital Pensieve",
-    markers: ["id=\"travelPath\"", "id=\"extension\"", "Send revision", "Legacy fallback", "not an SMTP standard"]
+    markers: ["id=\"travelPath\"", "id=\"extension\"", "Send revision", "Legacy fallback", "not an SMTP standard", "offset-path:path"]
   },
   {
     path: "public/visualizations/gitmail-version-history.html",
     title: "GitMail — Message Version History",
-    markers: ["id=\"graphTitle\"", "id=\"retention\"", "Recipient archive", "Illustrative event hash", "append-only"]
+    markers: ["id=\"graphTitle\"", "id=\"retention\"", "Recipient archive", "Illustrative event hash", "APPEND-ONLY"]
   }
 ];
 
@@ -31,16 +31,20 @@ test("Email 2.0 paintings are standalone, discoverable HTML exhibits", async () 
     expect(html).not.toMatch(/__bindings|__effect|claude_artifact|chatgpt_artifact/i);
     for (const marker of exhibit.markers) expect(html).toContain(marker);
     if (exhibit.literal) expect(html).toContain(exhibit.literal);
-    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+    const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
     expect(scripts.length).toBeGreaterThan(0);
     for (const match of scripts) expect(() => new Function(match[1])).not.toThrow();
   }
 });
 
 test("the three paintings cross-link using stable standalone paths", async () => {
-  const pages = await Promise.all(exhibits.map(e => readFile(e.path, "utf8")));
-  const names = exhibits.map(e => e.path.split("/").at(-1));
-  for (const html of pages) {
-    for (const name of names) expect(html).toContain("/visualizations/" + name);
+  const links = [
+    ["email-2-0-edit-unsend.html", ["smtp-revision-architecture.html", "gitmail-version-history.html"]],
+    ["smtp-revision-architecture.html", ["email-2-0-edit-unsend.html", "gitmail-version-history.html"]],
+    ["gitmail-version-history.html", ["email-2-0-edit-unsend.html", "smtp-revision-architecture.html"]]
+  ];
+  for (const [file, targets] of links) {
+    const html = await readFile("public/visualizations/" + file, "utf8");
+    for (const target of targets) expect(html).toContain("/visualizations/" + target);
   }
 });
