@@ -9,6 +9,7 @@ const pages = [
   'tenfold-morpheus-helios.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
+  'citizen-lives-wants-memories.html',
 ];
 let server, port, stderr = '';
 
@@ -37,7 +38,7 @@ before(async () => {
 
 after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
 
-test('all three paintings are discovered and directly served by the museum', async () => {
+test('all listed paintings are discovered and directly served by the museum', async () => {
   const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
   assert.equal(response.status, 200);
   const { files } = await response.json();
