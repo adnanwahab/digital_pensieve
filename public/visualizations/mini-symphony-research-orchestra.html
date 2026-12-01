@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111c">
+<meta name="description" content="An interactive architecture study of Mini Symphony: a Fly.io worker orchestra coordinated by a shared Supabase queue, with capacity and cost planning.">
+<title>Mini Symphony — The Research Orchestra</title>
+<style>
+:root{color-scheme:dark;--bg:#08111c;--panel:#111f30;--panel2:#16283a;--line:#29445b;--ink:#eef7ff;--muted:#a0b6c8;--cyan:#78e4ff;--mint:#9bf0c8;--violet:#c7a6ff;--gold:#ffd98a;--pink:#ff9fc3;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 80% 0,#1b3450 0,transparent 43%),radial-gradient(ellipse at 0 75%,#162c35 0,transparent 38%),var(--bg);line-height:1.5}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan)}a{color:var(--cyan)}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.shell{width:min(1240px,calc(100% - 36px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid var(--line)}.brand{display:flex;gap:10px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.17em;color:var(--muted)}.mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #7de6d1;border-radius:50%;color:#9bf0c8;font-size:22px}.museum-link{font-size:12px;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:999px}.hero{padding:42px 0 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);font-weight:800;margin:0 0 10px}h1{font-size:clamp(38px,7vw,76px);letter-spacing:-.065em;line-height:.95;margin:0;max-width:820px;font-weight:700}.lede{font-size:clamp(15px,2vw,18px);color:var(--muted);max-width:740px;margin:17px 0 0}.stamp{border:1px solid var(--line);border-radius:14px;padding:12px 15px;color:var(--muted);font-size:11px;text-align:right;white-space:nowrap}.stamp strong{display:block;color:var(--mint);font-size:20px}.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin:12px 0 20px}.tabs button,.button{border:1px solid var(--line);border-radius:10px;background:#102033;color:var(--ink);padding:10px 14px;font-weight:700;font-size:13px}.tabs button[aria-selected=true],.button.primary{background:var(--mint);color:#092018;border-color:var(--mint)}.view[hidden]{display:none!important}.panel{background:linear-gradient(145deg,#14273a,#0d1a29);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 18px 70px #0003}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.panel-head h2{margin:0;font-size:23px;letter-spacing:-.04em}.hint{font-size:12px;color:var(--muted);margin:5px 0 0}.tag{border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase}.stack{display:grid;gap:13px}.node{border:1px solid var(--line);border-radius:14px;background:#0b1927;padding:14px;min-width:0}.node h3{font-size:15px;margin:0 0 4px}.node p{font-size:12px;color:var(--muted);margin:0}.node-top{display:flex;align-items:center;gap:10px}.node-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#17394a;color:var(--cyan);font-size:19px;flex:none}.node.db .node-icon{background:#193b37;color:var(--mint)}.node.fly .node-icon{background:#342849;color:var(--violet)}.node.model .node-icon{background:#41351e;color:var(--gold)}.node.review .node-icon{background:#422c3b;color:var(--pink)}.down{display:flex;align-items:center;justify-content:center;color:#7091a8;font-size:23px;height:24px}.queue-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:13px}.worker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.worker{border:1px solid #4a4166;background:#1b2034;border-radius:11px;padding:10px;min-width:0}.worker strong{font-size:12px;display:block}.worker small{font-size:10px;color:var(--muted)}.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:9px}.slots i{height:8px;border-radius:4px;background:linear-gradient(90deg,#a98cff,#6dddf6);box-shadow:0 0 9px #8f85ff55}.flow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.flow-step{border:1px solid var(--line);background:#0b1927;border-radius:12px;padding:14px}.flow-step b{display:block;font-size:13px}.flow-step span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.step-no{color:var(--mint);font-size:10px;letter-spacing:.15em}.note{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);background:#2b281f;border-radius:0 10px 10px 0;color:#e9dfc5;font-size:12px}.planner{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px}.control{margin:0 0 18px}.control label{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700;margin-bottom:8px}.control output{color:var(--mint);font-variant-numeric:tabular-nums}.control input[type=range]{width:100%;accent-color:#8be8d1}.control input[type=number],.control select{width:100%;padding:10px 12px;border-radius:9px;background:#091522;color:var(--ink);border:1px solid var(--line)}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px;border:1px solid var(--line);background:#0b1927;border-radius:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:clamp(23px,4vw,34px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}.metric em{font-size:10px;color:var(--muted);font-style:normal}.rate-card{background:#0b1927;border:1px solid var(--line);padding:15px;border-radius:13px}.rate-card h3{font-size:14px;margin:0 0 12px}.rate-card .control:last-child{margin-bottom:0}.footer{padding:25px 0 36px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.flow-line{height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);margin:20px 0;opacity:.45}
+@media(max-width:800px){.queue-grid,.planner{grid-template-columns:1fr}.worker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.stamp{text-align:left;justify-self:start}.flow-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.shell{width:calc(100% - 24px)}header{padding:14px 0}.brand{font-size:9px;letter-spacing:.1em}.worker-grid{gap:6px}.worker{padding:8px}.metric-grid{grid-template-columns:1fr 1fr}.hero{padding-top:28px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><span class="mark" aria-hidden="true">✳</span> DIGITAL PENSIEVE / SYSTEM STUDIES</div><a class="museum-link" href="/">← Museum hall</a></header>
+<section class="hero"><div><p class="eyebrow">FIELD STUDY 01 · MINI SYMPHONY</p><h1>A small orchestra.<br>A shared brain.</h1><p class="lede">Explore the proposed Helios research architecture: Fly.io runs the workers, Supabase coordinates shared work, and people review the findings before anything changes.</p></div><div class="stamp"><strong>20</strong>illustrative concurrent slots</div></section>
+<nav class="tabs" aria-label="Architecture views"><button type="button" data-tab="architecture" aria-selected="true">Architecture</button><button type="button" data-tab="capacity" aria-selected="false">Capacity planner</button><button type="button" data-tab="lifecycle" aria-selected="false">Job lifecycle</button></nav>
+<section class="view panel" id="architecture">
+<div class="panel-head"><div><h2>Fly.io + Supabase</h2><p class="hint">One shared queue, independently scalable workers, and a human review gate.</p></div><span class="tag">Concept · not live telemetry</span></div>
+<div class="stack">
+ <div class="node"><div class="node-top"><span class="node-icon">⌂</span><div><h3>HeliosHTML · Research coordinator</h3><p>Choose a proposal · define a question · set a budget · approve a mission</p></div></div></div>
+ <div class="down">↓</div>
+ <div class="node db"><div class="node-top"><span class="node-icon">▤</span><div><h3>Supabase · PostgreSQL</h3><p>Shared jobs · atomic claims · expiring leases · heartbeats · results · review state</p></div></div></div>
+ <div class="down">↙ <span style="padding:0 14px">↘</span></div>
+ <div class="queue-grid">
+  <div class="node fly"><div class="node-top"><span class="node-icon">⌘</span><div><h3>Fly.io · API machine</h3><p>Private operator API · health checks · admission control</p></div></div></div>
+  <div class="node fly"><div class="node-top"><span class="node-icon">◈</span><div><h3>Fly.io · Worker pool</h3><p>Each worker claims one lease, runs a bounded task, and reports its result</p></div></div>
+   <div class="worker-grid">
+    <div class="worker"><strong>Worker 01</strong><small>5 agent slots</small><div class="slots"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="worker"><strong>Worker 02</strong><small>5 agent slots</small><div class="slots"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="worker"><strong>Worker 03</strong><small>5 agent slots</small><div class="slots"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="worker"><strong>Worker 04</strong><small>5 agent slots</small><div class="slots"><i></i><i></i><i></i><i></i><i></i></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="down">↓</div>
+ <div class="queue-grid">
+  <div class="node model"><div class="node-top"><span class="node-icon">✧</span><div><h3>Model provider</h3><p>Bounded analysis and synthesis; API use is separately metered</p></div></div></div>
+  <div class="node review"><div class="node-top"><span class="node-icon">◎</span><div><h3>Human review + GitHub</h3><p>Inspect evidence, assumptions and amendments; publish only reviewed changes</p></div></div></div>
+ </div>
+</div>
+<div class="note">Supabase is the shared coordination layer; it does not run the agents. Fly Machines run the API and worker processes. The four-worker / twenty-slot arrangement is an illustrative target, not a verified deployment.</div>
+</section>
+<section class="view panel" id="capacity" hidden>
+<div class="panel-head"><div><h2>Capacity &amp; cost sandbox</h2><p class="hint">Change the machine plan and your own price assumptions. The calculator does not fetch live Fly.io prices.</p></div><span class="tag">Editable assumptions</span></div>
+<div class="planner">
+ <div>
+  <div class="control"><label for="machines">Worker machines <output id="machines-out">4</output></label><input id="machines" type="range" min="1" max="12" value="4"></div>
+  <div class="control"><label for="slots-per">Concurrent agents per machine</label><select id="slots-per"><option value="2">2 agents</option><option value="3">3 agents</option><option value="5" selected>5 agents</option></select></div>
+  <div class="control"><label for="hours">Worker hours per day <output id="hours-out">24 h</output></label><input id="hours" type="range" min="1" max="24" value="24"></div>
+  <div class="rate-card"><h3>Your planning price assumptions</h3>
+   <div class="control"><label for="machine-rate">Worker machine cost / month ($)</label><input id="machine-rate" type="number" min="0" max="10000" step=".01" value="50.78"></div>
+   <div class="control"><label for="api-rate">Always-on API machine / month ($)</label><input id="api-rate" type="number" min="0" max="10000" step=".01" value="6.69"></div>
+   <div class="control"><label for="model-rate">Model spend per mission ($)</label><input id="model-rate" type="number" min="0" max="1000" step=".01" value="0.10"></div>
+   <div class="control"><label for="missions">Missions per month</label><input id="missions" type="number" min="0" max="1000000" step="10" value="100"></div>
+  </div>
+ </div>
+ <div>
+  <div class="metric-grid">
+   <div class="metric"><small>Concurrent capacity</small><strong id="capacity">20</strong><em>agent slots</em></div>
+   <div class="metric"><small>Worker machines</small><strong id="machine-total">4</strong><em>Fly Machines</em></div>
+   <div class="metric"><small>Worker compute</small><strong id="worker-cost">$203.12</strong><em>monthly estimate</em></div>
+   <div class="metric"><small>Estimated total</small><strong id="total-cost">$219.81</strong><em>compute + entered model allowance</em></div>
+  </div>
+  <div class="note">This is a planning calculator, not a quote. Replace the example rates with current regional Fly.io pricing and actual model usage. It excludes storage, bandwidth, backups, taxes and any Supabase plan charges. Model spend is a user-entered allowance, not a forecast.</div>
+ </div>
+</div>
+</section>
+<section class="view panel" id="lifecycle" hidden>
+<div class="panel-head"><div><h2>One mission, end to end</h2><p class="hint">The safe path from a question to an inspectable proposal revision.</p></div><span class="tag">Human in the loop</span></div>
+<div class="flow-grid">
+ <div class="flow-step"><span class="step-no">01 / AUTHOR</span><b>Choose a proposal version</b><span>Record the exact text, research question, expected output, and spending limit.</span></div>
+ <div class="flow-step"><span class="step-no">02 / QUEUE</span><b>Reserve a job atomically</b><span>Supabase prevents duplicate claims and issues a lease token with an expiry.</span></div>
+ <div class="flow-step"><span class="step-no">03 / EXECUTE</span><b>Run a bounded worker</b><span>Fly starts the approved task; the worker heartbeats while it runs.</span></div>
+ <div class="flow-step"><span class="step-no">04 / RETURN</span><b>Save a research packet</b><span>Record output, model, usage, input version and limitations.</span></div>
+ <div class="flow-step"><span class="step-no">05 / REVIEW</span><b>Inspect before publishing</b><span>A person checks sources, assumptions, objections and the proposed wording.</span></div>
+ <div class="flow-step"><span class="step-no">06 / REVISE</span><b>Publish a new version</b><span>Keep the prior version and its responses; invite people to reconsider the new text.</span></div>
+</div>
+<div class="note">A lease expiring is not proof that a process stopped. A stale attempt should be quarantined for review rather than automatically rerun. Never treat simulated agents as public participants.</div>
+</section>
+<footer class="footer"><span>MINI SYMPHONY · architecture painting · all diagrams and prices are illustrative</span><span>Fly runs work · Supabase coordinates · people decide</span></footer>
+</div>
+<script>
+(function(){
+ const tabs=[...document.querySelectorAll('[data-tab]')];
+ function show(id){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);}
+ tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+ const $=id=>document.getElementById(id);
+ const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
+ function update(){
+  const machines=Number($('machines').value),slots=Number($('slots-per').value),hours=Number($('hours').value);
+  const rate=Math.max(0,Number($('machine-rate').value)||0),api=Math.max(0,Number($('api-rate').value)||0),model=Math.max(0,Number($('model-rate').value)||0),missions=Math.max(0,Number($('missions').value)||0);
+  const worker=machines*rate*hours/24,total=worker+api+model*missions;
+  $('machines-out').textContent=machines;$('hours-out').textContent=hours+' h';$('capacity').textContent=machines*slots;$('machine-total').textContent=machines;$('worker-cost').textContent=money(worker);$('total-cost').textContent=money(total);
+ }
+ ['machines','slots-per','hours','machine-rate','api-rate','model-rate','missions'].forEach(id=>$(id).addEventListener('input',update));update();
+})();
+</script>
+</body>
+</html>
