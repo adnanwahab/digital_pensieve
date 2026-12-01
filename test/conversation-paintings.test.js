@@ -52,7 +52,7 @@ test('paintings use the museum-local Three.js and D3 builds, not remote runtimes
     expect(html).toContain('../vendor/periodic-d3-7.9.0.min.js');
     expect(html).not.toContain('claude.ai');
     expect(html).not.toContain('chatgpt.com');
-    expect(html).not.toMatch(/\\bsk-[A-Za-z0-9_-]{20,}\\b/);
+    expect(html).not.toMatch(/\bsk-[A-Za-z0-9_-]{20,}\b/);
   }
 });
 
