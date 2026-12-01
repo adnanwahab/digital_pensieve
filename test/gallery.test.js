@@ -13,7 +13,6 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
-
 test('conversation magazines expose editorial titles, descriptions, and searchable metadata', () => {
  const items=collection([
   'llama-tools-magazine.html',
@@ -27,6 +26,15 @@ test('conversation magazines expose editorial titles, descriptions, and searchab
  for(const item of items) expect(item.description.length).toBeGreaterThan(40);
  expect(filterCollection(items,'shader projection','Games & meaning').map(item=>item.path)).toEqual(['play-why-hologram-webgpu.html']);
  expect(filterCollection(items,'tool-belted llama','Tools & craft').map(item=>item.path)).toEqual(['llama-tools-magazine.html']);
+});
+test('Comlink Meridian simulator and concept art have searchable museum metadata', () => {
+ const items=collection(['comlink-meridian.html','comlink-meridian-concept.jpg']);
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ expect(byPath.get('comlink-meridian.html').title).toBe('Comlink Meridian — First-Person Simulator');
+ expect(byPath.get('comlink-meridian.html').description.length).toBeGreaterThan(80);
+ expect(byPath.get('comlink-meridian.html').category).toBe('Worlds & simulation');
+ expect(byPath.get('comlink-meridian-concept.jpg').image).toBe(true);
+ expect(filterCollection(items,'Atlas pedestrians','Worlds & simulation').map(item=>item.path)).toEqual(['comlink-meridian.html']);
 });
 
 test('merge audit painting has editorial metadata and is searchable in Tools & craft', () => {
