@@ -15,10 +15,10 @@
 <main>
   <div class="top"><div class="eyebrow">Agent systems · execution topology</div><div class="pill">MODEL · 100,000 VIRTUAL AGENTS</div></div>
   <h1>Many agents.<br>Few workers.</h1>
-  <p class="lede">A browser does not need one operating-system thread per agent. A compact pool of real Web Workers can each simulate a batch of virtual agents, then return small summaries for visualization.</p>
+  <p class="lede">A browser does not need one worker context per agent. A compact pool of real Web Workers can each simulate a batch of virtual agents, then return small summaries for visualization.</p>
   <section class="metrics" aria-label="Architecture summary">
     <div class="metric"><strong>100,000</strong><span>Virtual agent states</span></div>
-    <div class="metric"><strong id="workerMetric">4</strong><span>Actual Web Workers in this model</span></div>
+    <div class="metric"><strong id="workerMetric">4</strong><span>Configured Web Worker slots</span></div>
     <div class="metric"><strong id="batchMetric">25,000</strong><span>Agents assigned per worker</span></div>
   </section>
   <section class="panel">
@@ -41,7 +41,7 @@
   <section class="panel">
     <div class="panel-head"><div><div class="eyebrow">02 · Data path</div><h2>What actually runs?</h2></div></div>
     <div class="notes">
-      <article class="note"><h3>One worker, many agents</h3><p>Each worker owns a contiguous range of agent IDs and stores state in typed arrays. A simulation tick loops over that range instead of creating a separate JavaScript execution context for every agent.</p><span class="tag">REAL THREADS + VIRTUAL AGENTS</span></article>
+      <article class="note"><h3>One worker, many agents</h3><p>Each worker owns a contiguous range of agent IDs and stores state in typed arrays. A simulation tick loops over that range instead of creating a separate JavaScript execution context for every agent.</p><span class="tag">WEB WORKERS + VIRTUAL AGENTS</span></article>
       <article class="note"><h3>Compact messages</h3><p>Workers return cohort totals, distributions and selected samples. Transferable ArrayBuffers avoid copying large payloads; SharedArrayBuffer is an optional path when cross-origin isolation is configured.</p><span class="tag">TRANSFERABLE BUFFERS</span></article>
       <article class="note"><h3>Keep rendering separate</h3><p>The main thread owns controls and drawing. Workers never touch the DOM; they send numerical results that the charts can consume without blocking interaction.</p><span class="tag">RESPONSIVE UI</span></article>
       <article class="note"><h3>Scale in stages</h3><p>For much larger populations, profile first. Consider WebGPU compute for simple uniform agent rules, and distributed services only when the simulation needs multiple machines or persistent coordination.</p><span class="tag">PROFILE BEFORE SCALING</span></article>
