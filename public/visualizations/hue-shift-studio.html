@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive Three.js and D3 color laboratory. Rotate hue through a procedural light fountain and a point-cloud figure.">
+<meta name="category" content="Art & experiments">
+<title>Hue Shift Studio — Digital Pensieve</title>
+<script src="../vendor/periodic-d3-7.9.0.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080a13;--panel:#111625;--line:#29344b;--text:#eef2ff;--muted:#9aa9c2;--cyan:#8ce8ff;--violet:#b5a0ff;--gold:#ffd59a}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 52% -18%,#28305a 0,transparent 48%),radial-gradient(ellipse at 92% 35%,#211b42 0,transparent 36%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:#a8ddff}
+.shell{max-width:1500px;margin:0 auto;padding:25px clamp(16px,3.2vw,48px) 42px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.back{font-size:12px;text-decoration:none;color:#c6d2e8;border:1px solid #3b4761;border-radius:99px;padding:7px 12px}
+.kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:750}
+.header-spacer{flex:1}
+.engine{font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9bb5cf;border:1px solid #30415b;border-radius:99px;padding:7px 10px}
+h1{font-size:clamp(36px,6vw,76px);letter-spacing:-.065em;line-height:.95;margin:16px 0 12px;font-weight:650}
+.intro{max-width:760px;color:#aebbd0;font-size:15px;margin:0 0 26px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.78fr);gap:16px;align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#131a2be8,#0b101deF);box-shadow:0 24px 80px #0005;overflow:hidden}
+.visual-head{padding:15px 17px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.visual-head strong{font-size:13px;letter-spacing:.03em}
+.scene-switches{display:flex;gap:7px;flex-wrap:wrap}
+.scene-btn,.action{border:1px solid #394760;background:#172136;color:#dbe8fa;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:650;transition:.18s}
+.scene-btn[aria-pressed=true],.action.primary{background:#d6f4ff;color:#07131f;border-color:#d6f4ff}
+.scene-btn:hover,.action:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.stage{height:clamp(410px,61vh,680px);min-height:410px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#17213c 0,#0b1020 48%,#070b14 100%);touch-action:none}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#ffffff04 1px,transparent 1px),linear-gradient(#ffffff04 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 20%,#000 82%,transparent)}
+#webgl-canvas,#fallback-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fallback-canvas[hidden]{display:none}
+.stage-overlay{position:absolute;left:16px;right:16px;bottom:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9fb2cf;font:10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;pointer-events:none;text-shadow:0 2px 8px #000}
+.playback{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 15px;border-top:1px solid #29344b}
+.playback .hint{margin-left:auto;color:var(--muted);font-size:10px}
+.controls{padding:18px 19px;display:flex;flex-direction:column;gap:18px}
+.control-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.control-title h2{font-size:13px;margin:0;font-weight:700;letter-spacing:.04em}
+.control-title output{color:var(--cyan);font:12px ui-monospace,monospace}
+.wheel-wrap{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:center;gap:10px}
+.wheel-box{position:relative;width:210px;height:210px}
+#hue-wheel{width:100%;height:100%;overflow:visible;touch-action:none;cursor:crosshair}
+.wheel-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.wheel-center b{font-size:25px;letter-spacing:-.05em}
+.wheel-center span{font:9px ui-monospace,monospace;color:#9eacc4;letter-spacing:.16em}
+.wheel-help{font-size:11px;color:var(--muted);line-height:1.55}
+.wheel-help b{display:block;color:#e4edff;font-size:12px;margin-bottom:5px}
+.field{display:grid;gap:7px}
+.field-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c7d3e6;font-size:11px}
+.field-head output{font:11px ui-monospace,monospace;color:#9feaff}
+input[type=range]{width:100%;accent-color:#90e7ff;cursor:pointer}
+.ramp{display:grid;grid-template-columns:repeat(36,1fr);gap:2px;height:9px;border-radius:99px;overflow:hidden}
+.ramp span{display:block;min-width:0}
+.check-row{display:flex;align-items:center;gap:9px;color:#cbd6e8;font-size:11px}
+.check-row input{accent-color:#8ce8ff;width:15px;height:15px}
+.control-note{color:#8797b2;font-size:10px;line-height:1.5;border-top:1px solid #29344b;padding-top:13px}
+.sources{margin-top:17px;padding:17px 19px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sources strong{font-size:12px}
+.sources p{margin:5px 0 0;color:var(--muted);font-size:11px;max-width:690px}
+.source-links{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.source-links a{font-size:11px;text-decoration:none;border:1px solid #34445e;border-radius:99px;padding:7px 10px}
+.source-links a:hover{border-color:var(--cyan)}
+footer{padding:18px 2px 0;color:#7787a2;font-size:10px}
+button:focus-visible,input:focus-visible,a:focus-visible,svg:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.stage{height:58vh;min-height:390px}.wheel-wrap{grid-template-columns:210px 1fr}}
+@media(max-width:520px){.shell{padding:18px 12px 30px}.wheel-wrap{grid-template-columns:1fr;justify-items:center}.wheel-help{text-align:center;max-width:280px}.stage{min-height:340px;height:52vh}.playback .hint{width:100%;margin:2px 0 0}.sources{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <a class="back" href="/">← Digital Pensieve</a>
+  <span class="kicker">COLOR STUDIES · 001</span>
+  <span class="header-spacer"></span>
+  <span class="engine" id="engine-state">Starting renderer…</span>
+</header>
+<h1>Hue Shift <span style="color:#a9a1ff">Studio.</span></h1>
+<p class="intro">Two moving studies, one spectrum. Rotate color through a filament fountain or a living point cloud, then tune saturation, speed, and glow. The 3D scene is rendered with Three.js; D3 draws and drives the hue dial.</p>
+
+<main class="layout">
+  <section class="panel" aria-label="Animated hue study">
+    <div class="visual-head">
+      <strong>THE MOVING CANVAS</strong>
+      <div class="scene-switches" role="group" aria-label="Choose a scene">
+        <button class="scene-btn" data-scene="0" aria-pressed="true" type="button">01 · Light fountain</button>
+        <button class="scene-btn" data-scene="1" aria-pressed="false" type="button">02 · Point-cloud figure</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="webgl-canvas" aria-label="Animated three-dimensional hue-shift scene"></canvas>
+      <canvas id="fallback-canvas" hidden aria-label="Two-dimensional fallback rendering"></canvas>
+      <div class="stage-overlay"><span id="scene-caption">LIGHT FOUNTAIN · FILAMENTS IN MOTION</span><span>DRAG TO ORBIT · COLOR IS CONTINUOUS</span></div>
+    </div>
+    <div class="playback">
+      <button class="action primary" id="play-toggle" type="button">Pause motion</button>
+      <button class="action" id="auto-toggle" type="button" aria-pressed="true">Auto hue · On</button>
+      <button class="action" id="original-toggle" type="button" aria-pressed="false">Original / neutral</button>
+      <button class="action" id="fullscreen-toggle" type="button">Fullscreen</button>
+      <span class="hint">Procedural study · no video upload required</span>
+    </div>
+  </section>
+
+  <aside class="panel controls" aria-label="Hue and motion controls">
+    <div class="control-title"><h2>COLOR ENGINE</h2><output id="hue-readout">220°</output></div>
+    <div class="wheel-wrap">
+      <div class="wheel-box">
+        <svg id="hue-wheel" viewBox="0 0 240 240" role="slider" tabindex="0" aria-label="Hue selector" aria-valuemin="0" aria-valuemax="360" aria-valuenow="220"></svg>
+        <div class="wheel-center"><b id="wheel-center-value">220°</b><span>HUE</span></div>
+      </div>
+      <div class="wheel-help"><b>Drag the spectrum</b>Choose any angle on the wheel. The hue shift is applied in the fragment shader, so every particle changes together without changing the underlying motion.</div>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="hue">Hue rotation</label><output id="hue-output">220°</output></div>
+      <input id="hue" type="range" min="0" max="360" step="1" value="220">
+      <div class="ramp" id="hue-ramp" aria-hidden="true"></div>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="speed">Rotation speed</label><output id="speed-output">0.80×</output></div>
+      <input id="speed" type="range" min="0" max="3" step="0.05" value="0.8">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="saturation">Saturation</label><output id="saturation-output">1.15×</output></div>
+      <input id="saturation" type="range" min="0" max="2" step="0.01" value="1.15">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="glow">Luminance / glow</label><output id="glow-output">1.30×</output></div>
+      <input id="glow" type="range" min="0.4" max="2.4" step="0.05" value="1.3">
+    </div>
+    <label class="check-row"><input id="colorize" type="checkbox" checked> Colorize the white filaments</label>
+    <div class="control-note">The source posts are linked below for reference. Their video files are not copied into the museum; these scenes are self-contained procedural recreations of the fountain and point-cloud motifs, with the hue effect rebuilt as a local shader.</div>
+  </aside>
+</main>
+
+<section class="panel sources">
+  <div><strong>REFERENCE STUDIES</strong><p>Original posts that inspired the two moving forms. Open them on X to view the source media and creator context.</p></div>
+  <div class="source-links">
+    <a href="https://x.com/StoicEnigmas/status/2126873899186954699" target="_blank" rel="noopener noreferrer">StoicEnigmas · fountain ↗</a>
+    <a href="https://x.com/macbethAI/status/2127133701138178452" target="_blank" rel="noopener noreferrer">macbethAI · point cloud ↗</a>
+  </div>
+</section>
+<footer>Three.js r128 and D3 v7.9 are served from the museum's local vendor directory. No external scripts, APIs, tracking, or stored user data.</footer>
+</div>
+
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+
+const $ = id => document.getElementById(id);
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = {scene:0,hue:220,speed:0.8,saturation:1.15,glow:1.3,auto:!reducedMotion,colorize:true,original:false,paused:false};
+let rotationX = 0;
+let rotationY = 0;
+let dragging = false;
+let lastPointer = null;
+let renderer = null;
+let fallbackContext = null;
+let fallbackFrame = 0;
+let uniforms = null;
+let points = null;
+let scene3d = null;
+let camera = null;
+let fountainGeometry = null;
+let figureGeometry = null;
+let lastTime = 0;
+let elapsed = 0;
+let fallbackFigure = [];
+
+function setHue(value){
+  state.hue = (Number(value) + 360) % 360;
+  state.original = false;
+  updateControls();
+}
+function effectiveHue(){return state.original ? 0 : state.hue;}
+function effectiveSaturation(){return state.original || !state.colorize ? 0 : state.saturation;}
+function updateControls(){
+  $('hue').value = String(Math.round(state.hue));
+  $('hue-output').textContent = Math.round(state.hue) + '°';
+  $('hue-readout').textContent = Math.round(effectiveHue()) + '°';
+  $('wheel-center-value').textContent = Math.round(effectiveHue()) + '°';
+  $('speed').value = String(state.speed);
+  $('speed-output').textContent = state.speed.toFixed(2) + '×';
+  $('saturation').value = String(state.saturation);
+  $('saturation-output').textContent = state.saturation.toFixed(2) + '×';
+  $('glow').value = String(state.glow);
+  $('glow-output').textContent = state.glow.toFixed(2) + '×';
+  $('saturation').disabled = !state.colorize || state.original;
+  $('colorize').checked = state.colorize;
+  $('auto-toggle').textContent = 'Auto hue · ' + (state.auto ? 'On' : 'Off');
+  $('auto-toggle').setAttribute('aria-pressed',String(state.auto));
+  $('original-toggle').setAttribute('aria-pressed',String(state.original));
+  $('original-toggle').textContent = state.original ? 'Return to color' : 'Original / neutral';
+  $('play-toggle').textContent = state.paused ? 'Resume motion' : 'Pause motion';
+  $('hue-wheel').setAttribute('aria-valuenow',String(Math.round(state.hue)));
+  const angle = state.hue * Math.PI / 180;
+  const marker = document.getElementById('hue-marker');
+  if(marker){marker.setAttribute('cx',String(120 + Math.sin(angle)*89));marker.setAttribute('cy',String(120 - Math.cos(angle)*89));}
+  if(uniforms) syncUniforms();
+}
+function initD3(){
+  if(!window.d3){$('engine-state').textContent='D3 unavailable';return;}
+  const d3 = window.d3;
+  const wheel = d3.select('#hue-wheel');
+  const arc = d3.arc().innerRadius(77).outerRadius(101).cornerRadius(1.2);
+  const slices = d3.range(72).map(i=>({startAngle:i*Math.PI*2/72,endAngle:(i+1)*Math.PI*2/72,hue:i*5}));
+  wheel.selectAll('path.spectrum').data(slices).join('path')
+    .attr('class','spectrum').attr('transform','translate(120,120)')
+    .attr('d',arc).attr('fill',d=>d3.hsl(d.hue/360,1,0.55).formatHex())
+    .attr('stroke','#0b1020').attr('stroke-width',1);
+  wheel.append('circle').attr('cx',120).attr('cy',120).attr('r',72).attr('fill','#10182a').attr('stroke','#34435d');
+  wheel.append('circle').attr('id','hue-marker').attr('cx',120).attr('cy',31).attr('r',7).attr('fill','#fff').attr('stroke','#111827').attr('stroke-width',3);
+  wheel.call(d3.drag().on('start drag',event=>{
+    const x=event.x-120,y=event.y-120;
+    if(Math.hypot(x,y)<65)return;
+    let deg=Math.atan2(x,-y)*180/Math.PI;
+    if(deg<0)deg+=360;
+    setHue(deg);
+  }));
+  wheel.on('keydown',event=>{
+    if(event.key==='ArrowRight'||event.key==='ArrowUp'){event.preventDefault();setHue(state.hue+3);}
+    if(event.key==='ArrowLeft'||event.key==='ArrowDown'){event.preventDefault();setHue(state.hue-3);}
+  });
+  d3.select('#hue-ramp').selectAll('span').data(d3.range(36)).join('span')
+    .style('background',d=>d3.hsl(d*10/360,1,0.56).formatHex());
+}
+function buildFountainGeometry(){
+  const count=6200;
+  const positions=new Float32Array(count*3);
+  const seeds=new Float32Array(count);
+  const speeds=new Float32Array(count);
+  const radii=new Float32Array(count);
+  const colors=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    const seed=Math.random();
+    positions[i*3]=0;positions[i*3+1]=0;positions[i*3+2]=0;
+    seeds[i]=seed;
+    speeds[i]=0.35+Math.random()*0.9;
+    radii[i]=0.12+Math.random()*1.25;
+    const c=new THREE.Color().setHSL(0.52+Math.random()*0.12,0.72,0.55+Math.random()*0.25);
+    colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  geometry.setAttribute('aSeed',new THREE.BufferAttribute(seeds,1));
+  geometry.setAttribute('aSpeed',new THREE.BufferAttribute(speeds,1));
+  geometry.setAttribute('aRadius',new THREE.BufferAttribute(radii,1));
+  geometry.setAttribute('aColor',new THREE.BufferAttribute(colors,3));
+  return geometry;
+}
+function buildFigureData(count){
+  const parts=[
+    {n:Math.floor(count*.12),x:0,y:1.52,z:0,rx:.34,ry:.39,rz:.27},
+    {n:Math.floor(count*.28),x:0,y:.66,z:0,rx:.53,ry:.72,rz:.31},
+    {n:Math.floor(count*.12),x:0,y:-.05,z:0,rx:.43,ry:.34,rz:.29},
+    {n:Math.floor(count*.14),x:-.62,y:.66,z:0,rx:.19,ry:.67,rz:.19},
+    {n:Math.floor(count*.14),x:.62,y:.66,z:0,rx:.19,ry:.67,rz:.19},
+    {n:Math.floor(count*.10),x:-.22,y:-.88,z:0,rx:.22,ry:.77,rz:.23},
+    {n:Math.floor(count*.10),x:.22,y:-.88,z:0,rx:.22,ry:.77,rz:.23}
+  ];
+  const total=parts.reduce((sum,p)=>sum+p.n,0);
+  const positions=new Float32Array(total*3);
+  const seeds=new Float32Array(total);
+  const speeds=new Float32Array(total);
+  const radii=new Float32Array(total);
+  const colors=new Float32Array(total*3);
+  let index=0;
+  for(const part of parts){
+    for(let j=0;j<part.n;j++){
+      const v=Math.random()*2-1;
+      const theta=Math.random()*Math.PI*2;
+      const ring=Math.sqrt(1-v*v);
+      const x=part.x+part.rx*ring*Math.cos(theta);
+      const y=part.y+part.ry*v;
+      const z=part.z+part.rz*ring*Math.sin(theta);
+      positions[index*3]=x;positions[index*3+1]=y;positions[index*3+2]=z;
+      seeds[index]=Math.random();
+      speeds[index]=0.2+Math.random()*.8;
+      radii[index]=Math.random();
+      const c=new THREE.Color().setHSL(.58+Math.random()*.08,.55,.58+Math.random()*.2);
+      colors[index*3]=c.r;colors[index*3+1]=c.g;colors[index*3+2]=c.b;
+      index++;
+    }
+  }
+  return {positions,seeds,speeds,radii,colors,total};
+}
+function geometryFromData(data){
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(data.positions,3));
+  geometry.setAttribute('aSeed',new THREE.BufferAttribute(data.seeds,1));
+  geometry.setAttribute('aSpeed',new THREE.BufferAttribute(data.speeds,1));
+  geometry.setAttribute('aRadius',new THREE.BufferAttribute(data.radii,1));
+  geometry.setAttribute('aColor',new THREE.BufferAttribute(data.colors,3));
+  return geometry;
+}
+function startFallback(){
+  $('webgl-canvas').hidden=true;
+  $('fallback-canvas').hidden=false;
+  $('engine-state').textContent='2D compatibility renderer';
+  const canvas=$('fallback-canvas');
+  fallbackContext=canvas.getContext('2d');
+  const sample=buildFigureData(1500);
+  fallbackFigure=Array.from({length:sample.total},(_,i)=>[sample.positions[i*3],sample.positions[i*3+1],sample.positions[i*3+2],sample.seeds[i]]);
+  const fountain=d3 ? d3.range(1200).map(()=>({seed:Math.random(),speed:.25+Math.random()*.85,radius:.1+Math.random()*1.2})) : [];
+  function draw(now){
+    const rect=$('stage').getBoundingClientRect();
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    const width=Math.max(1,Math.floor(rect.width)),height=Math.max(1,Math.floor(rect.height));
+    if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio)){canvas.width=Math.floor(width*ratio);canvas.height=Math.floor(height*ratio);}
+    const ctx=fallbackContext;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,width,height);
+    if(!state.paused){elapsed=now/1000;if(state.auto&&!state.original){state.hue=(state.hue+0.008*state.speed*16)%360;updateControls();}}
+    ctx.save();
+    ctx.translate(width/2+rotationY*10,height*.51+rotationX*8);
+    ctx.rotate(rotationY*.12);
+    ctx.filter=state.original?'grayscale(1)':'hue-rotate('+state.hue+'deg) saturate('+(state.colorize?state.saturation*100:0)+'%) brightness('+state.glow+')';
+    ctx.shadowBlur=12;
+    if(state.scene===0){
+      const base=Math.min(width,height);
+      const fountainGradient=ctx.createRadialGradient(0,base*.22,2,0,base*.22,base*.5);
+      fountainGradient.addColorStop(0,'#d9f9ff');fountainGradient.addColorStop(.25,'#64dfff');fountainGradient.addColorStop(1,'#171a66');
+      ctx.strokeStyle=fountainGradient;ctx.lineWidth=1.1;ctx.shadowColor='#83eaff';
+      for(let i=0;i<110;i++){
+        const a=i/110*Math.PI*2;
+        ctx.beginPath();ctx.moveTo(Math.cos(a)*4,base*.27);
+        ctx.bezierCurveTo(Math.cos(a+1.1)*base*.12,-base*.08,Math.cos(a+2.2)*base*.22,-base*.33,Math.cos(a+3.1)*base*.36,-base*.47);
+        ctx.stroke();
+      }
+      for(const p of fountain){
+        const life=(p.seed+elapsed*p.speed*.22)%1;
+        const angle=p.seed*6.283+life*4.5;
+        const radius=p.radius*(.1+life*1.35)*base*.25;
+        const x=Math.cos(angle)*radius;
+        const y=base*.25-life*base*.75+life*life*base*.22;
+        ctx.globalAlpha=.25+.75*(1-life);
+        ctx.fillStyle='#b7f5ff';ctx.beginPath();ctx.arc(x,y,1+life*1.6,0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;ctx.fillStyle='#d9f8ff';ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(0,base*.28,base*.12,base*.018,0,0,Math.PI*2);ctx.fill();
+    }else{
+      ctx.shadowColor='#9beaff';ctx.fillStyle='#b9efff';
+      const scale=Math.min(width*.27,height*.37);
+      for(const p of fallbackFigure){
+        const x=p[0]*scale,y=-p[1]*scale;
+        ctx.globalAlpha=.25+.75*Math.abs(Math.sin(p[3]*17+elapsed*.8));
+        ctx.beginPath();ctx.arc(x,y,1.0+(p[3]*1.2),0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=.18;ctx.strokeStyle='#a4cfff';ctx.lineWidth=1;
+      ctx.beginPath();ctx.ellipse(0,0,scale*.8,scale*1.9,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+    fallbackFrame=requestAnimationFrame(draw);
+  }
+  if(fallbackFrame)cancelAnimationFrame(fallbackFrame);
+  fallbackFrame=requestAnimationFrame(draw);
+}
+function syncUniforms(){
+  if(!uniforms)return;
+  uniforms.uHue.value=effectiveHue()*Math.PI/180;
+  uniforms.uSaturation.value=effectiveSaturation();
+  uniforms.uGlow.value=state.original?1:state.glow;
+}
+function startThree(){
+  const canvas=$('webgl-canvas');
+  const stage=$('stage');
+  try{
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setClearColor(0x000000,0);
+    scene3d=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(46,1,.1,80);
+    camera.position.set(0,.1,8.2);
+    camera.lookAt(0,.1,0);
+    uniforms={
+      uTime:{value:0},uHue:{value:state.hue*Math.PI/180},uSaturation:{value:state.saturation},uGlow:{value:state.glow},uSize:{value:.09},uScene:{value:0}
+    };
+    const vertexShader=[
+      'attribute float aSeed;','attribute float aSpeed;','attribute float aRadius;','attribute vec3 aColor;',
+      'uniform float uTime;','uniform float uScene;','uniform float uSize;',
+      'varying vec3 vColor;','varying float vAlpha;',
+      'void main(){','vec3 p=position;',
+      'if(uScene<0.5){',
+      'float life=fract(aSeed+uTime*(0.16+aSpeed*0.24));',
+      'float angle=aSeed*6.2831853+uTime*0.22+life*4.0;',
+      'float spread=aRadius*(0.10+life*1.45);',
+      'p.x=cos(angle)*spread; p.z=sin(angle)*spread;',
+      'p.y=-1.65+life*4.55-life*life*1.72;',
+      'p.x+=sin(uTime*0.7+aSeed*18.0)*0.035;',
+      'vAlpha=(1.0-life*0.52)*smoothstep(0.0,0.08,life);',
+      '}else{',
+      'float breath=sin(uTime*1.1+aSeed*13.0);',
+      'p.y+=breath*0.025*aRadius;',
+      'p.x+=sin(uTime*0.3+aSeed*9.0)*0.016;',
+      'vAlpha=0.72+0.28*sin(uTime*1.3+aSeed*20.0);',
+      '}',
+      'vec4 mvPosition=modelViewMatrix*vec4(p,1.0);',
+      'gl_PointSize=max(1.0,uSize*(190.0/-mvPosition.z));',
+      'gl_Position=projectionMatrix*mvPosition;',
+      'vColor=aColor;',
+      '}'
+    ].join('\n');
+    const fragmentShader=[
+      'uniform float uHue;','uniform float uSaturation;','uniform float uGlow;',
+      'varying vec3 vColor;','varying float vAlpha;',
+      'vec3 hueShift(vec3 c,float a){vec3 axis=normalize(vec3(1.0));float s=sin(a);float k=cos(a);return c*k+cross(axis,c)*s+axis*dot(axis,c)*(1.0-k);}',
+      'void main(){',
+      'float d=length(gl_PointCoord-vec2(0.5));',
+      'float alpha=(1.0-smoothstep(0.06,0.5,d))*vAlpha;',
+      'vec3 c=hueShift(vColor,uHue);',
+      'float l=dot(c,vec3(0.299,0.587,0.114));',
+      'c=mix(vec3(l),c,uSaturation);',
+      'c*=uGlow;',
+      'gl_FragColor=vec4(c,alpha);',
+      '}'
+    ].join('\n');
+    const material=new THREE.ShaderMaterial({
+      uniforms:uniforms,vertexShader:vertexShader,fragmentShader:fragmentShader,
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+    });
+    fountainGeometry=buildFountainGeometry();
+    const figureData=buildFigureData(6900);
+    figureGeometry=geometryFromData(figureData);
+    points=new THREE.Points(fountainGeometry,material);
+    scene3d.add(points);
+    const dustPositions=new Float32Array(900*3);
+    for(let i=0;i<900;i++){
+      const r=5+Math.random()*11,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);
+      dustPositions[i*3]=r*Math.sin(b)*Math.cos(a);
+      dustPositions[i*3+1]=r*Math.cos(b);
+      dustPositions[i*3+2]=r*Math.sin(b)*Math.sin(a);
+    }
+    const dustGeometry=new THREE.BufferGeometry();
+    dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+    const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x809acb,size:.018,transparent:true,opacity:.5}));
+    scene3d.add(dust);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(1.5,.008,6,150),new THREE.MeshBasicMaterial({color:0x91dfff,transparent:true,opacity:.22}));
+    halo.rotation.x=Math.PI/2;halo.position.y=-1.62;scene3d.add(halo);
+    $('engine-state').textContent='Three.js · WebGL active';
+    const resize=()=>{
+      const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    };
+    if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
+    resize();
+    function animate(now){
+      const delta=lastTime?Math.min((now-lastTime)/1000,.05):0;lastTime=now;
+      if(!state.paused){
+        elapsed+=delta;
+        if(state.auto&&!state.original){state.hue=(state.hue+delta*state.speed*17)%360;updateControls();}
+      }
+      uniforms.uTime.value=elapsed;
+      uniforms.uScene.value=state.scene;
+      points.geometry=state.scene===0?fountainGeometry:figureGeometry;
+      points.rotation.y=rotationY+Math.sin(elapsed*.12)*.08;
+      points.rotation.x=rotationX;
+      halo.rotation.z=elapsed*.06;
+      halo.visible=state.scene===0;
+      syncUniforms();
+      renderer.render(scene3d,camera);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  }catch(error){
+    console.warn('WebGL renderer unavailable; using the 2D compatibility renderer.',error);
+    if(renderer){renderer.dispose();renderer=null;}
+    startFallback();
+  }
+}
+document.querySelectorAll('[data-scene]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    state.scene=Number(button.dataset.scene);
+    document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    $('scene-caption').textContent=state.scene===0?'LIGHT FOUNTAIN · FILAMENTS IN MOTION':'POINT-CLOUD FIGURE · A BODY OF LIGHT';
+    if(uniforms)uniforms.uScene.value=state.scene;
+  });
+});
+$('hue').addEventListener('input',event=>setHue(event.target.value));
+$('speed').addEventListener('input',event=>{state.speed=Number(event.target.value);updateControls();});
+$('saturation').addEventListener('input',event=>{state.saturation=Number(event.target.value);updateControls();});
+$('glow').addEventListener('input',event=>{state.glow=Number(event.target.value);updateControls();});
+$('colorize').addEventListener('change',event=>{state.colorize=event.target.checked;state.original=false;updateControls();});
+$('auto-toggle').addEventListener('click',()=>{state.original=false;state.auto=!state.auto;updateControls();});
+$('original-toggle').addEventListener('click',()=>{state.original=!state.original;if(state.original)state.auto=false;updateControls();});
+$('play-toggle').addEventListener('click',()=>{state.paused=!state.paused;updateControls();});
+$('fullscreen-toggle').addEventListener('click',()=>{
+  const target=$('stage');
+  if(document.fullscreenElement){document.exitFullscreen();return;}
+  if(target.requestFullscreen)target.requestFullscreen();
+});
+$('stage').addEventListener('pointerdown',event=>{dragging=true;lastPointer=[event.clientX,event.clientY];$('stage').setPointerCapture(event.pointerId);});
+$('stage').addEventListener('pointermove',event=>{
+  if(!dragging||!lastPointer)return;
+  const dx=event.clientX-lastPointer[0],dy=event.clientY-lastPointer[1];
+  rotationY+=dx*.006;rotationX=Math.max(-.8,Math.min(.8,rotationX+dy*.004));
+  lastPointer=[event.clientX,event.clientY];
+});
+$('stage').addEventListener('pointerup',()=>{dragging=false;lastPointer=null;});
+$('stage').addEventListener('pointercancel',()=>{dragging=false;lastPointer=null;});
+initD3();
+updateControls();
+startThree();
+</script>
+</body>
+</html>
