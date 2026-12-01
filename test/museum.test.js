@@ -40,3 +40,31 @@ test('new nested special-character painting is discovered without a catalog edit
     expect(await (await fetch(base + paintingPath(file))).text()).toContain('Future painting');
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
+
+test('conversation magazines are cataloged, directly served, and museum-linkable', async () => {
+  const exhibits = [
+    { path: 'llama-tools-magazine.html', title: 'Llama Tools — The Workshop Issue', description: 'A playful, page-turning workshop magazine starring a tool-belted llama, with embedded cover art and maker-themed editorial spreads.' },
+    { path: 'play-why-games-magazine.html', title: 'PLAY / WHY — Twenty years of games', description: 'A twenty-year interactive games retrospective exploring 31 influential games through five recurring themes: agency, power, identity, community, and renewal.' },
+    { path: 'play-why-hologram-webgpu.html', title: 'PLAY / WHY — Holographic game archive', description: 'A WebGPU-powered holographic edition of PLAY / WHY, with animated magazine pages, shader-driven projection effects, particles, adjustable controls, and a CSS fallback.' }
+  ];
+  const catalogResponse = await fetch(base + '/api/visualizations');
+  expect(catalogResponse.ok).toBe(true);
+  const { files } = await catalogResponse.json();
+  for (const exhibit of exhibits) {
+    expect(files).toContain(exhibit.path);
+    const response = await fetch(base + paintingPath(exhibit.path));
+    expect(response.ok).toBe(true);
+    expect(response.headers.get('content-type')).toContain('text/html');
+    const html = await response.text();
+    expect(html).toContain('<title>' + exhibit.title + '</title>');
+    expect(html).toContain('<meta name="description" content="' + exhibit.description + '">');
+    expect(html).not.toMatch(/<script\b[^>]*\bsrc\s*=\s*["']https?:\/\//i);
+    expect(html).not.toMatch(/<link\b[^>]*\bhref\s*=\s*["']https?:\/\//i);
+    const link = museumLink(exhibit.path, base);
+    expect(new URL(link).pathname).toBe('/mueseum-mode/');
+    expect(new URL(link).searchParams.get('painting')).toBe(exhibit.path);
+    const deepLinkResponse = await fetch(link);
+    expect(deepLinkResponse.ok).toBe(true);
+    expect(await deepLinkResponse.text()).toContain("searchParams.get('painting')");
+  }
+});
