@@ -14,7 +14,9 @@ beforeAll(async () => {
 afterAll(() => server?.kill());
 test('permanent filename identity round trips special characters and nested paths', () => {
   for (const file of ['Giza in Particles.html', 'pours/2026-01-01/a #?% & 雪.html']) {
-    expect(new URL(museumLink(file, 'https://museum.example')).searchParams.get('painting')).toBe(file);
+    const museum = new URL(museumLink(file, 'https://museum.example'));
+    expect(museum.pathname).toBe('/mueseum-mode/');
+    expect(museum.searchParams.get('painting')).toBe(file);
     expect(decodeURIComponent(paintingPath(file))).toBe('/visualizations/' + file);
   }
 });
