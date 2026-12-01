@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An interactive rainbow pachinko exhibit. Launch a marble, watch it bounce, and see where repeated shots land.">
+<meta name="description" content="A Three.js WebGPU pachinko exhibit and Kaiji-inspired machine lab. Tilt the board, change the pegs and gates, and test three trays.">
 <title>Pachinko · Stardrop Arcade</title>
 <style>
 :root{color-scheme:dark;--ink:#fff2dc;--muted:#c4b8ce;--bg:#130f21;--panel:#20172e;--line:#55405e;--rose:#ff8fab;--lime:#d4fa8a}
@@ -19,36 +19,64 @@ label{display:flex;justify-content:space-between;gap:8px;font-weight:700}input[t
 .chart{display:grid;gap:4px}.bin{display:grid;grid-template-columns:28px minmax(0,1fr) 27px;gap:7px;align-items:center;font:700 .72rem ui-monospace,monospace;min-height:16px}.bin strong{text-align:right;color:var(--ink)}.track{height:5px;background:#4d3b5a;border-radius:6px;overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--bar);border-radius:6px}.small{font-size:.77rem;color:var(--muted);margin:10px 0 0}summary{cursor:pointer;color:#ffbed2;font-weight:700}details p{color:var(--muted);margin:7px 0 0;font-size:.8rem}.keyboard{font-size:.77rem;color:var(--muted);margin:0}
 @media(max-width:740px){.layout{grid-template-columns:1fr}.board{max-width:600px;width:100%;margin:auto}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel+.panel{margin:0}}
 @media(max-width:500px){.side{grid-template-columns:1fr}.brand{letter-spacing:.05em}h1{margin-top:17px}.intro{margin-bottom:14px}}
-</style>
+.stage{position:relative;background:#18112b;border-radius:12px;overflow:hidden}.machine-label{padding:8px 10px;display:flex;justify-content:space-between;gap:8px;font:700 .65rem ui-monospace,monospace;letter-spacing:.06em;color:#f4bad9}.gpu-warning{position:absolute;top:38%;left:8%;right:8%;text-align:center;background:#21162f;border:1px solid #a480a6;padding:15px;border-radius:12px}.gpu-warning[hidden]{display:none}.mode{display:flex;gap:5px;flex-wrap:wrap}.mode button[aria-pressed=true]{border-color:#d4fa8a;color:#d4fa8a}.tuning{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}.tuning label{font-size:.87rem;margin-top:10px}.tuning output{color:#ffd0de}.tuning input{display:block}.tuning select{color:var(--ink);background:#382444;border:1px solid #816786;padding:5px;border-radius:6px}.notes{margin-top:18px;max-width:none}.notes h2{margin-top:10px}.notes ol{padding-left:22px}.notes li{margin:.5em 0;color:var(--muted)}.notes a{color:#d4fa8a}.trays{margin:10px 0;display:flex;flex-wrap:wrap;gap:5px}.trays span{font:700 .68rem ui-monospace,monospace;color:#f7d4ec;border:1px solid var(--line);border-radius:5px;padding:5px}.trays[hidden]{display:none}</style>
 </head>
 <body>
 <main>
-<header><div class="brand"><span>DIGITAL PENSIEVE / PLAYABLE EXHIBIT</span><span> STARDROP ARCADE</span></div><h1>Pachinko<span>.</span></h1><p class="intro">Aim a marble through a constellation of pins. One bounce changes the path; a batch of drops shows the pattern.</p></header>
+<header><div class="brand"><span>DIGITAL PENSIEVE / PLAYABLE EXHIBIT</span><span> STARDROP ARCADE</span></div><h1>Pachinko<span>.</span></h1><p class="intro">Aim a marble through a constellation of pins. In Bog Lab, tilt the cabinet and test the house gate, three trays, and the final air barrier.</p></header>
 <div class="layout">
-<section class="board" aria-label="Pachinko board"><canvas id="board" width="600" height="520" aria-label="Rainbow pin field with nine landing bins. The controls and bin counts are available beside the board."></canvas></section>
+<section class="board" aria-label="Pachinko board">
+<div class="stage" id="stage"><div class="machine-label"><span id="board-label">STARFIELD / 9 BINS</span><span id="renderer-label">STARTING WEBGPU</span></div>
+<canvas id="board" width="600" height="520" aria-label="Three-dimensional pachinko cabinet. The controls and results are available beside the board."></canvas>
+<p id="gpu-warning" class="gpu-warning" role="status" hidden></p></div></section>
 <aside class="side">
 <section class="panel" aria-labelledby="launch-title"><p class="mono">01 / FLIGHT CONTROL</p><h2 id="launch-title">Line up your shot</h2>
+<div class="mode" aria-label="Machine mode"><button id="arcade" type="button" aria-pressed="true">Arcade</button><button id="bog" type="button" aria-pressed="false">Bog Lab</button></div>
 <label for="aim">Aim <output id="aim-text" for="aim">50%</output></label><input id="aim" type="range" min="0" max="100" value="50">
 <div class="controls"><button id="drop" class="primary" type="button">Drop marble</button><button id="batch" type="button">Drop 25</button><button id="pause" type="button" aria-pressed="false">Pause</button><button id="reset" type="button">Reset</button></div>
+<details class="tuning" open><summary>Machine controls</summary>
+<label for="tilt">Cabinet tilt <output id="tilt-out" for="tilt">0°</output></label><input id="tilt" type="range" min="-12" max="12" step="0.5" value="0" data-unit="°">
+<label for="power">Launch power <output id="power-out" for="power">40%</output></label><input id="power" type="range" min="0" max="100" value="40" data-unit="%">
+<label for="peg">Peg coverage <output id="peg-out" for="peg">100%</output></label><input id="peg" type="range" min="25" max="100" value="100" data-unit="%">
+<label for="bounce">Bounce <output id="bounce-out" for="bounce">63%</output></label><input id="bounce" type="range" min="20" max="85" value="63" data-unit="%">
+<div id="bog-controls" hidden>
+<label for="gate">Gate opening <output id="gate-out" for="gate">52%</output></label><input id="gate" type="range" min="0" max="100" value="52" data-unit="%">
+<label for="bias">Tray offset <output id="bias-out" for="bias">0°</output></label><input id="bias" type="range" min="-10" max="10" value="0" data-unit="°">
+<label for="air">Final air barrier <output id="air-out" for="air">40%</output></label><input id="air" type="range" min="0" max="100" value="40" data-unit="%">
+<div class="controls"><button id="jam" type="button" aria-pressed="false">Jam drains: off</button><button id="house" type="button">House edge</button><button id="inspect" type="button">Open test rig</button></div>
+</div></details>
 <p class="keyboard">Keyboard: focus the aim slider, use arrows to aim. Space drops a marble when no control is focused.</p><p id="status" class="status" role="status">Ready for your first drop.</p>
 </section>
 <section class="panel" aria-labelledby="log-title"><p class="mono">02 / LANDING LOG</p><h2 id="log-title">Where did they go?</h2>
 <dl class="stats"><div><dt>Marbles landed</dt><dd id="landed">0</dd></div><div><dt>Points</dt><dd id="points">0</dd></div></dl>
-<div class="chart" id="chart" role="list" aria-label="Landing counts for nine bins, from left to right"></div>
-<details class="small"><summary>How it works</summary><p>A fixed-step simulation handles gravity, pin collisions and wall bounces. Tiny seeded differences keep batches varied; reset restores the original sequence. Points are just for play. Nothing is bought, wagered, or saved.</p></details>
+<div id="trays" class="trays" aria-label="Bog stage crossings" hidden><span>Gate <b id="gate-count">0</b></span><span>Tray I <b id="one-count">0</b></span><span>Tray II <b id="two-count">0</b></span><span>Win <b id="win-count">0</b></span></div><div class="chart" id="chart" role="list" aria-label="Landing counts for nine bins, from left to right"></div>
+<details class="small"><summary>How it works</summary><p>Three.js WebGPU draws the machine. A fixed-step simulation handles gravity, peg collisions and wall bounces. The Bog Lab approximates the gate and trays in two dimensions; it is not a reconstruction or a real machine. Landing bins record where each marble exits, including misses. Reset restarts the seeded sequence. No real stakes.</p></details>
 </section></aside>
 </div>
+<details class="panel notes"><summary>Kaiji: Against All Rules · The Bog field notes (spoilers)</summary>
+<h2>Why the machine is the antagonist</h2>
+<p>This original, points-only exhibit refers to the Numa arc of season 2. It uses no anime artwork, audio, dialogue, or real-world machine instructions.</p>
+<ol>
+<li><b>Episodes 10–14, the setup:</b> While on temporary leave from Teiai's underground labor camp, Kaiji teams up with Sakazaki. The Bog is sold as an enormous jackpot, but Ichijō's casino controls more than the player sees. Pegs decide which balls reach a gate; a lucky-looking path is not proof of a fair machine.</li>
+<li><b>Episodes 15–18, the rematch and gate:</b> Kaiji challenges Ichijō. Beyond the nail field comes a mechanical blocker, with the house actively resisting progress. Compare the House edge and Open test rig presets to see how the gate changes who even gets to the trays.</li>
+<li><b>Episodes 19–21, three trays and the tilt:</b> The inner mechanism is a stack of three sloped trays with winning and losing exits. Kaiji's plan changes the tilt of the building against the tilt of the cabinet. In the exhibit, cabinet tilt changes gravity; tray offset changes the fictional tray openings. The effect is exaggerated so it is visible.</li>
+<li><b>Episodes 22–25, the last balls:</b> Endō's money extends the attempt. A banknote appears at the machine; blocked drains and an air defense matter as balls pile up. Try changing the air slider or the drain toggle, then run the same seeded batch again. Unlike the anime, our simplified model applies one configurable drain rule to all trays.</li>
+<li><b>Aftermath:</b> The win is not the same as financial freedom. The obligations to companions and lenders outlast the machine. The arc asks what it costs to take a bet when someone else writes the rules.</li>
+</ol>
+<p><a href="https://www.ntv.co.jp/kaiji_hakairoku/static/story.html" target="_blank" rel="noopener noreferrer">Nippon TV's official episode guide</a> · <a href="https://www.primevideo.com/detail/0ILXFGO8LG3J2E15TAEHKB2HCQ/" target="_blank" rel="noopener noreferrer">Licensed episode synopses</a></p></details>
 </main>
 <script>
 'use strict';
-const byId=id=>document.getElementById(id), canvas=byId('board'), ctx=canvas.getContext('2d');
+const byId=id=>document.getElementById(id), canvas=byId('board');
 const W=600,H=520,L=30,R=570,END=457,WIDTH=(R-L)/9,PR=4.7,BR=6.2,DT=1/120;
 const rainbow=['#ff8da4','#ffb77b','#ffe09b','#d9f98b','#99f4d2','#84e6f5','#92b9ff','#c2a6ff','#fa9cde'];
 const scores=[60,20,35,70,100,70,35,20,60], pins=[], counts=Array(9).fill(0), balls=[], ui=[];
-let stats=0,tally=0,queued=0,cooldown=0,paused=false,seed=0x714d19ab,glow=Array(9).fill(0),dirtyStats=false,clock=0;
+let stats=0,tally=0,queued=0,cooldown=0,paused=false,seed=0x714d19ab,glow=Array(9).fill(0),dirtyStats=false,ready=false,mode='arcade',jam=false;
+const trayCount=[0,0,0,0],strips=[340,378,415,452];
+const cfg={tilt:0,power:40,peg:100,bounce:63,gate:52,bias:0,air:40};
 for(let row=0;row<10;row++){
  const n=12-(row%2), gap=44;
- for(let col=0;col<n;col++) pins.push({x:300+(col-(n-1)/2)*gap,y:115+row*32,color:rainbow[(row+col)%9]});
+ for(let col=0;col<n;col++) pins.push({x:300+(col-(n-1)/2)*gap,y:115+row*32,color:rainbow[(row+col)%9],row,k:(row*31+col*19)%100});
 }
 for(let j=0;j<9;j++){
  const node=document.createElement('div');node.className='bin';node.setAttribute('role','listitem');
@@ -56,68 +84,158 @@ for(let j=0;j<9;j++){
  label.textContent=String(j+1).padStart(2,'0');track.className='track';track.setAttribute('aria-hidden','true');bar.style.setProperty('--bar',rainbow[j]);track.append(bar);node.append(label,track,num);byId('chart').append(node);ui.push({node,bar,num});
 }
 const status=text=>{byId('status').textContent=text};
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function update(){
  byId('landed').textContent=String(stats);byId('points').textContent=String(tally);
  const max=Math.max(...counts,1);for(let j=0;j<9;j++){const n=counts[j];const item=ui[j];item.num.textContent=n;item.bar.style.width=n/max*100+'%';item.node.setAttribute('aria-label','Bin '+(j+1)+': '+n+' marbles');}
- byId('drop').disabled=paused || queued>=75;byId('batch').disabled=paused || queued>50;byId('pause').textContent=paused?'Resume':'Pause';byId('pause').setAttribute('aria-pressed',String(paused));
+ ['gate-count','one-count','two-count','win-count'].forEach((id,i)=>byId(id).textContent=trayCount[i]);
+ byId('drop').disabled=!ready||paused||queued>=75;byId('batch').disabled=!ready||paused||queued>50;byId('pause').disabled=!ready;byId('pause').textContent=paused?'Resume':'Pause';byId('pause').setAttribute('aria-pressed',String(paused));
 }
 function rand(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296}
 const aim=()=>58+Number(byId('aim').value)*4.84;
-function launch(){const x=aim()+(rand()-.5)*7; balls.push({x,y:49,vx:(rand()-.5)*130,vy:18+rand()*24,age:0,trail:[],color:rainbow[Math.floor(rand()*9)]});}
-function request(n){if(paused)return;queued=Math.min(75,queued+n);status(n===1?'Marble in play.':'Dropping '+n+' marbles.');if(cooldown<=0&&queued){launch();queued--;cooldown=.12}update()}
-function finish(i){
+function launch(){const x=aim()+(rand()-.5)*7; balls.push({x,y:49,vx:(rand()-.5)*(50+2*cfg.power),vy:12+cfg.power*.6+rand()*24,age:0,stage:0,color:rainbow[Math.floor(rand()*9)]});}
+function request(n){if(paused||!ready)return;queued=Math.min(75,queued+n);status(n===1?'Marble in play.':'Dropping '+n+' marbles.');if(cooldown<=0&&queued){launch();queued--;cooldown=.12}update()}
+function finish(i,won=false,reason=''){
  const b=balls[i],j=Math.max(0,Math.min(8,Math.floor((b.x-L)/WIDTH)));
- counts[j]++;stats++;tally+=scores[j];glow[j]=1;dirtyStats=true;balls.splice(i,1);
- if(!balls.length&&!queued)status('Landed in bin '+(j+1)+' · '+scores[j]+' points. '+stats+' total.');
+ counts[j]++;stats++;tally+=mode==='bog'?(won?1000:0):scores[j];if(won)trayCount[3]++;glow[j]=1;dirtyStats=true;balls.splice(i,1);
+ if(!balls.length&&!queued)status(mode==='bog'?(won?'Bog cleared. ':reason+'. ')+stats+' total, '+trayCount[3]+' clears.':'Landed in bin '+(j+1)+' · '+scores[j]+' points. '+stats+' total.');
 }
 function step(){
- if(paused)return;
- clock+=DT; cooldown-=DT;
+ if(paused||!ready)return;
+ cooldown-=DT;
  if(queued&&cooldown<=0){launch();queued--;cooldown=.12}
  for(let j=0;j<9;j++)glow[j]=Math.max(0,glow[j]-DT*1.5);
  for(let i=balls.length-1;i>=0;i--){
-  const b=balls[i]; b.age+=DT;b.vy+=1040*DT;b.vx*=.999;b.x+=b.vx*DT;b.y+=b.vy*DT;
+  const b=balls[i],oldY=b.y,theta=cfg.tilt*Math.PI/180; b.age+=DT;b.vy+=1040*Math.cos(theta)*DT;b.vx+=1040*Math.sin(theta)*DT;b.vx*=.999;b.x+=b.vx*DT;b.y+=b.vy*DT;
   if(b.x<L+BR||b.x>R-BR){b.x=Math.max(L+BR,Math.min(R-BR,b.x));b.vx*=-.72}
   for(const p of pins){
-   if(Math.abs(b.y-p.y)>12||Math.abs(b.x-p.x)>12)continue;
+   if(!activePin(p)||Math.abs(b.y-p.y)>12||Math.abs(b.x-p.x)>12)continue;
    const dx=b.x-p.x,dy=b.y-p.y,mag=Math.hypot(dx,dy);
    if(mag>=BR+PR)continue;
    const nx=mag>1e-7?dx/mag:.001,ny=mag>1e-7?dy/mag:-1;
    b.x=p.x+nx*(BR+PR+.02);b.y=p.y+ny*(BR+PR+.02);
    const inward=b.vx*nx+b.vy*ny;
-   if(inward<0){b.vx-=1.63*inward*nx;b.vy-=1.63*inward*ny;}
+   if(inward<0){const impulse=(1+cfg.bounce/100)*inward;b.vx-=impulse*nx;b.vy-=impulse*ny;}
    b.vx+=dx>=0?12:-12;
   }
-  if(!reduced&&Math.round(b.age/DT)%5===0){b.trail.push([b.x,b.y]);if(b.trail.length>10)b.trail.shift()}
-  if(b.y>=END||b.age>=12)finish(i);
+  if(mode==='bog'){
+   if(b.stage<4 && oldY<strips[b.stage] && b.y>=strips[b.stage]){
+    const k=b.stage,crossX=b.x-(b.x-Math.max(L+BR,Math.min(R-BR,b.x-b.vx*DT)))*(b.y-strips[k])/Math.max(.001,b.y-oldY);
+    const gap=windowFor(k);const inside=gap.half>0&&Math.abs(crossX-gap.x)<=gap.half;
+    if(!inside){finish(i,false,k===0?'Blocked at the gate':k===3?'Rejected by the final tray':'Exited at tray '+k);continue;}
+    b.stage++;if(k<3){trayCount[k]++;dirtyStats=true;}
+    if(k===3){finish(i,true);continue;}
+    b.vx*=.58;b.vy=Math.min(190,b.vy*.48);
+   }
+   if(b.age>=12)finish(i,false,'Marble timed out'); 
+  }else if(b.y>=END||b.age>=12)finish(i);
  }
 }
-function draw(){
- const g=ctx.createLinearGradient(0,0,600,520);g.addColorStop(0,'#1b1737');g.addColorStop(.52,'#231731');g.addColorStop(1,'#311d39');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.globalAlpha=.19;ctx.strokeStyle='#8f789b';ctx.lineWidth=1;
- for(let x=30;x<=570;x+=18){ctx.beginPath();ctx.moveTo(x,40);ctx.lineTo(x,501);ctx.stroke()}
- for(let y=41;y<=501;y+=18){ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(570,y);ctx.stroke()}
- ctx.restore();
- const top=ctx.createLinearGradient(L,0,R,0);rainbow.forEach((c,i)=>top.addColorStop(i/8,c));ctx.strokeStyle=top;ctx.lineWidth=2;ctx.strokeRect(L,41,R-L,459);
- ctx.font='700 11px monospace';ctx.fillStyle='#cfbad8';ctx.textAlign='left';ctx.fillText('MARBLE TELEMETRY',L,24);ctx.textAlign='right';ctx.fillText('09 LANDING CHANNELS',R,24);
- const ax=aim();ctx.save();ctx.strokeStyle='#ffbeda';ctx.setLineDash([3,5]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,53);ctx.lineTo(ax,100);ctx.stroke();ctx.restore();
- ctx.fillStyle='#ffbeda';ctx.beginPath();ctx.moveTo(ax-6,48);ctx.lineTo(ax+6,48);ctx.lineTo(ax,58);ctx.fill();
- for(const p of pins){ctx.fillStyle=p.color+'26';ctx.beginPath();ctx.arc(p.x,p.y,9,0,7);ctx.fill();ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,PR,0,7);ctx.fill();ctx.fillStyle='#fff8ef';ctx.beginPath();ctx.arc(p.x-1.2,p.y-1.4,1.3,0,7);ctx.fill()}
- for(let j=0;j<9;j++){const x=L+j*WIDTH;ctx.fillStyle=rainbow[j]+(glow[j]>.05?Math.round(22+glow[j]*130).toString(16).padStart(2,'0'):'32');ctx.fillRect(x+1,END,WIDTH-2,42);ctx.fillStyle=rainbow[j];ctx.fillRect(x+3,END,WIDTH-6,2);ctx.textAlign='center';ctx.font='800 14px monospace';ctx.fillText(scores[j],x+WIDTH/2,479);ctx.font='10px monospace';ctx.fillStyle='#efdcf0';ctx.fillText(String(j+1).padStart(2,'0'),x+WIDTH/2,491)}
- for(const b of balls){
-  if(b.trail.length){ctx.strokeStyle=b.color+'70';ctx.lineWidth=3;ctx.beginPath();b.trail.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.lineTo(b.x,b.y);ctx.stroke()}
-  ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,BR,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-1.5,b.y-1.5,2.6,0,7);ctx.fill();
+const activePin=p=>p.k<cfg.peg&&(mode!=='bog'||p.row<7);
+function windowFor(k){
+ if(k===0)return {x:300,half:cfg.gate*2.5};
+ const x=300+[0,-20,18,-13][k]+(cfg.bias*3.8);
+ const w=[0,46,39,34][k]+(jam?64:0)-(k===3?cfg.air*.65:0);
+ return {x,half:Math.max(0,w)};
+}
+let engine=null;
+async function startGPU(){
+ try{
+  if(!navigator.gpu || !await navigator.gpu.requestAdapter())throw Error('No WebGPU adapter');
+  const T=await import('../vendor/three-r186/three.webgpu.min.js');
+  const renderer=new T.WebGPURenderer({canvas,antialias:false,alpha:false});
+  await renderer.init();
+  if(!renderer.backend.isWebGPUBackend){renderer.dispose();throw Error('Not a WebGPU backend');}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(W,H,false);
+  renderer.setClearColor(0x18112b,1);
+  const scene=new T.Scene(),cam=new T.OrthographicCamera(0,W,H,0,1,1100);
+  cam.position.set(0,0,750);
+  scene.add(new T.AmbientLight(0xe3d2ff,1.65));
+  const light=new T.DirectionalLight(0xffe7d6,2.9);light.position.set(-160,550,190);scene.add(light);
+  const edge=new T.DirectionalLight(0xf9a2ca,.7);edge.position.set(620,35,105);scene.add(edge);
+  const group=new T.Group();scene.add(group);
+  const standard=c=>new T.MeshStandardMaterial({color:c,metalness:.23,roughness:.32});
+  const unlit=c=>new T.MeshBasicMaterial({color:c});
+  const palette=rainbow.map(standard);
+  const box=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(1,12,8);
+  const rect=(x,y,z,w,h,d,m)=>{const mesh=new T.Mesh(box,m);mesh.position.set(x,H-y,z);mesh.scale.set(w,h,d);group.add(mesh);return mesh};
+  const temp=new T.Object3D(),color=new T.Color();
+  function inst(geo,mat,max){const mesh=new T.InstancedMesh(geo,mat,max);mesh.frustumCulled=false;mesh.count=0;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);group.add(mesh);return mesh}
+  function place(m,i,x,y,z,sx,sy,sz){temp.position.set(x,H-y,z);temp.scale.set(sx,sy,sz);temp.updateMatrix();m.setMatrixAt(i,temp.matrix)}
+  rect(300,267,-13,558,476,13,standard(0x292040));
+  const grid=inst(box,unlit(0x3a2a55),64);
+  let gi=0;
+  for(let x=30;x<=570;x+=20)place(grid,gi++,x,267,-5,1,455,1);
+  for(let y=40;y<492;y+=20)place(grid,gi++,300,y,-5,538,1,1);
+  grid.count=gi;grid.instanceMatrix.needsUpdate=true;
+  rect(30,267,2,5,458,6,palette[7]);rect(570,267,2,5,458,6,palette[0]);
+  rect(300,40,2,540,3,4,palette[4]);rect(300,495,2,540,3,4,palette[1]);
+  const pegs=inst(sphere,standard(0xffffff),pins.length);
+  // Initialize instance colors before renderer compiles the material.
+  pins.forEach((p,i)=>pegs.setColorAt(i,color.set(p.color)));
+  const binCells=rainbow.map((c,j)=>rect(L+(j+.5)*WIDTH,476,0,WIDTH-3,35,3,unlit(c)));
+  const trays=Array.from({length:4},(_,k)=>[rect(0,strips[k],4,1,5,5,palette[k+2]),rect(0,strips[k],4,1,5,5,palette[k+2]),rect(0,strips[k],-1,1,12,1,unlit(0x486e63))]);
+  const guide=rect(300,76,1,2,40,1,unlit(0xffa5d0));
+  const marker=rect(300,47,5,12,5,7,palette[0]);
+  const level=rect(300,18,3,58,3,3,palette[4]);
+  const tokens=inst(sphere,standard(0xffffff),128);
+  tokens.setColorAt(0,color.set('#ffffff'));
+  let key='';
+  function layout(){
+   const next=mode+':'+cfg.peg;
+   if(key!==next){key=next;let visible=0;
+    for(const p of pins)if(activePin(p)){place(pegs,visible,p.x,p.y,3,PR,PR,5);pegs.setColorAt(visible++,color.set(p.color));}
+    pegs.count=visible;pegs.instanceMatrix.needsUpdate=true;pegs.instanceColor.needsUpdate=true;
+   }
+   binCells.forEach((m,j)=>{m.visible=mode==='arcade';m.scale.y=22+glow[j]*11;m.position.y=H-480;});
+   trays.forEach((v,k)=>{const on=mode==='bog';v.forEach(m=>m.visible=on);if(!on)return;
+    const gap=windowFor(k),left=Math.max(L,Math.min(R,gap.x-gap.half)),right=Math.max(L,Math.min(R,gap.x+gap.half));
+    v[0].position.x=(L+left)/2;v[0].scale.x=Math.max(.1,left-L);v[1].position.x=(right+R)/2;v[1].scale.x=Math.max(.1,R-right);
+    v[2].position.x=(left+right)/2;v[2].scale.x=Math.max(.1,right-left);});
+   guide.position.x=marker.position.x=aim();level.rotation.z=-cfg.tilt*Math.PI/180;
+   tokens.count=balls.length;
+   balls.forEach((b,i)=>{place(tokens,i,b.x,b.y,11,BR,BR,BR);tokens.setColorAt(i,color.set(b.color));});
+   if(balls.length){tokens.instanceMatrix.needsUpdate=true;tokens.instanceColor.needsUpdate=true;}
+  }
+  engine={draw:()=>{layout();renderer.render(scene,cam)}};
+  renderer.backend.device.lost.then(({reason,message})=>{console.warn("WebGPU device lost",reason,message);disableGPU('WebGPU was interrupted. Reload the page to restart the board.');});
+  engine.draw();ready=true;byId('renderer-label').textContent='THREE.JS / WEBGPU';canvas.dataset.renderBackend='webgpu';update();
+ }catch(e){
+  console.warn('Pachinko WebGPU unavailable:',e.message);
+  disableGPU('This exhibit requires WebGPU. The board is off in this browser; no fallback is installed.');
  }
 }
-let last=0,acc=0;
-function animate(now){if(last&&!paused)acc+=Math.min(.05,(now-last)/1000);last=now;while(acc>=DT){step();acc-=DT}if(dirtyStats){dirtyStats=false;update()}if(balls.length||glow.some(Boolean)||queued)draw();requestAnimationFrame(animate)}
+function disableGPU(message){
+ engine=null;ready=false;byId('gpu-warning').textContent=message;byId('gpu-warning').hidden=false;
+ byId('renderer-label').textContent='WEBGPU UNAVAILABLE';canvas.dataset.renderBackend='unavailable';canvas.style.visibility='hidden';update();
+}
+function draw(){if(engine)engine.draw();}
+let last=0,acc=0,lastPaint=0;
+function animate(now){if(last&&ready&&!paused)acc+=Math.min(.05,(now-last)/1000);last=now;while(acc>=DT){step();acc-=DT}if(dirtyStats){dirtyStats=false;update()}if(!paused&&now-lastPaint>=30&&(balls.length||glow.some(Boolean)||queued)){draw();lastPaint=now}requestAnimationFrame(animate)}
+function syncSettings(){
+ Object.entries(cfg).forEach(([k,v])=>{const input=byId(k);input.value=v;byId(k+'-out').value=v+input.dataset.unit});
+ byId('jam').setAttribute('aria-pressed',String(jam));byId('jam').textContent='Jam drains: '+(jam?'on':'off');
+}
+function clearRun(message){
+ paused=false;queued=0;cooldown=0;balls.length=0;counts.fill(0);trayCount.fill(0);glow.fill(0);stats=0;tally=0;acc=0;seed=0x714d19ab;
+ status(message);update();draw();
+}
+function setMode(next){
+ mode=next;
+ byId('arcade').setAttribute('aria-pressed',String(mode==='arcade'));byId('bog').setAttribute('aria-pressed',String(mode==='bog'));
+ byId('bog-controls').hidden=byId('trays').hidden=mode!=='bog';byId('board-label').textContent=mode==='bog'?'BOG LAB / GATE + 3 TRAYS':'STARFIELD / 9 BINS';
+ clearRun(mode==='bog'?'Bog Lab ready. Try a preset or move one slider.':'Arcade ready.');
+}
+byId('arcade').addEventListener('click',()=>setMode('arcade'));byId('bog').addEventListener('click',()=>setMode('bog'));
 byId('aim').addEventListener('input',()=>{byId('aim-text').value=byId('aim').value+'%';draw()});
+for(const k of Object.keys(cfg))byId(k).addEventListener('input',e=>{cfg[k]=Number(e.target.value);byId(k+'-out').value=cfg[k]+e.target.dataset.unit;draw();});
+byId('jam').addEventListener('click',()=>{jam=!jam;syncSettings();draw()});
+byId('house').addEventListener('click',()=>{Object.assign(cfg,{tilt:-6,power:40,peg:100,bounce:63,gate:21,bias:7,air:85});jam=false;syncSettings();clearRun('House edge loaded. Try a batch of 25.');});
+byId('inspect').addEventListener('click',()=>{Object.assign(cfg,{tilt:0,power:20,peg:57,bounce:36,gate:100,bias:0,air:0});jam=true;syncSettings();clearRun('Open test rig loaded. Try the same batch.');});
 byId('drop').addEventListener('click',()=>request(1));byId('batch').addEventListener('click',()=>request(25));
 byId('pause').addEventListener('click',()=>{paused=!paused;acc=0;status(paused?'Paused.':'Resumed.');update()});
-byId('reset').addEventListener('click',()=>{paused=false;queued=0;cooldown=0;balls.length=0;counts.fill(0);glow.fill(0);stats=0;tally=0;clock=0;acc=0;seed=0x714d19ab;byId('aim').value=50;byId('aim-text').value='50%';status('Reset. Ready for a new run.');update();draw()});
+byId('reset').addEventListener('click',()=>clearRun('Reset. Same seed; machine settings kept.'));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target===document.body){e.preventDefault();request(1)}});
-update();draw();requestAnimationFrame(animate);
+syncSettings();update();startGPU();requestAnimationFrame(animate);
 </script>
 </body>
 </html>

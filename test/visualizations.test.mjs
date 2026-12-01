@@ -114,3 +114,20 @@ test('merge audit painting records the corrected five-repository snapshot and si
   assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
   assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
 });
+
+test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/pachinko.html', 'utf8');
+  assert.match(exhibit, /new T\.WebGPURenderer/);
+  assert.match(exhibit, /isWebGPUBackend/);
+  assert.doesNotMatch(exhibit, /getContext\s*\(\s*['"]2d/i);
+  assert.match(exhibit, /The Bog field notes/);
+  const catalog = await (await fetch(base + '/api/visualizations')).json();
+  for (const file of ['three.webgpu.min.js', 'three.core.js']) {
+    assert.ok(!catalog.files.includes(file), file + ' must not become a painting');
+    const asset = await fetch(base + '/vendor/three-r186/' + file);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.ok((await asset.text()).length > 100000, file + ' was truncated');
+  }
+});
