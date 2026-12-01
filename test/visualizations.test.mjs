@@ -10,6 +10,7 @@ const pages = [
   'communal-science-lab.html',
   'public-proposal-workshop.html',
   'citizen-lives-wants-memories.html',
+  'github-pr-merge-audit.html',
 ];
 let server, port, stderr = '';
 

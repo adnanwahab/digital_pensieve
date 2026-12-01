@@ -28,3 +28,11 @@ test('conversation magazines expose editorial titles, descriptions, and searchab
  expect(filterCollection(items,'shader projection','Games & meaning').map(item=>item.path)).toEqual(['play-why-hologram-webgpu.html']);
  expect(filterCollection(items,'tool-belted llama','Tools & craft').map(item=>item.path)).toEqual(['llama-tools-magazine.html']);
 });
+
+test('merge audit painting has editorial metadata and is searchable in Tools & craft', () => {
+ const items=collection(['github-pr-merge-audit.html']);
+ expect(items[0].title).toBe('Merge Queue Atlas — GitHub PR Audit');
+ expect(items[0].description.length).toBeGreaterThan(40);
+ expect(items[0].category).toBe('Tools & craft');
+ expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
+});
