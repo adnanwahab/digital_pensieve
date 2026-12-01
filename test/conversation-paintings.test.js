@@ -66,7 +66,8 @@ test('inline Three.js module scripts pass a JavaScript syntax check', async () =
       const path = join(directory, painting.replace('.html', '.mjs'));
       await writeFile(path, scripts[0], 'utf8');
       const checked = Bun.spawnSync(['node', '--check', path], { stdout: 'pipe', stderr: 'pipe' });
-      expect(checked.exitCode).toBe(0, checked.stderr.toString());
+      if (checked.exitCode !== 0) throw new Error(checked.stderr.toString());
+      expect(checked.exitCode).toBe(0);
     }
   } finally {
     await rm(directory, { recursive: true, force: true });
