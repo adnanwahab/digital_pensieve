@@ -321,7 +321,19 @@
       ]);
     } catch {}
 
-    const [visualizationFiles, memoryRooms] = await Promise.all([loadVisualizationFiles(), loadMemoryRooms()]);
+    const [catalogFiles, memoryRooms] = await Promise.all([loadVisualizationFiles(), loadMemoryRooms()]);
+    // Keep the related science and technology exhibits together in the first-floor hall.
+    // The catalog API and permanent painting identifiers are unchanged.
+    function groupScienceExhibits(files) {
+      const anchor = 'nanomachine-roadmap.html';
+      const companions = ['molecular-logic-lab.html', 'transformer-attention-history-lab.html'];
+      if (!files.includes(anchor)) return files;
+      const present = companions.filter(file => files.includes(file));
+      const grouped = files.filter(file => !present.includes(file));
+      grouped.splice(grouped.indexOf(anchor) + 1, 0, ...present);
+      return grouped;
+    }
+    const visualizationFiles = groupScienceExhibits(catalogFiles);
 
     // Rooms for the memory wing come from the pensieve calendar (public/memories/rooms.json).
     async function loadMemoryRooms(){
