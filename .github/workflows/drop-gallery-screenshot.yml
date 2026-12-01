@@ -1,0 +1,41 @@
+name: Drop gallery screenshot QA
+on:
+  pull_request:
+    paths:
+      - 'public/visualizations/drop-ripple-study.html'
+      - 'public/visualizations/drop-ripple-100-frame-gallery.html'
+      - 'test/drop-gallery.screenshot.mjs'
+      - '.github/workflows/drop-gallery-screenshot.yml'
+  workflow_run:
+    workflows: ["Deploy museum to Fly.io"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 pngjs@7.0.0
+      - run: npx playwright install --with-deps chromium
+      - name: Screenshot-test the gallery and first painting
+        run: node test/drop-gallery.screenshot.mjs
+        env:
+          TARGET_URL: ${{ github.event_name == 'workflow_run' && 'https://digital-pensieve.fly.dev/visualizations/drop-ripple-100-frame-gallery.html' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drop-gallery-screenshots
+          path: artifacts/drop-gallery/*.png
+          if-no-files-found: warn
+          retention-days: 7
