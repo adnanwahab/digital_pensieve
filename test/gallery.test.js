@@ -3,7 +3,9 @@ import {collection,filterCollection,artworkUrl,museumUrl} from '../public/galler
 test('collection discovers renderable nested works, deduplicates, excludes support and unsafe paths', () => {
  const items=collection(['a.html','a.html','new/future #?.html','image.PNG','data.json','script.js','mesh.glb','../bad.html','/bad.html']);
  expect(items.map(x=>x.path).sort()).toEqual(['a.html','image.PNG','new/future #?.html'].sort());
- expect(new URL(museumUrl('new/future #?.html'),'https://museum.example').searchParams.get('painting')).toBe('new/future #?.html');
+ const museum = new URL(museumUrl('new/future #?.html'),'https://museum.example');
+ expect(museum.pathname).toBe('/mueseum-mode/');
+ expect(museum.searchParams.get('painting')).toBe('new/future #?.html');
  expect(artworkUrl('new/future #?.html')).toBe('/visualizations/new/future%20%23%3F.html');
 });
 test('search combines terms and category and handles no matches', () => {
