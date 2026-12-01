@@ -8,6 +8,7 @@ const pages = [
   'mini-symphony-research-orchestra.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
+  'nyc-311-sla-accountability.html',
 ];
 let server, port, stderr = '';
 
