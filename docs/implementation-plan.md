@@ -34,3 +34,7 @@ Implementation complete; PR and production verification pending.
 - Deployment workflow now verifies health and exact gallery, periodic HTML and dataset bytes against its checked-out commit.
 
 Limitations: existing third-party artwork dependencies are unchanged. Filename-derived categories are heuristic; illustrated HTML thumbnails are not screenshots. Open Full Screen opens a full-window standalone tab rather than invoking browser fullscreen. Renamed files require compatibility handling by maintainers.
+
+Final review found the existing external Constitution Neighborhood sidecar opted out of artwork identity. Resolved by adding `public/visualizations/constitution-neighborhood.html` as a stable local compatibility exhibit, discovered by the normal catalog and positioned at the same sidecar location. It now receives the same deep link and controls as every other painting; the external destination remains available through a direct fallback link.
+
+PR: https://github.com/adnanwahab/digital_pensieve/pull/7. Initial CI passed; final reviewed head will be rechecked before merging.
