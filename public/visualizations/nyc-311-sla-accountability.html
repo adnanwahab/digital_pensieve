@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NYC 311 — The Promise Clock</title>
+<meta name="description" content="An interactive exploration of New York City's 311 service-level commitments, triage rules, long-tail targets and catalog data-quality gaps.">
+<style>
+:root{color-scheme:dark;--bg:#0b1116;--panel:#131e26;--line:#263842;--ink:#e9f1ef;--muted:#9aadb0;--mint:#71e0c1;--amber:#ffc477;--coral:#ff8c83;--blue:#82b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#17333a 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+main{max-width:1240px;margin:auto;padding:38px 24px 64px}.eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:700}
+h1{font-size:clamp(38px,7vw,76px);line-height:.95;letter-spacing:-.055em;margin:14px 0 18px;max-width:900px}h1 span{color:var(--mint)}.lede{max-width:760px;color:#b8c9c8;font-size:17px}
+.warning{margin:24px 0;padding:14px 16px;border:1px solid #765b37;background:#322719;color:#f6d6a6;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:18px}.card{background:linear-gradient(145deg,#17242c,#111a21);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.kpi{font-size:clamp(27px,4vw,43px);font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.kpi small{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+h2{font-size:19px;letter-spacing:-.02em;margin:0 0 6px}p{margin:8px 0;color:#b5c4c6}.barrow{display:grid;grid-template-columns:minmax(105px,1fr) 2fr 55px;align-items:center;gap:12px;margin:13px 0;font-size:13px}.track{height:12px;background:#26343b;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px;background:var(--mint)}.fill.amber{background:var(--amber)}.fill.coral{background:var(--coral)}.fill.blue{background:var(--blue)}.value{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.controls button,select{background:#0e171d;color:var(--ink);border:1px solid #344750;border-radius:999px;padding:8px 13px;font:inherit;cursor:pointer}.controls button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#09201b;font-weight:700}button:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.detail{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.detail:last-child{border:0}.detail b{font-size:14px}.pill{font-size:12px;color:#0a211b;background:var(--mint);border-radius:30px;padding:3px 9px;height:max-content;white-space:nowrap}.pill.hot{background:var(--amber);color:#2c1a05}.pill.long{background:#ff9a91;color:#32110e}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.callout{border-left:3px solid var(--mint);padding:3px 0 3px 13px;margin:14px 0;color:#d8e6e3}.foot{margin-top:24px;color:var(--muted);font-size:12px}.foot a{color:var(--mint)}
+@media(max-width:850px){.span-3,.span-4,.span-5,.span-7,.span-8{grid-column:span 6}}@media(max-width:580px){main{padding:25px 15px 40px}.span-3,.span-4,.span-5,.span-7,.span-8,.span-12{grid-column:span 12}.barrow{grid-template-columns:105px 1fr 48px;gap:8px}.card{padding:16px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">Civic data observatory · New York City</div>
+<h1>The <span>Promise</span> Clock</h1>
+<p class="lede">What does New York City promise when someone reports a problem? Explore the 311 Service Level Agreements catalog: its urgency tiers, long deadlines, coverage gaps and ambiguous rules.</p>
+<div class="warning"><b>Read this carefully:</b> this is a catalog of published targets, not a dataset of completed requests. It tells us what the city says the target is—not whether agencies meet it or when residents actually get relief.</div>
+</header>
+<section class="grid" aria-label="Dataset overview">
+<div class="card span-3"><div class="label">Catalog rows</div><div class="kpi">3,563</div><div class="sub">21 agencies · 274 broad problem names</div></div>
+<div class="card span-3"><div class="label">Numeric targets</div><div class="kpi">78.6%</div><div class="sub">2,802 rows with a duration</div></div>
+<div class="card span-3"><div class="label">Not managed by 311</div><div class="kpi" style="color:var(--amber)">21.4%</div><div class="sub">761 rows without a numeric 311 target</div></div>
+<div class="card span-3"><div class="label">Median target</div><div class="kpi">5 <small>days</small></div><div class="sub">Among numeric rows; mean is 12.9 days</div></div>
+</section>
+<section class="grid">
+<div class="card span-7">
+<h2>One catalog, several clocks</h2><p>Targets range from one hour to one year. These are catalog-row statistics; each row receives equal weight.</p>
+<div class="barrow"><span>Shortest target</span><div class="track"><div class="fill" style="width:1%;min-width:5px"></div></div><span class="value">1 hour</span></div>
+<div class="barrow"><span>Median</span><div class="track"><div class="fill" style="width:1.37%"></div></div><span class="value">5 days</span></div>
+<div class="barrow"><span>Mean</span><div class="track"><div class="fill amber" style="width:3.53%"></div></div><span class="value">12.9 days</span></div>
+<div class="barrow"><span>Longest target</span><div class="track"><div class="fill coral" style="width:100%"></div></div><span class="value">365 days</span></div>
+<div class="callout">60.2% of numeric-target rows are seven days or less; 11.2% exceed 30 days. The long tail pulls the mean above the median.</div>
+</div>
+<div class="card span-5">
+<h2>Coverage is not uniform</h2><p>Can this catalog give a numeric target for an entry?</p>
+<div class="barrow"><span>Numeric target</span><div class="track"><div class="fill" style="width:78.6%"></div></div><span class="value">78.6%</span></div>
+<div class="barrow"><span>Not 311-managed</span><div class="track"><div class="fill amber" style="width:21.4%"></div></div><span class="value">21.4%</span></div>
+<p>Finance accounts for 564 of the 761 non-managed entries. TLC accounts for another 145. HRA has 21 of 21 entries in this status.</p>
+</div>
+</section>
+<section class="grid">
+<div class="card span-6">
+<h2>Urgency changes with the detail</h2><p>Compare specific hazardous-material descriptions. Select a condition to spotlight its published target.</p>
+<div class="controls" id="hazard-controls">
+<button data-hazard="spill" aria-pressed="true">Spills</button><button data-hazard="storage" aria-pressed="false">Safety / storage</button><button data-hazard="odor" aria-pressed="false">Odor</button>
+</div>
+<div id="hazard-view" aria-live="polite"></div>
+<p class="sub">Department of Environmental Protection · Hazardous Material</p>
+</div>
+<div class="card span-6">
+<h2>The infrastructure long tail</h2><p>All 15 entries with targets longer than 90 days are in the Department of Transportation.</p>
+<div class="detail"><b>Highway fence</b><span class="pill long">365 days</span></div>
+<div class="detail"><b>Sidewalk staircase</b><span class="pill long">365 days</span></div>
+<div class="detail"><b>New bus stop shelter placement</b><span class="pill hot">180 days</span></div>
+<div class="detail"><b>Bridge condition · pothole</b><span class="pill hot">180 days</span></div>
+<div class="detail"><b>Street guard rail</b><span class="pill hot">120 days</span></div>
+<p class="sub">Long targets may reflect engineering, coordination or procurement complexity; this file does not explain the reasons.</p>
+</div>
+</section>
+<section class="grid">
+<div class="card span-7">
+<h2>The granularity effect</h2><p>One broad category dominates the row count: Consumer Complaint at the Department of Consumer and Worker Protection.</p>
+<div class="barrow"><span>Consumer Complaint rows</span><div class="track"><div class="fill blue" style="width:25%"></div></div><span class="value">890</span></div>
+<div class="barrow"><span>Share of all rows</span><div class="track"><div class="fill blue" style="width:25%"></div></div><span class="value">25.0%</span></div>
+<div class="barrow"><span>Share of numeric rows</span><div class="track"><div class="fill amber" style="width:31.8%"></div></div><span class="value">31.8%</span></div>
+<div class="callout">Remove that one broad problem family and the median numeric target changes from five days to ten. A row-weighted median is therefore sensitive to how finely the catalog is subdivided.</div>
+</div>
+<div class="card span-5">
+<h2>Same category, different target</h2><p>Sidewalk Condition targets vary sharply by detail.</p>
+<div class="detail"><b>Collapsed sidewalk</b><span class="pill">3 days</span></div>
+<div class="detail"><b>Broken sidewalk · specified property categories</b><span class="pill hot">30 days</span></div>
+<div class="detail"><b>Broken sidewalk · Other</b><span class="pill long">120 days</span></div>
+<div class="detail"><b>Sidewalk staircase</b><span class="pill long">365 days</span></div>
+</div>
+</section>
+<section class="grid">
+<div class="card span-12">
+<h2>Four conflicting records</h2><p>Four fully specified Department of Buildings combinations appear twice with different targets: 12 hours and two days. A 24-hour response is on time under one target and late under the other.</p>
+<table><thead><tr><th>Problem details</th><th>Additional details</th><th>Targets listed</th></tr></thead><tbody>
+<tr><td>Construction</td><td>3 or More Occupied Units</td><td>12 hours · 2 days</td></tr>
+<tr><td>Construction</td><td>N/A</td><td>12 hours · 2 days</td></tr>
+<tr><td>Demolition</td><td>N/A</td><td>12 hours · 2 days</td></tr>
+<tr><td>Demolition</td><td>3 or More Occupied Units</td><td>12 hours · 2 days</td></tr>
+</tbody></table>
+<p class="sub">The catalog does not provide effective dates or an explanation that resolves these duplicate-key conflicts. They should be flagged, not averaged.</p>
+</div>
+</section>
+<section class="grid">
+<div class="card span-12">
+<h2>What this dataset can—and cannot—prove</h2>
+<div class="grid" style="margin-top:10px">
+<div class="span-6"><div class="label">It can describe</div><div class="detail"><b>Published service targets</b><span class="pill">Yes</span></div><div class="detail"><b>Which details change the target</b><span class="pill">Yes</span></div><div class="detail"><b>Catalog coverage and conflicts</b><span class="pill">Yes</span></div></div>
+<div class="span-6"><div class="label">It cannot establish by itself</div><div class="detail"><b>Actual response time or compliance</b><span class="pill hot">Needs requests</span></div><div class="detail"><b>Whether the problem was fixed</b><span class="pill hot">Needs outcomes</span></div><div class="detail"><b>Neighborhood service inequality</b><span class="pill hot">Needs joined data</span></div></div>
+</div>
+<div class="callout">The next analytical step is to join the SLA catalog to NYC 311 Service Requests (2020–present), carefully matching agency and the full complaint / descriptor hierarchy. Measure first response, relevant action, administrative closure and evidence of lasting resolution separately.</div>
+</div>
+</section>
+<footer class="foot">Analysis snapshot: 3,563 catalog rows · numeric targets exclude “SLA Not Managed by 311” · nominal day conversion uses 24 hours · row-weighted descriptive statistics. Catalog update metadata reported March 5, 2024; verify current policy before using deadlines operationally.<br><br>Sources: <a href="https://data.cityofnewyork.us/City-Government/311-Service-Level-Agreements/cs9t-e3x8/about_data" target="_blank" rel="noreferrer">NYC 311 Service Level Agreements</a> · <a href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data" target="_blank" rel="noreferrer">311 Service Requests, 2020–present</a>. This painting is an explanatory visualization of the catalog analysis, not an official NYC product.</footer>
+</main>
+<script>
+(() => {
+ const data = {
+  spill:[{name:"Chemical spill",time:"1 hour",hours:1},{name:"Large oil spill",time:"1 hour",hours:1},{name:"Small oil spill",time:"12 hours",hours:12}],
+  storage:[{name:"Chemical safety / storage",time:"3 days",hours:72}],
+  odor:[{name:"Chemical odor",time:"5 days",hours:120}]
+ };
+ const root=document.getElementById("hazard-view");
+ function render(key){
+  root.innerHTML=data[key].map(x=>'<div class="detail"><b>'+x.name+'</b><span class="pill '+(x.hours<=1?'':'hot')+'">'+x.time+'</span></div>').join('');
+  document.querySelectorAll("[data-hazard]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.hazard===key)));
+ }
+ document.getElementById("hazard-controls").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-hazard]");if(b)render(b.dataset.hazard);
+ });
+ render("spill");
+})();
+</script>
+</body></html>
