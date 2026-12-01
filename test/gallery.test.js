@@ -13,3 +13,18 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+
+test('conversation magazines expose editorial titles, descriptions, and searchable metadata', () => {
+ const items=collection([
+  'llama-tools-magazine.html',
+  'play-why-games-magazine.html',
+  'play-why-hologram-webgpu.html'
+ ]);
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ expect(byPath.get('llama-tools-magazine.html').title).toBe('Llama Tools — The Workshop Issue');
+ expect(byPath.get('play-why-games-magazine.html').title).toBe('PLAY / WHY — Games of the Year');
+ expect(byPath.get('play-why-hologram-webgpu.html').title).toBe('PLAY / WHY — Holographic Edition');
+ for(const item of items) expect(item.description.length).toBeGreaterThan(40);
+ expect(filterCollection(items,'shader projection','Games & meaning').map(item=>item.path)).toEqual(['play-why-hologram-webgpu.html']);
+ expect(filterCollection(items,'tool-belted llama','Tools & craft').map(item=>item.path)).toEqual(['llama-tools-magazine.html']);
+});
