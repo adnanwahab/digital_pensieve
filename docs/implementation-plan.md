@@ -22,9 +22,9 @@ Decisions and risks:
 
 ## Status and acceptance evidence
 
-Implementation complete; PR and production verification pending.
+Implementation complete, merged and verified in production.
 
-- `bun test`: 9 passing tests, 689 assertions; integration starts the real Bun server, checks all catalog painting URLs and creates/removes a nested special-character fixture to prove automatic discovery.
+- `bun test`: 9 passing tests, 690 assertions; integration starts the real Bun server, checks all catalog painting URLs and creates/removes a nested special-character fixture to prove automatic discovery.
 - JavaScript syntax checks and `git diff --check` pass. No pre-existing lint or type-check command exists.
 - Headless Chromium via Playwright: encoded museum link opens selected iframe and selects the same work after the hall is ready. Local Three.js and CSS3D renderer initialize successfully.
 - Gallery browser checks: catalog count, Giza search, clipboard URL round trip, no-results state and 390px viewport overflow pass.
@@ -37,4 +37,20 @@ Limitations: existing third-party artwork dependencies are unchanged. Filename-d
 
 Final review found the existing external Constitution Neighborhood sidecar opted out of artwork identity. Resolved by adding `public/visualizations/constitution-neighborhood.html` as a stable local compatibility exhibit, discovered by the normal catalog and positioned at the same sidecar location. It now receives the same deep link and controls as every other painting; the external destination remains available through a direct fallback link.
 
-PR: https://github.com/adnanwahab/digital_pensieve/pull/7. Initial CI passed; final reviewed head will be rechecked before merging.
+PR: https://github.com/adnanwahab/digital_pensieve/pull/7. Final reviewed head `6dbbcce221cdfbfd4151cb3cdb3b7ae6fce6ca4a` passed CI and was squash-merged as `a10da3e4bf331cdf1eb37c2d445186041e9845a4`.
+
+
+## Production acceptance (November 30, 2026, America/Chicago)
+
+- [Deployment workflow](https://github.com/adnanwahab/digital_pensieve/actions/runs/46553675626) succeeded on the merged source. Its initial attempt exposed a missing repository Actions secret. Restored `FLY_API_TOKEN` using the existing authorized Fly account and a token scoped to the `digital-pensieve` app, with 8760-hour validity. Token content was passed directly to GitHub secret storage without disk or log exposure. Rotate before November 30, 2027 (America/Chicago).
+- Production health and exact gallery HTML, periodic-table HTML and element-snapshot bytes passed workflow checks.
+- Independent production byte comparisons passed for gallery HTML/modules, painting-link module, periodic and Constitution Neighborhood exhibit HTML, periodic modules and data.
+- Live Chromium acceptance passed: gallery reports 69 visualizations; periodic search and Copy Link; linked museum viewer; all 118 element cards; Three.js canvas; Iron shell populations (2,8,14,2); D3 chart; selected painting and 3D hall position after closing the viewer.
+- Browser failure-path checks passed locally: invalid identifiers do not open an iframe; clipboard denial yields a selectable museum URL; every catalog painting has frame controls.
+
+Working URLs:
+- https://digital-pensieve.fly.dev/gallery.html
+- https://digital-pensieve.fly.dev/?painting=periodic-table-3d.html
+- https://digital-pensieve.fly.dev/visualizations/periodic-table-3d.html
+
+No implementation work remains. Maintenance: retain filename compatibility when renaming exhibits; refresh scientific snapshots deliberately using the documented source process; rotate the app-scoped deployment credential before expiry.
