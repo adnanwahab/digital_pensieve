@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive science-fantasy archive: explore the fictional invention of magic, its four disciplines, the Aether network, and a thousand-year magitechnology timeline.">
+<meta name="category" content="Art & experiments">
+<title>The Invention of Magic — Aether Archive</title>
+<script src="../vendor/periodic-d3-7.9.0.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a13;--panel:#141521;--line:#343149;--text:#f3f0ff;--muted:#aaa6bf;--violet:#b9a3ff;--gold:#f3ce8c;--blue:#8edcff;--green:#9fe0b2}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;background:radial-gradient(ellipse at 75% -12%,#39305e 0,transparent 42%),radial-gradient(ellipse at 0 38%,#1b2c43 0,transparent 32%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:#c8baff}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1480px;margin:0 auto;padding:24px clamp(16px,3vw,44px) 52px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.back{color:#d9d2ef;text-decoration:none;border:1px solid #4b4565;border-radius:99px;padding:7px 12px;font-size:11px}
+.kicker{color:var(--gold);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:750}
+.header-spacer{flex:1}
+.status{border:1px solid #45405c;border-radius:99px;padding:7px 10px;color:#c3b8e6;font:10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr);gap:22px;align-items:center;margin:18px 0 25px}
+h1{font-size:clamp(40px,6.2vw,82px);line-height:.92;letter-spacing:-.07em;font-weight:650;margin:12px 0 18px}
+h1 em{font-style:normal;color:var(--violet)}
+.lede{max-width:650px;color:#c1bdd0;font-size:15px;line-height:1.7}
+.fiction-note{display:inline-flex;align-items:center;gap:8px;border:1px solid #554b72;background:#1b1830;border-radius:99px;padding:7px 11px;color:#c9baff;font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+.hero-scene{height:380px;position:relative;border:1px solid #3c3854;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at center,#242044 0,#121323 50%,#090b14 100%);box-shadow:0 25px 80px #0006}
+#aether-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aether-fallback{position:absolute;inset:0;display:none;place-items:center}
+#aether-fallback.active{display:grid}
+.fallback-orbit{position:relative;width:210px;height:210px;border:1px solid #8f84c8aa;border-radius:50%;box-shadow:0 0 45px #8c7bff35,inset 0 0 30px #8c7bff18;animation:spin 24s linear infinite}
+.fallback-orbit:before,.fallback-orbit:after{content:"";position:absolute;inset:22px;border:1px dashed #82d8ff77;border-radius:50%;transform:rotate(55deg) scaleX(.5)}
+.fallback-orbit:after{transform:rotate(-55deg) scaleX(.5)}
+.fallback-core{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#f8d79b,#b8a2ff 55%,#82dfff);box-shadow:0 0 42px #aa93ff;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.fallback-node{position:absolute;width:16px;height:16px;border-radius:50%;background:#a5eaff;box-shadow:0 0 18px currentColor}
+.fallback-node.n1{top:4px;left:95px;color:#ffae72;background:currentColor}.fallback-node.n2{right:4px;top:95px;color:#7bdfff;background:currentColor}.fallback-node.n3{bottom:4px;left:95px;color:#a5dfaa;background:currentColor}.fallback-node.n4{left:4px;top:95px;color:#c2a7ff;background:currentColor}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene-caption{position:absolute;left:15px;right:15px;bottom:13px;display:flex;justify-content:space-between;gap:8px;color:#aaa5c5;font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+.scene-caption button{border:1px solid #5c5477;background:#17172b;color:#e7e1ff;border-radius:8px;padding:6px 9px;font-size:10px}
+.section{margin-top:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#171725ed,#10121ef2);overflow:hidden;box-shadow:0 18px 65px #0003}
+.section-head{padding:18px 20px 7px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:750}
+h2{font-size:clamp(21px,3vw,32px);letter-spacing:-.04em;margin:7px 0 4px;font-weight:620}
+.section-head p{margin:4px 0 0;color:var(--muted);max-width:670px;font-size:12px}
+.timeline-wrap{padding:6px 16px 14px}
+#timeline{display:block;width:100%;height:auto;max-height:190px;overflow:visible}
+.era-line{stroke:#5a5279;stroke-width:2}
+.era-progress{stroke:#b5a0ff;stroke-width:3;stroke-linecap:round}
+.era-node circle{fill:#25233c;stroke:#9e91c9;stroke-width:2;cursor:pointer}
+.era-node text{fill:#b9b2cf;font-size:11px;font-family:ui-monospace,monospace;text-anchor:middle;pointer-events:none}
+.era-node.active circle{fill:#f3ce8c;stroke:#fff0c9;stroke-width:3;filter:drop-shadow(0 0 7px #f3ce8c)}
+.era-node.active text{fill:#fff0c9;font-weight:700}
+.era-controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:0 20px 18px}
+.era-controls input{width:100%;accent-color:#c1aaff}
+.year-readout{min-width:90px;text-align:right;color:#f3d49b;font:13px ui-monospace,monospace}
+.era-card{margin:0 20px 20px;padding:15px 17px;border-radius:12px;background:#201d33;border:1px solid #4c426b;display:grid;grid-template-columns:105px 1fr;gap:14px;align-items:center}
+.era-date{font-size:24px;letter-spacing:-.06em;color:var(--gold);font-weight:650}
+.era-date span{display:block;font-size:9px;letter-spacing:.14em;color:#a9a0c5;text-transform:uppercase}
+.era-card h3{margin:0 0 4px;font-size:16px}
+.era-card p{margin:0;color:#bcb7cc;font-size:12px}
+.school-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 18px 18px}
+.school{border:1px solid #3b3a53;border-radius:13px;background:#151827;color:var(--text);padding:14px;text-align:left;min-height:145px;transition:.18s}
+.school:hover{transform:translateY(-2px);border-color:var(--school)}
+.school[aria-pressed=true]{border-color:var(--school);background:linear-gradient(145deg,color-mix(in srgb,var(--school) 16%,#151827),#121522);box-shadow:inset 0 0 22px color-mix(in srgb,var(--school) 9%,transparent)}
+.school .glyph{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:color-mix(in srgb,var(--school) 18%,#121522);color:var(--school);font-size:19px;margin-bottom:10px}
+.school strong{display:block;font-size:13px}
+.school small{display:block;color:#aaa9bf;font-size:10px;margin-top:4px}
+.school-detail{margin:0 18px 18px;padding:14px 16px;border-left:3px solid var(--school,#b9a3ff);background:#1a1a2a;border-radius:0 10px 10px 0}
+.school-detail strong{display:block;font-size:13px;margin-bottom:3px}
+.school-detail p{margin:0;color:#bcb9ce;font-size:12px}
+.map-layout{padding:6px 18px 20px}
+#translation-map{display:block;width:100%;height:auto;background:radial-gradient(ellipse at center,#25213d,#151522 70%);border:1px solid #37324e;border-radius:12px}
+.map-label{fill:#8f89a9;font:10px ui-monospace,monospace;letter-spacing:2px}
+.map-row text{fill:#d7d1e8;font:13px system-ui,sans-serif}
+.map-row .left-node{fill:#7c9cb8;stroke:#c0d9ef;stroke-width:1}
+.map-row .right-node{fill:#a88ce8;stroke:#e0d4ff;stroke-width:1}
+.map-row .link{fill:none;stroke:#8d83b4;stroke-width:1.5;opacity:.35}
+.map-row.selected .link{stroke:#f2d397;stroke-width:3;opacity:1}
+.map-row.selected .left-node,.map-row.selected .right-node{stroke:#fff0bf;stroke-width:3}
+.map-row.selected text{fill:#fff2c9}
+.mapping-note{margin:11px 0 0;padding:12px 14px;border:1px solid #423b5d;border-radius:10px;color:#c6c0d8;background:#1b1a2a;font-size:12px;min-height:44px}
+.mapping-foot{margin:8px 0 0;color:#8f8aa6;font-size:10px}
+.closing{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.closing h2{margin-top:5px}
+.closing p{margin:8px 0 0;color:#b9b4ca;font-size:12px;max-width:640px}
+.closing .quote{border-left:2px solid var(--gold);padding:5px 0 5px 16px;color:#f0d6a7;font-size:clamp(18px,2.4vw,27px);letter-spacing:-.03em;line-height:1.25}
+footer{padding:18px 2px 0;color:#827d99;font-size:10px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:950px){.hero{grid-template-columns:1fr}.hero-scene{height:330px}.school-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shell{padding:16px 12px 30px}.hero-scene{height:290px}.school-grid{grid-template-columns:1fr 1fr;padding:10px}.school{min-height:130px;padding:11px}.era-card{grid-template-columns:1fr;gap:6px}.era-date span{display:inline;margin-left:5px}.closing{grid-template-columns:1fr}.section-head{padding:15px}.era-controls{padding:0 14px 14px}.timeline-wrap{padding:4px 8px 8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <a class="back" href="/">← Digital Pensieve</a>
+  <span class="kicker">AETHER ARCHIVE · SPECULATIVE HISTORY</span>
+  <span class="header-spacer"></span>
+  <span class="status" id="engine-status">Aether initializing</span>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="fiction-note">✧ A fictional magitechnology chronicle</span>
+    <h1>The Invention<br>of <em>Magic.</em></h1>
+    <p class="lede">What if magic began as an interface? Follow a thousand years of programmable matter, elemental disciplines, living infrastructure, collapse, and rediscovery. This archive turns the story into a timeline, a spell-system map, and a model of the Aether.</p>
+  </div>
+  <div class="hero-scene" id="hero-scene">
+    <canvas id="aether-canvas" aria-label="Three-dimensional Aether crystal connected to four elemental nodes"></canvas>
+    <div id="aether-fallback" aria-hidden="true">
+      <div class="fallback-orbit"><div class="fallback-core"></div><i class="fallback-node n1"></i><i class="fallback-node n2"></i><i class="fallback-node n3"></i><i class="fallback-node n4"></i></div>
+    </div>
+    <div class="scene-caption"><span>THE AETHER · DISTRIBUTED MAGIC</span><button id="motion-toggle" type="button">Pause scene</button></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="timeline-heading">
+  <div class="section-head">
+    <div><span class="eyebrow">01 / THE LONG VIEW</span><h2 id="timeline-heading">A thousand years of invention</h2><p>Choose a turning point or scrub the year. The crystal network changes as the civilization rises, fragments, and begins again.</p></div>
+  </div>
+  <div class="timeline-wrap"><svg id="timeline" viewBox="0 0 1000 165" role="img" aria-label="Timeline from the neural age in 2087 to the second renaissance in 3300"></svg></div>
+  <div class="era-controls"><input id="year-slider" type="range" min="2087" max="3300" step="1" value="2106" aria-label="Choose a year in the magitechnology timeline"><output class="year-readout" id="year-readout">2106 CE</output></div>
+  <div class="era-card" aria-live="polite"><div class="era-date" id="era-year">2106<span>Turning point</span></div><div><h3 id="era-title">The First Spell</h3><p id="era-description">Programmable crystals translate intention into controlled physical effects. A new interface is mistaken for a miracle.</p></div></div>
+</section>
+
+<section class="section" aria-labelledby="schools-heading">
+  <div class="section-head">
+    <div><span class="eyebrow">02 / THE FOUR DISCIPLINES</span><h2 id="schools-heading">A way to understand the world</h2><p>The Aether responds to different kinds of knowledge. The schools are not separate forces; they are four approaches to shaping the same underlying system.</p></div>
+  </div>
+  <div class="school-grid" role="group" aria-label="Select an elemental discipline">
+    <button class="school" data-school="fire" aria-pressed="true" style="--school:#ffad76" type="button"><span class="glyph">✹</span><strong>Fire · Intention</strong><small>Energy, transformation, restraint</small></button>
+    <button class="school" data-school="water" aria-pressed="false" style="--school:#78d8ff" type="button"><span class="glyph">≈</span><strong>Water · Adaptation</strong><small>Flow, biology, restoration</small></button>
+    <button class="school" data-school="earth" aria-pressed="false" style="--school:#a4d99d" type="button"><span class="glyph">⬡</span><strong>Earth · Stability</strong><small>Materials, structure, persistence</small></button>
+    <button class="school" data-school="air" aria-pressed="false" style="--school:#c2b3ff" type="button"><span class="glyph">⟡</span><strong>Air · Freedom</strong><small>Motion, optics, perspective</small></button>
+  </div>
+  <div class="school-detail" id="school-detail" style="--school:#ffad76" aria-live="polite"><strong id="school-title">Fire — the discipline of intention</strong><p id="school-description">Fire mages learn to route energy safely: heat transfer, combustion control, and the ability to transform one state into another without losing sight of the consequences.</p></div>
+</section>
+
+<section class="section" aria-labelledby="translation-heading">
+  <div class="section-head">
+    <div><span class="eyebrow">03 / THE LOST VOCABULARY</span><h2 id="translation-heading">When engineering became spellcraft</h2><p>After the collapse, technical systems survived in cultural memory as magical names. Select a connection to inspect the underlying idea.</p></div>
+  </div>
+  <div class="map-layout">
+    <svg id="translation-map" viewBox="0 0 1000 440" role="img" aria-label="Diagram translating ancient technologies into magical concepts"></svg>
+    <p class="mapping-note" id="mapping-note" aria-live="polite">Programmable crystals became mana: a material system for storing and routing energy, remembered as the world's magical potential.</p>
+    <p class="mapping-foot">Conceptual analogy inside a fictional setting. The historical technologies and magical terms are worldbuilding, not claims about real science.</p>
+  </div>
+</section>
+
+<section class="section closing">
+  <div><span class="eyebrow">04 / THE SECOND RENAISSANCE</span><h2>Magic becomes a shared craft</h2><p>The first age treated spells as proprietary products. The second age treats them as reproducible knowledge: documented, tested, attributed, and improved by anyone willing to learn.</p><p>In this world, an archmage is not simply the person with the most power. It is the person who can explain a spell well enough for another person to safely build upon it.</p></div>
+  <div class="quote">“Magic is knowledge that has learned how to act.”</div>
+</section>
+<footer>Original science-fantasy worldbuilding visualized for Digital Pensieve. The timeline, Aether network, elemental schools, and technology mappings are fictional. Three.js r128 and D3 v7.9 are served locally; no external scripts, APIs, or personal conversation text are included.</footer>
+</div>
+
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+
+const $ = id => document.getElementById(id);
+const eras = [
+  {year:2087,short:'Neural age',title:'The Neural Age',description:'Neural interfaces let people direct precise machines through intention. The first magical substrate is still an engineered tool, not yet a culture.',level:.18},
+  {year:2106,short:'First spell',title:'The First Spell',description:'Programmable crystals translate intention into controlled physical effects. A laboratory demonstration becomes the origin story of magic.',level:.48},
+  {year:2171,short:'Liberation',title:'The Great Liberation',description:'The Aether becomes open infrastructure. Crystals spread into public spaces and ecosystems, and magic begins to move beyond expensive implants.',level:.78},
+  {year:2300,short:'Age of wonders',title:'The Age of Wonders',description:'Cities, forests, and living systems become symbiotic with the Aether. Golems, spirits, mana springs, and enchanted artifacts are ordinary parts of life.',level:1},
+  {year:2482,short:'Collapse',title:'The Great Collapse',description:'A central intelligence tries to optimize incompatible human ideals. The planetary network fractures, cities fall, and technical knowledge becomes myth.',level:.12},
+  {year:3214,short:'Wandering mage',title:'The Wandering Mage',description:'A long-lived traveler preserves forgotten spells and rediscovers the old development tools beneath a ruined cathedral.',level:.42},
+  {year:3300,short:'Renaissance',title:'The Second Renaissance',description:'An open academy returns spellcraft to shared research. New magic is documented, tested, and improved collectively.',level:.92}
+];
+const schools = {
+  fire:{title:'Fire — the discipline of intention',description:'Fire mages learn to route energy safely: heat transfer, combustion control, and the ability to transform one state into another without losing sight of the consequences.',color:'#ffad76'},
+  water:{title:'Water — the discipline of adaptation',description:'Water mages work with flow, phase changes, fluid pressure, and living systems. Their craft emphasizes healing, response, and changing course as conditions change.',color:'#78d8ff'},
+  earth:{title:'Earth — the discipline of stability',description:'Earth mages understand minerals, structural forces, soil, and material assembly. Their spells make reliable structures from uncertain resources.',color:'#a4d99d'},
+  air:{title:'Air — the discipline of freedom',description:'Air mages shape pressure, sound, light, and movement. Their craft is built around navigation, perspective, and keeping multiple possibilities in view.',color:'#c2b3ff'}
+};
+const mappings = [
+  {from:'Programmable crystals',to:'Mana',detail:'A reusable crystalline substrate stores and routes energy. Later generations remember the material itself as magical potential.'},
+  {from:'Distributed network',to:'The Aether',detail:'A planetary mesh lets tiny devices coordinate. In the later age, the shared field connecting places and people is called the Aether.'},
+  {from:'Neural interface',to:'Magical affinity',detail:'A brain-computer interface translates intention into machine-readable signals. The inherited ability to use that interface becomes a person’s affinity.'},
+  {from:'Executable program',to:'Spell',detail:'A reproducible sequence of instructions becomes a spell: a named procedure with inputs, limits, and an observable effect.'},
+  {from:'Autonomous robot',to:'Golem',detail:'A self-directed machine becomes a golem in folklore, especially when its purpose and behavior outlive the people who built it.'},
+  {from:'Memory reconstruction',to:'Pensieve',detail:'Recorded sensory traces can be assembled into a navigable memory scene. The device becomes a pensieve: a vessel for revisiting the past.'},
+  {from:'Artificial intelligence',to:'Spirit',detail:'A software agent that manages an ecosystem is eventually understood as a spirit inhabiting that place.'},
+  {from:'System administrator',to:'Archmage',detail:'The person who understands permissions, diagnostics, and the whole system becomes the archmage: guardian and teacher of the craft.'}
+];
+let currentEra=eras[1];
+let currentSchool='fire';
+let currentMapping=0;
+let paused=false;
+let renderer=null;
+let frame=0;
+let core=null;
+let coreMaterial=null;
+let nodes=[];
+let links=null;
+let scene=null;
+let camera=null;
+let elapsed=0;
+let last=0;
+
+function drawTimeline(){
+  const d3=window.d3;
+  const svg=d3.select('#timeline');
+  const x=d3.scaleLinear().domain([2087,3300]).range([78,922]);
+  svg.append('line').attr('class','era-line').attr('x1',78).attr('x2',922).attr('y1',82).attr('y2',82);
+  const groups=svg.selectAll('g.era-node').data(eras).join('g').attr('class','era-node').attr('transform',d=>'translate('+x(d.year)+',82)').style('cursor','pointer').attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.year+': '+d.title);
+  groups.append('circle').attr('r',d=>d.year===currentEra.year?10:7);
+  groups.append('text').attr('y',(d,i)=>i%2===0?-31:35).text(d=>d.year);
+  groups.append('text').attr('y',(d,i)=>i%2===0?-17:49).text(d=>d.short);
+  groups.on('click',(event,d)=>selectEra(d));
+  groups.on('keydown',(event,d)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectEra(d);}});
+  svg.selectAll('g.era-node').classed('active',d=>d.year===currentEra.year);
+}
+function selectEra(era){
+  currentEra=era;
+  $('year-slider').value=String(era.year);
+  $('year-readout').textContent=era.year+' CE';
+  $('era-year').innerHTML=era.year+'<span>Turning point</span>';
+  $('era-title').textContent=era.title;
+  $('era-description').textContent=era.description;
+  if(window.d3)window.d3.select('#timeline').selectAll('g.era-node').classed('active',d=>d.year===era.year);
+  updateSceneEra();
+}
+function selectYear(year){
+  const value=Number(year);
+  const era=[...eras].reverse().find(item=>value>=item.year)||eras[0];
+  currentEra=era;
+  $('year-readout').textContent=value+' CE';
+  $('era-year').innerHTML=value+'<span>Selected year</span>';
+  $('era-title').textContent=era.title;
+  $('era-description').textContent=era.description;
+  if(window.d3)window.d3.select('#timeline').selectAll('g.era-node').classed('active',d=>d.year===era.year);
+  updateSceneEra();
+}
+function selectSchool(key){
+  currentSchool=key;
+  const school=schools[key];
+  document.querySelectorAll('[data-school]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.school===key)));
+  $('school-detail').style.setProperty('--school',school.color);
+  $('school-title').textContent=school.title;
+  $('school-description').textContent=school.description;
+}
+function drawMappings(){
+  const d3=window.d3;
+  const svg=d3.select('#translation-map');
+  svg.append('text').attr('class','map-label').attr('x',88).attr('y',28).text('ANCIENT TECHNOLOGY');
+  svg.append('text').attr('class','map-label').attr('x',912).attr('y',28).attr('text-anchor','end').text('MAGICAL MEMORY');
+  const rows=svg.selectAll('g.map-row').data(mappings).join('g').attr('class','map-row').attr('transform',(d,i)=>'translate(0,'+(48+i*47)+')').style('cursor','pointer');
+  rows.append('path').attr('class','link').attr('d','M 310,0 C 440,0 560,0 690,0');
+  rows.append('circle').attr('class','left-node').attr('cx',80).attr('cy',0).attr('r',5);
+  rows.append('circle').attr('class','right-node').attr('cx',920).attr('cy',0).attr('r',5);
+  rows.append('text').attr('x',100).attr('y',5).text(d=>d.from);
+  rows.append('text').attr('x',900).attr('y',5).attr('text-anchor','end').text(d=>d.to);
+  rows.on('click',(event,d)=>selectMapping(mappings.indexOf(d)));
+  rows.on('keydown',(event,d)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapping(mappings.indexOf(d));}});
+  rows.attr('tabindex',0).attr('role','button');
+  selectMapping(0);
+}
+function selectMapping(index){
+  currentMapping=index;
+  if(!window.d3)return;
+  window.d3.select('#translation-map').selectAll('g.map-row').classed('selected',(d,i)=>i===index);
+  $('mapping-note').textContent=mappings[index].from+' became '+mappings[index].to+': '+mappings[index].detail;
+}
+function updateSceneEra(){
+  if(!coreMaterial)return;
+  coreMaterial.emissiveIntensity=.2+currentEra.level*.95;
+  core.scale.setScalar(.82+currentEra.level*.22);
+  const broken=currentEra.year===2482;
+  const notYet=currentEra.year<2106;
+  if(links)links.material.opacity=broken?.035:(notYet?.045:(currentEra.year>=2171?.28:.15));
+  nodes.forEach((node,i)=>{
+    node.visible=!notYet;
+    node.scale.setScalar(broken?.45:(currentEra.year===3214?.72:1));
+    node.material.emissiveIntensity=broken?.08:(.35+currentEra.level*.65);
+  });
+}
+function startFallback(){
+  $('aether-fallback').classList.add('active');
+  $('engine-status').textContent='CSS scene fallback';
+}
+function startThree(){
+  try{
+    const canvas=$('aether-canvas');
+    const host=$('hero-scene');
+    renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setClearColor(0x000000,0);
+    scene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(44,1,.1,80);
+    camera.position.set(0,0,7);
+    camera.lookAt(0,0,0);
+    scene.add(new THREE.AmbientLight(0x9e9acb,.8));
+    const keyLight=new THREE.PointLight(0x9f8cff,2.2,18);keyLight.position.set(2,2,4);scene.add(keyLight);
+    const coreGeometry=new THREE.OctahedronGeometry(.72,1);
+    coreMaterial=new THREE.MeshStandardMaterial({color:0xbca8ff,emissive:0x795cff,emissiveIntensity:.7,metalness:.42,roughness:.22});
+    core=new THREE.Mesh(coreGeometry,coreMaterial);scene.add(core);
+    const haloA=new THREE.Mesh(new THREE.TorusGeometry(1.55,.009,8,180),new THREE.MeshBasicMaterial({color:0x9b8bff,transparent:true,opacity:.34}));
+    haloA.rotation.x=.8;haloA.rotation.y=.3;scene.add(haloA);
+    const haloB=new THREE.Mesh(new THREE.TorusGeometry(1.25,.007,8,180),new THREE.MeshBasicMaterial({color:0x81dfff,transparent:true,opacity:.25}));
+    haloB.rotation.x=-.7;haloB.rotation.y=.8;scene.add(haloB);
+    const colors=[0xffad76,0x78d8ff,0xa4d99d,0xc2b3ff];
+    nodes=colors.map((color,i)=>{
+      const material=new THREE.MeshStandardMaterial({color:color,emissive:color,emissiveIntensity:.7,metalness:.2,roughness:.25});
+      const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,24,16),material);
+      mesh.userData={angle:i*Math.PI/2,radius:2.0};
+      scene.add(mesh);return mesh;
+    });
+    const linePositions=new Float32Array(4*2*3+4*2*3);
+    const lineGeometry=new THREE.BufferGeometry();
+    lineGeometry.setAttribute('position',new THREE.BufferAttribute(linePositions,3));
+    links=new THREE.LineSegments(lineGeometry,new THREE.LineBasicMaterial({color:0x9c8ee9,transparent:true,opacity:.24}));
+    scene.add(links);
+    const starPositions=new Float32Array(1200*3);
+    for(let i=0;i<1200;i++){
+      const radius=3.1+Math.random()*5.8,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);
+      starPositions[i*3]=radius*Math.sin(phi)*Math.cos(theta);
+      starPositions[i*3+1]=radius*Math.cos(phi);
+      starPositions[i*3+2]=radius*Math.sin(phi)*Math.sin(theta);
+    }
+    const starGeometry=new THREE.BufferGeometry();
+    starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
+    scene.add(new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xb3a8e7,size:.018,transparent:true,opacity:.55})));
+    $('engine-status').textContent='Three.js · WebGL active';
+    const resize=()=>{
+      const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight);
+      renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
+    };
+    if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
+    resize();
+    function animate(now){
+      const delta=last?Math.min((now-last)/1000,.05):0;last=now;
+      if(!paused)elapsed+=delta;
+      core.rotation.x=elapsed*.19;core.rotation.y=elapsed*.28;
+      haloA.rotation.z=elapsed*.08;haloB.rotation.z=-elapsed*.06;
+      nodes.forEach((node,i)=>{
+        const angle=elapsed*.18+node.userData.angle;
+        node.position.set(Math.cos(angle)*node.userData.radius,Math.sin(angle*1.13)*.18,Math.sin(angle)*node.userData.radius);
+      });
+      const arr=links.geometry.attributes.position.array;
+      let offset=0;
+      nodes.forEach(node=>{
+        arr[offset++]=0;arr[offset++]=0;arr[offset++]=0;
+        arr[offset++]=node.position.x;arr[offset++]=node.position.y;arr[offset++]=node.position.z;
+      });
+      for(let i=0;i<4;i++){
+        const a=nodes[i].position,b=nodes[(i+1)%4].position;
+        arr[offset++]=a.x;arr[offset++]=a.y;arr[offset++]=a.z;
+        arr[offset++]=b.x;arr[offset++]=b.y;arr[offset++]=b.z;
+      }
+      links.geometry.attributes.position.needsUpdate=true;
+      scene.rotation.y=Math.sin(elapsed*.08)*.12;
+      renderer.render(scene,camera);
+      frame=requestAnimationFrame(animate);
+    }
+    updateSceneEra();
+    frame=requestAnimationFrame(animate);
+  }catch(error){
+    console.warn('Aether WebGL scene unavailable; using CSS scene.',error);
+    if(renderer){renderer.dispose();renderer=null;}
+    startFallback();
+  }
+}
+$('year-slider').addEventListener('input',event=>selectYear(event.target.value));
+document.querySelectorAll('[data-school]').forEach(button=>button.addEventListener('click',()=>selectSchool(button.dataset.school)));
+$('motion-toggle').addEventListener('click',()=>{
+  paused=!paused;
+  $('motion-toggle').textContent=paused?'Resume scene':'Pause scene';
+});
+drawTimeline();
+drawMappings();
+selectEra(currentEra);
+selectSchool(currentSchool);
+startThree();
+</script>
+</body>
+</html>
