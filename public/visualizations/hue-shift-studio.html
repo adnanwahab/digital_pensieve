@@ -209,12 +209,13 @@ function initD3(){
   const slices = d3.range(72).map(i=>({startAngle:i*Math.PI*2/72,endAngle:(i+1)*Math.PI*2/72,hue:i*5}));
   wheel.selectAll('path.spectrum').data(slices).join('path')
     .attr('class','spectrum').attr('transform','translate(120,120)')
-    .attr('d',arc).attr('fill',d=>d3.hsl(d.hue/360,1,0.55).formatHex())
+    .attr('d',arc).attr('fill',d=>d3.hsl(d.hue,1,0.55).formatHex())
     .attr('stroke','#0b1020').attr('stroke-width',1);
   wheel.append('circle').attr('cx',120).attr('cy',120).attr('r',72).attr('fill','#10182a').attr('stroke','#34435d');
   wheel.append('circle').attr('id','hue-marker').attr('cx',120).attr('cy',31).attr('r',7).attr('fill','#fff').attr('stroke','#111827').attr('stroke-width',3);
-  wheel.call(d3.drag().on('start drag',event=>{
-    const x=event.x-120,y=event.y-120;
+  wheel.call(d3.drag().container(function(){return this;}).on('start drag',function(event){
+    const point=d3.pointer(event.sourceEvent,this);
+    const x=point[0]-120,y=point[1]-120;
     if(Math.hypot(x,y)<65)return;
     let deg=Math.atan2(x,-y)*180/Math.PI;
     if(deg<0)deg+=360;
@@ -225,7 +226,7 @@ function initD3(){
     if(event.key==='ArrowLeft'||event.key==='ArrowDown'){event.preventDefault();setHue(state.hue-3);}
   });
   d3.select('#hue-ramp').selectAll('span').data(d3.range(36)).join('span')
-    .style('background',d=>d3.hsl(d*10/360,1,0.56).formatHex());
+    .style('background',d=>d3.hsl(d*10,1,0.56).formatHex());
 }
 function buildFountainGeometry(){
   const count=6200;
@@ -304,7 +305,7 @@ function startFallback(){
   fallbackContext=canvas.getContext('2d');
   const sample=buildFigureData(1500);
   fallbackFigure=Array.from({length:sample.total},(_,i)=>[sample.positions[i*3],sample.positions[i*3+1],sample.positions[i*3+2],sample.seeds[i]]);
-  const fountain=d3 ? d3.range(1200).map(()=>({seed:Math.random(),speed:.25+Math.random()*.85,radius:.1+Math.random()*1.2})) : [];
+  const fountain=window.d3 ? window.d3.range(1200).map(()=>({seed:Math.random(),speed:.25+Math.random()*.85,radius:.1+Math.random()*1.2})) : [];
   function draw(now){
     const rect=$('stage').getBoundingClientRect();
     const ratio=Math.min(window.devicePixelRatio||1,2);
