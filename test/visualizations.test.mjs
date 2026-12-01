@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 
 const pages = [
   'mini-symphony-research-orchestra.html',
+  'tenfold-morpheus-helios.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
 ];
