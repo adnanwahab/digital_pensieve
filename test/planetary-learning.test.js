@@ -45,7 +45,7 @@ test('each painting has a permanent directly-served HTML route and readable meta
     expect(html).not.toContain('AppBlock');
     expect(html).not.toContain('globalThis.__bindings');
     expect(html).not.toContain('https://cdn.');
-    const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
+    const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
     for (const script of scripts) expect(() => new Function(script[1])).not.toThrow();
   }
 });
@@ -53,8 +53,8 @@ test('each painting has a permanent directly-served HTML route and readable meta
 test('weekend project explorer preserves the exact eight-billion combinatorial space', async () => {
   const response = await fetch(base + '/visualizations/helios-weekend-projects-explorer.html');
   const html = await response.text();
-  const domainMatch = html.match(/const DOMAINS=(\\{[\\s\\S]*?\\});\\s*const AXES=/);
-  const axesMatch = html.match(/const AXES=(\\[[\\s\\S]*?\\]);\\s*const TOTAL/);
+  const domainMatch = html.match(/const DOMAINS=(\{[\s\S]*?\});\s*const AXES=/);
+  const axesMatch = html.match(/const AXES=(\[[\s\S]*?\]);\s*const TOTAL/);
   expect(domainMatch).not.toBeNull();
   expect(axesMatch).not.toBeNull();
   const domains = JSON.parse(domainMatch[1]);
