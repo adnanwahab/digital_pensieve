@@ -41,14 +41,14 @@ footer{margin-top:23px;padding-top:16px;border-top:1px solid #ffffff18;display:f
       <desc id="graphDesc">Original message V1 is revised into V2 and V3, then a withdrawal event is recorded. A separate retained-copy branch may preserve an earlier version.</desc>
       <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#617894" stroke-width="1.2"/></marker></defs>
       <path class="edge" marker-end="url(#arr)" d="M160 105 H210 M335 105 H385 M510 105 H560"/>
-      <path class="edge branch" marker-end="url(#arr)" d="M272 140 V225 H355"/>
+      <path id="archiveEdge" class="edge branch" marker-end="url(#arr)" d="M272 140 V225 H355"/>
       <g class="node selected" data-id="0" transform="translate(35 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V1 · Original</text><text class="sub" x="15" y="47">Sent · 09:42</text></g>
       <g class="node" data-id="1" transform="translate(210 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V2 · Edit</text><text class="sub" x="15" y="47">Revision 2</text></g>
       <g class="node" data-id="2" transform="translate(385 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V3 · Edit</text><text class="sub" x="15" y="47">Revision 3</text></g>
       <g class="node withdraw" data-id="3" transform="translate(560 70)"><rect width="125" height="70" rx="11"/><text x="15" y="28">V4 · Withdraw</text><text class="sub" x="15" y="47">Request event</text></g>
       <g class="node archive" id="archiveNode" data-id="4" transform="translate(355 225)"><rect width="185" height="72" rx="11"/><text x="15" y="28">Recipient archive</text><text class="sub" x="15" y="48">Example retained V2 copy</text></g>
       <text x="35" y="37" fill="#8da5c0" font-size="10" letter-spacing="1.3">CANONICAL EVENT STREAM</text>
-      <text x="355" y="318" fill="#ffc77b" font-size="10">Independent recipient retention · not a live copy of sender state</text>
+      <text id="archiveCaption" x="355" y="318" fill="#ffc77b" font-size="10">Independent recipient retention · not a live copy of sender state</text>
     </svg>
     <div class="graph-legend"><span><i class="legend-dot"></i> Message version</span><span><i class="legend-dot withdraw"></i> Withdrawal event</span><span><i class="legend-dot archive"></i> Recipient-held copy</span></div>
   </section>
@@ -81,7 +81,7 @@ footer{margin-top:23px;padding-top:16px;border-top:1px solid #ffffff18;display:f
   function setText(id,value){$(id).textContent=value;}
   function render(){
     document.querySelectorAll(".node[data-id]").forEach(node=>node.classList.toggle("selected",Number(node.dataset.id)===selected));
-    $("archiveNode").style.display=$("retention").checked?"":"none";
+    const showRetention=$("retention").checked;["archiveNode","archiveEdge","archiveCaption"].forEach(id=>{const node=$(id);node.style.display=showRetention?"":"none";node.setAttribute("display",showRetention?"inline":"none");node.setAttribute("aria-hidden",String(!showRetention));});
     const e=events[selected],before=events[Math.max(0,selected-1)];
     setText("eventKind",e.kind);setText("eventTitle",e.title);setText("eventTime",e.time);setText("eventText",e.text);setText("eventHash",e.hash);setText("previousHash",e.previous);
     setText("beforeLabel",selected===0?"Root state · V1": "Previous event · "+before.title);
