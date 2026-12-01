@@ -31,9 +31,11 @@ test("Email 2.0 paintings are standalone, discoverable HTML exhibits", async () 
     expect(html).not.toMatch(/__bindings|__effect|claude_artifact|chatgpt_artifact/i);
     for (const marker of exhibit.markers) expect(html).toContain(marker);
     if (exhibit.literal) expect(html).toContain(exhibit.literal);
-    const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
-    expect(scripts.length).toBeGreaterThan(0);
-    for (const match of scripts) expect(() => new Function(match[1])).not.toThrow();
+    const start = html.indexOf("<script>");
+    const end = html.indexOf("</script>", start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    expect(() => new Function(html.slice(start + 8, end))).not.toThrow();
   }
 });
 
