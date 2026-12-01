@@ -49,7 +49,7 @@ let state={...initial},history=[],snapshots=[],turns=[{trust:72,suspicion:24}],l
 const $=id=>document.getElementById(id);
 function render(){
  $('meters').innerHTML=Object.entries(state).map(([name,value])=>'<div class="meter"><div class="meter-head"><span>'+name+'</span><span>'+value+'/100</span></div><div class="track"><div class="fill" style="width:'+value+'%;background:'+colors[name]+'"></div></div></div>').join('');
- const points=(key)=>turns.map((t,i)=>(35+i*67)+','+(155-t[key]*1.22)).join(' ');
+ const points=(key)=>{const visible=turns.slice(-7);const step=visible.length>1?400/(visible.length-1):0;return visible.map((t,i)=>(35+i*step)+','+(155-t[key]*1.22)).join(' ');};
  $('chart').innerHTML='<line x1="30" y1="35" x2="470" y2="35" stroke="#ffffff18"/><line x1="30" y1="95" x2="470" y2="95" stroke="#ffffff18"/><line x1="30" y1="155" x2="470" y2="155" stroke="#ffffff18"/><polyline points="'+points('trust')+'" fill="none" stroke="#369b80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+points('suspicion')+'" fill="none" stroke="#d69a42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="20">100</text><text x="32" y="91">50</text><text x="32" y="170">0</text><text x="390" y="183">Conversation turn →</text><text x="330" y="18" fill="#369b80">— Trust</text><text x="410" y="18" fill="#d69a42">— Suspicion</text>';
  $('log').innerHTML=log.slice(0,8).map(x=>'<li>'+x+'</li>').join('');
  $('undo').disabled=snapshots.length===0;
