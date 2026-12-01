@@ -14,6 +14,10 @@ const featuredMetadata = Object.freeze({
   'play-why-hologram-webgpu.html': {
     title: 'PLAY / WHY — Holographic Edition',
     description: 'A WebGPU holographic projection of the game archive, with animated pages, shader-driven light, particles, and adjustable projection controls.'
+  },
+  'github-pr-merge-audit.html': {
+    title: 'Merge Queue Atlas — GitHub PR Audit',
+    description: 'A dated interactive audit of five verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
@@ -24,7 +28,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
 };
 export function categoryFor(path) {
-  if (/llama-tools-magazine/i.test(path)) return 'Tools & craft';
+  if (/llama-tools-magazine|github-pr-merge-audit/i.test(path)) return 'Tools & craft';
   if (/play-why-/i.test(path)) return 'Games & meaning';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
@@ -37,5 +41,5 @@ export function collection(files) {
 }
 export function filterCollection(items, query, category) {
   const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  return items.filter(item => (!category || item.category === category) && terms.every(term => `${item.title} ${item.description || ''} ${item.category} ${item.path}`.toLocaleLowerCase().includes(term)));
+  return items.filter(item => (!category || item.category === category) && terms.every(term => [item.title, item.description || '', item.category, item.path].join(' ').toLocaleLowerCase().includes(term)));
 }
