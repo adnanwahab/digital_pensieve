@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awareness — snapshots through time</title>
+<meta name="description" content="An interactive filmstrip of awareness: sensory field, attention, thought, distraction, and returning.">
+<style>
+:root{color-scheme:dark;--ink:#e8f5ff;--muted:#8da8bd;--line:#23445b;--glow:#7be7ff;--bg:#06111d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#102b40 0,#071522 48%,#030912 100%);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;min-height:100vh}
+main{max-width:1400px;margin:auto;padding:28px clamp(16px,4vw,56px) 48px}
+header{display:flex;justify-content:space-between;gap:24px;align-items:end;margin-bottom:20px}.eyebrow{color:#79dff5;text-transform:uppercase;letter-spacing:.22em;font-size:11px}h1{font-size:clamp(32px,5vw,62px);line-height:1.02;letter-spacing:-.045em;margin:8px 0}header p{max-width:540px;color:var(--muted);margin:0}
+.pill{border:1px solid #31556b;border-radius:99px;padding:7px 12px;color:#b9d9e8;font-size:12px;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:14px}
+.visual{position:relative;min-height:440px;border:1px solid #21435a;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#071927,#030b14);box-shadow:0 24px 80px #0008}
+#scene{position:absolute;inset:0;width:100%;height:100%}.overlay{position:absolute;left:22px;top:20px;pointer-events:none}.overlay small{color:#83dff3;letter-spacing:.18em;text-transform:uppercase}.overlay h2{margin:6px 0;font-size:clamp(22px,3vw,36px)}.overlay p{max-width:360px;color:#a9c1d0;margin:0;font-size:13px}
+.side{border:1px solid #21435a;border-radius:18px;padding:22px;background:#091a28cc;display:flex;flex-direction:column;gap:18px}.side h3{margin:0;font-size:13px;color:#8fdcf0;text-transform:uppercase;letter-spacing:.16em}.moment{font-size:24px;line-height:1.15;letter-spacing:-.03em}.copy{color:#b0c6d4}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{padding:12px;border:1px solid #1d3b50;border-radius:12px;background:#0b2030}.metric b{display:block;font-size:20px;color:#d8f7ff}.metric span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}.controls button{border:1px solid #37647a;background:#0c2638;color:#e5f8ff;border-radius:10px;padding:10px 14px;cursor:pointer}.controls button:hover{background:#16415a}.controls button.primary{background:#b5f2ff;color:#062031;border-color:#b5f2ff;font-weight:700}.controls label{font-size:12px;color:#9db8c9}.controls input{accent-color:#80eaff;vertical-align:middle}
+.film{border:1px solid #21435a;border-radius:18px;padding:16px;background:#081725;margin-top:14px}.filmhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.filmhead h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.16em;color:#8fdcf0}.filmhead span{font-size:12px;color:var(--muted)}
+#strip{width:100%;height:148px;display:block;overflow:visible}.frame{cursor:pointer}.frame rect{fill:#0c2638;stroke:#31556b;stroke-width:1.4}.frame.active rect{stroke:#a5f1ff;stroke-width:3;fill:#12364b}.frame text{fill:#c5dce8;font-size:11px}.frame .num{fill:#6dcfe8;font-size:9px;letter-spacing:.12em}.frame.active text{fill:#fff}
+.timeline{display:flex;justify-content:space-between;color:#7190a4;font-size:10px;text-transform:uppercase;letter-spacing:.12em;margin-top:2px}
+footer{color:#6f8da1;font-size:11px;margin-top:20px}
+@media(max-width:800px){header{display:block}.pill{display:inline-block;margin-top:14px}.stage{grid-template-columns:1fr}.visual{min-height:380px}.side{min-height:230px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">A contemplative time study · 01 / inner cinema</div><h1>Awareness, frame by frame.</h1><p>A filmstrip of changing experience: sensation, attention, thought, distraction, and the quiet act of noticing. Select a frame to move through the sequence.</p></div><div class="pill">A visual metaphor · not a brain scan</div></header>
+<section class="stage">
+<div class="visual"><canvas id="scene"></canvas><div class="overlay"><small id="phase">01 — arrive</small><h2 id="headline">The field is already here.</h2><p id="subhead">Before naming anything, experience appears as a shifting field of color, sound, pressure, and space.</p></div></div>
+<aside class="side"><h3>Current snapshot</h3><div class="moment" id="moment">Open presence</div><div class="copy" id="description">Awareness is not a single object in the scene. It is the changing field in which sensations and thoughts become noticeable.</div><div class="meta"><div class="metric"><b id="index">01 / 08</b><span>Frame</span></div><div class="metric"><b id="focus">Wide</b><span>Attention</span></div><div class="metric"><b id="tempo">Slow</b><span>Tempo</span></div><div class="metric"><b id="texture">Diffuse</b><span>Texture</span></div></div></aside>
+</section>
+<div class="controls"><button id="prev">← Previous</button><button id="play" class="primary">Play sequence</button><button id="next">Next →</button><label><input id="orbit" type="checkbox" checked> drift camera</label><label><input id="particles" type="checkbox" checked> show particles</label></div>
+<section class="film"><div class="filmhead"><h3>Experience timeline</h3><span>Choose a snapshot · 8 frames</span></div><svg id="strip" role="img" aria-label="Filmstrip of eight awareness snapshots"></svg><div class="timeline"><span>open field</span><span>narrowing</span><span>recognition</span><span>release</span></div></section>
+<footer>Inspired by contemplative maps of attention and the practice-oriented framing of <i>The Mind Illuminated</i>. This is an interpretive visualization, not a literal sequence of neurological events or a substitute for meditation instruction.</footer>
+</main>
+<script type="module">
+const frames=[
+{title:"Open presence",phase:"01 — arrive",headline:"The field is already here.",sub:"Before naming anything, experience appears as a shifting field of color, sound, pressure, and space.",desc:"Awareness is not a single object in the scene. It is the changing field in which sensations and thoughts become noticeable.",focus:"Wide",tempo:"Slow",texture:"Diffuse",mode:0},
+{title:"A sensation appears",phase:"02 — contact",headline:"Something comes forward.",sub:"A sound, breath, warmth, or flicker stands out from the background.",desc:"A moment of contact becomes salient. The rest of experience remains present, even as one signal gains contrast.",focus:"Soft",tempo:"Gentle",texture:"Rippling",mode:1},
+{title:"Attention gathers",phase:"03 — attend",headline:"The lens begins to settle.",sub:"Attention lingers with one changing sensation without needing to explain it.",desc:"Attention stabilizes around a chosen object. The frame tightens, but awareness can still register the surrounding field.",focus:"Narrow",tempo:"Steady",texture:"Coherent",mode:2},
+{title:"A thought forms",phase:"04 — construct",headline:"The mind adds a story.",sub:"A label, memory, image, or prediction blooms around the original sensation.",desc:"Thought is another event in experience. It can be useful, vivid, and persuasive without being the whole scene.",focus:"Captured",tempo:"Quick",texture:"Branching",mode:3},
+{title:"Attention wanders",phase:"05 — drift",headline:"The scene changes unnoticed.",sub:"The original object fades as associations pull attention elsewhere.",desc:"Wandering is part of the process, not a failure. The shift may only become clear once attention has already moved.",focus:"Scattered",tempo:"Variable",texture:"Fragmented",mode:4},
+{title:"Meta-awareness",phase:"06 — recognize",headline:"The wandering is noticed.",sub:"A small change: the mind recognizes that it has been thinking or drifting.",desc:"The key event is recognition itself. Rather than fighting the thought, the sequence makes room for noticing it.",focus:"Clear",tempo:"Pause",texture:"Bright",mode:5},
+{title:"Return without force",phase:"07 — return",headline:"Attention comes home.",sub:"The chosen anchor is felt again, with less drama and more continuity.",desc:"Returning is a gentle reorientation. The thought can remain in the background while attention reconnects with the present object.",focus:"Steady",tempo:"Even",texture:"Layered",mode:6},
+{title:"Open again",phase:"08 — release",headline:"The frame widens.",sub:"The anchor, the background, and the knowing of both share the same field.",desc:"The sequence does not end in a permanent state. It loops: open presence, contact, attention, thought, wandering, recognition, return.",focus:"Wide",tempo:"Quiet",texture:"Luminous",mode:7}
+];
+let current=0,playing=false,timer=null;
+const svg=d3.select("#strip"),W=1000,H=148,margin=8,gap=8,fw=(W-margin*2-gap*7)/8,fh=112;
+svg.attr("viewBox",`0 0 ${W} ${H}`);
+const groups=svg.selectAll("g.frame").data(frames).join("g").attr("class","frame").attr("transform",(d,i)=>`translate(${margin+i*(fw+gap)},8)`).on("click",(e,d)=>select(frames.indexOf(d)));
+groups.append("rect").attr("width",fw).attr("height",fh).attr("rx",8);
+groups.append("text").attr("class","num").attr("x",10).attr("y",18).text((d,i)=>String(i+1).padStart(2,"0"));
+groups.append("path").attr("d",(d,i)=>{const x=fw/2,y=48;return d3.range(9).map(k=>{const a=k*Math.PI*2/9,r=13+(i%3)*2;return (k?"L":"M")+(x+Math.cos(a)*r)+","+(y+Math.sin(a)*r)}).join("")+"Z"}).attr("fill","none").attr("stroke","#7edff4").attr("stroke-width",1.3).attr("opacity",.8);
+groups.append("text").attr("x",10).attr("y",92).text(d=>d.title.length>17?d.title.slice(0,16)+"…":d.title);
+groups.append("text").attr("x",10).attr("y",105).attr("fill","#7899ad").style("font-size","8px").text((d,i)=>["FIELD","CONTACT","FOCUS","THOUGHT","DRIFT","NOTICE","RETURN","OPEN"][i]);
+function select(i){current=(i+frames.length)%frames.length;const f=frames[current];groups.classed("active",(d,j)=>j===current);for(const [id,val] of Object.entries({phase:f.phase,headline:f.headline,subhead:f.sub,moment:f.title,description:f.desc,index:String(current+1).padStart(2,"0")+" / 08",focus:f.focus,tempo:f.tempo,texture:f.texture}))document.getElementById(id).textContent=val;window.setMode?.(f.mode)}
+document.getElementById("prev").onclick=()=>select(current-1);document.getElementById("next").onclick=()=>select(current+1);
+document.getElementById("play").onclick=()=>{playing=!playing;document.getElementById("play").textContent=playing?"Pause sequence":"Play sequence";if(timer)clearInterval(timer);if(playing)timer=setInterval(()=>select(current+1),2100)};
+select(0);
+try{
+const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+const canvas=document.querySelector("#scene"),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x06111d,.045);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,8);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+scene.add(new THREE.AmbientLight(0x7ebbd8,1.3));const key=new THREE.PointLight(0x82eaff,38,18);key.position.set(2,3,5);scene.add(key);
+const root=new THREE.Group();scene.add(root);
+const sphere=new THREE.Mesh(new THREE.SphereGeometry(1.05,64,48),new THREE.MeshPhongMaterial({color:0x0d3a52,emissive:0x041b2a,shininess:70,transparent:true,opacity:.86,wireframe:false}));root.add(sphere);
+const wire=new THREE.Mesh(new THREE.SphereGeometry(1.09,32,24),new THREE.MeshBasicMaterial({color:0x4bc9e8,wireframe:true,transparent:true,opacity:.12}));root.add(wire);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(1.38,.012,8,160),new THREE.MeshBasicMaterial({color:0x65dff7,transparent:true,opacity:.6}));halo.rotation.x=1.05;root.add(halo);
+const cloud=new THREE.Group();root.add(cloud);
+for(let ring=0;ring<7;ring++){const geo=new THREE.TorusGeometry(.22+ring*.13,.012+(ring%2)*.006,8,100);const mat=new THREE.MeshBasicMaterial({color:ring%2?0x62baff:0x8af5ff,transparent:true,opacity:.45-ring*.035});const mesh=new THREE.Mesh(geo,mat);mesh.position.y=1.25+ring*.17;mesh.rotation.x=Math.PI/2+(ring-3)*.08;cloud.add(mesh)}
+const beam=new THREE.Group();root.add(beam);
+for(let i=0;i<3;i++){const curve=[];for(let j=0;j<=120;j++){const t=j/120,a=t*Math.PI*9+i*2.1;curve.push(new THREE.Vector3(Math.cos(a)*(.12+t*.24),1.15+t*2.7,Math.sin(a)*(.12+t*.24)))}const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve),240,.018+i*.008,8,false);beam.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:[0xb5fbff,0x54c9ff,0x68fff0][i],transparent:true,opacity:.78-i*.13})))}
+const panes=new THREE.Group();root.add(panes);
+for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=1.6+(i%4)*.13;const group=new THREE.Group();group.position.set(Math.cos(a)*r,1.15+(i%5)*.25,Math.sin(a)*r);group.lookAt(0,group.position.y+.25,0);const geo=new THREE.PlaneGeometry(.38,.7);const mat=new THREE.MeshBasicMaterial({color:i%3?0x73dff7:0xc5faff,transparent:true,opacity:.13,side:THREE.DoubleSide,wireframe:false});group.add(new THREE.Mesh(geo,mat));const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x8deaff,transparent:true,opacity:.6}));group.add(edge);panes.add(group)}
+const count=1800,pos=new Float32Array(count*3);for(let i=0;i<count;i++){const r=1.3+Math.random()*3,a=Math.random()*Math.PI*2,y=(Math.random()-.15)*4;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=y;pos[i*3+2]=Math.sin(a)*r}
+const pgeo=new THREE.BufferGeometry();pgeo.setAttribute("position",new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0x9aefff,size:.018,transparent:true,opacity:.65}));scene.add(pts);
+let mode=0;window.setMode=m=>{mode=m;const scale=[1,.95,.76,.64,1.2,.88,.78,1][m];panes.scale.setScalar(scale);beam.visible=m!==0&&m!==7?true:m===7;cloud.children.forEach((o,i)=>o.material.opacity=.18+(m===3?.5:.25)*(1-i*.08));sphere.material.emissive.setHex(m===5?0x0c5363:0x041b2a)};
+const clock=new THREE.Clock();function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();root.rotation.y+=.0018;cloud.rotation.y=-t*.12;panes.rotation.y=t*(mode===4?.28:.07);beam.rotation.y=t*.24;pts.rotation.y=t*.012;if(document.getElementById("orbit").checked){camera.position.x=Math.sin(t*.12)*.22;camera.position.y=Math.sin(t*.17)*.12}pts.visible=document.getElementById("particles").checked;renderer.render(scene,camera)}animate();
+}catch(err){const c=document.querySelector("#scene"),ctx=c.getContext("2d");function fallback(){c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const g=ctx.createRadialGradient(w*.52,h*.52,5,w*.52,h*.52,h*.65);g.addColorStop(0,"#1d7189");g.addColorStop(.35,"#0d344c");g.addColorStop(1,"#06111d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.strokeStyle="#83eaff";ctx.globalAlpha=.55;for(let i=0;i<12;i++){ctx.beginPath();ctx.ellipse(w*.52,h*.55,60+i*22,25+i*9,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;ctx.fillStyle="#d8fbff";ctx.font="18px system-ui";ctx.fillText("A field of experience",24,h-30)}new ResizeObserver(fallback).observe(c);fallback()}
+</script></body></html>
