@@ -17,6 +17,7 @@ const pages = [
   'helios-morpheus-accord.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
+  'conversation-current-if-then.html',
   'nyc-311-sla-accountability.html',
   'citizen-lives-wants-memories.html',
   'github-pr-merge-audit.html',
