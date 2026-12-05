@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Card Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   tense and formal: one table, one lamp, twelve rounds
+   IDEA    a private card table; the cards are printed on heavy stock with gold foil
+   PICTURE the 3D table: your fanned hand, the House's face-down hand, two slots; the flip is the motion
+   COLOUR  oxblood ground and felt, bone cards and panels in ink, gold for the Emperor, vermilion for the Slave
+   TYPE    Cinzel (Roman capitals, for the cards and headings) + Source Sans 3 for text
+   LAYOUT  laptop: table left, the House's read, payoff matrix and chips at right; phone: title, table, buttons, panels */
+:root{color-scheme:dark;--blood:#3b0c13;--blood-2:#2a070d;--bone:#f5eee2;--bone-2:#ebe1cf;--ink:#17110f;--ink-2:#61554b;--gold:#c08a22;--gold-hi:#e9bd55;--red:#d9402b;--line:#e2d6c3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--blood);color:var(--bone);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:400}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;padding:18px max(3vw,16px) 10px;max-width:1440px;margin:0 auto}
+h1{font:800 clamp(32px,4vw,46px)/1.05 Cinzel,"Times New Roman",serif;letter-spacing:.01em;color:#fff6e6}
+.lede{margin:0;max-width:66ch;color:#ead9cf}
+.first{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;padding:6px max(3vw,16px) 28px;max-width:1440px;margin:0 auto;align-items:start}
+@media(min-width:961px){.tablecol{position:sticky;top:12px}}
+.stage{position:relative;height:min(78svh,760px);min-height:480px;border-radius:20px;overflow:hidden;background:radial-gradient(90% 70% at 50% 42%,#5a1520 0%,#300a10 55%,#1c0509 100%);user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:default}
+.status{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-weight:700;font-size:15px;color:#f6e6d6}
+.status span{background:#17110fb3;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.banner{position:absolute;left:50%;top:52px;transform:translate(-50%,0) scale(.96);background:var(--bone);color:var(--ink);border-radius:16px;padding:14px 22px 12px;text-align:center;box-shadow:0 18px 50px #000a;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+.banner.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.banner b{display:block;font:800 clamp(19px,2.4vw,26px)/1.15 Cinzel,"Times New Roman",serif;text-wrap:balance}
+.banner span{display:block;font-weight:700;font-size:16px;margin-top:4px}
+.banner .win{color:#0f6b3f}.banner .loss{color:var(--red)}
+.prompt{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none;font-size:15px;color:#f3e2d4;padding:0 12px}
+.prompt span{background:#17110fb3;padding:6px 14px;border-radius:999px;display:inline-block}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.btn{font:700 16px/1 "Source Sans 3",system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--bone);background:transparent;color:var(--bone);cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.btn:hover:not(:disabled){background:#ffffff14}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--gold-hi);outline-offset:2px}
+.btn.primary{background:var(--bone);color:var(--ink)}
+.btn.primary:hover:not(:disabled){background:#fff}
+.btn kbd{font:700 12px/1 "Source Sans 3",sans-serif;border:1.5px solid currentColor;border-radius:5px;padding:3px 6px;opacity:.75}
+.btn .n{font-weight:600;opacity:.8}
+.spacer{flex:1}
+.col{display:grid;gap:14px}
+.card{background:var(--bone);color:var(--ink);border-radius:16px;padding:14px 16px 16px}
+.card h2{font:700 17px/1.3 "Source Sans 3",system-ui,sans-serif;text-wrap:balance}
+.card .sub{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:end;margin-top:6px}
+.big{font:800 clamp(30px,3.4vw,40px)/1 Cinzel,"Times New Roman",serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lbl{font-size:13px;color:var(--ink-2)}
+.pips{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:12px}
+.pip{height:30px;border-radius:7px;display:grid;place-items:center;font:800 12px/1 Cinzel,serif;border:2px solid transparent}
+.pip.E{background:#c08a2226;color:#7a5512}.pip.S{background:#d9402b1f;color:#9a2a1a}
+.pip.won.E{background:var(--gold);color:#fff}.pip.won.S{background:var(--red);color:#fff}
+.pip.lost{background:transparent;border-color:#cbbfae;color:#9b8f80;text-decoration:line-through}
+.pip.now{border-color:var(--ink)}
+.fig{position:relative;height:180px;margin-top:8px}
+.fig.sq{height:auto;aspect-ratio:1/0.92;width:min(100%,400px);margin-inline:auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px "Source Sans 3",system-ui,sans-serif;fill:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.legend i.dot{border-radius:50%}
+.rules{background:var(--blood-2);padding:clamp(28px,4vw,56px) max(3vw,16px)}
+.rules-in{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}
+.rules h3{font:800 21px/1.2 Cinzel,"Times New Roman",serif;color:var(--gold-hi);margin-bottom:8px}
+.rules p{margin:0;color:#ead9cf;max-width:60ch}
+.foot{max-width:1440px;margin:0 auto;padding:18px max(3vw,16px) 28px;color:#cfb6aa;font-size:14px}
+.foot p{margin:4px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:960px){.first{grid-template-columns:minmax(0,1fr)}.stage{height:auto;aspect-ratio:4/5;max-height:80svh;min-height:0}.rules-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.stage{aspect-ratio:3/4;border-radius:14px}.status{font-size:13px;left:8px;right:8px}.btn{padding:0 14px}.pips{gap:3px}.pip{height:26px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.banner{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>E-Card</h1>
+  <p class="lede">The card game from Kaiji. Emperor beats Citizen, Citizen beats Slave, Slave beats Emperor. Twelve rounds against the House, switching sides every three, and the House is learning your habits as you play.</p>
+</header>
+
+<main class="first">
+  <section class="tablecol" aria-label="Card table">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="Card table. Your five cards are fanned at the bottom; the House's five face-down cards are at the top."></canvas>
+      <div class="status"><span id="st-round">Round 1 of 12</span><span id="st-turn">Turn 1 of 5</span></div>
+      <div class="banner" id="banner" aria-hidden="true"><b id="banner-t"></b><span id="banner-s"></span></div>
+      <div class="prompt"><span id="prompt">Lay a card face down.</span></div>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="play-c" type="button">Play a Citizen <span class="n" id="n-c">×4</span> <kbd>C</kbd></button>
+      <button class="btn primary" id="play-s" type="button">Play the Emperor <kbd id="k-s">E</kbd></button>
+      <button class="btn" id="next" type="button" hidden>Next round <kbd>↵</kbd></button>
+      <span class="spacer"></span>
+      <button class="btn" id="new" type="button">New match</button>
+    </div>
+    <p class="sr" aria-live="polite" id="live"></p>
+  </section>
+
+  <aside class="col" aria-label="Match analysis">
+    <div class="card">
+      <h2 id="score-h">Your chips</h2>
+      <div class="score">
+        <div class="big" id="chips">0</div>
+        <div><div class="lbl" id="score-l">Even with the House. A Slave win pays 4 chips, an Emperor win pays 1.</div></div>
+      </div>
+      <div class="pips" id="pips" aria-label="Rounds"></div>
+    </div>
+    <div class="card">
+      <h2 id="read-h">The House has no read on you yet</h2>
+      <p class="sub" id="read-sub">Its estimate of the turn you will play your special card on. It learns from every round.</p>
+      <div class="fig" id="read-f"><svg id="read" role="img" aria-label="The House's estimate of when you will play your special card"></svg></div>
+      <div class="legend"><span><i style="background:repeating-linear-gradient(90deg,#17110f 0 4px,transparent 4px 8px);height:2px;vertical-align:4px"></i>Pure chance, 20% a turn</span><span><i style="background:#d9402b"></i>Its strongest hunch</span></div>
+    </div>
+    <div class="card">
+      <h2>The Slave wins on 5 squares out of 25</h2>
+      <p class="sub">Each side picks the turn for its special card. The Slave side wins only when both land on the same turn. Dots are this match's rounds.</p>
+      <div class="fig sq" id="mx-f"><svg id="mx" role="img" aria-label="Payoff matrix of Emperor turn against Slave turn"></svg></div>
+      <div class="legend"><span><i style="background:#d9402b"></i>Slave side wins</span><span><i style="background:#e9c46a"></i>Emperor beats a Citizen first</span><span><i style="background:#f3dfa8"></i>A Citizen catches the Slave first</span><span><i class="dot" style="background:#17110f"></i>Round you held the Emperor</span><span><i class="dot" style="background:#fff;border:2px solid #17110f"></i>Round you held the Slave</span><span><i style="background:#17110f47"></i>Your card was still in hand</span></div>
+    </div>
+    <div class="card">
+      <h2 id="chip-h">Chips after each round</h2>
+      <p class="sub">Filled dots are rounds you won. In the shaded rounds you hold the Slave.</p>
+      <div class="fig" id="ch-f"><svg id="ch" role="img" aria-label="Your chips after each round"></svg></div>
+    </div>
+  </aside>
+</main>
+
+<section class="rules" aria-label="Rules">
+  <div class="rules-in">
+    <div><h3>Five cards a side</h3><p>The Emperor side holds the Emperor and four Citizens; the Slave side holds the Slave and four Citizens. Each turn the Emperor side lays a card face down, the Slave side answers, and both are revealed. Citizen against Citizen is a draw: both are discarded and play goes on.</p></div>
+    <div><h3>Why the Slave pays 4</h3><p>The round ends the moment a special card meets anything but a Citizen draw. The Slave side wins only if both specials hit the table on the same turn, which is 1 chance in 5 when both sides choose at random. Paying 4 chips for a Slave win and 1 for an Emperor win makes that a fair bet.</p></div>
+    <div><h3>The House reads you</h3><p>The House commits to its own turn before each round starts, so it never sees your card. What it does keep is a tally of when you play your special, weighted toward recent rounds. Fall into a habit and it will hunt your Emperor or dodge your Slave. Play each turn at random and it can do no better than 1 in 5.</p></div>
+  </div>
+</section>
+<footer class="foot">
+  <p>Keys: C plays a Citizen, E or S plays your special card, Enter starts the next round. The House's estimate is shown because seeing it changes nothing: it already plays against your habits.</p>
+  <p>Rendering: three.js r159. Charts: d3 v7. Card designs are original to this page.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// <logic>
+// E-Card rules and the House's pattern-reading opponent. Pure JS: runs in the page and in Node.
+const ECard = (() => {
+  'use strict';
+  const TURNS = 5, ROUNDS = 12, PAY = { E: 1, S: 4 };
+  const NAME = { E: 'Emperor', C: 'Citizen', S: 'Slave' };
+  // the player holds the Emperor for rounds 1-3 and 7-9, the Slave for 4-6 and 10-12
+  const sideFor = r => (Math.floor((r - 1) / 3) % 2 === 0 ? 'E' : 'S');
+  const other = s => (s === 'E' ? 'S' : 'E');
+  const beats = (a, b) => (a === 'E' && b === 'C') || (a === 'C' && b === 'S') || (a === 'S' && b === 'E');
+
+  function predict(ai, side) {
+    const w = ai[side], t = w.reduce((a, b) => a + b, 0);
+    return w.map(v => v / t);
+  }
+  // The House picks the turn for its own special card. As the Slave it hunts the turn it expects
+  // your Emperor; as the Emperor it avoids the turn it expects your Slave. Some noise keeps it honest.
+  function houseTarget(ai, playerSide, rand) {
+    const P = predict(ai, playerSide);
+    const hunting = playerSide === 'E';
+    const eps = hunting ? 0.2 : 0.1, k = 10;
+    const raw = P.map(p => Math.exp((hunting ? k : -k) * p));
+    const tot = raw.reduce((a, b) => a + b, 0);
+    const q = raw.map(v => (1 - eps) * v / tot + eps / TURNS);
+    let r = rand();
+    for (let i = 0; i < TURNS; i++) { r -= q[i]; if (r <= 0) return { turn: i + 1, q }; }
+    return { turn: TURNS, q };
+  }
+  // Learn from a finished round: your special-card turn, or only that it was later than `censoredAt`.
+  function learn(ai, side, turn, censoredAt) {
+    const w = ai[side];
+    const P = predict(ai, side);
+    for (let i = 0; i < TURNS; i++) w[i] *= 0.86;
+    if (turn) w[turn - 1] += 1;
+    else if (censoredAt && censoredAt < TURNS) {
+      const tail = P.slice(censoredAt).reduce((a, b) => a + b, 0) || 1;
+      for (let i = censoredAt; i < TURNS; i++) w[i] += P[i] / tail;
+    }
+    for (let i = 0; i < TURNS; i++) w[i] = Math.max(0.22, w[i]);
+  }
+
+  function newMatch(rand = Math.random) {
+    const st = {
+      v: 1, round: 1, turn: 1, side: sideFor(1), chips: 0, phase: 'choose',
+      hand: { special: true, citizens: 4 }, house: { special: true, citizens: 4, target: 1, q: null },
+      history: [], turns: [], ai: { E: [1, 1, 1, 1, 1], S: [1, 1, 1, 1, 1] },
+    };
+    dealHouse(st, rand);
+    return st;
+  }
+  function dealHouse(st, rand) {
+    const h = houseTarget(st.ai, st.side, rand);
+    st.house = { special: true, citizens: 4, target: h.turn, q: h.q };
+    st.read = predict(st.ai, st.side);
+  }
+  // Play one turn. `card` is 'C' or the player's special ('E' or 'S').
+  function play(st, card, rand = Math.random) {
+    if (st.phase !== 'choose') throw new Error('not your turn');
+    const special = st.side;
+    if (card === 'C' && st.hand.citizens < 1) card = special;
+    if (card !== 'C' && card !== special) throw new Error('you do not hold that card');
+    if (card !== 'C' && !st.hand.special) card = 'C';
+    const hSpecial = other(st.side);
+    const hCard = st.turn === st.house.target || st.house.citizens < 1 ? hSpecial : 'C';
+    if (card === 'C') st.hand.citizens--; else st.hand.special = false;
+    if (hCard === 'C') st.house.citizens--; else st.house.special = false;
+    const t = st.turn;
+    st.turns.push({ you: card, house: hCard });
+    if (card === 'C' && hCard === 'C') { st.turn++; return { result: 'draw', you: card, house: hCard, turn: t }; }
+    // someone's special hit the table: the round is decided
+    const youWin = beats(card, hCard);
+    const winnerSide = youWin ? st.side : hSpecial;
+    const delta = (youWin ? 1 : -1) * PAY[winnerSide];
+    st.chips += delta;
+    const youTurn = card === special ? t : null;
+    const rec = { round: st.round, side: st.side, you: youTurn, censored: youTurn ? null : t, house: st.house.target, end: t, winner: youWin ? 'you' : 'house', winnerSide, delta, chips: st.chips, you_card: card, house_card: hCard };
+    st.history.push(rec);
+    learn(st.ai, st.side, youTurn, youTurn ? null : t);
+    st.phase = st.round >= ROUNDS ? 'matchEnd' : 'roundEnd';
+    return { result: youWin ? 'you' : 'house', you: card, house: hCard, turn: t, delta, rec };
+  }
+  function nextRound(st, rand = Math.random) {
+    if (st.phase !== 'roundEnd') return;
+    st.round++; st.turn = 1; st.side = sideFor(st.round); st.phase = 'choose';
+    st.hand = { special: true, citizens: 4 }; st.turns = [];
+    dealHouse(st, rand);
+  }
+  return { TURNS, ROUNDS, PAY, NAME, sideFor, other, beats, predict, houseTarget, learn, newMatch, play, nextRound };
+})();
+// </logic>
+
+</script>
+<script>
+{
+const E = ECard;
+const $ = id => document.getElementById(id);
+const SERIF = 'Cinzel, "Times New Roman", serif';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st = E.newMatch();
+let busy = false, stable = JSON.parse(JSON.stringify(st));
+
+// ------------------------------------------------------------------ three.js scene
+const canvas = $('gl'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 20, 6000);
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 6, 10), new THREE.MeshBasicMaterial({ color: 0x1d0a0c, side: THREE.BackSide })));
+  const lamp = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0d8).multiplyScalar(9) }));
+  lamp.position.y = 2.9; lamp.rotation.x = Math.PI / 2; env.add(lamp);
+  const warm = new THREE.Mesh(new THREE.PlaneGeometry(6, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc0402a).multiplyScalar(1.2), side: THREE.DoubleSide }));
+  warm.position.set(0, 0.5, -4.9); env.add(warm);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.04).texture; pm.dispose();
+}
+const spot = new THREE.SpotLight(0xfff0dc, 1.55, 0, 0.6, 0.85, 0);
+spot.position.set(0, 760, 170); spot.target.position.set(0, 0, 0);
+spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.00015; spot.shadow.normalBias = 0.4;
+Object.assign(spot.shadow.camera, { near: 300, far: 1300 });
+scene.add(spot, spot.target, new THREE.HemisphereLight(0xffe2cc, 0x220609, 0.22));
+
+// table: felt top with a gold inlay, lacquered rim
+const TW = 640, TD = 560;
+const feltCv = document.createElement('canvas'); feltCv.width = 1280; feltCv.height = 1120;
+const feltTex = new THREE.CanvasTexture(feltCv); feltTex.colorSpace = THREE.SRGBColorSpace; feltTex.anisotropy = 8;
+feltTex.repeat.set(1 / TW, 1 / TD); feltTex.offset.set(0.5, 0.5);
+function drawFelt() {
+  const g = feltCv.getContext('2d'), W = feltCv.width, H = feltCv.height, k = W / TW;
+  const rg = g.createRadialGradient(W / 2, H * 0.52, 40, W / 2, H / 2, W * 0.62);
+  rg.addColorStop(0, '#5e1622'); rg.addColorStop(0.65, '#3f0e17'); rg.addColorStop(1, '#2a080e');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  let sd = 5; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,220,200' : '0,0,0'},${0.03 + R() * 0.04})`; g.fillRect(R() * W, R() * H, 1.5, 1.5); }
+  g.strokeStyle = '#d6a74488'; g.lineWidth = 3; g.strokeRect(26 * k, 26 * k, W - 52 * k, H - 52 * k);
+  g.lineWidth = 1.2; g.strokeRect(34 * k, 34 * k, W - 68 * k, H - 68 * k);
+  // the two slots: z = +66 (you) and -66 (the House); canvas y grows toward the player
+  const slot = (z, label) => {
+    const cx = W / 2, cy = H / 2 + z * k, w = 76 * k, h = 101 * k;
+    g.setLineDash([10, 8]); g.strokeStyle = '#e9bd5599'; g.lineWidth = 2.4;
+    g.beginPath(); g.roundRect(cx - w / 2, cy - h / 2, w, h, 10 * k); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#e9bd55aa'; g.font = `600 ${11 * k}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(label, cx + (z > 0 ? 0 : 0), cy + (z > 0 ? 1 : -1) * (h / 2 + 12 * k));
+  };
+  slot(66, 'YOU'); slot(-66, 'THE HOUSE');
+  g.fillStyle = '#e9bd5555'; g.font = `600 ${10 * k}px ${SERIF}`; g.textAlign = 'center';
+  g.fillText('DISCARD', W / 2 - 196 * k, H / 2 + 104 * k); g.fillText('DISCARD', W / 2 + 196 * k, H / 2 - 104 * k);
+  feltTex.needsUpdate = true;
+}
+drawFelt();
+{
+  const sh = new THREE.Shape(), w = TW / 2, d = TD / 2, r = 70;
+  sh.moveTo(-w + r, -d); sh.lineTo(w - r, -d); sh.quadraticCurveTo(w, -d, w, -d + r); sh.lineTo(w, d - r); sh.quadraticCurveTo(w, d, w - r, d);
+  sh.lineTo(-w + r, d); sh.quadraticCurveTo(-w, d, -w, d - r); sh.lineTo(-w, -d + r); sh.quadraticCurveTo(-w, -d, -w + r, -d);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 5, bevelSize: 8, bevelSegments: 4, curveSegments: 24 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, -31, 0);
+  const table = new THREE.Mesh(geo, [new THREE.MeshStandardMaterial({ map: feltTex, roughness: 0.95, envMapIntensity: 0.2 }), new THREE.MeshStandardMaterial({ color: 0xa87a26, metalness: 1, roughness: 0.38 })]);
+  table.receiveShadow = true; scene.add(table);
+}
+
+// ------------------------------------------------------------------ card art (original designs)
+const CW = 64, CH = 89;
+const FACE = { w: 512, h: 712 };
+function stock(g, W, H) {
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#f6efe2'; g.beginPath(); g.roundRect(0, 0, W, H, 40); g.fill();
+  let sd = 11; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(120,90,60,${0.03 + R() * 0.05})`; g.fillRect(R() * W, R() * H, 1.6, 1.6); }
+  g.strokeStyle = '#17110f'; g.lineWidth = 4; g.beginPath(); g.roundRect(24, 24, W - 48, H - 48, 22); g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.roundRect(36, 36, W - 72, H - 72, 16); g.stroke();
+}
+function crown(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const gr = g.createLinearGradient(0, -70, 0, 60); gr.addColorStop(0, '#fbe39a'); gr.addColorStop(0.5, '#d9a63e'); gr.addColorStop(1, '#9b6c1c');
+  g.beginPath(); g.moveTo(-100, 40); g.lineTo(-112, -40); g.lineTo(-62, 0); g.lineTo(-30, -70); g.lineTo(0, -10); g.lineTo(30, -70); g.lineTo(62, 0); g.lineTo(112, -40); g.lineTo(100, 40); g.closePath();
+  g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = '#17110f'; g.lineJoin = 'round'; g.stroke();
+  g.beginPath(); g.roundRect(-104, 40, 208, 34, 8); g.fill(); g.stroke();
+  g.fillStyle = '#d9402b'; for (const px of [-60, 0, 60]) { g.beginPath(); g.arc(px, 57, 9, 0, 7); g.fill(); g.lineWidth = 3; g.stroke(); }
+  g.fillStyle = '#fbe39a'; for (const [px, py] of [[-112, -40], [-30, -70], [30, -70], [112, -40]]) { g.beginPath(); g.arc(px, py, 11, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); }
+  g.restore();
+}
+function citizen(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.strokeStyle = '#17110f'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 118, 0, 7); g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 106, 0, 7); g.stroke();
+  g.save(); g.beginPath(); g.arc(0, 0, 104, 0, 7); g.clip();
+  g.fillStyle = '#17110f'; g.beginPath(); g.arc(0, -30, 34, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(-74, 110); g.bezierCurveTo(-74, 30, -40, 14, 0, 14); g.bezierCurveTo(40, 14, 74, 30, 74, 110); g.closePath(); g.fill();
+  g.restore(); g.restore();
+}
+function chain(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(-0.5);
+  const gr = g.createLinearGradient(-90, -60, 90, 60); gr.addColorStop(0, '#c4ccd3'); gr.addColorStop(0.5, '#7e8992'); gr.addColorStop(1, '#3f474e');
+  const link = (cx, broken) => {
+    g.save(); g.translate(cx, 0);
+    g.lineWidth = 30; g.strokeStyle = '#17110f'; g.beginPath(); g.ellipse(0, 0, 58, 36, 0, broken ? 0.5 : 0, broken ? Math.PI * 2 - 0.5 : Math.PI * 2); g.stroke();
+    g.lineWidth = 20; g.strokeStyle = gr; g.beginPath(); g.ellipse(0, 0, 58, 36, 0, broken ? 0.5 : 0, broken ? Math.PI * 2 - 0.5 : Math.PI * 2); g.stroke();
+    g.restore();
+  };
+  link(-46, false); link(46, true);
+  g.fillStyle = '#d9402b'; for (const a of [-0.55, 0.55]) { g.beginPath(); g.arc(46 + Math.cos(a) * 58, Math.sin(a) * 36, 7, 0, 7); g.fill(); }
+  g.restore();
+}
+function drawFace(kind) {
+  const c = document.createElement('canvas'); c.width = FACE.w; c.height = FACE.h;
+  const g = c.getContext('2d'), W = FACE.w, H = FACE.h;
+  stock(g, W, H);
+  const accent = kind === 'E' ? '#b98320' : kind === 'S' ? '#c9361f' : '#17110f';
+  if (kind === 'E') {   // sunburst behind the crown
+    g.save(); g.translate(W / 2, H / 2 - 20); g.strokeStyle = '#d9a63e66'; g.lineWidth = 2;
+    for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * 80, Math.sin(a) * 80); g.lineTo(Math.cos(a) * 190, Math.sin(a) * 190); g.stroke(); }
+    g.restore();
+    crown(g, W / 2, H / 2 - 30, 1.35);
+  } else if (kind === 'C') citizen(g, W / 2, H / 2 - 30, 1.05);
+  else chain(g, W / 2, H / 2 - 26, 1.25);
+  const name = E.NAME[kind].toUpperCase(), rule = kind === 'E' ? 'beats a Citizen' : kind === 'C' ? 'beats the Slave' : 'beats the Emperor';
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = accent; g.font = `800 58px ${SERIF}`; g.fillText(name.split('').join(' '), W / 2, H - 132);
+  g.fillStyle = '#61554b'; g.font = `600 26px ${SERIF}`; g.fillText(rule, W / 2, H - 88);
+  const idx = (rot) => {
+    g.save(); g.translate(W / 2, H / 2); g.rotate(rot); g.translate(-W / 2, -H / 2);
+    g.fillStyle = accent; g.font = `800 54px ${SERIF}`; g.textAlign = 'center'; g.fillText(kind, 82, 110);
+    g.restore();
+  };
+  idx(0); idx(Math.PI);
+  return c;
+}
+function drawBack() {
+  const c = document.createElement('canvas'); c.width = FACE.w; c.height = FACE.h;
+  const g = c.getContext('2d'), W = FACE.w, H = FACE.h;
+  g.fillStyle = '#7d1b26'; g.beginPath(); g.roundRect(0, 0, W, H, 40); g.fill();
+  g.save(); g.beginPath(); g.roundRect(30, 30, W - 60, H - 60, 18); g.clip();
+  g.strokeStyle = '#e2b34f55'; g.lineWidth = 2;
+  for (let i = -H; i < W + H; i += 28) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); g.beginPath(); g.moveTo(i, H); g.lineTo(i + H, 0); g.stroke(); }
+  g.restore();
+  g.strokeStyle = '#e2b34f'; g.lineWidth = 4; g.beginPath(); g.roundRect(30, 30, W - 60, H - 60, 18); g.stroke();
+  g.fillStyle = '#7d1b26'; g.beginPath(); g.arc(W / 2, H / 2, 92, 0, 7); g.fill(); g.lineWidth = 5; g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.arc(W / 2, H / 2, 80, 0, 7); g.stroke();
+  g.fillStyle = '#e9bd55'; g.font = `800 96px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('E', W / 2, H / 2 + 6);
+  return c;
+}
+const tex = {};
+function makeTex(cv, old) { if (old) { old.image = cv; old.needsUpdate = true; return old; } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function paintCards() { for (const k of ['E', 'C', 'S']) tex[k] = makeTex(drawFace(k), tex[k]); tex.back = makeTex(drawBack(), tex.back); }
+paintCards();
+
+const cardGeo = (() => {
+  const s = new THREE.Shape(), w = CW / 2, h = CH / 2, r = 5;
+  s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h);
+  s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h);
+  const g = new THREE.ShapeGeometry(s, 6), uv = g.attributes.uv, p = g.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + w) / CW, (p.getY(i) + h) / CH);
+  return g;
+})();
+const edgeGeo = new THREE.BoxGeometry(CW - 3, CH - 3, 0.9);
+function makeCard(owner) {
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const front = new THREE.Mesh(cardGeo, new THREE.MeshStandardMaterial({ map: tex.C, roughness: 0.6, envMapIntensity: 0.35, emissive: 0x000000 }));
+  const back = new THREE.Mesh(cardGeo, new THREE.MeshStandardMaterial({ map: tex.back, roughness: 0.62, envMapIntensity: 0.25 }));
+  const edge = new THREE.Mesh(edgeGeo, new THREE.MeshStandardMaterial({ color: 0xe8dfcf, roughness: 0.7 }));
+  front.position.z = 0.5; back.position.z = -0.5; back.rotation.y = Math.PI;
+  for (const m of [front, back, edge]) { m.castShadow = true; g.add(m); }
+  scene.add(g);
+  const c = { g, front, owner, kind: 'C', place: 'hand' };
+  front.userData.card = c; back.userData.card = c; edge.userData.card = c;
+  return c;
+}
+const setFace = (c, k) => { c.kind = k; c.front.material.map = tex[k]; c.front.material.needsUpdate = true; };
+const you = [0, 1, 2, 3, 4].map(() => makeCard('you'));
+const house = [0, 1, 2, 3, 4].map(() => makeCard('house'));
+const youSpecial = you[2];
+let houseSlot = null, piles = { you: 0, house: 0 };
+
+// ------------------------------------------------------------------ poses and tweens
+const UP = -Math.PI / 2, DOWN = Math.PI / 2;
+const handPose = (i, n) => { const o = i - (n - 1) / 2; return { x: o * 64, y: 32 + i * 0.8, z: 186 + o * o * 3, rx: UP + 0.62, ry: 0, rz: -o * 0.06, s: 1.08 }; };
+const houseHandPose = (i, n) => { const o = i - (n - 1) / 2; return { x: o * 46, y: 2 + i * 0.6, z: -196, rx: DOWN, ry: 0, rz: o * 0.05, s: 0.9 }; };
+const slotPose = (who, up) => ({ x: 0, y: 2, z: who === 'you' ? 66 : -66, rx: up ? UP : DOWN, ry: 0, rz: 0, s: 1 });
+const pilePose = (who, k) => ({ x: (who === 'you' ? -196 : 196) + (k % 2 ? 3 : -3), y: 1.5 + k * 1.1, z: (who === 'you' ? 52 : -52) + k * 2, rx: UP, ry: (who === 'you' ? 1 : -1) * (0.15 + (k % 3) * 0.08), rz: 0, s: 0.92 });
+const deckPose = k => ({ x: 0, y: 2 + k * 1.1, z: -140, rx: DOWN, ry: 0, rz: 0, s: 0.92 });
+const anims = new Map();
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+function setPose(c, p) { const g = c.g; g.position.set(p.x, p.y, p.z); g.rotation.set(p.rx, p.ry, p.rz); g.scale.setScalar(p.s ?? 1); }
+function animate(c, to, ms = 420, arc = 0) {
+  const prev = anims.get(c); if (prev) { anims.delete(c); prev.res(); }
+  const g = c.g, from = { x: g.position.x, y: g.position.y, z: g.position.z, rx: g.rotation.x, ry: g.rotation.y, rz: g.rotation.z, s: g.scale.x };
+  if (reduced) ms = Math.min(ms, 140);
+  return new Promise(res => anims.set(c, { from, to: { ...from, ...to }, t0: performance.now(), ms, arc, res }));
+}
+function stepAnims(now) {
+  for (const [c, a] of anims) {
+    const u = Math.min(1, (now - a.t0) / a.ms), k = ease(u), f = a.from, t = a.to, g = c.g;
+    g.position.set(f.x + (t.x - f.x) * k, f.y + (t.y - f.y) * k + Math.sin(Math.PI * u) * a.arc, f.z + (t.z - f.z) * k);
+    g.rotation.set(f.rx + (t.rx - f.rx) * k, f.ry + (t.ry - f.ry) * k, f.rz + (t.rz - f.rz) * k);
+    g.scale.setScalar(f.s + (t.s - f.s) * k);
+    if (u >= 1) { anims.delete(c); a.res(); }
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, reduced ? Math.min(ms, 200) : ms));
+const inHand = arr => arr.filter(c => c.place === 'hand');
+// keep the special card in the middle of the fan while it is held
+function youHand() { const h = inHand(you).filter(c => c !== youSpecial); if (youSpecial.place === 'hand') h.splice(Math.floor(h.length / 2), 0, youSpecial); return h; }
+function layoutHands(ms = 360) {
+  const yh = youHand(); yh.forEach((c, i) => animate(c, handPose(i, yh.length), ms));
+  const hh = inHand(house); hh.forEach((c, i) => animate(c, houseHandPose(i, hh.length), ms));
+}
+
+// lay out every card to match the logical state, without animation (boot, hot reload)
+function syncCards() {
+  anims.clear();
+  const draws = st.turns.filter(t => t.you === 'C' && t.house === 'C').length;
+  const last = st.turns[st.turns.length - 1];
+  const decided = st.phase !== 'choose' && last && !(last.you === 'C' && last.house === 'C');
+  setFace(youSpecial, st.side);
+  const yc = you.filter(c => c !== youSpecial); yc.forEach(c => setFace(c, 'C'));
+  piles = { you: 0, house: 0 };
+  let ci = 0;
+  for (; ci < draws; ci++) { yc[ci].place = 'pile'; setPose(yc[ci], pilePose('you', piles.you++)); }
+  youSpecial.place = st.hand.special ? 'hand' : 'slot';
+  if (decided && last.you === 'C') { yc[ci].place = 'slot'; setPose(yc[ci], slotPose('you', true)); ci++; }
+  for (; ci < 4; ci++) yc[ci].place = 'hand';
+  if (!st.hand.special) setPose(youSpecial, slotPose('you', true));
+  house.forEach(c => setFace(c, 'C'));
+  let hi = 0; houseSlot = null;
+  for (; hi < draws; hi++) { house[hi].place = 'pile'; setPose(house[hi], pilePose('house', piles.house++)); }
+  if (decided) { houseSlot = house[hi++]; houseSlot.place = 'slot'; setFace(houseSlot, last.house); setPose(houseSlot, slotPose('house', true)); }
+  for (; hi < 5; hi++) house[hi].place = 'hand';
+  const yh = youHand(); yh.forEach((c, i) => setPose(c, handPose(i, yh.length)));
+  const hh = inHand(house); hh.forEach((c, i) => setPose(c, houseHandPose(i, hh.length)));
+  if (st.phase === 'choose' && st.side === 'S') { houseSlot = hh[Math.floor(hh.length / 2)]; houseSlot.place = 'slot'; setPose(houseSlot, slotPose('house', false)); const rest = inHand(house); rest.forEach((c, i) => setPose(c, houseHandPose(i, rest.length))); }
+}
+
+// ------------------------------------------------------------------ game flow
+async function houseSets() {
+  const hh = inHand(house);
+  houseSlot = hh[Math.floor(Math.random() * hh.length)];
+  houseSlot.place = 'slot';
+  await animate(houseSlot, slotPose('house', false), 460, 34);
+  layoutHands();
+}
+function resultText(r) {
+  if (r.result === 'draw') return ['Citizen meets Citizen', 'Both are discarded. Next turn.', ''];
+  const amt = Math.abs(r.delta), chips = `${r.delta > 0 ? '+' : '−'}${amt} chip${amt > 1 ? 's' : ''}`, cls = r.delta > 0 ? 'win' : 'loss';
+  if (r.result === 'you') return [r.you === 'E' ? 'Your Emperor takes the round' : r.you === 'C' ? 'Your Citizen catches the Slave' : 'Your Slave topples the Emperor', chips, cls];
+  return [r.house === 'E' ? 'The House’s Emperor takes the round' : r.house === 'C' ? 'A Citizen catches your Slave' : 'The Slave topples your Emperor', chips, cls];
+}
+function banner(t, s, cls) {
+  $('banner-t').textContent = t; const sub = $('banner-s'); sub.textContent = s; sub.className = cls || '';
+  $('banner').classList.toggle('on', !!t); $('live').textContent = t ? `${t}. ${s}` : '';
+}
+async function choose(kind) {
+  if (busy || st.phase !== 'choose') return;
+  if (kind === 'C' ? st.hand.citizens < 1 : !st.hand.special) return;
+  busy = true; ui();
+  const yc = kind === 'C' ? youHand().find(c => c.kind === 'C') : youSpecial;
+  yc.place = 'slot';
+  await animate(yc, slotPose('you', false), 460, 34);
+  layoutHands();
+  if (st.side === 'E') await houseSets();
+  const r = E.play(st, kind);
+  setFace(houseSlot, r.house);
+  await sleep(260);
+  await animate(yc, slotPose('you', true), 520, 50);
+  await sleep(160);
+  await animate(houseSlot, slotPose('house', true), 520, 50);
+  const [t, s, cls] = resultText(r);
+  banner(t, s, cls);
+  if (r.result === 'draw') {
+    await sleep(1150);
+    yc.place = 'pile'; houseSlot.place = 'pile';
+    animate(yc, pilePose('you', piles.you++), 460, 20);
+    await animate(houseSlot, pilePose('house', piles.house++), 460, 20);
+    banner('');
+    if (st.side === 'S') await houseSets();
+  }
+  if (st.phase === 'matchEnd') {
+    await sleep(1800);
+    const ew = st.history.filter(h => h.side === 'E' && h.winner === 'you').length, sw = st.history.filter(h => h.side === 'S' && h.winner === 'you').length;
+    banner(`Match over: ${st.chips > 0 ? '+' : st.chips < 0 ? '−' : ''}${Math.abs(st.chips)} chip${Math.abs(st.chips) === 1 ? '' : 's'}`, `You won ${ew} of 6 rounds as Emperor and ${sw} of 6 as Slave.`, '');
+  }
+  stable = JSON.parse(JSON.stringify(st));
+  busy = false; ui(); panels();
+}
+async function collectAndDeal() {
+  banner('');
+  const all = [...you, ...house];
+  all.forEach((c, k) => { c.place = 'deck'; animate(c, deckPose(k), 380 + k * 18, 16); });
+  await sleep(560);
+  setFace(youSpecial, st.side); you.filter(c => c !== youSpecial).forEach(c => setFace(c, 'C')); house.forEach(c => setFace(c, 'C'));
+  piles = { you: 0, house: 0 }; houseSlot = null;
+  for (let i = 0; i < 5; i++) {
+    you[i].place = 'hand'; house[i].place = 'hand';
+    const yh = youHand(); yh.forEach((c, j) => animate(c, handPose(j, yh.length), 300));
+    const hh = inHand(house); hh.forEach((c, j) => animate(c, houseHandPose(j, hh.length), 300));
+    await sleep(90);
+  }
+  await sleep(320);
+}
+async function nextRound() {
+  if (busy || st.phase !== 'roundEnd') return;
+  busy = true; ui();
+  const before = st.side;
+  E.nextRound(st);
+  await collectAndDeal();
+  if (st.side !== before) { banner(`You take the ${E.NAME[st.side]}`, st.side === 'S' ? 'A win now pays 4 chips. The House lays its card first.' : 'A win pays 1 chip. You lay your card first.', ''); await sleep(1500); banner(''); }
+  if (st.side === 'S') await houseSets();
+  stable = JSON.parse(JSON.stringify(st));
+  busy = false; ui(); panels();
+}
+async function newMatch() {
+  if (busy) return;
+  busy = true; ui();
+  st = E.newMatch();
+  await collectAndDeal();
+  if (st.side === 'S') await houseSets();
+  stable = JSON.parse(JSON.stringify(st));
+  busy = false; ui(); panels();
+}
+
+// ------------------------------------------------------------------ HTML around the table
+function ui() {
+  const sp = E.NAME[st.side], choosing = st.phase === 'choose' && !busy;
+  $('st-round').textContent = `Round ${st.round} of ${E.ROUNDS} · you hold the ${sp}`;
+  $('st-turn').textContent = st.phase === 'choose' ? `Turn ${st.turn} of ${E.TURNS}` : st.phase === 'matchEnd' ? 'Match over' : 'Round over';
+  $('n-c').textContent = `×${st.hand.citizens}`;
+  $('play-c').disabled = !choosing || st.hand.citizens < 1;
+  $('play-s').firstChild.textContent = `Play the ${sp} `;
+  $('k-s').textContent = st.side;
+  $('play-s').disabled = !choosing || !st.hand.special;
+  const ended = st.phase !== 'choose';
+  $('next').hidden = st.phase !== 'roundEnd'; $('next').disabled = busy;
+  $('play-c').hidden = $('play-s').hidden = ended;
+  let p = '';
+  if (busy) p = '';
+  else if (st.phase === 'choose') p = st.side === 'E' ? 'You lay first. Tap a card, or press C or E.' : 'The House has laid its card. Tap a card, or press C or S.';
+  else if (st.phase === 'roundEnd') p = 'Press Enter or tap Next round.';
+  else p = `Match over: you finish ${st.chips > 0 ? 'up' : st.chips < 0 ? 'down' : 'even at'} ${st.chips ? Math.abs(st.chips) + ' chip' + (Math.abs(st.chips) > 1 ? 's' : '') : '0'}.`;
+  $('prompt').textContent = p; $('prompt').parentNode.style.visibility = p ? 'visible' : 'hidden';
+}
+$('play-c').addEventListener('click', () => choose('C'));
+$('play-s').addEventListener('click', () => choose(st.side));
+$('next').addEventListener('click', nextRound);
+$('new').addEventListener('click', newMatch);
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'c') choose('C');
+  else if (k === st.side.toLowerCase()) choose(st.side);
+  else if ((k === 'enter' || k === ' ') && st.phase === 'roundEnd' && e.target === document.body) { e.preventDefault(); nextRound(); }
+});
+// pointer: hover lifts a card, a tap plays it
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let hover = null, downAt = null;
+function pick(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(youHand().map(c => c.g), true);
+  return hits.length ? hits[0].object.userData.card : null;
+}
+canvas.addEventListener('pointermove', e => {
+  const c = st.phase === 'choose' && !busy ? pick(e) : null;
+  if (c !== hover) {
+    if (hover) hover.front.material.emissive.setHex(0x000000);
+    hover = c; if (c) c.front.material.emissive.setHex(0x3a2a08);
+    canvas.style.cursor = c ? 'pointer' : 'default';
+    if (!busy) { const yh = youHand(); yh.forEach((cc, i) => { const p = handPose(i, yh.length); if (cc === hover) { p.y += 18; p.z -= 14; p.s = 1.06; } animate(cc, p, 160); }); }
+  }
+});
+canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 12) return;
+  if (st.phase === 'roundEnd' && !busy) return nextRound();
+  const c = pick(e); if (c) choose(c.kind);
+});
+
+// ------------------------------------------------------------------ d3 panels
+const C = { ink: '#17110f', ink2: '#61554b', gold: '#c08a22', goldLt: '#e9c46a', goldPale: '#f3dfa8', red: '#d9402b', redLt: '#f2b2a6', line: '#e2d6c3', bone: '#f5eee2' };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function panels() {
+  // score
+  const n = st.history.length, chips = st.chips;
+  $('chips').textContent = (chips > 0 ? '+' : chips < 0 ? '−' : '') + Math.abs(chips);
+  $('chips').style.color = chips > 0 ? '#0f6b3f' : chips < 0 ? C.red : C.ink;
+  $('score-h').textContent = n ? `${chips > 0 ? 'Up' : chips < 0 ? 'Down' : 'Even'}${chips ? ' ' + plural(Math.abs(chips), 'chip') : ''} after ${plural(n, 'round')}` : 'Your chips';
+  const ew = st.history.filter(h => h.side === 'E'), sw = st.history.filter(h => h.side === 'S');
+  $('score-l').textContent = n ? `Won ${ew.filter(h => h.winner === 'you').length} of ${ew.length} as Emperor, ${sw.filter(h => h.winner === 'you').length} of ${sw.length} as Slave. A Slave win pays 4 chips, an Emperor win 1.` : 'Even with the House. A Slave win pays 4 chips, an Emperor win pays 1.';
+  $('pips').innerHTML = d3.range(1, E.ROUNDS + 1).map(r => {
+    const side = E.sideFor(r), h = st.history[r - 1];
+    const cls = ['pip', side, h ? (h.winner === 'you' ? 'won' : 'lost') : '', r === st.round && st.phase === 'choose' ? 'now' : ''].join(' ');
+    return `<div class="${cls}" title="Round ${r}">${side}</div>`;
+  }).join('');
+  drawRead(); drawMatrix(); drawChips();
+}
+function drawRead() {
+  const svg = d3.select('#read'), el = svg.node(), W = el.clientWidth, H = el.clientHeight;
+  if (!W) return;
+  const side = st.phase === 'choose' ? st.side : (st.history[st.history.length - 1] || {}).side || st.side;
+  const P = E.predict(st.ai, side), sp = E.NAME[side];
+  const m = { l: 34, r: 8, t: 14, b: 40 };
+  const x = d3.scaleBand(d3.range(1, 6), [m.l, W - m.r]).padding(0.28), y = d3.scaleLinear([0, Math.max(0.5, d3.max(P) * 1.15)], [H - m.b, m.t]);
+  svg.selectAll('*').remove();
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('.0%')).tickSize(-(W - m.l - m.r)))
+    .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', C.line));
+  const top = d3.max(P), hot = top > 0.28;
+  svg.append('g').selectAll('rect').data(P).join('rect').attr('x', (d, i) => x(i + 1)).attr('width', x.bandwidth()).attr('y', d => y(d)).attr('height', d => y(0) - y(d))
+    .attr('rx', 3).attr('fill', d => (hot && d === top ? C.red : side === 'E' ? C.gold : C.ink));
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0.2)).attr('y2', y(0.2)).attr('stroke', C.ink).attr('stroke-dasharray', '4 4');
+  svg.append('g').selectAll('text').data(P).join('text').attr('x', (d, i) => x(i + 1) + x.bandwidth() / 2).attr('y', H - m.b + 16).attr('text-anchor', 'middle').text((d, i) => `Turn ${i + 1}`);
+  // after a round: where each side actually played
+  const last = st.phase !== 'choose' ? st.history[st.history.length - 1] : null;
+  if (last) {
+    const mark = (turn, label, color, dy) => { if (!turn) return; const cx = x(turn) + x.bandwidth() / 2; svg.append('path').attr('d', `M${cx - 6},${H - m.b + 30 + dy}l6,-8l6,8z`).attr('fill', color); svg.append('text').attr('x', cx + 9).attr('y', H - m.b + 31 + dy).text(label).style('fill', color).style('font-weight', 700); };
+    mark(last.house, 'House', C.red, 0);
+    if (last.you && last.you !== last.house) mark(last.you, 'You', C.ink, 0);
+  }
+  const best = P.indexOf(top) + 1;
+  const seen = st.history.filter(h => h.side === side).length;
+  $('read-h').textContent = hot ? `The House ${seen >= 3 ? 'expects' : 'leans toward'} your ${sp} on turn ${best} (${d3.format('.0%')(top)})` : `The House has no strong read on your ${sp} yet`;
+  $('read-sub').textContent = side === 'E' ? 'Its estimate of the turn you play your Emperor. As the Slave it hunts that turn.' : 'Its estimate of the turn you play your Slave. As the Emperor it avoids that turn.';
+}
+function drawMatrix() {
+  const svg = d3.select('#mx'), el = svg.node(), W = el.clientWidth, H = el.clientHeight;
+  if (!W) return;
+  const m = { l: 62, r: 8, t: 30, b: 8 };
+  const size = Math.min((W - m.l - m.r) / 5, (H - m.t - m.b) / 5), ox = m.l + ((W - m.l - m.r) - size * 5) / 2;
+  svg.selectAll('*').remove();
+  const cells = [];
+  for (let e = 1; e <= 5; e++) for (let s = 1; s <= 5; s++) cells.push({ e, s });
+  const fill = d => (d.e === d.s ? C.red : d.e < d.s ? C.goldLt : C.goldPale);
+  svg.append('g').selectAll('rect').data(cells).join('rect').attr('x', d => ox + (d.s - 1) * size + 1.5).attr('y', d => m.t + (d.e - 1) * size + 1.5)
+    .attr('width', size - 3).attr('height', size - 3).attr('rx', 4).attr('fill', fill);
+  if (size > 40) svg.append('g').selectAll('text').data(cells.filter(d => d.e === d.s)).join('text').attr('x', d => ox + (d.s - 0.5) * size).attr('y', d => m.t + (d.e - 1) * size + 15).attr('text-anchor', 'middle')
+    .text('Slave').style('font-size', '11px').style('font-weight', 700).style('fill', '#fff');
+  svg.append('g').selectAll('text').data(d3.range(1, 6)).join('text').attr('x', d => ox + (d - 0.5) * size).attr('y', m.t - 8).attr('text-anchor', 'middle').text(d => d);
+  svg.append('g').selectAll('text').data(d3.range(1, 6)).join('text').attr('x', ox - 8).attr('y', d => m.t + (d - 0.5) * size + 4).attr('text-anchor', 'end').text(d => d);
+  svg.append('text').attr('x', ox).attr('y', m.t - 22).text('Slave played on turn →').style('font-weight', 700).style('fill', C.ink);
+  svg.append('text').attr('transform', `translate(${ox - 30},${m.t + 2.5 * size}) rotate(-90)`).attr('text-anchor', 'middle').text('Emperor on turn').style('font-weight', 700).style('fill', C.ink);
+  // rounds of this match
+  const placed = {};
+  for (const h of st.history) {
+    const youE = h.side === 'E';
+    if (h.you) {
+      const e = youE ? h.you : h.house, s = youE ? h.house : h.you, key = e + ',' + s, k = (placed[key] = (placed[key] || 0) + 1) - 1;
+      const cx = ox + (s - 0.5) * size + ((k % 3) - 1) * size * 0.22, cy = m.t + (e - 0.5) * size + (Math.floor(k / 3) - 0.3) * size * 0.22 + (size > 44 ? 6 : 0);
+      svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', Math.max(4, size * 0.09)).attr('fill', youE ? C.ink : '#fff').attr('stroke', C.ink).attr('stroke-width', 2);
+    } else {
+      // your special was still in hand: you would have played it after turn h.end
+      const k = h.end;
+      if (k >= 5) continue;
+      if (youE) svg.append('rect').attr('x', ox + (h.house - 1) * size + size * 0.42).attr('y', m.t + k * size + 4).attr('width', size * 0.16).attr('height', (5 - k) * size - 8).attr('rx', size * 0.08).attr('fill', C.ink).attr('opacity', 0.28);
+      else svg.append('rect').attr('x', ox + k * size + 4).attr('y', m.t + (h.house - 1) * size + size * 0.42 + (size > 44 ? 6 : 0)).attr('width', (5 - k) * size - 8).attr('height', size * 0.16).attr('rx', size * 0.08).attr('fill', C.ink).attr('opacity', 0.28);
+    }
+  }
+}
+function drawChips() {
+  const svg = d3.select('#ch'), el = svg.node(), W = el.clientWidth, H = el.clientHeight;
+  if (!W) return;
+  const m = { l: 34, r: 14, t: 12, b: 26 };
+  const data = [{ r: 0, c: 0 }, ...st.history.map(h => ({ r: h.round, c: h.chips, side: h.side, win: h.winner === 'you' }))];
+  const ext = d3.extent(data, d => d.c);
+  const x = d3.scaleLinear([0, E.ROUNDS], [m.l, W - m.r]), y = d3.scaleLinear([Math.min(-6, ext[0]), Math.max(6, ext[1])], [H - m.b, m.t]).nice();
+  svg.selectAll('*').remove();
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)))
+    .call(g => g.select('.domain').remove()).call(g => g.selectAll('line').attr('stroke', C.line));
+  for (const b of [3, 9]) svg.append('rect').attr('x', x(b)).attr('y', m.t).attr('width', x(b + 3) - x(b)).attr('height', H - m.t - m.b).attr('fill', '#d9402b10');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 380 ? 4 : 12).tickSize(0).tickPadding(8)).call(g => g.select('.domain').remove());
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', C.ink);
+  svg.append('path').datum(data).attr('d', d3.line().x(d => x(d.r)).y(d => y(d.c))).attr('fill', 'none').attr('stroke', C.ink).attr('stroke-width', 2);
+  svg.append('g').selectAll('circle').data(data.slice(1)).join('circle').attr('cx', d => x(d.r)).attr('cy', d => y(d.c)).attr('r', 5)
+    .attr('fill', d => (d.win ? (d.side === 'S' ? C.red : C.gold) : '#fff')).attr('stroke', d => (d.side === 'S' ? C.red : C.gold)).attr('stroke-width', 2);
+  if (!st.history.length) svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', y(0) - 10).attr('text-anchor', 'middle').text('Your first result lands here');
+}
+const ro = new ResizeObserver(() => { fit(); drawRead(); drawMatrix(); drawChips(); });
+ro.observe(stage); ro.observe($('read-f')); ro.observe($('mx-f')); ro.observe($('ch-f'));
+
+// ------------------------------------------------------------------ camera and loop
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  const t = Math.tan(camera.fov * Math.PI / 360), need = Math.max(262 / t, (camera.aspect < 0.9 ? 186 : 236) / (t * camera.aspect));   // phones: the hands matter more than the discard piles
+  const dir = new THREE.Vector3(0, 0.8, 0.6).normalize();
+  camera.position.copy(dir.multiplyScalar(need)).add(new THREE.Vector3(0, 0, 30));
+  camera.lookAt(0, -6, 30);
+  camera.updateProjectionMatrix();
+}
+function loop(now) { stepAnims(now); renderer.render(scene, camera); requestAnimationFrame(loop); }
+
+// ------------------------------------------------------------------ boot (state survives hot reloads)
+function start(data) {
+  if (data && data.v === 1 && data.st && data.st.v === 1) { st = data.st; if (st.phase === 'choose' && st.turns.length && !(st.turns.at(-1).you === 'C' && st.turns.at(-1).house === 'C')) st.phase = 'roundEnd'; }
+  stable = JSON.parse(JSON.stringify(st));
+  syncCards(); fit(); ui(); panels();
+  requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot?.(() => ({ v: 1, st: stable }));
+if (document.fonts) document.fonts.ready.then(() => { paintCards(); drawFelt(); for (const c of [...you, ...house]) setFace(c, c.kind); });
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
