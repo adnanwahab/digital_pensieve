@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'temperance-quarter-pans.html': {
+    title: 'Filling Temperance Quarter Pans',
+    description: 'An oddly satisfying watercolor ASMR scene in three.js: a glass dropper fills twelve quarter pans in a tin, one calm color at a time. Paint ripples where the stream lands, pigment swirls and settles, shimmer colors sparkle as you orbit, and a Temperance swatch card paints itself as each pan fills.'
+  },
   'pours/2026-12-05/helios-law-town.html': {
     title: 'Helios Law Town',
     description: 'Pick any of the 100 Helios laws on a ten-by-ten wall and watch one simulated town of about 2,300 residents change over ten years. Gold residents are better off with the law than the same people, with the same luck, without it; blue are worse off. A row puts a whole area of life into law at once.'
