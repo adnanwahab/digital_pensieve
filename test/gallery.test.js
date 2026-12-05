@@ -129,3 +129,11 @@ test('The Mountain Flood has editorial metadata and is searchable in Nature & li
  expect(items[0].category).toBe('Nature & life');
  expect(filterCollection(items,'snowmelt summit','Nature & life').map(item=>item.path)).toEqual(['the-mountain-flood.html']);
 });
+
+test('Eight Billion Blogs pour is titled and found in Society & democracy', () => {
+ const [item]=collection(['pours/2026-12-05/eight-billion-blogs.html']);
+ expect(item.title).toBe('Eight Billion Blogs, One Conversation');
+ expect(item.category).toBe('Society & democracy');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'cited summaries','Society & democracy')).toHaveLength(1);
+});

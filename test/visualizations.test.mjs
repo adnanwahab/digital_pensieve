@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'pours/2026-12-05/eight-billion-blogs.html',
   'pours/2026-12-05/helios-law-town.html',
   'pours/2026-12-05/simulate-before-you-legislate.html',
   'dreamcaster.html',
@@ -392,4 +393,41 @@ test('Feed Check is self-contained and its server endpoint rejects bad input bef
     assert.equal(unset.status, 503, 'without a key the endpoint says it is not set up');
     assert.match((await unset.json()).error, /not set up/);
   }
+});
+
+test('Eight Billion Blogs is self-contained, leaves the hall its keys, and shows only figures its own model computes', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/pours/2026-12-05/eight-billion-blogs.html', 'utf8');
+  // Nothing loads from outside the museum: fonts are the vendored files, and outside addresses are only source links.
+  assert.doesNotMatch(html, /@import|url\(\s*["']?https?:/i, 'fonts and images must come from the museum');
+  for (const match of html.matchAll(/https?:\/\//g)) {
+    assert.match(html.slice(Math.max(0, match.index - 6), match.index), /href="$/, 'outside addresses may only be source links');
+  }
+  for (const [, src] of html.matchAll(/url\(([^)]+)\)/g)) {
+    assert.match(src, /^\.\.\/\.\.\/\.\.\/vendor\/fonts\/[a-z0-9-]+\.woff2$/, src + ' is not a vendored font');
+    const asset = await fetch(base + '/vendor/fonts/' + src.split('/').pop());
+    assert.equal(asset.status, 200, src);
+  }
+  // Hung in a frame it keeps the hall's keys: Escape, which closes the design text, is the only key it handles.
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.deepEqual([...new Set([...html.matchAll(/e\.key\s*===\s*'([^']+)'/g)].map(m => m[1]))], ['Escape']);
+  assert.doesNotMatch(html, /keydown[^\n]*(?:Arrow|Key[WASD]|Space)/, 'movement keys belong to the hall');
+  assert.doesNotMatch(html, /claimsMuseumKeys/);
+  assert.match(html, /\.framed #essay\{bottom:45px\}/, "the design text must clear the hall's link bar");
+  // Every figure comes from MODEL, and each figure printed in the HTML is the one compute() gives.
+  const start = html.indexOf('const MODEL'), end = html.indexOf('// end of model');
+  assert.ok(start > 0 && end > start, 'model missing');
+  const { MODEL, compute, figures } = new Function(html.slice(start, end) + '\nreturn { MODEL, compute, figures };')();
+  const r = compute(MODEL);
+  assert.equal(r.levels, 5);
+  assert.deepEqual(r.groups, [53333334, 355556, 2371, 16, 1]);
+  assert.equal(r.tokensPerDay, 3.2e12);
+  assert.equal(Math.round(r.costPerDay), 666846);
+  assert.equal(Math.round(r.gpus), 2606);
+  assert.equal(r.indexBytes, 256e9);
+  assert.equal(Math.round(r.yearsToRead), 18265);
+  const want = figures(r);
+  const shown = [...html.matchAll(/data-k="([^"]+)">([^<]*)</g)].map(([, key, text]) => [key, text]);
+  for (const [key, text] of shown) assert.equal(text, want[key], key + ' shows a number the model does not compute');
+  for (const key of Object.keys(want)) assert.ok(shown.some(([k]) => k === key), key + ' is computed but never shown');
 });

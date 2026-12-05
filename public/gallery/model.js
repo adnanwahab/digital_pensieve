@@ -48,6 +48,10 @@ const featuredMetadata = Object.freeze({
     title: 'Simulate Before You Legislate',
     description: 'Excerpts of the U.S. Constitution sort into parameters, rules, objectives, meta-rules and behavior, then run a simulated world. Real veto data (112 of 2,599 overridden) tunes its behavior, and Article V rewrites the text. Click to propose an amendment.'
   },
+  'pours/2026-12-05/eight-billion-blogs.html': {
+    title: 'Eight Billion Blogs, One Conversation',
+    description: 'How every blog on Earth could talk to every other. Private AI agents send each writer’s chosen claims up a five-level tree of cited summaries, from circles of about 150 people to one planet, while daily briefs and introductions flow back down. Click a level to see what it does; the full design and its numbers are inside.'
+  },
   'dreamcaster.html': {
     title: 'Dreamcaster',
     description: 'Send Theo four dreams a night across a 7 to 10 year window, then read what he did the next morning, usually a new scheme to win back his ex. Scores climb a top-1000 board.'
@@ -134,7 +138,7 @@ export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
   if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
-  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
+  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
   if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';
