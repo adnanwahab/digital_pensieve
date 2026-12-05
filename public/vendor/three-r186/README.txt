@@ -9,3 +9,9 @@ addons/OrbitControls.js and addons/RoomEnvironment.js are the matching three@0.1
 examples/jsm/controls/ and examples/jsm/environments/. The only change is their import line, which
 reads '../three.webgpu.min.js' instead of 'three' so they share this build without an import map.
 Used by the Contraption Lab exhibit.
+
+three.module.min.js is three@0.186.0 build/three.module.js (the WebGLRenderer build) from npm,
+minified with esbuild. It imports the same ./three.core.js as the WebGPU build above.
+addons/webgl/OrbitControls.js and addons/webgl/RoomEnvironment.js are the same three@0.186.0 addons
+with their import line pointing at '../../three.module.min.js' instead of 'three'.
+Used by the World Conversation exhibit.
