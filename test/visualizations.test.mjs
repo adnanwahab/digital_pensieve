@@ -8,6 +8,7 @@ const pages = [
   'mini-symphony-research-orchestra.html',
   'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
+  'helios-morpheus-accord.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
   'citizen-lives-wants-memories.html',
