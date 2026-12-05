@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 
 const pages = [
   'mini-symphony-research-orchestra.html',
+  'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
@@ -41,6 +42,7 @@ before(async () => {
 });
 
 after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
+
 
 test('HTML exhibits and concept art are discovered and directly served by the museum', async () => {
   const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
