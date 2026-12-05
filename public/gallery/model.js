@@ -121,6 +121,10 @@ const featuredMetadata = Object.freeze({
     title: 'The Six Factions — Six Tokens, One Ring',
     description: 'Mushrooms, weed, video games, yoga, bioreactors and README editors as six factions, each paying its own token for a different kind of work. A deed raises your standing with its faction and lowers it with the rival across the ring, and neighbors team up on ally quests. Concept: when every kind of contribution has a group that rewards it, everyone finds a home faction.'
   },
+  'courtroom-clash.html': {
+    title: 'Courtroom Clash — The Midnight Croissant',
+    description: 'An anime courtroom drama in cel-shaded three.js. Cross-examine a nervous pastry chef: press him for details, present evidence from the case file and shout OBJECTION! when a statement breaks, with camera whip pans, speed lines and a witness breakdown. Wrong evidence costs the judge\'s patience. Original cast; free camera to tour the room.'
+  },
   'idea-commons-nano-machine-lab.html': {
     title: 'Idea Commons & Nano Machine Lab',
     description: 'A three-panel interactive studio: write a civic idea or fictional nanomachine specification, compile local perspectives, and watch 720 particles respond to directives such as attract, orbit, pulse, assemble, flow, shield and disperse. The museum edition is self-contained and uses illustrative local logic, not live votes or real nanotechnology.'
@@ -136,7 +140,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
-  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions/i.test(path)) return 'Games & meaning';
+  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
