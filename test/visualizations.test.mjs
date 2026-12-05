@@ -560,3 +560,29 @@ test('Eight Billion Blogs is self-contained, leaves the hall its keys, and shows
   for (const [key, text] of shown) assert.equal(text, want[key], key + ' shows a number the model does not compute');
   for (const key of Object.keys(want)) assert.ok(shown.some(([k]) => k === key), key + ' is computed but never shown');
 });
+
+test('Domino Five Worlds loads the vendored Jolt and three.js builds, so it runs without a build step', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const { files } = await (await fetch(base + '/api/visualizations')).json();
+  assert.ok(files.includes('domino-five-worlds.html'), 'domino-five-worlds.html missing from /api/visualizations');
+  const html = await readFile('public/visualizations/domino-five-worlds.html', 'utf8');
+  assert.match(html, /<title>[^<]+<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]{40,}"/);
+  assert.match(html, /<script type="module" src="\/domino-lab\/lab\.js"><\/script>/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // Jolt 0.23.0 lacked BodyInterface.SetLinearAndAngularVelocity, so the dominoes never tipped; 1.1.1 has it.
+  const lab = await readFile('public/domino-lab/lab.js', 'utf8');
+  const imports = [...lab.matchAll(/import\('([^']+)'\)/g)].map(match => match[1]);
+  assert.deepEqual(imports, ['/vendor/three.module.js', '/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js']);
+  for (const [path, min] of [
+    ['/domino-lab/lab.js', 4000],
+    ['/domino-lab/physics.js', 2000],
+    ['/vendor/three.module.js', 500000],
+    ['/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js', 1000000],
+  ]) {
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', /javascript/, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+});
