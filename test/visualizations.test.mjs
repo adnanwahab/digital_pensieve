@@ -5,13 +5,22 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'dreamcaster.html',
   'mini-symphony-research-orchestra.html',
+  'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
+  'helios-morpheus-accord.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
   'citizen-lives-wants-memories.html',
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
+  'pachinko.html',
+  'aqueduct-into-brains.html',
+  'wives_hivemind_world_simulation.html',
+  'five-blogs-one-constitutional-amendment.html',
+  'subtext-ai-sitcom.html',
+  'contraption-lab.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -40,6 +49,7 @@ before(async () => {
 });
 
 after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
+
 
 test('HTML exhibits and concept art are discovered and directly served by the museum', async () => {
   const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
@@ -112,4 +122,85 @@ test('merge audit painting records the corrected five-repository snapshot and si
   assert.match(html, /Digital Pensieve · PR #46/);
   assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
   assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
+});
+
+test('Five Blogs painting is a labeled mockup that names the five blogs and invents no posts', async () => {
+  const html = await readFile('public/visualizations/five-blogs-one-constitutional-amendment.html', 'utf8');
+  assert.match(html, /Mockup · sample run/);
+  for (const blog of ['The Volokh Conspiracy', 'Balkinization', 'Verfassungsblog', 'Lawfare', 'Collective Intelligence Project']) assert.ok(html.includes(blog), blog + ' missing');
+  assert.match(html, /38 of 50 states ratify/);
+  assert.match(html, /clause S-006/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+});
+
+test('Subtext is self-contained, has an original cast, and only links out to timestamped YouTube moments', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  for (const name of ['Milo', 'June', 'Oscar', 'Dot']) assert.ok(html.includes(`name:'${name}'`), name + ' missing from the cast');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must be embedded, not fetched');
+  assert.match(html, /@font-face\{font-family:Caveat;[^}]*base64,/);
+  assert.match(html, /Show transcript/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg|www\.youtube\.com\/watch\?v=)/, 'only timestamp links back to YouTube may point outside');
+});
+
+test('Subtext turns a pasted YouTube transcript into timed lines with speakers', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  const start = html.indexOf('const toSec='), end = html.indexOf('function castFor(');
+  assert.ok(start > 0 && end > start, 'transcript parser missing');
+  const parseTranscript = new Function(html.slice(start, end) + '\nreturn parseTranscript;')();
+  const lines = parseTranscript("0:00\n>> hey everyone welcome back\n0:03\nso today we're testing\n0:05\n>> you set your alarm for 5 a.m. once\n0:09\nJUNE: Honestly. Fine.");
+  assert.deepEqual(lines.map(line => [line.t, line.spk, line.text]), [
+    [0, 'Speaker 1', "Hey everyone welcome back so today we're testing"],
+    [5, 'Speaker 2', 'You set your alarm for 5 a.m. once'],
+    [9, 'JUNE', 'Honestly.'],
+    [9, 'JUNE', 'Fine.'],
+  ]);
+});
+
+test('Contraption Lab runs on the vendored three.js WebGPU build and Jolt, with nothing loaded from outside', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/contraption-lab.html', 'utf8');
+  assert.match(html, /new THREE\.WebGPURenderer/);
+  assert.match(html, /isWebGPUBackend/);
+  assert.match(html, /from '\.\.\/vendor\/three-r186\/three\.webgpu\.min\.js'/);
+  assert.match(html, /from '\.\.\/vendor\/jolt-physics-1\.1\.1\/jolt-physics\.wasm-compat\.js'/);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus
+  assert.match(html, /classList\.add\('framed'\)/);
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js', /javascript/, 1000000],
+    ['/vendor/three-r186/addons/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r186/addons/RoomEnvironment.js', /javascript/, 2000],
+    ['/vendor/fonts/rubik-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of ['OrbitControls.js', 'RoomEnvironment.js']) {
+    const source = await readFile('public/vendor/three-r186/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.webgpu\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/pachinko.html', 'utf8');
+  assert.match(exhibit, /new T\.WebGPURenderer/);
+  assert.match(exhibit, /isWebGPUBackend/);
+  assert.doesNotMatch(exhibit, /getContext\s*\(\s*['"]2d/i);
+  assert.match(exhibit, /The Bog field notes/);
+  const catalog = await (await fetch(base + '/api/visualizations')).json();
+  for (const file of ['three.webgpu.min.js', 'three.core.js']) {
+    assert.ok(!catalog.files.includes(file), file + ' must not become a painting');
+    const asset = await fetch(base + '/vendor/three-r186/' + file);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.ok((await asset.text()).length > 100000, file + ' was truncated');
+  }
 });

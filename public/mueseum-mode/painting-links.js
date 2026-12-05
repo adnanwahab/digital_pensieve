@@ -1,5 +1,11 @@
 // Filename paths are the permanent identifiers; never use a gallery index.
 export const paintingPath = file => '/visualizations/' + file.split('/').map(encodeURIComponent).join('/');
+export const isStillImage = file => /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(file);
+// Browsers show an image at full size inside an iframe, so a still image larger than its
+// frame was cropped. Frames load still images through a page that fits them instead.
+export const framePath = file => isStillImage(file)
+  ? '/mueseum-mode/image-frame.html?src=' + encodeURIComponent(file)
+  : paintingPath(file);
 export function museumLink(file, base = location.origin) {
   const url = new URL('/mueseum-mode/', base);
   url.searchParams.set('painting', file);

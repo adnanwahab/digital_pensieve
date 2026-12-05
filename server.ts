@@ -736,6 +736,8 @@ const server = Bun.serve({
     const path = pathname.endsWith("/") ? pathname + "index.html" : pathname;
     return (
       (await serveFile(req, decodeURIComponent(path))) ??
+      // Folder pages like /landing-page resolve to /landing-page/index.html without a trailing slash.
+      (extname(path) ? null : await serveFile(req, decodeURIComponent(path) + "/index.html")) ??
       (extname(path)
         ? new Response("Not found", { status: 404 })
         : ((await serveFile(req, "/mueseum-mode/index.html")) ??
