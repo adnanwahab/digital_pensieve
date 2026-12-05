@@ -226,6 +226,16 @@ bun test            # end-to-end tests against the same stand-ins
 - In a hall frame, Space belongs to the hall, so talking is the mic button only. Opened full screen, holding Space also talks.
 - Speech recognition works in Chrome, Edge and Safari; elsewhere visitors type.
 
+## Courtroom Clash
+
+`public/visualizations/courtroom-clash.html` is an anime courtroom drama in three.js, from the "anime courtroom in three.js" Claude chat. It is a short playable case, The Midnight Croissant: a pastry chef swears he saw the defendant steal a bake-off trophy, and the visitor cross-examines him.
+
+- The cast is original: Juno Park for the defense, Rex Valentine for the prosecution, Judge Hale and the witness Basil Crumb. Their faces are drawn on canvas and swapped as textures, so they blink, talk and change expression.
+- Each cross-examination steps through statements. Press asks for details; Present opens the case file. The right evidence on the right statement triggers OBJECTION!, and wrong evidence costs one of five pips of the judge's patience. Losing all five stamps GUILTY and restarts that cross-examination.
+- The look comes from MeshToonMaterial with a three-step gradient and the OutlineEffect pass for ink lines. Static set pieces are merged into one mesh per material to keep draw calls low. Speed lines are a shader plane parented to the camera, just behind the character in shot.
+- Sound is synthesized with Web Audio, including three music loops, and the shouts use the browser's speech synthesis where it exists. Nothing is downloaded.
+- In a hall frame, Space and the arrow keys walk the hall, so the case advances on click or Enter, and the dialogue box stops above the frame's link bar. Free cam leaves right-drag to the hall.
+- Three.js r170 and its add-ons are vendored in `public/vendor/three-r170/`, and its three fonts in `public/vendor/fonts/` (see the READMEs there).
 
 ## Helios: Global Civic Identity and Planetary Participation
 
