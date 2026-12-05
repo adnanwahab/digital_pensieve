@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'prime-radiant-dashboard.html': {
+    title: 'Prime Radiant Dashboard',
+    description: "Asimov's Prime Radiant built the way it could be in real life, running on a simulated country: how far reality has drifted from the Plan, how much to trust the forecast, the Seldon crisis nearly every future passes through, and the branch point where a small push matters most. Pick a policy and the 2,000 simulated futures redraw; the model's own code hangs at the foot."
+  },
   'area-51-telepathy.html': {
     title: 'Area 51 — The Night Telepathy Was Invented',
     description: 'A cartoon cutaway of Area 51 at night. Under the hangar, two alien scientists in colander helmets test a telepathy machine: the first thought arrives as jello, the second reaches Bessie the cow, and on the third their brainwaves lock at 51 Hz. Then type your own thought and beam it between them.'
@@ -194,7 +198,7 @@ export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
   if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
-  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-/i.test(path)) return 'Society & democracy';
+  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
   if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room|telepathy/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';

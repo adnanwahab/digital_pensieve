@@ -41,6 +41,7 @@ const pages = [
   'courtroom-clash.html',
   'a-million-voices.html',
   'read-the-footnotes.html',
+  'prime-radiant-dashboard.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -153,6 +154,23 @@ test('Area 51 telepathy lab loads nothing from outside, clears the link bar in t
   // Enter in the thought box is the only key it handles; the hall already ignores keys typed into inputs.
   assert.deepEqual([...new Set([...html.matchAll(/e\.key\s*===\s*'([^']+)'/g)].map(m => m[1]))], ['Enter']);
   assert.doesNotMatch(html, /keydown[^\n]*(?:Arrow|Key[WASD]|Space)/, 'movement keys belong to the hall');
+  assert.doesNotMatch(html, /claimsMuseumKeys/);
+});
+
+test('Prime Radiant dashboard carries its own data and model, clears the link bar, and leaves the hall its keys', async () => {
+  const html = await readFile('public/visualizations/prime-radiant-dashboard.html', 'utf8');
+  assert.doesNotMatch(html, /\b(?:src|href)=["']?(?:https?:)?\/\//i, 'everything must come from the page itself');
+  assert.doesNotMatch(html, /\bfetch\(/, 'the simulated data is inlined, not fetched');
+  const data = JSON.parse(html.match(/<script type="application\/json" id="pr-data">([\s\S]*?)<\/script>/)[1]);
+  for (const set of ['kpis', 'history', 'ensemble', 'runs_packed', 'leverage', 'scenarios', 'reflexivity', 'skill', 'calibration', 'feeds', 'amendments']) {
+    assert.ok(Array.isArray(data[set]) && data[set].length > 0, set + ' missing from the inlined data');
+  }
+  assert.match(html, /<pre class="pr-code"><code>[\s\S]*def step\(/, "the model's code hangs with the painting");
+  assert.match(html, /window\.frameElement\.closest\('\.canvas-slot'\)/);
+  assert.match(html, /\.in-hall body \{ padding-bottom: 66px; \}/, "the page must clear the hall's link bar");
+  // Inside a museum frame the charts take no keys, so arrows and WASD keep walking the visitor.
+  assert.match(html, /const inHall = document\.documentElement\.classList\.contains\('in-hall'\)/);
+  assert.match(html, /if \(inHall\) return;\n\s*svg\.on\('focus'/);
   assert.doesNotMatch(html, /claimsMuseumKeys/);
 });
 

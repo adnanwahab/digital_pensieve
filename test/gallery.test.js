@@ -13,6 +13,13 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+test('Prime Radiant dashboard is titled and searchable in Society & democracy', () => {
+ const [item]=collection(['prime-radiant-dashboard.html']);
+ expect(item.title).toBe('Prime Radiant Dashboard');
+ expect(item.category).toBe('Society & democracy');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'seldon crisis branch point','Society & democracy')).toHaveLength(1);
+});
 test('Area 51 telepathy lab is titled and searchable in Memory & mind', () => {
  const [item]=collection(['area-51-telepathy.html']);
  expect(item.title).toBe('Area 51 — The Night Telepathy Was Invented');
