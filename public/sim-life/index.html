@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Day, Shared — Digital Pensieve</title>
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --panel:rgba(18,32,58,.88); --panel2:rgba(28,46,80,.92); --line:rgba(170,210,255,.22);
+  --ink:#f3f8ff; --soft:rgba(225,238,255,.74); --faint:rgba(225,238,255,.45);
+  --green:#7ee08a; --yellow:#ffd166; --red:#ff7b7b; --blue:#7cc4ff; --violet:#b9a2ff; --pink:#ff9ecb;
+  --f-head:"Fredoka","Nunito",system-ui,sans-serif; --f-body:"Nunito",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#8fc3e6;color:var(--ink);font:400 14px/1.45 var(--f-body)}
+body{overflow:hidden}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(10,20,40,.35)}
+h2{font:500 15px var(--f-head);margin:0;letter-spacing:.02em}
+button{font:600 13px var(--f-body);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:8px 11px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--blue);background:#24406e}
+button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+button.on{background:var(--blue);color:#0b1830;border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+
+/* clock + speed (top-left) */
+#clock{left:16px;top:calc(14px + env(safe-area-inset-top,0px));padding:8px 10px;display:flex;align-items:center;gap:8px}
+#clock .time{font:600 18px var(--f-head);min-width:84px;text-align:center}
+#clock button{padding:6px 9px;border-radius:9px}
+
+/* sim panel (bottom-left) */
+#sim{left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:300px;padding:14px}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+#portrait{width:64px;height:64px;border-radius:16px;background:#2b4a7a;flex:none}
+.who b{font:600 19px var(--f-head);display:block}
+.who span{color:var(--soft);font-size:12.5px}
+#mood{font-weight:700}
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:6px 0 12px}
+.need{font-size:11.5px;color:var(--soft)}
+.need i{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}
+.need i b{display:block;height:100%;border-radius:5px;transition:width .6s,background .6s}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.queue{margin-top:10px;display:flex;gap:6px;align-items:center;min-height:30px;font-size:12px;color:var(--faint)}
+.queue .q{padding:4px 8px;border-radius:999px;background:rgba(124,196,255,.18);color:var(--ink);font-weight:600}
+
+/* group feed (right) */
+#group{right:16px;top:calc(14px + env(safe-area-inset-top,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:350px;display:flex;flex-direction:column}
+#group header{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.members{display:flex;gap:6px;margin-top:8px}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-content:center;font:600 12px var(--f-head);color:#0b1830;flex:none}
+#feed{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.item{display:flex;gap:9px;animation:pop .35s ease both}
+.item .bubble{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:8px 10px;flex:1;min-width:0}
+.item.up .bubble{background:rgba(124,196,255,.13);border-color:rgba(124,196,255,.4)}
+.item .meta{font-size:11px;color:var(--faint);margin-bottom:2px}
+.item .meta b{color:var(--ink)}
+.item canvas{display:block;width:100%;border-radius:9px;margin-top:6px;background:#0d1a30}
+.item .tag{font:600 10px var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;margin-right:4px}
+.item button{margin-top:6px;padding:5px 9px;font-size:12px}
+.poll{display:grid;gap:5px;margin-top:6px}
+.poll button{text-align:left;display:flex;justify-content:space-between}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#say{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line)}
+#say input{flex:1;min-width:0;font:400 13px var(--f-body);color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+
+/* studio (bottom-center): audio lab + vision */
+#studio{left:332px;right:382px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:12px 14px;display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.lab h2 small,.vis h2 small{font:400 12px var(--f-body);color:var(--faint);margin-left:6px}
+#wave{width:100%;height:116px;display:block;border-radius:12px;background:#0d1a30;margin:8px 0}
+#painting{width:100%;height:116px;display:block;border-radius:12px;background:#0d1a30;margin:8px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{padding:6px 9px;font-size:12px}
+.hint{font-size:11.5px;color:var(--faint);margin-top:6px}
+
+/* thought bubble over the sim */
+#thought{position:fixed;transform:translate(-50%,-100%);background:#fff;color:#1b2a44;font:600 12.5px var(--f-body);padding:7px 11px;
+  border-radius:14px;max-width:220px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+#thought::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#fff;border-radius:50%;transform:translateX(-50%)}
+#thought.show{opacity:1}
+.place{position:fixed;transform:translate(-50%,-50%);font:600 12px var(--f-head);color:#16304f;background:rgba(255,255,255,.88);
+  padding:3px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}
+
+@media (max-width:1180px){
+  body{overflow:auto}
+  #world{position:relative;height:56vh}
+  .panel{position:relative;inset:auto!important;width:auto!important;margin:10px 12px}
+  #clock{position:fixed!important;left:12px!important;top:12px!important;margin:0}
+  #studio{grid-template-columns:1fr}
+  #group{height:520px}
+  .place,#thought{display:none}
+}
+@media (prefers-reduced-motion:reduce){.item{animation:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="world" aria-label="A small isometric town with a home, a liquor store, the parents' house and a library. Click a building to send Ada there."></canvas>
+<div id="labels"></div>
+<div id="thought"></div>
+
+<div class="panel" id="clock">
+  <span class="time" id="time">9:00 AM</span>
+  <button data-speed="0" title="Pause">❚❚</button>
+  <button data-speed="1" class="on" title="Normal speed">▶</button>
+  <button data-speed="2" title="Fast">▶▶</button>
+  <button data-speed="4" title="Fastest">▶▶▶</button>
+</div>
+
+<section class="panel" id="sim" aria-label="Your sim">
+  <div class="who">
+    <canvas id="portrait" width="128" height="128" aria-hidden="true"></canvas>
+    <div><b>Ada</b><span>Mood: <span id="mood">Content</span> · <span id="where">At home</span></span></div>
+  </div>
+  <div class="needs" id="needs"></div>
+  <div class="actions">
+    <button data-go="liquor">Go to the liquor store</button>
+    <button data-go="parents">Lunch with parents</button>
+    <button data-go="library">Go to the library</button>
+    <button data-go="home">Go home</button>
+  </div>
+  <div class="queue" id="queue">Queue empty — click a building or an action.</div>
+</section>
+
+<section class="panel" id="studio" aria-label="Studio">
+  <div class="lab">
+    <h2>What Ada heard <small id="clipname">— go somewhere to capture audio</small></h2>
+    <canvas id="wave" aria-label="Audio waveform"></canvas>
+    <div class="row">
+      <button id="play" disabled>▶ Original</button>
+      <button id="song" disabled>♫ Make it a song</button>
+      <button data-voice="chipmunk" disabled>Chipmunk</button>
+      <button data-voice="giant" disabled>Giant</button>
+      <button data-voice="robot" disabled>Robot</button>
+      <button data-voice="cave" disabled>Echo cave</button>
+      <button id="share" disabled>Share remix</button>
+      <button id="mic">● Record my own (4s)</button>
+    </div>
+    <div class="hint" id="labhint">Pitch is tracked from the waveform, snapped to a pentatonic scale and played over a beat.</div>
+  </div>
+  <div class="vis">
+    <h2>Send a vision <small>painting made of particles</small></h2>
+    <canvas id="painting" aria-label="Particle painting of what Ada sees"></canvas>
+    <div class="row">
+      <button id="scatter">Scatter</button>
+      <button id="sendvision" disabled>Send to the group</button>
+    </div>
+  </div>
+</section>
+
+<aside class="panel" id="group" aria-label="The group">
+  <header>
+    <h2>The Circle <small style="font:400 12px var(--f-body);color:var(--faint)">· everything Ada sees &amp; hears</small></h2>
+    <div class="members" id="members"></div>
+  </header>
+  <div id="feed" aria-live="polite"></div>
+  <form id="say"><input id="sayInput" placeholder="Say something to the group…" aria-label="Message to the group"><button>Send</button></form>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const TAU = Math.PI*2;
+
+/* ================= people & places ================= */
+const MEMBERS = [
+  {name:'Maya', col:'#ff9ecb'}, {name:'Theo', col:'#7cc4ff'}, {name:'Priya', col:'#ffd166'},
+  {name:'Jun', col:'#7ee08a'}, {name:'Rosa', col:'#b9a2ff'},
+];
+const PLACES = {
+  home:    {label:'Home',             pos:[-13, 0,  10], door:[-13,0,5],  col:0xf4d6a4, roof:0xd3735b},
+  liquor:  {label:'Corner Spirits',   pos:[ 13, 0,  10], door:[13,0,5],   col:0xb9e2d0, roof:0x2f8f7f},
+  parents: {label:"Mom & Dad's",      pos:[-13, 0, -11], door:[-13,0,-6], col:0xf7e7c6, roof:0x8a5a9a},
+  library: {label:'Public Library',   pos:[ 13, 0, -11], door:[13,0,-6],  col:0xe2d6c2, roof:0x4a6aa8},
+};
+const STORIES = {
+  liquor: {
+    sight:'Aisle 3: a wall of amber bottles, the clerk restocking scratch-offs, a cooler humming.',
+    sound:'Clerk: "Find everything okay? Local IPA is on sale."',
+    replies:[['Theo','Get the IPA, it is actually good.'],['Maya','Ask him if the lottery machine still eats dollars.'],
+      ['Rosa','That cooler hum is the most liquor-store sound ever recorded.'],['Jun','Snacks too. Non-negotiable.']],
+    poll:['Grab snacks too','Head to lunch now'], needs:{fun:+18, social:+8, energy:-6, curiosity:+4},
+  },
+  parents: {
+    sight:"Mom's lasagna on the good plates. Dad has new reading glasses he keeps pushing up.",
+    sound:'Dad, again: "So in 1998 the car caught fire outside Amarillo…"',
+    replies:[['Priya','Ask about the part where the trunk was full of watermelons.'],['Maya','Your mom looked tired. Maybe check in with her after?'],
+      ['Theo','That story gets one mile longer every year.'],['Rosa','Those glasses are a whole new Dad.']],
+    poll:['Stay for dessert','Go to the library'], needs:{social:+28, fun:+10, energy:-4, curiosity:+2},
+  },
+  library: {
+    sight:'Third floor, history stacks. Someone asleep on a beanbag under a reading lamp.',
+    sound:'Librarian, whispering: "Your hold came in — it is at the front desk."',
+    replies:[['Jun','Grab the Octavia Butler for me if it is there.'],['Priya','You are uploading audio IN a library. Iconic.'],
+      ['Rosa','Beanbag person is living the dream.'],['Theo','What was the hold??']],
+    poll:['Read for an hour','Go home'], needs:{curiosity:+30, energy:-8, fun:+6, social:-4},
+  },
+  home: {
+    sight:'Back home. Shoes off, keys in the bowl, the light through the window gone orange.',
+    sound:'The kettle starting to tick as it heats.',
+    replies:[['Maya','Good day. Three memories uploaded, all of us were there.'],['Jun','Same time tomorrow?']],
+    poll:null, needs:{energy:+30, fun:+2},
+  },
+};
+
+/* ================= the town (three.js) ================= */
+const canvas = $('#world');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fc3e6);
+const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,300);
+camera.position.set(40, 38, 40);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = true; controls.minZoom = .6; controls.maxZoom = 2.4;
+controls.minPolarAngle = .6; controls.maxPolarAngle = 1.05;
+const frameTown = () => { const wide = innerWidth > 1180; controls.target.set(wide ? 2 : 0, 0, wide ? 4 : 0); camera.position.copy(controls.target).add(new THREE.Vector3(40,38,40)); };
+frameTown();
+
+scene.add(new THREE.HemisphereLight(0xdff1ff, 0x6b8f5a, 1.1));
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.8);
+sun.position.set(25, 40, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40});
+scene.add(sun);
+
+const std = (c, o={}) => new THREE.MeshStandardMaterial({color:c, roughness:.85, ...o});
+const ground = new THREE.Mesh(new THREE.BoxGeometry(64, 1, 56), std(0x9cd08a)); ground.position.y = -.5; ground.receiveShadow = true; scene.add(ground);
+const road = std(0x5d6474), walk = std(0xd9d4c7);
+for (const [w,d,x,z] of [[64,5,0,0],[5,56,0,0]]){
+  const r = new THREE.Mesh(new THREE.BoxGeometry(w,.06,d), road); r.position.set(x,.03,z); r.receiveShadow = true; scene.add(r);
+}
+for (let i=-30;i<=30;i+=4){ const m = new THREE.Mesh(new THREE.BoxGeometry(2,.08,.25), std(0xfff3b0)); m.position.set(i,.05,0); if (Math.abs(i)>3) scene.add(m); }
+for (const z of [3.2,-3.2]){ const s = new THREE.Mesh(new THREE.BoxGeometry(64,.1,1.4), walk); s.position.set(0,.05,z); s.receiveShadow = true; scene.add(s); }
+
+function signTexture(text, bg='#ffffff', fg='#16304f'){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = bg; x.beginPath(); x.roundRect(4,4,504,120,40); x.fill();
+  x.fillStyle = fg; x.font = '600 58px Fredoka, Nunito, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text,256,68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const clickables = [];
+for (const [key,p] of Object.entries(PLACES)){
+  const g = new THREE.Group(); g.position.set(...p.pos); scene.add(g);
+  const facing = p.door[2] > p.pos[2] ? 1 : -1;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(11, 6, 8), std(p.col)); body.position.y = 3; body.castShadow = body.receiveShadow = true; g.add(body);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(8.2, 4, 4), std(p.roof)); roof.rotation.y = Math.PI/4; roof.scale.set(1,1,.78); roof.position.y = 8; roof.castShadow = true; g.add(roof);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3, .2), std(0x5a3d2b)); door.position.set(0, 1.5, 4.05*facing); g.add(door);
+  for (const dx of [-3.4, 3.4]){ const w = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, .2), std(0xbfe6ff,{emissive:0x335577, emissiveIntensity:.3})); w.position.set(dx, 3.4, 4.05*facing); g.add(w); }
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({map:signTexture(p.label)})); sign.scale.set(8,2,1); sign.position.set(0, 11.4, 0); g.add(sign);
+  if (key === 'liquor'){ const neon = new THREE.Mesh(new THREE.BoxGeometry(4,.8,.2), new THREE.MeshBasicMaterial({color:0xff5fa2})); neon.position.set(0,5.3,4.1*facing); g.add(neon); }
+  if (key === 'library'){ for (const dx of [-1.6,1.6]){ const col = new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,5.5,12), std(0xffffff)); col.position.set(dx,2.75,4.5*facing); col.castShadow = true; g.add(col);} }
+  body.userData.place = roof.userData.place = door.userData.place = key; clickables.push(body, roof, door);
+}
+// trees
+const rnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647)(11);
+for (let i=0;i<26;i++){
+  const x = (rnd()-.5)*60, z = (rnd()-.5)*52;
+  if (Math.abs(x) < 5 || Math.abs(z) < 5) continue;
+  if (Object.values(PLACES).some(p => Math.abs(x-p.pos[0]) < 7.5 && Math.abs(z-p.pos[2]) < 6.5)) continue;
+  const t = new THREE.Group(); t.position.set(x,0,z);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,1.6,8), std(0x7a5236)); trunk.position.y = .8; t.add(trunk);
+  const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4+rnd()*.6,0), std(0x5fae5b,{flatShading:true})); crown.position.y = 2.6; crown.castShadow = true; t.add(crown);
+  scene.add(t);
+}
+
+/* the sim: an original character with a floating halo for mood */
+const sim = new THREE.Group(); scene.add(sim);
+const skin = std(0xc98f6b), shirt = std(0x3f7fd9), pants = std(0x2e3a55);
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.55, 1.1, 6, 14), shirt); torso.position.y = 2; torso.castShadow = true; sim.add(torso);
+const head = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 14), skin); head.position.y = 3.25; head.castShadow = true; sim.add(head);
+const hair = new THREE.Mesh(new THREE.SphereGeometry(.53, 20, 14, 0, TAU, 0, Math.PI*.55), std(0x2a1b14)); hair.position.y = 3.3; sim.add(hair);
+const legs = [-.24,.24].map(dx => { const l = new THREE.Mesh(new THREE.CapsuleGeometry(.2,.8,4,8), pants); l.position.set(dx,.7,0); l.castShadow = true; sim.add(l); return l; });
+const halo = new THREE.Mesh(new THREE.TorusGeometry(.55, .1, 10, 36), new THREE.MeshStandardMaterial({color:0x7ee08a, emissive:0x3fae4a, emissiveIntensity:.8}));
+halo.rotation.x = Math.PI/2; halo.position.y = 4.4; sim.add(halo);
+sim.position.set(...PLACES.home.door);
+
+/* the circle: group members as orbs floating above town */
+const orbs = MEMBERS.map((m,i) => {
+  const a = i/MEMBERS.length*TAU;
+  const o = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 14), new THREE.MeshStandardMaterial({color:m.col, emissive:m.col, emissiveIntensity:.45}));
+  o.position.set(Math.cos(a)*5.5, 23, Math.sin(a)*5.5); scene.add(o); return o;
+});
+const ringMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.35});
+const circleRing = new THREE.Mesh(new THREE.TorusGeometry(5.5, .06, 8, 90), ringMat); circleRing.rotation.x = Math.PI/2; circleRing.position.y = 29; scene.add(circleRing);
+
+/* upload stream: particles from the sim's head up to the circle */
+const UP = 260, upGeo = new THREE.BufferGeometry(), upPos = new Float32Array(UP*3);
+const upState = Array.from({length:UP}, () => ({t:Math.random(), target:(Math.random()*MEMBERS.length)|0, kind:Math.random()<.5}));
+upGeo.setAttribute('position', new THREE.BufferAttribute(upPos,3));
+const upMat = new THREE.PointsMaterial({color:0xffffff, size:.32, transparent:true, opacity:0, depthWrite:false});
+const upPts = new THREE.Points(upGeo, upMat); upPts.frustumCulled = false; scene.add(upPts);
+let uploading = 0;
+
+/* place labels in screen space */
+const labelsEl = $('#labels');
+const placeLabels = Object.entries(PLACES).map(([k,p]) => {
+  const el = document.createElement('div'); el.className = 'place'; labelsEl.appendChild(el); return {k, el, pos:new THREE.Vector3(p.pos[0], -1, p.door[2])};
+});
+
+function resize(){
+  const w = canvas.clientWidth, h = canvas.clientHeight, aspect = w/h, f = w < 700 ? 30 : 29;
+  camera.left = -f*aspect; camera.right = f*aspect; camera.top = f; camera.bottom = -f; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+new ResizeObserver(resize).observe(canvas); resize();
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
+canvas.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) > 6) return;
+  const r = canvas.getBoundingClientRect();
+  ndc.set((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(clickables)[0];
+  if (hit) enqueue(hit.object.userData.place);
+});
+
+/* ================= sim state, needs, queue ================= */
+const needs = {social:52, fun:46, curiosity:40, energy:78};
+const NEED_LABEL = {social:'Social', fun:'Fun', curiosity:'Curiosity', energy:'Energy'};
+function renderNeeds(){
+  $('#needs').innerHTML = Object.entries(needs).map(([k,v]) => {
+    const c = v > 60 ? 'var(--green)' : v > 30 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="need">${NEED_LABEL[k]}<i><b style="width:${v}%;background:${c}"></b></i></div>`;
+  }).join('');
+  const avg = Object.values(needs).reduce((a,b)=>a+b,0)/4;
+  const mood = avg > 70 ? ['Elated',0x7ee08a] : avg > 52 ? ['Happy',0x9be07e] : avg > 38 ? ['Content',0xffd166] : ['Restless',0xff7b7b];
+  $('#mood').textContent = mood[0];
+  halo.material.color.setHex(mood[1]); halo.material.emissive.setHex(mood[1]).multiplyScalar(.5);
+}
+renderNeeds();
+{ // portrait
+  const x = $('#portrait').getContext('2d');
+  const g = x.createLinearGradient(0,0,0,128); g.addColorStop(0,'#7cc4ff'); g.addColorStop(1,'#2b4a7a'); x.fillStyle = g; x.fillRect(0,0,128,128);
+  x.fillStyle = '#3f7fd9'; x.beginPath(); x.ellipse(64,128,40,30,0,Math.PI,0); x.fill();
+  x.fillStyle = '#c98f6b'; x.beginPath(); x.arc(64,62,28,0,TAU); x.fill();
+  x.fillStyle = '#2a1b14'; x.beginPath(); x.arc(64,56,30,Math.PI*1.02,Math.PI*1.98); x.fill();
+  x.fillStyle = '#1b2a44'; x.beginPath(); x.arc(54,64,3.2,0,TAU); x.arc(74,64,3.2,0,TAU); x.fill();
+  x.strokeStyle = '#1b2a44'; x.lineWidth = 2.5; x.beginPath(); x.arc(64,70,9,.2*Math.PI,.8*Math.PI); x.stroke();
+}
+
+let at = 'home', walking = null, queue = [], busy = false;
+function enqueue(place){
+  if (queue.length >= 4) return;
+  queue.push(place); renderQueue();
+  if (!walking && !busy) next();
+}
+function renderQueue(){
+  $('#queue').innerHTML = queue.length ? 'Next: ' + queue.map(q => `<span class="q">${PLACES[q].label}</span>`).join('') : 'Queue empty — click a building or an action.';
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => enqueue(b.dataset.go)));
+
+function next(){
+  const dest = queue.shift(); renderQueue();
+  if (!dest) return;
+  if (dest === at){ arrive(dest); return; }
+  const a = PLACES[at].door, b = PLACES[dest].door;
+  const path = [new THREE.Vector3(...a), new THREE.Vector3(a[0],0,a[2] > 0 ? 1.6 : -1.6), new THREE.Vector3(b[0],0,b[2] > 0 ? 1.6 : -1.6), new THREE.Vector3(...b)];
+  walking = {path, seg:0, dest};
+  $('#where').textContent = `Walking to ${PLACES[dest].label}`;
+  think(['On my way.','Uploading the walk too.','Nice day for it.'][(Math.random()*3)|0]);
+}
+function arrive(dest){
+  at = dest; walking = null; busy = true;
+  $('#where').textContent = `At ${PLACES[dest].label}`;
+  experience(dest);
+}
+
+/* ================= the group feed ================= */
+const feed = $('#feed');
+$('#members').innerHTML = MEMBERS.map(m => `<div class="av" style="background:${m.col}" title="${m.name}">${m.name[0]}</div>`).join('') + `<span style="font-size:12px;color:var(--faint);align-self:center;margin-left:4px">${MEMBERS.length} watching live</span>`;
+const colOf = n => (MEMBERS.find(m => m.name === n) || {col:'#ffffff'}).col;
+function post({who='Ada', html='', up=false, el=null}){
+  const it = document.createElement('div'); it.className = 'item' + (up ? ' up' : '');
+  it.innerHTML = `<div class="av" style="background:${who==='Ada' ? '#ffffff' : who==='You' ? '#9fb3d9' : colOf(who)}">${who[0]}</div><div class="bubble"><div class="meta"><b>${who}</b> · ${clockText()}</div>${html}</div>`;
+  if (el) it.querySelector('.bubble').appendChild(el);
+  feed.appendChild(it); feed.scrollTop = feed.scrollHeight; return it;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#say').addEventListener('submit', e => { e.preventDefault(); const v = $('#sayInput').value.trim(); if (!v) return; post({who:'You', html:esc(v)}); $('#sayInput').value=''; });
+
+function later(ms, fn){ return setTimeout(fn, ms / Math.max(speed, .5)); }
+function experience(dest){
+  const S = STORIES[dest];
+  uploading = 1;
+  think(dest === 'home' ? 'Home.' : 'Capturing everything…');
+  later(700, () => post({up:true, html:`<span class="tag" style="background:rgba(124,196,255,.25)">sight</span>${esc(S.sight)}`}));
+  later(1500, async () => {
+    const buf = await makeClip(dest);
+    setClip(buf, `— ${PLACES[dest].label}`);
+    const thumb = document.createElement('canvas'); thumb.width = 300; thumb.height = 54; drawWave(thumb, buf.getChannelData(0), {color:'#7cc4ff'});
+    post({up:true, html:`<span class="tag" style="background:rgba(255,209,102,.25)">sound</span>${esc(S.sound)}`, el:thumb});
+    paintScene(dest);
+  });
+  S.replies.forEach(([who, txt], i) => later(2600 + i*1500, () => post({who, html:esc(txt)})));
+  const tEnd = 2600 + S.replies.length*1500;
+  later(tEnd, () => {
+    for (const [k,v] of Object.entries(S.needs)) needs[k] = Math.max(4, Math.min(100, needs[k] + v));
+    renderNeeds(); uploading = 0;
+    if (S.poll) postPoll(S.poll);
+    busy = false; if (queue.length) next();
+  });
+}
+const POLL_GO = {'Grab snacks too':'liquor','Head to lunch now':'parents','Stay for dessert':'parents','Go to the library':'library','Read for an hour':'library','Go home':'home'};
+function postPoll(opts){
+  const votes = opts.map(() => 1 + ((Math.random()*4)|0));
+  const box = document.createElement('div'); box.className = 'poll';
+  opts.forEach((o,i) => { const b = document.createElement('button'); b.innerHTML = `<span>${o}</span><span>${votes[i]} vote${votes[i] === 1 ? "" : "s"}</span>`;
+    b.addEventListener('click', () => { box.querySelectorAll('button').forEach(x => x.disabled = true); b.classList.add('on'); enqueue(POLL_GO[o]); });
+    box.appendChild(b); });
+  post({who:'Priya', html:'The group suggests what Ada does next — tap to queue it:', el:box});
+}
+
+let thoughtTimer;
+function think(text){ const t = $('#thought'); t.textContent = text; t.classList.add('show'); clearTimeout(thoughtTimer); thoughtTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ================= clock ================= */
+let speed = 1, minutes = 9*60;
+function clockText(){ const h = Math.floor(minutes/60)%24, m = Math.floor(minutes%60); return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; }
+document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+  speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x===b));
+}));
+
+/* ================= audio: capture, waveform, song, voices ================= */
+const SR = 22050, CLIP_S = 4;
+let actx = null, clip = null, clipData = null, playing = null, notes = [], playStart = 0, playDur = 0, playRate = 1, mode = 'wave';
+const getCtx = () => (actx ??= new (window.AudioContext || window.webkitAudioContext)());
+
+// A voice-like source: a sawtooth with a speech pitch contour, shaped by two formant filters and syllable envelopes.
+function voice(ctx, t0, dur, f0, {syll=4.2, breath=.0, gain=.5}={}){
+  const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+  const n = 64, curve = new Float32Array(n);
+  for (let i=0;i<n;i++){ const u = i/(n-1); curve[i] = f0 * (1 + .18*Math.sin(u*7.3 + f0) + .1*Math.sin(u*17) - .15*u); }
+  osc.frequency.setValueCurveAtTime(curve, t0, dur);
+  const vowels = [[800,1200],[400,2200],[300,2700],[500,900],[320,800],[650,1700]];
+  const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.Q.value = 6; f2.Q.value = 9;
+  const env = ctx.createGain(); env.gain.value = 0;
+  const syllables = Math.floor(dur*syll);
+  for (let s=0;s<syllables;s++){
+    const st = t0 + s/syll + (Math.random()-.5)*.03, v = vowels[(Math.random()*vowels.length)|0], pause = Math.random() < .14;
+    f1.frequency.setValueAtTime(v[0], st); f2.frequency.setValueAtTime(v[1], st);
+    env.gain.setValueAtTime(0, st); env.gain.linearRampToValueAtTime(pause ? 0 : gain, st+.04); env.gain.linearRampToValueAtTime(pause ? 0 : gain*.55, st+.6/syll); env.gain.linearRampToValueAtTime(0, st+.95/syll);
+  }
+  const mix = ctx.createGain(); mix.gain.value = 1;
+  osc.connect(f1); osc.connect(f2); f1.connect(mix); f2.connect(mix); mix.connect(env); env.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+dur);
+}
+function noise(ctx, t0, dur, {freq=3000, q=1, gain=.2, type='bandpass'}={}){
+  const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate*dur), ctx.sampleRate), d = b.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  const s = ctx.createBufferSource(); s.buffer = b; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ctx.createGain(); g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(.001, t0+dur);
+  s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t0);
+}
+function tone(ctx, t0, f, dur, gain=.2, type='sine'){
+  const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(.001, t0+dur); o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+dur);
+}
+async function makeClip(place){
+  const ctx = new OfflineAudioContext(1, SR*CLIP_S, SR);
+  if (place === 'liquor'){
+    tone(ctx, .05, 1318.5, .5, .25); tone(ctx, .3, 1046.5, .7, .25);                    // door chime
+    const hum = ctx.createOscillator(); hum.frequency.value = 60; const hg = ctx.createGain(); hg.gain.value = .06; hum.connect(hg); hg.connect(ctx.destination); hum.start(0);
+    voice(ctx, .9, 2.8, 128, {gain:.55});                                               // the clerk
+  } else if (place === 'parents'){
+    voice(ctx, .1, 1.6, 108, {gain:.55});                                               // dad
+    voice(ctx, 1.9, 1.3, 215, {gain:.45, syll:5});                                      // mom
+    for (let i=0;i<4;i++) tone(ctx, .5 + i*.9, 2400 + Math.random()*900, .12, .08);       // forks on plates
+    for (let i=0;i<5;i++) voice(ctx, 3.3 + i*.12, .1, 140, {gain:.5, syll:12});          // a laugh
+  } else if (place === 'library'){
+    for (let i=0;i<9;i++) noise(ctx, .2 + i*.24, .18, {freq:2600, q:2, gain:.16});      // whisper
+    noise(ctx, 2.5, .35, {freq:5000, q:.7, gain:.25});                                  // page turn
+    voice(ctx, 2.9, 1, 190, {gain:.18, syll:5});
+  } else {
+    const k = ctx.createOscillator(); k.frequency.value = 3200; const kg = ctx.createGain(); kg.gain.value = 0;
+    for (let i=0;i<14;i++){ kg.gain.setValueAtTime(.05, .2+i*.27); kg.gain.setValueAtTime(0, .23+i*.27); } k.connect(kg); kg.connect(ctx.destination); k.start(0);
+    voice(ctx, 1.2, 1.8, 175, {gain:.35});
+  }
+  return ctx.startRendering();
+}
+
+const wave = $('#wave');
+function drawWave(cv, data, {color='#7cc4ff', start=0, end=data.length, head=-1, notesToDraw=null, tint=null}={}){
+  const dpr = cv === wave ? Math.min(devicePixelRatio,2) : 1;
+  const w = cv.clientWidth || cv.width, h = cv.clientHeight || cv.height;
+  if (cv === wave){ cv.width = w*dpr; cv.height = h*dpr; }
+  const x = cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h);
+  x.fillStyle = '#0d1a30'; x.fillRect(0,0,w,h);
+  x.strokeStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.moveTo(0,h/2); x.lineTo(w,h/2); x.stroke();
+  if (notesToDraw){
+    const lo = 48, hi = 84;
+    for (const n of notesToDraw){
+      const nx = n.t/CLIP_S*w, nw = Math.max(3, n.d/CLIP_S*w - 2), ny = h - (n.midi-lo)/(hi-lo)*h;
+      x.fillStyle = `hsl(${(n.midi*37)%360} 85% 68%)`; x.beginPath(); x.roundRect(nx, ny-4, nw, 8, 4); x.fill();
+    }
+    x.globalAlpha = .35;
+  }
+  const span = end - start, step = span / w;
+  x.fillStyle = tint || color;
+  for (let i=0;i<w;i++){
+    let mn = 1, mx = -1; const a = Math.floor(start + i*step), b = Math.min(end, Math.floor(start + (i+1)*step));
+    for (let j=a;j<b;j++){ const v = data[j]; if (v<mn) mn=v; if (v>mx) mx=v; }
+    if (mx < mn) continue;
+    x.fillRect(i, h/2 - mx*h*.45, 1, Math.max(1,(mx-mn)*h*.45));
+  }
+  x.globalAlpha = 1;
+  if (head >= 0){ x.fillStyle = '#ffd166'; x.fillRect(head*w, 0, 2, h); }
+}
+function setClip(buf, name){
+  clip = buf; clipData = buf.getChannelData(0); notes = []; mode = 'wave';
+  $('#clipname').textContent = name;
+  document.querySelectorAll('.lab button:not(#mic)').forEach(b => b.disabled = false);
+  drawWave(wave, clipData);
+}
+
+// pitch tracking (autocorrelation) → pentatonic notes
+function detectNotes(data, sr){
+  const frame = 1024, hop = Math.floor(sr*.125), out = [], scale = [0,2,4,7,9];
+  for (let s=0; s+frame < data.length; s += hop){
+    let rms = 0; for (let i=0;i<frame;i++) rms += data[s+i]**2; rms = Math.sqrt(rms/frame);
+    if (rms < .02){ out.push(null); continue; }
+    let best = -1, bestLag = 0;
+    for (let lag = Math.floor(sr/600); lag < Math.floor(sr/70); lag++){
+      let c = 0; for (let i=0;i<frame-lag;i+=2) c += data[s+i]*data[s+i+lag];
+      if (c > best){ best = c; bestLag = lag; }
+    }
+    const f = sr/bestLag, midiRaw = 69 + 12*Math.log2(f/440) + 12;   // up an octave so it sings
+    const oct = Math.floor(midiRaw/12), pc = ((Math.round(midiRaw) % 12) + 12) % 12;
+    const snap = scale.reduce((a,b) => Math.abs(b-pc) < Math.abs(a-pc) ? b : a);
+    out.push(Math.max(48, Math.min(84, oct*12 + snap)));
+  }
+  const merged = [];
+  out.forEach((m,i) => {
+    const t = i*hop/sr, last = merged[merged.length-1];
+    if (m == null) return;
+    if (last && last.midi === m && Math.abs(last.t + last.d - t) < .01) last.d += hop/sr; else merged.push({t, d:hop/sr, midi:m});
+  });
+  return merged;
+}
+function stop(){ if (playing){ playing.forEach(n => { try{ n.stop(); }catch{} }); playing = null; } }
+function playBuffer(rate=1, fx=null){
+  stop(); const ctx = getCtx(); ctx.resume();
+  const src = ctx.createBufferSource(); src.buffer = clip; src.playbackRate.value = rate;
+  let out = src, extra = [];
+  if (fx === 'robot'){
+    const g = ctx.createGain(); g.gain.value = 0; const lfo = ctx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 55;
+    lfo.connect(g.gain); src.connect(g); out = g; lfo.start(); extra.push(lfo);
+  }
+  if (fx === 'cave'){
+    const d = ctx.createDelay(1); d.delayTime.value = .28; const fb = ctx.createGain(); fb.gain.value = .55;
+    src.connect(d); d.connect(fb); fb.connect(d); d.connect(ctx.destination);
+  }
+  out.connect(ctx.destination); src.start();
+  playing = [src, ...extra]; playStart = ctx.currentTime; playDur = CLIP_S/rate; playRate = rate;
+  setTimeout(() => extra.forEach(e => { try{ e.stop(); }catch{} }), playDur*1000 + (fx==='cave' ? 2000 : 50));
+}
+function playSong(){
+  stop(); const ctx = getCtx(); ctx.resume();
+  notes = detectNotes(clipData, clip.sampleRate); mode = 'song';
+  const t0 = ctx.currentTime + .05, nodes = [], bpm = 120, beat = 60/bpm;
+  for (const n of notes){
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 440*2**((n.midi-69)/12);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t0+n.t); g.gain.linearRampToValueAtTime(.22, t0+n.t+.02); g.gain.linearRampToValueAtTime(0, t0+n.t+n.d);
+    o.connect(g); g.connect(ctx.destination); o.start(t0+n.t); o.stop(t0+n.t+n.d+.05); nodes.push(o);
+  }
+  for (let b=0; b*beat < CLIP_S; b++){
+    const t = t0 + b*beat;
+    const k = ctx.createOscillator(); const kg = ctx.createGain(); k.frequency.setValueAtTime(140, t); k.frequency.exponentialRampToValueAtTime(40, t+.15);
+    kg.gain.setValueAtTime(b%2 ? .25 : .5, t); kg.gain.exponentialRampToValueAtTime(.001, t+.2); k.connect(kg); kg.connect(ctx.destination); k.start(t); k.stop(t+.22); nodes.push(k);
+    const len = Math.floor(ctx.sampleRate*.05), hb = ctx.createBuffer(1, len, ctx.sampleRate), hd = hb.getChannelData(0);
+    for (let i=0;i<len;i++) hd[i] = (Math.random()*2-1)*(1-i/len);
+    const h = ctx.createBufferSource(); h.buffer = hb; const hg = ctx.createGain(); hg.gain.value = .12; const hf = ctx.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 6000;
+    h.connect(hf); hf.connect(hg); hg.connect(ctx.destination); h.start(t + beat/2); nodes.push(h);
+  }
+  playing = nodes; playStart = t0; playDur = CLIP_S; playRate = 1;
+  $('#labhint').textContent = `${notes.length} notes found in the waveform, snapped to C pentatonic, over a 120 bpm beat.`;
+}
+let lastRemix = null;
+$('#play').addEventListener('click', () => { mode = 'wave'; lastRemix = 'original'; playBuffer(1); });
+$('#song').addEventListener('click', () => { lastRemix = 'song'; playSong(); });
+const VOICES = {chipmunk:[1.7,null,'#ffd166'], giant:[.62,null,'#b9a2ff'], robot:[1,'robot','#7ee08a'], cave:[1,'cave','#7cc4ff']};
+document.querySelectorAll('[data-voice]').forEach(b => b.addEventListener('click', () => {
+  const [rate, fx] = VOICES[b.dataset.voice]; mode = 'voice:' + b.dataset.voice; lastRemix = b.dataset.voice; playBuffer(rate, fx);
+  $('#labhint').textContent = rate !== 1 ? `Playback at ${rate}× — the whole voice shifts ${rate > 1 ? 'up' : 'down'} ${Math.abs(12*Math.log2(rate)).toFixed(1)} semitones.` : fx === 'robot' ? 'Ring-modulated by a 55 Hz square wave.' : 'A 280 ms echo feeding back into itself.';
+}));
+$('#share').addEventListener('click', () => {
+  const r = lastRemix || 'original';
+  const c = document.createElement('canvas'); c.width = 300; c.height = 54;
+  drawWave(c, clipData, {color: r==='song' ? '#ff9ecb' : (VOICES[r]?.[2] || '#7cc4ff'), notesToDraw: r==='song' ? notes : null});
+  const btn = document.createElement('button'); btn.textContent = '▶ Play';
+  btn.addEventListener('click', () => r==='song' ? playSong() : r==='original' ? playBuffer(1) : playBuffer(VOICES[r][0], VOICES[r][1]));
+  const wrap = document.createElement('div'); wrap.append(c, btn);
+  post({who:'Ada', up:true, html:`<span class="tag" style="background:rgba(255,158,203,.25)">remix</span>${r === 'song' ? 'Turned it into a song.' : r === 'original' ? 'The raw audio.' : `In a ${r} voice.`}`, el:wrap});
+  const reacts = {song:['Jun','This slaps. Dad story: the album.'], chipmunk:['Maya','I am crying.'], giant:['Theo','Why does this sound like a movie trailer'], robot:['Rosa','BEEP. The clerk is a robot now.'], cave:['Priya','Echo cave lunch, ten out of ten.'], original:['Theo','Thanks for the raw file.']};
+  later(1400, () => post({who:reacts[r][0], html:reacts[r][1]}));
+});
+$('#mic').addEventListener('click', async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const rec = new MediaRecorder(stream), chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const raw = await getCtx().decodeAudioData(await new Blob(chunks).arrayBuffer());
+      const off = new OfflineAudioContext(1, SR*CLIP_S, SR), s = off.createBufferSource(); s.buffer = raw; s.connect(off.destination); s.start();
+      setClip(await off.startRendering(), '— your microphone'); $('#mic').textContent = '● Record my own (4s)';
+    };
+    rec.start(); $('#mic').textContent = 'Recording…'; setTimeout(() => rec.stop(), CLIP_S*1000);
+  } catch { $('#labhint').textContent = 'Microphone not available — the captured clips still work.'; }
+});
+
+/* ================= vision: a painting made of particles ================= */
+const paint = $('#painting');
+let parts = [], paintingOf = null;
+function sceneArt(place, w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const sky = x.createLinearGradient(0,0,0,h);
+  if (place === 'liquor'){
+    sky.addColorStop(0,'#1b1440'); sky.addColorStop(1,'#3a1f4d'); x.fillStyle = sky; x.fillRect(0,0,w,h);
+    x.fillStyle = '#ff5fa2'; x.font = `700 ${h*.2}px Fredoka, sans-serif`; x.textAlign = 'center'; x.fillText('OPEN', w*.5, h*.24);
+    for (let i=0;i<9;i++){ const bx = w*.08 + i*w*.1, bh = h*(.3+.15*((i*7)%3)/2);
+      x.fillStyle = ['#e0a040','#7fc97f','#c05a3a','#e8d08a'][i%4]; x.fillRect(bx, h*.92-bh, w*.05, bh); x.fillRect(bx+w*.015, h*.92-bh-h*.1, w*.02, h*.1); }
+  } else if (place === 'parents'){
+    sky.addColorStop(0,'#ffe2a8'); sky.addColorStop(1,'#f6b27a'); x.fillStyle = sky; x.fillRect(0,0,w,h);
+    x.fillStyle = '#fff6cf'; x.fillRect(w*.62, h*.08, w*.28, h*.36);
+    x.fillStyle = '#8a5a3a'; x.fillRect(w*.08, h*.68, w*.84, h*.08);
+    for (const [cx,col] of [[.25,'#3f7fd9'],[.5,'#d9534f'],[.75,'#6a8f3f']]){ x.fillStyle = col; x.beginPath(); x.arc(w*cx, h*.62, h*.12, Math.PI, 0); x.fill(); x.fillStyle = '#c98f6b'; x.beginPath(); x.arc(w*cx, h*.38, h*.09, 0, TAU); x.fill(); }
+    x.fillStyle = '#d14a2a'; x.fillRect(w*.42, h*.6, w*.16, h*.07);
+  } else if (place === 'library'){
+    sky.addColorStop(0,'#2a2238'); sky.addColorStop(1,'#4a3a2a'); x.fillStyle = sky; x.fillRect(0,0,w,h);
+    for (let r=0;r<3;r++) for (let i=0;i<22;i++){ x.fillStyle = `hsl(${(i*47+r*90)%360} 55% ${45+(i%3)*10}%)`; x.fillRect(w*.05 + i*w*.04, h*(.12+r*.27), w*.032, h*.22); }
+    const g = x.createRadialGradient(w*.82,h*.8,2,w*.82,h*.8,h*.5); g.addColorStop(0,'rgba(255,220,140,.95)'); g.addColorStop(1,'rgba(255,220,140,0)'); x.fillStyle = g; x.fillRect(0,0,w,h);
+  } else {
+    sky.addColorStop(0,'#ffb36b'); sky.addColorStop(1,'#7a4a8a'); x.fillStyle = sky; x.fillRect(0,0,w,h);
+    x.fillStyle = '#ffe9a8'; x.beginPath(); x.arc(w*.7, h*.55, h*.22, 0, TAU); x.fill();
+    x.fillStyle = '#3a2a4a'; x.fillRect(w*.15, h*.45, w*.22, h*.55); x.beginPath(); x.moveTo(w*.12,h*.47); x.lineTo(w*.26,h*.25); x.lineTo(w*.4,h*.47); x.fill();
+  }
+  return x.getImageData(0,0,w,h);
+}
+function buildParticles(place, w, h, count){
+  const img = sceneArt(place, w, h), out = [];
+  for (let i=0;i<count;i++){
+    const px = (Math.random()*w)|0, py = (Math.random()*h)|0, k = (py*w+px)*4;
+    out.push({tx:px, ty:py, x:Math.random()*w, y:Math.random()*h, vx:0, vy:0, c:`rgb(${img.data[k]},${img.data[k+1]},${img.data[k+2]})`, s:1.8+Math.random()*1.8, ph:Math.random()*TAU});
+  }
+  return out;
+}
+function stepParticles(ps, x, w, h, t){
+  x.fillStyle = 'rgba(13,26,48,.22)'; x.fillRect(0,0,w,h);
+  for (const p of ps){
+    const fx = Math.sin(p.ty*.05 + t*.9 + p.ph)*1.2, fy = Math.cos(p.tx*.04 + t*.7)*1.2;
+    p.vx += ((p.tx+fx) - p.x)*.035; p.vy += ((p.ty+fy) - p.y)*.035; p.vx *= .86; p.vy *= .86; p.x += p.vx; p.y += p.vy;
+    x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s);
+  }
+}
+function paintScene(place){
+  paintingOf = place;
+  const w = paint.clientWidth, h = paint.clientHeight;
+  paint.width = w; paint.height = h;
+  parts = buildParticles(place, w, h, Math.min(9000, Math.floor(w*h/4)));
+  $('#sendvision').disabled = false;
+}
+$('#scatter').addEventListener('click', () => parts.forEach(p => { p.vx += (Math.random()-.5)*40; p.vy += (Math.random()-.5)*40; }));
+const sentVisions = [];
+$('#sendvision').addEventListener('click', () => {
+  if (!paintingOf) return;
+  const c = document.createElement('canvas'); c.width = 300; c.height = 110;
+  sentVisions.push({cv:c, ps:buildParticles(paintingOf, 300, 110, 6000)});
+  post({who:'Ada', up:true, html:`<span class="tag" style="background:rgba(185,162,255,.3)">vision</span>Sending you what I'm seeing at ${PLACES[paintingOf].label}.`, el:c});
+  const r = {liquor:['Rosa','I can see the neon from here.'], parents:['Maya','The light in your parents’ kitchen is so warm.'], library:['Jun','The lamp glow!! Take me there.'], home:['Theo','Golden hour at home. Perfect.']}[paintingOf];
+  later(1600, () => post({who:r[0], html:r[1]}));
+});
+
+/* ================= loop ================= */
+const clockEl = $('#time'), v = new THREE.Vector3(), headV = new THREE.Vector3();
+let last = performance.now(), t = 0;
+paintScene('home');
+post({who:'Maya', html:'Ada is live. Everything she sees and hears today lands here — tell her where to go.'});
+post({who:'Ada', up:true, html:'Morning. Plan: liquor store, lunch with Mom and Dad, then the library. Click a building or pick from the list.'});
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now-last)/1000); last = now;
+  const sdt = dt*speed; t += dt;
+  minutes += sdt*6; clockEl.textContent = clockText();
+
+  // walking
+  let moving = false;
+  if (walking && speed > 0){
+    const W = walking, target = W.path[W.seg+1];
+    if (!target){ arrive(W.dest); }
+    else {
+      const d = v.copy(target).sub(sim.position); d.y = 0; const dist = d.length(), stepLen = 7*sdt;
+      if (dist <= stepLen){ sim.position.copy(target); W.seg++; }
+      else { d.normalize(); sim.position.addScaledVector(d, stepLen); sim.rotation.y = Math.atan2(d.x, d.z); moving = true; }
+    }
+  }
+  const swing = moving ? Math.sin(t*12)*.5 : 0;
+  legs[0].rotation.x = swing; legs[1].rotation.x = -swing;
+  torso.position.y = 2 + (moving ? Math.abs(Math.sin(t*12))*.08 : 0);
+  halo.rotation.z = t*1.5; halo.position.y = 4.4 + Math.sin(t*2)*.12;
+
+  // the circle bobs; upload stream flows while experiencing
+  orbs.forEach((o,i) => { o.position.y = 29 + Math.sin(t*1.4 + i)*.5; o.scale.setScalar(1 + (uploading ? .15*Math.max(0,Math.sin(t*6+i)) : 0)); });
+  circleRing.rotation.z = t*.1;
+  upMat.opacity += ((uploading ? .95 : 0) - upMat.opacity)*Math.min(1, dt*3);
+  if (upMat.opacity > .01){
+    headV.copy(sim.position).add(new THREE.Vector3(0,3.6,0));
+    upState.forEach((s,i) => {
+      s.t += dt*(.35+.25*(i%5)/5); if (s.t > 1){ s.t -= 1; s.target = (Math.random()*orbs.length)|0; }
+      const o = orbs[s.target].position, u = s.t;
+      upPos[i*3]   = headV.x + (o.x-headV.x)*u + Math.sin(u*9+i)*.4;
+      upPos[i*3+1] = headV.y + (o.y-headV.y)*u + Math.sin(u*Math.PI)*3;
+      upPos[i*3+2] = headV.z + (o.z-headV.z)*u + Math.cos(u*9+i)*.4;
+    });
+    upGeo.attributes.position.needsUpdate = true;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+
+  // screen-space overlays
+  const r = canvas.getBoundingClientRect();
+  v.copy(sim.position).add(new THREE.Vector3(0,5.2,0)).project(camera);
+  const th = $('#thought'); th.style.left = (r.left + (v.x+1)/2*r.width)+'px'; th.style.top = (r.top + (1-v.y)/2*r.height)+'px';
+  for (const L of placeLabels){
+    v.copy(L.pos).project(camera);
+    L.el.style.left = (r.left + (v.x+1)/2*r.width)+'px'; L.el.style.top = (r.top + (1-v.y)/2*r.height)+'px';
+    const here = at === L.k && !walking; L.el.style.display = here ? '' : 'none'; if (here) L.el.textContent = '● Ada is here';
+  }
+
+  // studio canvases
+  if (clipData){
+    let head = -1;
+    if (playing && actx){ const p = (actx.currentTime - playStart)/playDur; head = p >= 0 && p <= 1 ? p : -1; }
+    const vc = VOICES[mode.split(':')[1]];
+    drawWave(wave, clipData, {head, notesToDraw: mode==='song' ? notes : null, tint: vc ? vc[2] : null});
+  }
+  if (parts.length) stepParticles(parts, paint.getContext('2d'), paint.width, paint.height, t);
+  for (const s of sentVisions) if (s.cv.isConnected) stepParticles(s.ps, s.cv.getContext('2d'), 300, 110, t);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

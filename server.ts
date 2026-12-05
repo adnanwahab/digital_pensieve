@@ -2,6 +2,7 @@
 import { join, normalize, extname } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
+import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -82,6 +83,7 @@ type BallotComment = {
   author: string;
   text: string;
   createdAt: string;
+  editId?: string; // set when the comment asked for an edit (/edit, /add, or the "fork it" box)
 };
 
 type BallotEntry = {
@@ -91,6 +93,9 @@ type BallotEntry = {
 };
 
 const ballotStore = new Map<string, BallotEntry>();
+
+// Comments that ask for an edit become forks of the painting. See edits.ts.
+const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
@@ -141,15 +146,30 @@ function getOrCreateBallotEntry(artwork: string): BallotEntry {
   return created;
 }
 
-function getBallotEntrySnapshot(entry: BallotEntry): BallotEntry {
+function getBallotCommentSnapshot(comment: BallotComment) {
+  const { editId, ...rest } = comment;
+  const edit = editId ? edits.peek(editId) : null;
+  return edit ? { ...rest, edit } : rest;
+}
+
+function getBallotEntrySnapshot(entry: BallotEntry) {
   return {
     artwork: entry.artwork,
     votes: entry.votes,
-    comments: entry.comments.map((comment) => ({ ...comment })),
+    comments: entry.comments.map(getBallotCommentSnapshot),
   };
 }
 
-function ballotEntriesSorted(): BallotEntry[] {
+function clientIp(req: Request, server: { requestIP(req: Request): { address: string } | null }): string {
+  return req.headers.get("fly-client-ip") || server.requestIP(req)?.address || "unknown";
+}
+
+function requestOrigin(req: Request, url: URL): string {
+  const proto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+  return `${proto}://${req.headers.get("host") || url.host}`;
+}
+
+function ballotEntriesSorted() {
   return [...ballotStore.values()]
     .sort((a, b) => a.artwork.localeCompare(b.artwork, undefined, { sensitivity: "base" }))
     .map(getBallotEntrySnapshot);
@@ -357,6 +377,104 @@ async function listGeminiGenerateContentModels(apiKey: string): Promise<string[]
     console.warn("[one-voice][server] Gemini ListModels error", { err });
     return [];
   }
+}
+
+// ---- Feed Check (public/visualizations/feed-check.html) ----
+const FEED_CHECK_MODEL = process.env.FEED_CHECK_MODEL ?? CLAUDE_MODEL;
+const FEED_CHECK_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const FEED_CHECK_MAX_TRANSCRIPT_CHARS = 6000;
+const FEED_CHECK_LABELS = ["organic", "coordinated", "fake_news", "designed_news", "unclear"] as const;
+const FEED_CHECK_OVERALL = [...FEED_CHECK_LABELS, "mixed"] as const;
+const FEED_CHECK_PROMPT = [
+  "You are a media-forensics assistant on a verification desk. You are given a recommendations feed (suggested posts, trending items, \"for you\" videos). Read every visible item and classify it as exactly one of:",
+  "- organic: ordinary posts by people acting on their own; varied wording and timing.",
+  "- coordinated: inauthentic amplification. Signs include near-identical wording across accounts, new or auto-named accounts (word_1234), posts at the same moment, hashtag flooding, and copy-paste replies.",
+  "- fake_news: false or fabricated claims presented as fact. Signs include lookalike or impostor sources (.com.co, typo handles), no checkable source, miracle or outrage claims, \"share before deleted\", and signs of doctored media.",
+  "- designed_news: real but staged or timed for coverage. Examples include PR stunts, sponsored or promoted posts, invented \"national days\", launches, photo-ops, and commissioned surveys.",
+  "- unclear: not enough to tell.",
+  "An item can look both coordinated and false; choose the label that best explains why it is in the feed, and mention the other in signals.",
+  "Do not identify real private people from faces or guess identities. Paraphrase items briefly; do not copy long text.",
+  "If the input is not a feed, set overall to \"unclear\" and say so in summary.",
+  "Return ONLY JSON in this shape:",
+  '{"overall":"organic|coordinated|fake_news|designed_news|mixed|unclear","confidence":0-100,"summary":"1-2 plain sentences","items":[{"text":"short paraphrase, max 90 chars","source":"account or outlet if visible, else empty","label":"organic|coordinated|fake_news|designed_news|unclear","confidence":0-100,"signals":["short reason"]}],"patterns":["cross-item pattern"],"caveats":"1-2 sentences on what can\'t be known from this alone"}',
+].join("\n");
+
+type FeedCheckItem = { text: string; source: string; label: string; confidence: number; signals: string[] };
+type FeedCheckResult = {
+  overall: string;
+  confidence: number;
+  summary: string;
+  items: FeedCheckItem[];
+  patterns: string[];
+  caveats: string;
+};
+
+function clampPercent(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
+}
+
+function shortText(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function stringList(value: unknown, maxItems: number, maxChars: number): string[] {
+  return Array.isArray(value) ? value.map(v => shortText(v, maxChars)).filter(Boolean).slice(0, maxItems) : [];
+}
+
+function sanitizeFeedCheck(raw: unknown): FeedCheckResult {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const overall = (FEED_CHECK_OVERALL as readonly string[]).includes(r.overall as string) ? (r.overall as string) : "unclear";
+  const items = Array.isArray(r.items) ? r.items.slice(0, 40) : [];
+  return {
+    overall,
+    confidence: clampPercent(r.confidence),
+    summary: shortText(r.summary, 600),
+    items: items.map(item => {
+      const it = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+      return {
+        text: shortText(it.text, 160),
+        source: shortText(it.source, 120),
+        label: (FEED_CHECK_LABELS as readonly string[]).includes(it.label as string) ? (it.label as string) : "unclear",
+        confidence: clampPercent(it.confidence),
+        signals: stringList(it.signals, 6, 160),
+      };
+    }),
+    patterns: stringList(r.patterns, 8, 240),
+    caveats: shortText(r.caveats, 600),
+  };
+}
+
+function parseFeedCheckImage(input: unknown): { mediaType: string; data: string } | null {
+  if (typeof input !== "string") return null;
+  const match = input.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) return null;
+  if (Math.floor((match[2].length * 3) / 4) > FEED_CHECK_MAX_IMAGE_BYTES) return null;
+  return { mediaType: match[1], data: match[2] };
+}
+
+async function runFeedCheck(content: unknown[]): Promise<FeedCheckResult | null> {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return null;
+  const res = await fetch(CLAUDE_API_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({
+      model: FEED_CHECK_MODEL,
+      max_tokens: 2000,
+      temperature: 0.2,
+      messages: [{ role: "user", content }],
+    }),
+  });
+  if (!res.ok) {
+    console.warn("[feed-check] Claude non-OK response", { status: res.status, body: (await res.text()).slice(0, 500) });
+    throw new Error("upstream");
+  }
+  const payload = (await res.json()) as { content?: Array<{ type?: string; text?: string }> };
+  const text = payload?.content?.filter(p => p?.type === "text").map(p => p.text ?? "").join("\n") ?? "";
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("unparseable");
+  return sanitizeFeedCheck(JSON.parse(text.slice(start, end + 1)));
 }
 
 async function generateGeminiLabels(entryText: string): Promise<string[]> {
@@ -589,14 +707,64 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
   return new Response(file, { headers });
 }
 
+// World Conversation (public/visualizations/world-conversation/): a scheduled Claude task researches the
+// day's news each morning and pushes one JSON file per day to the repo's world-conversation-data branch,
+// so a new day shows up without a deploy. The server reads that branch (visitors make no third-party
+// request), caches it briefly, and falls back to the copy bundled next to the page.
+const WORLD_CONVERSATION_DATA_URL = (
+  process.env.WORLD_CONVERSATION_DATA_URL ??
+  "https://raw.githubusercontent.com/adnanwahab/digital_pensieve/world-conversation-data"
+).replace(/\/+$/, "");
+const WORLD_CONVERSATION_FILE = /^(index\.json|days\/\d{4}-\d{2}-\d{2}\.json)$/;
+const worldConversationCache = new Map<string, { body: string; at: number }>();
+
+async function worldConversationData(req: Request, name: string): Promise<Response> {
+  if (!WORLD_CONVERSATION_FILE.test(name)) {
+    return Response.json({ error: "not found" }, { status: 404, headers: apiHeaders() });
+  }
+  const isIndex = name === "index.json";
+  const send = (body: string, source: string) =>
+    new Response(body, {
+      headers: {
+        ...apiHeaders(isIndex ? "public, max-age=300" : "public, max-age=3600"),
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Data-Source": source,
+      },
+    });
+  const hit = worldConversationCache.get(name);
+  if (hit && Date.now() - hit.at < (isIndex ? 10 : 360) * 60_000) return send(hit.body, "branch");
+  if (WORLD_CONVERSATION_DATA_URL !== "off") {
+    try {
+      const res = await fetch(`${WORLD_CONVERSATION_DATA_URL}/${name}`, { signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        const body = await res.text();
+        JSON.parse(body); // never pass along a broken file
+        worldConversationCache.set(name, { body, at: Date.now() });
+        return send(body, "branch");
+      }
+    } catch {}
+  }
+  if (hit) return send(hit.body, "branch-stale");
+  const bundled = await serveFile(req, `/visualizations/world-conversation/data/${name}`);
+  if (bundled) {
+    bundled.headers.set("X-Data-Source", "bundled");
+    return bundled;
+  }
+  return Response.json({ error: "not found" }, { status: 404, headers: apiHeaders() });
+}
+
 const server = Bun.serve({
   port: PORT,
   hostname: "0.0.0.0",
-  async fetch(req) {
+  async fetch(req, server) {
     const url = new URL(req.url);
     const { pathname } = url;
 
     if (pathname === "/healthz") return new Response("ok\n");
+
+    // /api/edits*, /edits/<id>/file
+    const editResponse = await edits.handle(req, url);
+    if (editResponse) return editResponse;
 
     if (pathname === "/api/visualizations") {
       try {
@@ -668,12 +836,34 @@ const server = Bun.serve({
         createdAt: new Date().toISOString(),
       };
 
+      // "/edit …", "/add …", or a ticked "fork it" box turns the comment into a fork of the painting.
+      let editError: string | undefined;
+      const trigger = detectEditTrigger(text, (payload as { edit?: unknown })?.edit);
+      if (trigger) {
+        const parent = (payload as { parentEdit?: unknown })?.parentEdit;
+        const result = edits.requestEdit({
+          artwork,
+          instruction: trigger.instruction,
+          command: trigger.command,
+          author,
+          commentId: comment.id,
+          parent: isEditId(parent) ? parent : null,
+          ip: clientIp(req, server),
+          origin: requestOrigin(req, url),
+        });
+        if (result.ok) comment.editId = result.edit.id;
+        else editError = result.error;
+      }
+
       entry.comments.push(comment);
       if (entry.comments.length > BALLOT_MAX_COMMENTS_PER_ARTWORK) {
         entry.comments.splice(0, entry.comments.length - BALLOT_MAX_COMMENTS_PER_ARTWORK);
       }
 
-      return Response.json({ entry: getBallotEntrySnapshot(entry), comment: { ...comment } }, { headers: apiHeaders() });
+      return Response.json(
+        { entry: getBallotEntrySnapshot(entry), comment: getBallotCommentSnapshot(comment), ...(editError ? { editError } : {}) },
+        { headers: apiHeaders() }
+      );
     }
 
     if (pathname === "/api/one-voice-labels" && req.method === "POST") {
@@ -710,6 +900,43 @@ const server = Bun.serve({
       }
     }
 
+    if (pathname === "/api/feed-check" && req.method === "POST") {
+      const declared = Number(req.headers.get("content-length") ?? 0);
+      if (declared > FEED_CHECK_MAX_IMAGE_BYTES * 1.4 + 20000) {
+        return Response.json({ error: "That screenshot is too large. Keep it under 5 MB." }, { status: 413, headers: apiHeaders("no-store") });
+      }
+      let payload: unknown;
+      try {
+        payload = await req.json();
+      } catch {
+        return badRequest("Expected JSON body.");
+      }
+      const body = (payload ?? {}) as { image?: unknown; transcript?: unknown };
+      let content: unknown[];
+      if (body.image !== undefined) {
+        const image = parseFeedCheckImage(body.image);
+        if (!image) return badRequest("Send a PNG, JPEG, WebP or GIF screenshot under 5 MB.");
+        content = [
+          { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
+          { type: "text", text: FEED_CHECK_PROMPT + "\n\nThe feed is in the attached screenshot." },
+        ];
+      } else if (typeof body.transcript === "string" && body.transcript.trim()) {
+        content = [{ type: "text", text: FEED_CHECK_PROMPT + "\n\nFEED (text transcript):\n" + body.transcript.trim().slice(0, FEED_CHECK_MAX_TRANSCRIPT_CHARS) }];
+      } else {
+        return badRequest("Send an image or a transcript.");
+      }
+      try {
+        const result = await runFeedCheck(content);
+        if (!result) {
+          return Response.json({ error: "Feed checks are not set up on this server yet." }, { status: 503, headers: apiHeaders("no-store") });
+        }
+        return Response.json({ result }, { headers: apiHeaders("no-store") });
+      } catch (err) {
+        console.warn("[feed-check] failed", { err: String(err) });
+        return Response.json({ error: "Claude could not read this feed. Try again in a moment." }, { status: 502, headers: apiHeaders("no-store") });
+      }
+    }
+
     if (pathname === "/api/one-voice-latest-entry" && req.method === "GET") {
       try {
         const latest = await fetchDearCongressLatestEntryId();
@@ -724,6 +951,18 @@ const server = Bun.serve({
 
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
 
+    // /edits opens the hall with the edits navigator; /edits/<id> walks to that fork and hangs it in place.
+    if (pathname === "/edits" || pathname === "/edits/" || /^\/edits\/[a-z0-9-]+\/?$/.test(pathname)) {
+      return (await serveFile(req, "/mueseum-mode/index.html")) ?? new Response("Not found", { status: 404 });
+    }
+    if (/^\/edits\/[a-z0-9-]+\/compare\/?$/.test(pathname)) {
+      return (await serveFile(req, "/mueseum-mode/edit-compare.html")) ?? new Response("Not found", { status: 404 });
+    }
+
+    if (pathname.startsWith("/api/world-conversation/")) {
+      return worldConversationData(req, pathname.slice("/api/world-conversation/".length));
+    }
+
     if (pathname === "/") {
       return (
         (await serveFile(req, "/mueseum-mode/index.html")) ??
@@ -736,6 +975,8 @@ const server = Bun.serve({
     const path = pathname.endsWith("/") ? pathname + "index.html" : pathname;
     return (
       (await serveFile(req, decodeURIComponent(path))) ??
+      // Folder pages like /landing-page resolve to /landing-page/index.html without a trailing slash.
+      (extname(path) ? null : await serveFile(req, decodeURIComponent(path) + "/index.html")) ??
       (extname(path)
         ? new Response("Not found", { status: 404 })
         : ((await serveFile(req, "/mueseum-mode/index.html")) ??
@@ -758,4 +999,5 @@ const openaiKeyPreview = process.env.OPENAI_API_KEY
 console.log(`[one-voice][server] ANTHROPIC_API_KEY: ${anthropicKeyPreview}`);
 console.log(`[one-voice][server] GEMINI_API_KEY: ${geminiKeyPreview}`);
 console.log(`[one-voice][server] OPENAI_API_KEY: ${openaiKeyPreview}`);
+console.log(`[edits] ${edits.describe()}`);
 console.log(`Petal Wind listening on http://${server.hostname}:${server.port}`);

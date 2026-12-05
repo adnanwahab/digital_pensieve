@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molecular Dynamics Lab — Digital Pensieve</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#111a28;--line:#26384e;--ink:#e9f3ff;--muted:#91a4bb;--cyan:#69d9f0;--gold:#ffbd76}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#14263b,var(--bg) 65%);color:var(--ink);font:13px system-ui,sans-serif}
+header{padding:22px 26px 12px;display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}h1{font-size:clamp(24px,4vw,38px);margin:0;font-weight:550;letter-spacing:-.04em}.eyebrow{color:var(--cyan);font:10px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}header p{color:var(--muted);margin:6px 0 0;max-width:650px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;padding:12px 18px 24px;max-width:1500px;margin:auto}.stage,.panel{background:linear-gradient(145deg,#142133ed,#0c1420ed);border:1px solid var(--line);border-radius:12px;overflow:hidden}.stage{position:relative;min-height:560px}#view{width:100%;height:100%;min-height:560px;display:block}.overlay{position:absolute;left:16px;top:14px;color:#c4d8eb;font:10px ui-monospace,monospace;line-height:1.8;pointer-events:none;text-shadow:0 1px 8px #000}.overlay b{color:var(--cyan)}aside{display:flex;flex-direction:column;gap:12px}.panel{padding:15px}.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--cyan);margin:0 0 14px}.control{margin:13px 0}.control label{display:flex;justify-content:space-between;color:#c6d4e3;margin-bottom:7px}.control output{color:var(--gold);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan)}select,button{background:#1b2a3c;color:var(--ink);border:1px solid #38516b;border-radius:6px;padding:9px 11px;font:inherit}select{width:100%}button{cursor:pointer}button:hover{border-color:var(--cyan)}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#0a1220;border:1px solid #20334a;border-radius:7px;padding:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}.chart{width:100%;height:90px;display:block;background:#09111c;border-radius:6px}.note{font-size:11px;line-height:1.55;color:var(--muted)}footer{padding:0 20px 22px;color:#758ba3;font-size:10px;text-align:center}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage,#view{min-height:420px}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}header{padding:18px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div><div class="eyebrow">Digital Pensieve · Computational science</div><h1>Molecular Dynamics Lab</h1><p>Explore how simple intermolecular forces produce collective behavior. Adjust the thermodynamic controls and watch particles organize, diffuse and collide in a periodic 3D box.</p></div><div class="eyebrow">Lennard–Jones · Velocity Verlet</div></header>
+<main>
+<section class="stage"><canvas id="view"></canvas><div class="overlay"><b>LIVE PARTICLE FIELD</b><br><span id="engine">Initializing Three.js…</span><br>Drag to orbit · Scroll to zoom</div></section>
+<aside>
+<section class="panel"><h2>Experiment controls</h2>
+<div class="control"><label for="count">Particle count <output id="countOut">256</output></label><input id="count" type="range" min="64" max="512" step="64" value="256"></div>
+<div class="control"><label for="temp">Temperature <output id="tempOut">0.85</output></label><input id="temp" type="range" min=".15" max="2.5" step=".05" value=".85"></div>
+<div class="control"><label for="density">Density <output id="densityOut">0.55</output></label><input id="density" type="range" min=".25" max=".9" step=".05" value=".55"></div>
+<div class="control"><label for="epsilon">Attraction strength <output id="epsilonOut">1.00</output></label><input id="epsilon" type="range" min=".2" max="2" step=".1" value="1"></div>
+<div class="control"><label for="preset">Initial condition</label><select id="preset"><option value="liquid">Liquid-like</option><option value="gas">Gas-like</option><option value="crystal">Lattice</option></select></div>
+<div class="buttons"><button id="toggle">Pause</button><button id="reset">Reset experiment</button></div></section>
+<section class="panel"><h2>Thermodynamic observables</h2><div class="metrics"><div class="metric"><small>Kinetic energy</small><strong id="ke">—</strong></div><div class="metric"><small>Potential energy</small><strong id="pe">—</strong></div><div class="metric"><small>Total energy</small><strong id="te">—</strong></div><div class="metric"><small>Simulated time</small><strong id="time">0.0</strong></div></div></section>
+<section class="panel"><h2>Energy history</h2><canvas id="chart" class="chart" width="520" height="130"></canvas><p class="note">The trace shows total energy. Small numerical drift is expected in this simplified educational implementation.</p></section>
+<section class="panel"><h2>Model notes</h2><p class="note">Reduced Lennard–Jones units (σ = ε = m = 1), periodic boundaries and velocity-Verlet integration. This museum build computes forces on the CPU and uses Three.js for GPU-accelerated rendering. It is an interactive teaching model, not a validated molecular research package.</p></section>
+</aside></main>
+<footer>Digital Pensieve · Molecular Dynamics / 01 · Drag the scene to inspect the particle system</footer>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id), canvas=$('view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0a1422,.035);
+const camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(11,9,13);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xa8dfff,0x182235,2));const light=new THREE.DirectionalLight(0xffffff,2.3);light.position.set(5,9,7);scene.add(light);
+const boxGroup=new THREE.Group();scene.add(boxGroup);
+let N=256,L=10,positions=[],vel=[],acc=[],mesh,geometry,material,edges,simTime=0,paused=false,last=performance.now(),history=[],temperature=.85,epsilon=1;
+const boxGeo=new THREE.BoxGeometry(1,1,1),boxEdges=new THREE.EdgesGeometry(boxGeo);edges=new THREE.LineSegments(boxEdges,new THREE.LineBasicMaterial({color:0x35516c,transparent:true,opacity:.7}));boxGroup.add(edges);
+const sphere=new THREE.SphereGeometry(.105,12,10);
+function wrap(x){return x-L*Math.floor(x/L+.5)}
+function init(){N=+$('count').value;temperature=+$('temp').value;epsilon=+$('epsilon').value;const density=+$('density').value;L=Math.cbrt(N/density);edges.scale.set(L,L,L);if(mesh){boxGroup.remove(mesh);mesh.dispose?.()}positions=new Array(N);vel=new Array(N);acc=new Array(N);const side=Math.ceil(Math.cbrt(N));let k=0;
+for(let z=0;z<side&&k<N;z++)for(let y=0;y<side&&k<N;y++)for(let x=0;x<side&&k<N;x++){let p;if($('preset').value==='gas')p=[(Math.random()-.5)*L*.92,(Math.random()-.5)*L*.92,(Math.random()-.5)*L*.92];else p=[(x+.5)/side*L-L/2,(y+.5)/side*L-L/2,(z+.5)/side*L-L/2];if($('preset').value==='liquid')p=p.map(v=>v+(Math.random()-.5)*.18);positions[k]=p;vel[k]=Array.from({length:3},()=> (Math.random()-.5)*Math.sqrt(temperature)*2);k++}
+let mean=[0,0,0];vel.forEach(v=>v.forEach((a,j)=>mean[j]+=a/N));vel=vel.map(v=>v.map((a,j)=>a-mean[j]));acc=forces();geometry=new THREE.BufferGeometry();const arr=new Float32Array(N*3);geometry.setAttribute('position',new THREE.BufferAttribute(arr,3));material=new THREE.PointsMaterial({color:0x75dff4,size:.16,sizeAttenuation:true});mesh=new THREE.Points(geometry,material);boxGroup.add(mesh);simTime=0;history=[];updateReadouts(0,0)}
+function forces(){let a=Array.from({length:N},()=>[0,0,0]),pot=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){let d=positions[i].map((v,k)=>wrap(v-positions[j][k])),r2=d.reduce((s,v)=>s+v*v,0);if(r2<.01||r2>9)continue;let inv=1/r2, sr6=inv*inv*inv, f=24*epsilon*inv*sr6*(2*sr6-1);pot+=4*epsilon*sr6*(sr6-1);for(let k=0;k<3;k++){let q=f*d[k];a[i][k]+=q;a[j][k]-=q}}return a.map((v,i)=>{v.forEach((x,k)=>a[i][k]=x);return v}).concat([])}
+function potential(){let p=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){let d=positions[i].map((v,k)=>wrap(v-positions[j][k])),r2=d.reduce((s,v)=>s+v*v,0);if(r2<.01||r2>9)continue;let q=1/r2,s=q*q*q;p+=4*epsilon*s*(s-1)}return p}
+function step(dt){const h=dt*.45;for(let i=0;i<N;i++)for(let k=0;k<3;k++){vel[i][k]+=.5*acc[i][k]*h;positions[i][k]=wrap(positions[i][k]+vel[i][k]*h)}acc=forces();for(let i=0;i<N;i++)for(let k=0;k<3;k++)vel[i][k]+=.5*acc[i][k]*h;simTime+=h}
+function updateReadouts(ke,pe){$('ke').textContent=ke.toFixed(1);$('pe').textContent=pe.toFixed(1);$('te').textContent=(ke+pe).toFixed(1);$('time').textContent=simTime.toFixed(1)}
+function drawChart(){const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#26384e';ctx.lineWidth=1;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,h*i/4);ctx.lineTo(w,h*i/4);ctx.stroke()}if(history.length<2)return;let lo=Math.min(...history),hi=Math.max(...history),span=hi-lo||1;ctx.strokeStyle='#69d9f0';ctx.lineWidth=2;ctx.beginPath();history.forEach((v,i)=>{let x=i/(history.length-1)*w,y=h-8-(v-lo)/span*(h-16);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.025);last=now;if(!paused){for(let i=0;i<2;i++)step(dt);const attr=geometry.attributes.position;let ke=0;for(let i=0;i<N;i++){for(let k=0;k<3;k++)attr.array[i*3+k]=positions[i][k];ke+=vel[i].reduce((s,v)=>s+v*v,0)*.5}attr.needsUpdate=true;const pe=potential();updateReadouts(ke,pe);history.push(ke+pe);if(history.length>160)history.shift();drawChart()}controls.update();renderer.render(scene,camera)}
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);
+['count','temp','density','epsilon'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Out').textContent=(+$(id).value).toFixed(2).replace(/0+$/,'').replace(/\.$/,'');if(id==='temp'||id==='epsilon'){$(id==='temp'?'tempOut':'epsilonOut').textContent=(+$(id).value).toFixed(2)}}));
+$('reset').onclick=init;$('preset').onchange=init;$('toggle').onclick=()=>{paused=!paused;$('toggle').textContent=paused?'Resume':'Pause'};init();$('engine').textContent='Three.js WebGL renderer · CPU force solver';requestAnimationFrame(animate);
+</script></body></html>

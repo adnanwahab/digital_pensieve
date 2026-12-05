@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Dispatch</title>
+<meta name="description" content="Talk to a dispatcher that turns what you say into tasks for a team of 20 AI agents. Agents hand follow-up work to each other, and results are read back aloud. Runs on your own Anthropic API key; a sample board plays without one.">
+<script>if (window.self !== window.top) document.documentElement.classList.add('framed');</script>
+<style>
+/* VOICE work tool: a dispatch console you talk to
+   IDEA an air-traffic strip board: callsign tiles for 20 agents, paper strips for every task
+   PICTURE the live console itself: 20 agent tiles with status lamps above racks of task strips
+   COLOUR deep sea #0a2540 ground in both themes, sky #8fd3ff for live work, white paper strips, signal pink #ff5c8a for anything waiting on you
+   TYPE Hanken Grotesk 300 for the title and strip numerals, 400 to 700 for everything else
+   LAYOUT laptop: radio column left (mic, transcript, log), tiles top right, strip racks below; phone: title, tiles, strips, log, mic pinned to the bottom */
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:100 900;src:url("../vendor/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2")}
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0e2d4d;--panel2:#15395f;--deep:#071b31;--line:rgba(143,211,255,.22);--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a;--pinkInk:#b3123f;--paper:#f4f8fc;--pi:#0a2540;--pm:#48627d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(2vw,16px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-weight:300;font-size:clamp(30px,3vw,40px);line-height:1.05;letter-spacing:-.02em}
+.tally{color:var(--mute);font-size:15px}
+.tally b{color:var(--ink);font-weight:600}
+.grow{flex:1}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:var(--sky);border-color:var(--sky);color:var(--pi)}
+.btn.hot{background:var(--pink);border-color:var(--pink);color:#fff}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.sw i{width:38px;height:22px;border-radius:999px;background:#33506f;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--sky)}
+.sw[aria-checked=true] i::after{transform:translateX(16px)}
+.main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr)}
+.radio{display:flex;flex-direction:column;gap:14px;padding:18px max(1.6vw,16px);background:var(--panel);border-right:1px solid var(--line)}
+.dock{display:flex;flex-direction:column;gap:12px}
+.mic{align-self:center;width:112px;height:112px;border-radius:50%;border:0;background:var(--sky);color:var(--pi);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(143,211,255,.14)}
+.mic svg{width:42px;height:42px}
+.mic[data-st=listening]{background:var(--pink);color:#fff;animation:pulse 1.3s ease-out infinite}
+.mic[data-st=starting],.mic[data-st=finishing],.mic[data-st=thinking]{background:var(--panel2);color:var(--sky)}
+.mic:disabled{opacity:.4;cursor:not-allowed}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,138,.6)}100%{box-shadow:0 0 0 24px rgba(255,92,138,0)}}
+.cap{margin:0;text-align:center;color:var(--mute);font-size:15px}
+.live{min-height:52px;padding:10px 12px;border-radius:10px;background:var(--deep);overflow-wrap:anywhere}
+.live .p{color:var(--mute)}
+.live .who{color:var(--sky);font-weight:600}
+.say{display:flex;gap:8px}
+.say input{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--deep);font-size:16px}
+.stopv{align-self:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;text-align:left;font-size:14px;line-height:1.3}
+.chip:hover{border-color:var(--sky)}
+.log{display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 12px;border-radius:10px;background:var(--panel2);font-size:15px;overflow-wrap:anywhere}
+.msg.you{background:transparent;border:1px solid var(--line)}
+.msg b{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.saved{margin:0;font-size:13px;color:var(--mute)}
+.keybox{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:10px;border:1px solid var(--sky);background:rgba(143,211,255,.08)}
+.keybox p{margin:0;font-size:15px}
+.keybox .keymsg{color:var(--pink)}
+.keybox .keymsg:empty{display:none}
+.notes{display:flex;flex-direction:column;gap:8px}
+.notes:empty{display:none}
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--pink);background:rgba(255,92,138,.12);font-size:15px}
+.note p{margin:0;flex:1 1 180px}
+.deck{display:flex;flex-direction:column;gap:22px;padding:18px max(2vw,16px) 40px}
+.hd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px}
+.hd h2{margin:0;font-size:20px;font-weight:600}
+.hd span{color:var(--mute);font-size:14px}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.agent{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-items:center;min-height:82px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:left}
+.agent:hover{border-color:var(--sky)}
+.mono{grid-row:1/4;position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--sky);font-weight:700;font-size:15px}
+.mono::after{content:"";position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:#3a587a;border:2px solid var(--panel)}
+.agent .nm{font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent .rl{font-size:13px;color:var(--mute);line-height:1.3}
+.agent .now{font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent[data-st=working]{border-color:var(--sky)}
+.agent[data-st=working] .mono{background:var(--sky);color:var(--pi)}
+.agent[data-st=working] .mono::after,.agent[data-st=queued] .mono::after{background:var(--sky)}
+.agent[data-st=working] .mono::after{animation:blink 1.1s ease-in-out infinite}
+.agent[data-st=working] .now,.agent[data-st=queued] .now{color:var(--sky)}
+.agent[data-st=ask] .mono::after,.agent[data-st=failed] .mono::after{background:var(--pink)}
+.agent[data-st=ask] .now,.agent[data-st=failed] .now{color:var(--pink)}
+.agent.flash{animation:flash 1s ease-out}
+@keyframes blink{50%{opacity:.25}}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--sky),0 0 26px rgba(143,211,255,.75)}100%{box-shadow:0 0 0 0 transparent}}
+.sample{margin:0 0 12px;color:var(--mute);font-size:14px}
+.bays{display:flex;flex-direction:column;gap:22px}
+.rack{display:flex;flex-direction:column;gap:6px}
+.empty{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}
+.strip{display:grid;grid-template-columns:52px 120px minmax(0,1fr) auto auto;grid-template-areas:"n who main st acts";align-items:center;gap:6px 12px;padding:8px 10px;border-radius:6px;background:var(--paper);color:var(--pi);border:3px solid var(--paper)}
+.strip .n{grid-area:n;font-size:28px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.strip .who{grid-area:who;display:flex;align-items:center;gap:8px;font-weight:700}
+.strip .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .who i{font-style:normal;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--pi);color:var(--sky);font-size:12px}
+.strip .main{grid-area:main;display:flex;flex-direction:column;align-items:flex-start;padding:2px 0;border:0;background:none;color:inherit;text-align:left}
+.strip .t{font-weight:700;line-height:1.3}
+.strip .sub{max-width:100%;font-size:14px;color:var(--pm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .main:hover .t{text-decoration:underline}
+.strip .st{grid-area:st;padding:3px 9px;border-radius:999px;background:#dde8f2;font-size:13px;font-weight:700;white-space:nowrap}
+.strip .acts{grid-area:acts;display:flex;gap:6px}
+.strip .acts button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #b9cadb;background:#fff;color:var(--pi);font-weight:600;font-size:14px}
+.strip .acts button:hover{border-color:var(--pi)}
+.strip[data-st=working]{border-color:var(--sky)}
+.strip[data-st=working] .st{background:var(--sky)}
+.strip[data-st=proposed]{border-color:var(--pink)}
+.strip[data-st=proposed] .st{background:var(--pink);color:#fff}
+.strip[data-st=failed],.strip[data-st=blocked]{border-color:var(--pink);border-style:dashed}
+.strip[data-st=failed] .st,.strip[data-st=blocked] .st{background:#ffe0e8;color:var(--pinkInk)}
+.strip[data-st=done]{background:#e6eef7;border-color:#e6eef7}
+.strip[data-st=cancelled]{opacity:.78}
+.more{align-self:flex-start}
+dialog{width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(3,12,24,.72)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.dlg>header{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.dlg>header h3{margin:0;font-size:22px;line-height:1.2}
+.dlg>header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.dlg .body{padding:14px 20px;overflow:auto}
+.dlg>footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.dlg select{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);font-size:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
+.field label,.lab{font-weight:600}
+.lab{margin:4px 0 8px}
+.field small{color:var(--mute);font-size:13px}
+.field input,.field textarea,.field select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--deep);font-size:16px}
+.field textarea{min-height:90px;resize:vertical}
+.field input[type=range]{padding:0;accent-color:var(--sky)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+label.row{min-height:44px}
+label.row input{width:20px;height:20px;accent-color:var(--sky)}
+.sep{height:1px;margin:8px 0 16px;background:var(--line)}
+.lnk{padding:0;border:0;background:none;color:var(--sky);text-decoration:underline;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;color:var(--mute);font-size:14px}
+.brief{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--deep)}
+.sum{margin:0 0 14px;font-weight:600;color:var(--sky)}
+.err{color:var(--pink)}
+.mini{display:flex;flex-direction:column;gap:6px}
+.out{overflow-wrap:anywhere}
+.out h3,.out h4,.out h5,.out h6{margin:18px 0 6px;line-height:1.25}
+.out p{margin:0 0 10px}
+.out .p{color:var(--mute)}
+.out ul,.out ol{margin:0 0 10px;padding-left:22px}
+.out pre{margin:0 0 12px;padding:12px;border-radius:8px;background:var(--deep);overflow-x:auto}
+.out code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+.out :not(pre)>code{padding:1px 5px;border-radius:4px;background:var(--deep)}
+.out .scroll{overflow-x:auto;margin:0 0 12px}
+.out table{border-collapse:collapse;font-size:14px}
+.out th,.out td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.out blockquote{margin:0 0 10px;padding-left:12px;border-left:2px solid var(--line);color:var(--mute)}
+.out hr{border:0;height:1px;background:var(--line);margin:14px 0}
+.out a{color:var(--sky)}
+@media(min-width:900px){
+body{display:flex;flex-direction:column}
+.main{flex:1;min-height:0}
+.radio{overflow:auto}
+.log{flex:1 1 0;min-height:120px;overflow:auto}
+.deck{overflow:auto}
+}
+@media(max-width:899px){
+.main{display:flex;flex-direction:column}
+.radio{display:contents}
+.notes,.keybox{order:1;margin:12px 16px 0}
+.deck{order:2}
+.chips{order:3;margin:0 16px 12px}
+.log{order:4;margin:0 16px 12px}
+.saved{order:5;margin:0 16px 16px}
+.dock{order:6;position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.mic{grid-row:1/3;width:60px;height:60px;box-shadow:none}
+.mic svg{width:26px;height:26px}
+.cap{display:none}
+.live{min-height:0;padding:6px 10px;font-size:15px;max-height:4.8em;overflow:auto}
+.stopv{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:600px){
+.top .tally{order:3;flex-basis:100%}
+.agents{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.agent{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;min-height:0;padding:8px 4px;row-gap:4px}
+.mono{grid-row:auto}
+.agent .rl,.agent .now{display:none}
+.agent .nm{font-size:14px;max-width:100%}
+.strip{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"n main st" "n who acts"}
+.strip .n{font-size:22px}
+}
+.framed body{padding-bottom:64px}
+.framed .top{padding:8px 14px;gap:6px 12px}
+.framed h1{font-size:26px}
+.framed .radio{padding:12px 14px;gap:10px}
+.framed .mic{width:84px;height:84px}
+.framed .mic svg{width:32px;height:32px}
+.framed .deck{padding:12px 14px 24px;gap:16px}
+.framed .agents{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+.framed .agent{min-height:68px;padding:8px}
+.framed dialog{margin:12px auto 76px;max-height:calc(100dvh - 88px)}
+.framed .dlg{max-height:calc(100dvh - 90px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Voice Dispatch</h1>
+  <span class="tally" id="tally">Connecting…</span>
+  <span class="grow"></span>
+  <button class="sw" id="auto" type="button" role="switch" aria-checked="true" title="Agents hand follow-up tasks to each other without asking"><i></i>Autopilot</button>
+  <button class="btn" id="pause" type="button">Pause</button>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</header>
+<div class="main">
+  <aside class="radio">
+    <div class="dock">
+      <button class="mic" id="mic" type="button" data-st="idle" aria-label="Talk to Dispatch" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button>
+      <p class="cap" id="cap">Connecting to Claude…</p>
+      <div class="live" id="live" aria-live="polite"></div>
+      <form class="say" id="sayForm" autocomplete="off"><input id="say" type="text" placeholder="Or type an order…" aria-label="Order for Dispatch" enterkeyhint="send"><button class="btn pri" type="submit">Send</button></form>
+      <button class="btn stopv" id="stopVoice" type="button" hidden>Stop voice</button>
+    </div>
+    <form class="keybox" id="keyBox" autocomplete="off" hidden>
+      <p>Out here the agents run on your own Anthropic API key. It goes straight from this browser to Anthropic; the museum never sees it.</p>
+      <div class="say"><input id="keyIn" type="password" placeholder="sk-ant-…" aria-label="Anthropic API key" autocomplete="off" spellcheck="false"><button class="btn pri" type="submit">Connect</button></div>
+      <label class="row"><input id="keyKeep" type="checkbox"> Remember on this browser</label>
+      <p class="keymsg" id="keyMsg" role="status"></p>
+    </form>
+    <div class="notes" id="notes"></div>
+    <div class="chips" id="chips"></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <p class="saved" id="saved"></p>
+  </aside>
+  <section class="deck" id="deck">
+    <div>
+      <div class="hd"><h2>Team</h2><span>20 agents. Tap one to hand it a task or change its job.</span></div>
+      <div class="agents" id="agents"></div>
+    </div>
+    <div>
+      <p class="sample" id="sampleNote" hidden>Sample board. Your first order clears it.</p>
+      <div class="bays">
+        <div><div class="hd"><h2>Working</h2><span id="cWork"></span></div><div class="rack" id="bWork"></div></div>
+        <div><div class="hd"><h2>Up next</h2><span id="cNext"></span></div><div class="rack" id="bNext"></div></div>
+        <div><div class="hd"><h2>Finished</h2><span id="cDone"></span><span class="grow"></span><button class="btn" id="clearBtn" type="button">Clear finished</button></div><div class="rack" id="bDone"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+<dialog id="dTask" aria-label="Task"><div class="dlg" id="dTaskIn"></div></dialog>
+<dialog id="dAgent" aria-label="Agent"><div class="dlg" id="dAgentIn"></div></dialog>
+<dialog id="dSet" aria-label="Settings"><form class="dlg" id="setForm">
+  <header><h3>Settings</h3><p>Saved with your board.</p></header>
+  <div class="body">
+    <div class="field"><label for="sCap">Follow-ups per order</label><select id="sCap"><option value="4">Up to 4</option><option value="8">Up to 8</option><option value="16">Up to 16</option></select><small>With Autopilot on, agents can hand work to each other this many times per order without asking. Anything past that, or more than two hand-offs deep, waits for your OK.</small></div>
+    <div class="field"><label for="sTier">Work depth</label><select id="sTier"><option value="quick">Quick: answers in seconds</option><option value="default">Balanced</option><option value="complex">Deep: thinks longest</option></select></div>
+    <div class="field"><label for="sPar">Agents working at once</label><select id="sPar"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><small>The rest of the team waits its turn. Every agent's work runs on your own Claude usage or API key.</small></div>
+    <div class="field"><label for="sVoice">Dispatch voice</label><select id="sVoice"><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></div>
+    <div class="field"><label for="sRate">Speaking speed <output id="sRateOut">1.0×</output></label><input id="sRate" type="range" min="0.8" max="1.4" step="0.1"></div>
+    <label class="row"><input id="sSpeak" type="checkbox"> Read replies aloud when I speak an order</label>
+    <label class="row"><input id="sAnn" type="checkbox"> Announce when a spoken order is finished</label>
+    <div class="sep"></div>
+    <div class="row"><button class="btn" type="button" id="stopAll">Stop all work</button><button class="btn" type="button" id="resetTeam">Reset team names and roles</button><button class="btn" type="button" id="forgetKey" hidden>Forget my API key</button></div>
+  </div>
+  <footer><span class="grow"></span><button class="btn pri" type="submit">Done</button></footer>
+</form></dialog>
+<script>
+{
+const AG = [
+  ['atlas','Atlas','Architect','Breaks big goals into plans, picks technologies, designs systems and data models.'],
+  ['ada','Ada','Frontend','Writes UI code: HTML, CSS, React, accessibility and responsive layouts.'],
+  ['linus','Linus','Backend','Builds APIs, servers, databases and integrations with Node, Bun and Postgres.'],
+  ['grace','Grace','Graphics','WebGPU, WebGL, Three.js, shaders and rendering performance.'],
+  ['newton','Newton','Simulation','Physics, agent-based models, game math and numerical methods.'],
+  ['iris','Iris','Design','UX flows, layouts, visual direction and design critique.'],
+  ['quinn','Quinn','QA','Test plans, edge cases, bug reproduction and test code.'],
+  ['otto','Otto','DevOps','Deploys, CI, hosting, monitoring and cloud cost.'],
+  ['sage','Sage','Research','Background research from what is already known, comparisons, open questions and clear caveats.'],
+  ['mira','Mira','Data','Metrics, analysis plans, SQL and which charts to make.'],
+  ['penn','Penn','Writer','Blog posts, docs, READMEs and editing.'],
+  ['echo','Echo','Social','Launch posts, threads, community replies and outreach.'],
+  ['juno','Juno','Product','Specs, user stories, priorities and roadmaps.'],
+  ['kai','Kai','Security','Threat models, auth, privacy and abuse review.'],
+  ['rosa','Rosa','Policy','Civic and policy analysis, trade-offs and stakeholder maps.'],
+  ['theo','Theo','Teacher','Lessons, explanations, exercises and curricula.'],
+  ['vera','Vera','Story','Narrative, characters, quests, dialogue and worldbuilding.'],
+  ['rex','Rex','Games','Game mechanics, loops, levels and balancing.'],
+  ['max','Max','Business','Pricing, business models, payments and partnerships.'],
+  ['remy','Remy','Ops','Schedules, checklists, email drafts and admin follow-ups.']
+];
+const DEF = () => AG.map(([id,name,role,focus]) => ({id,name,role,focus}));
+const EXAMPLES = [
+  'Iris designs a landing page, then Ada builds it and Quinn tests it',
+  'Ask everyone for one idea to make my game more fun',
+  'Have Penn write a launch post and Echo turn it into a thread',
+  "What's everyone working on?"
+];
+const TERM = new Set(['done','failed','cancelled']);
+const LABEL = {working:'Working',queued:'Queued',waiting:'Waiting',blocked:'Blocked',proposed:'Needs OK',paused:'Paused',done:'Done',failed:'Failed',cancelled:'Stopped'};
+const OFF = ['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+const PERSIST = ['id','n','title','brief','agent','status','priority','after','parent','depth','origin','auto','job','jobLabel','voice','command','createdAt','startedAt','finishedAt','output','summary','error','handoffs','truncated'];
+const S = {agents:DEF(), tasks:[], convo:[], seq:1, paused:false, sampleMode:false,
+  set:{autopilot:true, cap:8, tier:'default', par:2, voice:'buttery', rate:1, speak:true, announce:true}};
+let sample = null, tts = null, dict = null, store = null;
+let ready = false, claudeOff = '', ttsOn = false, dispatching = false, lastCmd = '';
+let micSt = 'idle', heard = '', partial = '', sendAfter = false, holding = false, micMsg = '', capFlash = '', capTimer = 0;
+let openTaskId = null, openAgentId = null, taskSig = '', showAllDone = false, rq = 0, liveTick = 0;
+const running = new Map(), live = new Map(), announced = new Set(), queue = [], notes = new Map(), flashIds = new Set(), wq = new Map();
+
+const qs = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const clip = (s, n) => { s = String(s ?? '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const rid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const use = n => { try { return window.claude && typeof window.claude.use === 'function' ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } };
+const andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const byId = id => S.tasks.find(t => t.id === id);
+const byN = n => S.tasks.find(t => t.n === n);
+const agentOf = t => S.agents.find(a => a.id === t.agent) || S.agents[0];
+const num = id => { const t = byId(id); return t ? '#' + t.n : '#?'; };
+const narrow = () => window.matchMedia('(max-width: 899px)').matches;
+const framed = document.documentElement.classList.contains('framed');
+const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+const API = 'https://api.anthropic.com/v1/messages';
+const MODELS = {quick: 'claude-haiku-5-5', default: 'claude-sonnet-5-5', complex: 'claude-opus-5-5'};
+const KEY_SLOT = 'voice-dispatch/key';
+let apiKey = '';
+
+function deps(t, seen) {
+  let s = 'ok';
+  for (const id of t.after || []) {
+    const x = byId(id); if (!x || x.status === 'done') continue;
+    if (x.status === 'failed' || x.status === 'cancelled') return 'blocked';
+    if (x.status === 'queued') { seen = seen || new Set([t.id]); if (!seen.has(x.id)) { seen.add(x.id); if (deps(x, seen) === 'blocked') return 'blocked'; } }
+    s = 'wait';
+  }
+  return s;
+}
+function vstat(t) { if (t.status === 'queued') { const d = deps(t); if (d !== 'ok') return d === 'wait' ? 'waiting' : 'blocked'; } return t.status; }
+
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+function lev(a, b) { let p = Array.from({length: b.length + 1}, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; }
+function findAgent(name) {
+  const n = norm(name); if (!n) return null;
+  const hit = S.agents.find(a => norm(a.name) === n || a.id === n || norm(a.role) === n); if (hit) return hit;
+  let best = null, bd = 99;
+  for (const a of S.agents) { const d = lev(n, norm(a.name)); if (d < bd) { bd = d; best = a; } }
+  return best && bd <= (norm(best.name).length > 3 ? 2 : 1) ? best : null;
+}
+
+/* ---------- text helpers ---------- */
+function plain(src) { return String(src || '').replace(/```[\s\S]*?```/g, '\n\n(code block on screen)\n\n').replace(/^#{1,6}\s*/gm, '').replace(/\*\*|__|`/g, '').replace(/^\s*[-*+]\s+/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^\s*\|.*\|\s*$/gm, '').trim(); }
+function bodyOf(text) { const s = String(text || ''); const c = [s.indexOf('===SUMMARY==='), s.indexOf('===HANDOFFS===')].filter(i => i >= 0); return (c.length ? s.slice(0, Math.min(...c)) : s).trim(); }
+function parseOut(text) {
+  const s = String(text || ''), iS = s.indexOf('===SUMMARY==='), iH = s.indexOf('===HANDOFFS===');
+  const body = bodyOf(s);
+  let summary = '', handoffs = [];
+  if (iS >= 0) summary = s.slice(iS + 13, iH > iS ? iH : s.length).trim().split('\n')[0].trim();
+  if (iH >= 0) { const m = s.slice(iH + 14, iS > iH ? iS : s.length).match(/\[[\s\S]*\]/); if (m) { try { const v = JSON.parse(m[0]); if (Array.isArray(v)) handoffs = v; } catch (e) {} } }
+  if (!summary) { const p = plain(body).replace(/\s+/g, ' ').trim(); const m = p.match(/^.{10,200}?[.!?](?=\s|$)/); summary = m ? m[0] : p; }
+  return {body, summary: clip(summary, 220), handoffs};
+}
+function tail(text) { const b = plain(bodyOf(text)).replace(/```\w*/g, '').replace(/\s+/g, ' ').trim(); return b.length > 90 ? '…' + b.slice(-90) : b; }
+function inl(s) {
+  const codes = [];
+  s = String(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^\w*])\*([^*\n]+)\*(?=[^\w*]|$)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, k) => '<code>' + esc(codes[+k]) + '</code>');
+}
+function md(src) {
+  const L = String(src || '').replace(/\r/g, '').split('\n'), out = [];
+  const isList = l => /^\s*([-*+]|\d+[.)])\s+/.test(l);
+  let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^\s*```/.test(l)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue; }
+    const h = l.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const lv = Math.min(6, h[1].length + 2); out.push(`<h${lv}>${inl(h[2])}</h${lv}>`); i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l)) {
+      const rows = []; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rows.push(L[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+      if (body.length) { const [head, ...rest] = body; out.push('<div class="scroll"><table><thead><tr>' + cells(head).map(c => '<th>' + inl(c) + '</th>').join('') + '</tr></thead><tbody>' + rest.map(r => '<tr>' + cells(r).map(c => '<td>' + inl(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'); }
+      continue;
+    }
+    if (isList(l)) {
+      const ord = /^\s*\d/.test(l), items = [];
+      while (i < L.length && (isList(L[i]) || (items.length && /^\s{2,}\S/.test(L[i])))) { const x = L[i++]; if (isList(x)) items.push(x.replace(/^\s*([-*+]|\d+[.)])\s+/, '')); else items[items.length - 1] += ' ' + x.trim(); }
+      const tag = ord ? 'ol' : 'ul'; out.push(`<${tag}>` + items.map(x => '<li>' + inl(x) + '</li>').join('') + `</${tag}>`); continue;
+    }
+    if (/^\s*>/.test(l)) { const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, '')); out.push('<blockquote>' + inl(buf.join(' ')) + '</blockquote>'); continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    const buf = [l]; i++;
+    while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|\|)/.test(L[i]) && !isList(L[i])) buf.push(L[i++]);
+    out.push('<p>' + inl(buf.join(' ')) + '</p>');
+  }
+  return out.join('');
+}
+
+/* ---------- prompts ---------- */
+function roster() {
+  return S.agents.map(a => {
+    const w = S.tasks.find(t => t.agent === a.id && t.status === 'working');
+    const q = S.tasks.filter(t => t.agent === a.id && t.status === 'queued').length;
+    return `${a.name} (${a.role}): ${a.focus}${w ? ` [busy on #${w.n}]` : ''}${q ? ` [${q} queued]` : ''}`;
+  }).join('\n');
+}
+function boardText() {
+  const ts = S.tasks.filter(t => !t.sample).sort((a, b) => b.n - a.n).slice(0, 40);
+  if (!ts.length) return '(empty)';
+  return ts.map(t => {
+    let s = `#${t.n} ${agentOf(t).name} [${LABEL[vstat(t)]}] ${t.title}`;
+    if (t.jobLabel) s += ` (order: ${t.jobLabel})`;
+    if (t.after && t.after.length) s += ` after ${t.after.map(num).join(', ')}`;
+    if (t.parent) s += ` follow-up from ${num(t.parent)}`;
+    if (t.status === 'done' && t.summary) s += ` = ${t.summary}`;
+    if (t.error) s += ` (${t.error})`;
+    return s;
+  }).join('\n');
+}
+function dispatchPrompt(cmd) {
+  const talk = S.convo.filter(m => !m.sample).slice(-9, -1).map(m => (m.who === 'you' ? 'User: ' : 'Dispatch: ') + m.text).join('\n') || '(none)';
+  return `You are Dispatch, the voice agent in charge of a team of 20 AI agents. The user talks to you, usually by voice, so expect speech-to-text slips. Turn what they say into actions on the shared task board, then answer with a short spoken reply.
+
+TEAM
+${roster()}
+
+BOARD (newest first)
+${boardText()}
+
+Autopilot is ${S.set.autopilot ? 'on: agents hand follow-up tasks to each other without asking' : 'off: follow-up tasks wait for the user to approve them'}. Work is ${S.paused ? 'paused' : 'running'}.
+
+RECENT CONVERSATION
+${talk}
+
+THE USER JUST SAID
+"${cmd}"
+
+Reply with only one JSON object and nothing else:
+{"say": "your spoken reply", "job": "2 to 4 word label for any new work", "actions": []}
+
+Possible actions, applied in order:
+{"type":"create","ref":"a","agent":"Iris","title":"short imperative title","brief":"what to do and deliver, 1 to 4 sentences, with every specific the user gave","after":["a","#4"],"priority":"normal"}
+{"type":"approve","ids":["#5"]} approves proposed follow-ups; ids may be ["all"]
+{"type":"dismiss","ids":["#5"]} rejects proposed follow-ups
+{"type":"cancel","ids":["#5"]} stops tasks; ids may be ["all"]
+{"type":"retry","ids":["#5"]} reruns failed, stopped or paused tasks
+{"type":"reassign","id":"#5","agent":"Quinn"}
+{"type":"read","id":"#5"} reads a finished result aloud
+{"type":"autopilot","on":false}
+{"type":"pause"}, {"type":"resume"}, {"type":"clear_done"}
+{"type":"edit_agent","agent":"Rex","role":"short role","focus":"one line on what they are good at"}
+
+Rules:
+- Give each task to the teammate whose focus fits best, by name from TEAM. Map misheard names to the closest teammate: "Juneau" is Juno, "minus" is Linus.
+- Split a big request into 2 to 6 tasks for different teammates so they run in parallel. Add "after" only when a task needs another task's result; name new tasks by their "ref" and existing ones as "#number".
+- When the user asks for everyone or the whole team, create one task per teammate.
+- For questions about progress or results, answer from BOARD with no actions. Never invent results; say what is unfinished.
+- If a request is too vague to act on, ask one short question and take no actions.
+- "say" is under 35 words of plain speech with no lists or symbols. Read back who is on what, like a dispatcher.`;
+}
+function agentPrompt(t) {
+  const a = agentOf(t);
+  const src = [...new Set([...(t.after || []), t.parent].filter(Boolean))].map(byId).filter(x => x && x.status === 'done' && x.output);
+  const ctx = src.map(x => `--- #${x.n} by ${agentOf(x).name} (${agentOf(x).role}): ${x.title} ---\n${clip(x.output, src.length > 3 ? 3500 : 7000)}`).join('\n\n');
+  const team = S.agents.filter(x => x.id !== a.id).map(x => `${x.name} (${x.role})`).join(', ');
+  return `You are ${a.name}, the ${a.role} specialist on a team of 20 AI agents that a user directs by voice. What you are good at: ${a.focus}
+
+The user's order: "${t.command || t.title}"
+Your task #${t.n}: ${t.title}
+${t.brief ? 'Brief: ' + t.brief + '\n' : ''}${ctx ? '\nTeammates\' finished work that this builds on:\n\n' + ctx + '\n' : ''}
+Do the task now and deliver the work itself, not a plan to do it: real copy, real code, concrete design decisions, numbers with units. Give code as complete files in fenced blocks with the file name on the line above. Where details are missing, make a sensible assumption and state it in one line. Do not claim to have run code, browsed the web or contacted anyone. Keep it under about 900 words unless code needs more.
+
+Your teammates: ${team}
+
+After the work, end with exactly:
+===SUMMARY===
+One plain sentence under 25 words on what you delivered. It is read aloud.
+===HANDOFFS===
+A JSON array of at most 2 follow-up tasks that genuinely need a teammate's specialty next, usually []. Each item: {"to":"Name","title":"short imperative title","brief":"1 to 3 sentences"}`;
+}
+
+/* ---------- tasks ---------- */
+function newTask(o) {
+  const t = {id: rid(), n: S.seq++, title: clip(o.title, 120) || 'Untitled task', brief: clip(o.brief, 1500), agent: o.agent, status: o.status || 'queued', priority: o.priority === 'high' ? 'high' : 'normal', after: o.after || [], parent: o.parent || null, depth: o.depth || 0, origin: o.origin || 'order', auto: !!o.auto, job: o.job || null, jobLabel: clip(o.jobLabel, 48), voice: !!o.voice, command: clip(o.command, 600), createdAt: Date.now(), startedAt: 0, finishedAt: 0, output: '', summary: '', error: '', handoffs: [], truncated: false};
+  S.tasks.push(t);
+  if (t.job) announced.delete(t.job);
+  return t;
+}
+function uncycle(ts) {
+  const ids = new Set(ts.map(t => t.id)), mark = new Map();
+  const visit = t => { mark.set(t.id, 1); for (const d of [...t.after]) { if (!ids.has(d)) continue; const m = mark.get(d); if (m === 1) { t.after = t.after.filter(x => x !== d); continue; } if (!m) visit(byId(d)); } mark.set(t.id, 2); };
+  ts.forEach(t => { if (!mark.get(t.id)) visit(t); });
+}
+function cancelTask(t) {
+  const c = running.get(t.id);
+  if (c) { c.abort(); return; }
+  t.status = 'cancelled'; t.error = t.error || 'Stopped'; t.finishedAt = Date.now(); save(t); checkJob(t.job);
+}
+function retryTask(t) { Object.assign(t, {status: 'queued', error: '', output: '', summary: '', startedAt: 0, finishedAt: 0, truncated: false, handoffs: []}); announced.delete(t.job); save(t); }
+function resumeAll() {
+  S.paused = false; ['resume', 'rate', 'session'].forEach(dropNote);
+  S.tasks.filter(t => t.status === 'paused' && !t.sample).forEach(t => { t.status = 'queued'; announced.delete(t.job); save(t); });
+  render(); pump();
+}
+function clearDone() {
+  const keep = new Set();
+  S.tasks.filter(t => !TERM.has(t.status)).forEach(t => { (t.after || []).forEach(id => keep.add(id)); if (t.parent) keep.add(t.parent); });
+  const gone = S.tasks.filter(t => TERM.has(t.status) && !keep.has(t.id));
+  S.tasks = S.tasks.filter(t => !gone.includes(t));
+  dropNote('quota');
+  if (store) (async () => { for (const t of gone) { if (t.sample) continue; try { await dbTry(() => store.tasks.doc(t.id).delete()); } catch (e) { dbErr(e); break; } } })();
+  render();
+}
+function spawn(t, list) {
+  const made = [];
+  for (const h of (Array.isArray(list) ? list : []).slice(0, 2)) {
+    const ag = h && findAgent(h.to); if (!ag || !h.title) continue;
+    const used = S.tasks.filter(x => x.job === t.job && x.auto).length;
+    const auto = S.set.autopilot && t.depth < 2 && used < S.set.cap;
+    const k = newTask({title: h.title, brief: h.brief, agent: ag.id, after: [t.id], parent: t.id, depth: t.depth + 1, origin: 'handoff', auto, job: t.job, jobLabel: t.jobLabel, voice: t.voice, command: t.command, status: auto ? 'queued' : 'proposed'});
+    save(k); made.push(k.id); flashIds.add(ag.id);
+  }
+  t.handoffs = made;
+}
+function pump() {
+  if (S.paused || claudeOff || !sample || S.sampleMode || dispatching) { paintTally(); return; }
+  const busy = new Set([...running.keys()].map(id => byId(id)?.agent));
+  const ready = S.tasks.filter(t => t.status === 'queued' && deps(t) === 'ok').sort((a, b) => (a.priority === 'high' ? 0 : 1) - (b.priority === 'high' ? 0 : 1) || a.n - b.n);
+  for (const t of ready) {
+    if (running.size >= S.set.par) break;
+    if (busy.has(t.agent)) continue;
+    busy.add(t.agent); run(t);
+  }
+  render();
+}
+async function run(t) {
+  const ctl = new AbortController(); running.set(t.id, ctl);
+  Object.assign(t, {status: 'working', startedAt: Date.now(), error: '', output: '', summary: ''}); live.set(t.id, '');
+  save(t); render();
+  try {
+    const r = await sample(agentPrompt(t), {modelTier: S.set.tier, signal: ctl.signal, cache: false, onText: ({text}) => { live.set(t.id, text); liveUpdate(t); }});
+    const p = parseOut(r.text);
+    Object.assign(t, {output: clip(p.body, 150000), summary: p.summary, status: 'done', finishedAt: Date.now(), truncated: !!r.truncated});
+    spawn(t, p.handoffs);
+  } catch (e) {
+    const code = (e && e.code) || 'upstream_error', part = bodyOf((e && e.text) || live.get(t.id) || '');
+    if (code === 'cancelled') { Object.assign(t, {status: 'cancelled', output: part, error: 'Stopped'}); }
+    else if (code === 'rate_limited') { t.status = 'queued'; S.paused = true; note('rate', e.reason === 'usage_limit' ? 'You have reached a Claude usage limit, so work is paused. Resume when your limit resets.' : 'Claude asked to slow down, so work is paused. Resume in a minute.', 'Resume', resumeAll); }
+    else if (OFF.includes(code)) { t.status = 'paused'; offline(code); }
+    else if (code === 'session_expired') { t.status = 'paused'; S.paused = true; note('session', 'Your Claude session expired. Sign in again, then resume.', 'Resume', resumeAll); }
+    else if (code === 'refused') { Object.assign(t, {status: 'failed', output: '', error: 'Claude declined this task. Reword the brief and retry.'}); }
+    else if (code === 'prompt_too_large') { Object.assign(t, {status: 'failed', error: 'Too much context. Shorten the brief or clear earlier work, then retry.'}); }
+    else if (code === 'empty_completion') { Object.assign(t, {status: 'failed', error: 'No answer came back. Simplify the brief and retry.'}); }
+    else { Object.assign(t, {status: 'failed', output: part, error: (e && e.viewer && e.message) || 'Interrupted before it finished. Retry when ready.'}); }
+    t.finishedAt = TERM.has(t.status) ? Date.now() : 0;
+  } finally {
+    running.delete(t.id); live.delete(t.id); save(t); checkJob(t.job); render(); pump();
+  }
+}
+function checkJob(job) {
+  if (!job || announced.has(job)) return;
+  const ts = S.tasks.filter(t => t.job === job && !t.sample); if (!ts.length) return;
+  const stuck = t => t.status === 'proposed' || (t.status === 'queued' && deps(t) === 'blocked');
+  if (ts.some(t => !TERM.has(t.status) && !stuck(t))) return;
+  announced.add(job);
+  const done = ts.filter(t => t.status === 'done'), failed = ts.filter(t => t.status === 'failed').length;
+  const ask = ts.filter(t => t.status === 'proposed').length, blocked = ts.filter(t => t.status === 'queued').length;
+  if (!done.length && !failed) return;
+  const label = ts[0].jobLabel || 'Your order';
+  const names = [...new Set(done.map(t => agentOf(t).name))];
+  const who = names.length > 4 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' others' : andList(names);
+  let m = done.length === ts.length ? `${label} is done: ${done.length === 1 ? 'one task' : done.length + ' tasks'} by ${who}.` : `${label}: ${done.length} done${failed ? `, ${failed} failed` : ''}.`;
+  if (ask) m += ` ${ask} follow-up${ask > 1 ? 's need' : ' needs'} your OK.`;
+  if (blocked) m += ` ${blocked} ${blocked > 1 ? 'are' : 'is'} blocked.`;
+  S.convo.push({who: 'dispatch', text: m, at: Date.now()}); trimConvo(); renderLog(); paintLive(); saveBoard();
+  if (ts[0].voice && S.set.announce) speak([m], true);
+}
+
+/* ---------- dispatch ---------- */
+function trimConvo() { if (S.convo.length > 60) S.convo = S.convo.slice(-60); }
+function submit(text, via) {
+  text = clip(text, 2000); if (!text) return;
+  clearSamples();
+  S.convo.push({who: 'you', text, at: Date.now()}); trimConvo(); renderLog(); saveBoard();
+  queue.push({text, via}); drain();
+}
+async function drain() {
+  if (dispatching || !queue.length) return;
+  const c = queue.shift();
+  if (!sample || claudeOff) { reply(claudeOff || 'Claude is not available in this view, so I cannot dispatch.', false); return; }
+  dispatching = true; lastCmd = c.text; paintMic(); paintLive();
+  let res = null;
+  try { res = await sample.json(dispatchPrompt(c.text), {modelTier: 'quick', cache: false}); }
+  catch (e) {
+    const code = e && e.code;
+    if (OFF.includes(code)) offline(code);
+    else reply(code === 'invalid_json' ? 'Sorry, I lost that one. Say it again?' : code === 'rate_limited' ? 'Claude asked me to slow down. Give it a minute, then try again.' : code === 'session_expired' ? 'Your Claude session expired. Sign in again and retry.' : e && e.viewer && e.message ? 'Anthropic said: ' + e.message : 'I could not reach Claude just then. Try again.', c.via === 'voice');
+  }
+  if (res) { try { act(res, c); } catch (err) { console.error(err); reply('I hit a snag with that one. Try rephrasing it.', c.via === 'voice'); } }
+  dispatching = false; paintMic(); paintLive(); render(); pump(); drain();
+}
+function act(res, c) {
+  if (!res || typeof res !== 'object' || Array.isArray(res)) res = {say: String(res || ''), actions: []};
+  const acts = Array.isArray(res.actions) ? res.actions.filter(a => a && typeof a === 'object').slice(0, 40) : [];
+  const job = {id: rid(), label: clip(String(res.job || ''), 40) || clip(c.text, 40), voice: c.via === 'voice'};
+  const refs = new Map(), made = [];
+  const rs = x => { const s = String(x ?? '').trim(); if (refs.has(s)) return refs.get(s).id; const m = s.match(/\d+/); const t = m && byN(+m[0]); return t ? t.id : null; };
+  for (const a of acts) if (a.type === 'create' && made.length < 20) {
+    const ag = findAgent(a.agent) || S.agents[0];
+    const t = newTask({title: a.title, brief: a.brief, agent: ag.id, priority: a.priority, job: job.id, jobLabel: job.label, voice: job.voice, command: c.text});
+    if (a.ref != null) refs.set(String(a.ref).trim(), t);
+    made.push([t, a]);
+  }
+  for (const [t, a] of made) { const raw = Array.isArray(a.after) ? a.after : a.after != null ? [a.after] : []; t.after = [...new Set(raw.map(rs).filter(id => id && id !== t.id))]; }
+  uncycle(made.map(m => m[0]));
+  made.forEach(([t]) => { save(t); flashIds.add(t.agent); });
+  let toRead = null;
+  for (const a of acts) {
+    const raw = Array.isArray(a.ids) ? a.ids : a.ids != null ? [a.ids] : a.id != null ? [a.id] : [];
+    const all = raw.some(v => String(v).toLowerCase() === 'all');
+    const pick = ok => (all ? S.tasks : raw.map(rs).map(byId)).filter(t => t && !t.sample && ok(t));
+    if (a.type === 'approve') pick(t => t.status === 'proposed').forEach(t => { t.status = 'queued'; announced.delete(t.job); save(t); flashIds.add(t.agent); });
+    else if (a.type === 'dismiss') pick(t => t.status === 'proposed').forEach(t => { Object.assign(t, {status: 'cancelled', error: 'Dismissed', finishedAt: Date.now()}); save(t); });
+    else if (a.type === 'cancel') pick(t => !TERM.has(t.status)).forEach(cancelTask);
+    else if (a.type === 'retry') pick(t => ['failed', 'cancelled', 'paused'].includes(t.status)).forEach(retryTask);
+    else if (a.type === 'reassign') { const t = byId(rs(a.id)), ag = findAgent(a.agent); if (t && ag && !t.sample && t.status !== 'working' && !TERM.has(t.status)) { t.agent = ag.id; save(t); flashIds.add(ag.id); } }
+    else if (a.type === 'read') { const t = byId(rs(a.id)); if (t) toRead = t; }
+    else if (a.type === 'autopilot') { S.set.autopilot = !!a.on; saveBoard(); }
+    else if (a.type === 'pause') S.paused = true;
+    else if (a.type === 'resume') resumeAll();
+    else if (a.type === 'clear_done') clearDone();
+    else if (a.type === 'edit_agent') { const ag = findAgent(a.agent); if (ag) { if (a.role) ag.role = clip(a.role, 32); if (a.focus) ag.focus = clip(a.focus, 240); saveBoard(); flashIds.add(ag.id); } }
+  }
+  const say = clip(String(res.say || ''), 600) || (made.length ? `Queued ${made.length} task${made.length > 1 ? 's' : ''}.` : 'Okay.');
+  if (toRead) { openTask(toRead.id); reply(say, true, [say, ...readLines(toRead)]); }
+  else reply(say, c.via === 'voice');
+}
+function reply(text, voice, lines) {
+  S.convo.push({who: 'dispatch', text, at: Date.now()}); trimConvo(); renderLog(); paintLive(); saveBoard();
+  if (lines) speak(lines); else if (voice && S.set.speak) speak([text]);
+}
+function readLines(t) {
+  if (t.status !== 'done') return [`Number ${t.n} is ${LABEL[vstat(t)].toLowerCase()}, so there is nothing to read yet.`];
+  const other = S.set.voice === 'airy' ? 'glassy' : 'airy', out = [`${agentOf(t).name}, number ${t.n}: ${t.summary}`];
+  const full = plain(t.output); let budget = 1400;
+  for (const para of full.split(/\n{2,}/)) { const p = para.replace(/\s+/g, ' ').trim(); if (!p) continue; if (p.length > budget) { if (budget > 200) out.push({text: p.slice(0, budget).replace(/\s+\S*$/, '') + '…', voice: other}); budget = 0; break; } out.push({text: p, voice: other}); budget -= p.length; }
+  if (budget <= 0) out.push('The full result is on screen.');
+  return out;
+}
+function speak(lines, add) {
+  if (!tts || !ttsOn || micSt !== 'idle') return;
+  const arr = lines.map(x => typeof x === 'string' ? {text: x} : x).filter(x => x && x.text && x.text.trim()).map(x => ({text: x.text.slice(0, 1990), voice: x.voice || S.set.voice, rate: S.set.rate}));
+  if (!arr.length) return;
+  let p; try { p = add && tts.active() ? tts.add(arr) : tts.speak(arr); } catch (e) { return; }
+  Promise.resolve(p).catch(e => { if (e && (e.code === 'not_granted' || e.code === 'unavailable')) ttsOn = false; });
+}
+function offline(code) {
+  if (!inClaude) { forgetKey(code === 'not_granted' ? 'Anthropic refused that key. Check it and connect again.' : ''); return; }
+  claudeOff = code === 'not_granted' ? 'Claude access is off for this page, so the agents cannot work.' : 'Claude is not available for this page right now, so the agents cannot work.';
+  S.paused = true; note('claude', claudeOff); paintMic(); render();
+}
+
+/* ---------- voice in ---------- */
+function micStart() {
+  if (!dict || !ready || claudeOff) return;
+  heard = ''; partial = ''; sendAfter = false; paintLive();
+  dict.start().catch(e => {
+    const c = e && e.code;
+    if (c === 'not_granted') { dict = null; micMsg = 'Microphone access is off for this page, so type your orders.'; }
+    else if (c === 'unavailable') { dict = null; micMsg = 'Voice input is not available here, so type your orders.'; }
+    else if (c === 'rate_limited') flashCap('Voice input is busy. Try again in a moment.');
+    else if (c === 'dismissed') flashCap('Tap the mic when you are ready.');
+    else if (c === 'no_gesture') flashCap('Tap the mic to start talking.');
+    paintMic();
+  });
+}
+async function micSend() {
+  if (!dict) return;
+  sendAfter = true;
+  try { await dict.stop(); } catch (e) {}
+  finishUtterance();
+}
+function finishUtterance() {
+  if (!sendAfter) return;
+  sendAfter = false;
+  const text = (heard + ' ' + partial).trim(); heard = ''; partial = ''; paintLive();
+  if (text) submit(text, 'voice');
+}
+function onDictState({state, reason}) {
+  micSt = state;
+  if (state === 'idle' && reason && reason !== 'stopped') {
+    if (reason === 'viewer_stopped') { sendAfter = true; finishUtterance(); }
+    else { const left = (heard + ' ' + partial).trim(); if (left) qs('#say').value = left; heard = ''; partial = ''; }
+    if (reason === 'not_granted' || reason === 'unavailable') { dict = null; micMsg = 'Voice input is off here, so type your orders.'; }
+    if (reason === 'rate_limited' || reason === 'upstream_error') flashCap('The mic stopped. Tap to try again.');
+  }
+  paintMic(); paintLive();
+}
+function flashCap(m) { capFlash = m; clearTimeout(capTimer); capTimer = setTimeout(() => { capFlash = ''; paintMic(); paintLive(); }, 4500); paintMic(); paintLive(); }
+
+/* ---------- storage ---------- */
+async function dbTry(fn) { try { return await fn(); } catch (e) { if (e && e.code === 'unavailable') { await sleep(400 + Math.random() * 800); return await fn(); } throw e; } }
+function dbErr(e) {
+  const c = e && e.code;
+  if (c === 'quota_exceeded') note('quota', 'Storage for this board is full. Clear finished tasks to keep saving.', 'Clear finished', clearDone);
+  else if (c === 'resource_exhausted') note('busy', 'Saving is being throttled, so a few changes may land late.');
+  else { store = null; savedLine('Not saving right now. This board stays on the page until you reload.'); }
+}
+function save(t) {
+  if (!store || t.sample) return;
+  let q = wq.get(t.id); if (!q) { q = {busy: false, again: false}; wq.set(t.id, q); }
+  if (q.busy) { q.again = true; return; }
+  const go = async () => {
+    q.busy = true; q.again = false;
+    const body = {}; for (const k of PERSIST) body[k] = t[k] ?? null;
+    if (!inClaude && typeof body.output === 'string' && body.output.length > 40000) body.output = body.output.slice(0, 40000) + '\n\n(Cut to fit this browser\'s storage.)';
+    try { await dbTry(() => store.tasks.doc(t.id).set(body)); } catch (e) { dbErr(e); }
+    q.busy = false;
+    if (q.again && store) go(); else wq.delete(t.id);
+  };
+  go();
+}
+let bBusy = false, bAgain = false, bTimer = 0;
+function saveBoard() { if (!store) return; clearTimeout(bTimer); bTimer = setTimeout(flushBoard, 500); }
+async function flushBoard() {
+  if (!store) return;
+  if (bBusy) { bAgain = true; return; }
+  bBusy = true; bAgain = false;
+  const over = {}, base = DEF();
+  for (const a of S.agents) { const o = base.find(x => x.id === a.id); if (o && (o.name !== a.name || o.role !== a.role || o.focus !== a.focus)) over[a.id] = {name: a.name, role: a.role, focus: a.focus}; }
+  const convo = S.convo.filter(m => !m.sample).slice(-30).map(m => ({who: m.who, text: m.text, at: m.at}));
+  try { await dbTry(() => store.board.set({seq: S.seq, set: {...S.set}, agents: over, convo})); } catch (e) { dbErr(e); }
+  bBusy = false; if (bAgain) flushBoard();
+}
+function applyBoard(v) {
+  const st = v.set; if (st && typeof st === 'object') for (const k of Object.keys(S.set)) if (typeof st[k] === typeof S.set[k]) S.set[k] = st[k];
+  if (![4, 8, 16].includes(S.set.cap)) S.set.cap = 8;
+  if (!['quick', 'default', 'complex'].includes(S.set.tier)) S.set.tier = 'default';
+  if (![1, 2, 3].includes(S.set.par)) S.set.par = 2;
+  if (!['buttery', 'airy', 'glassy', 'rounded'].includes(S.set.voice)) S.set.voice = 'buttery';
+  S.set.rate = Math.min(1.4, Math.max(0.8, +S.set.rate || 1));
+  const ov = v.agents; if (ov && typeof ov === 'object') for (const a of S.agents) { const o = ov[a.id]; if (o && typeof o === 'object') { if (o.name) a.name = clip(o.name, 24); if (o.role) a.role = clip(o.role, 32); if (o.focus) a.focus = clip(o.focus, 240); } }
+  if (Array.isArray(v.convo)) S.convo = v.convo.filter(m => m && typeof m.text === 'string').map(m => ({who: m.who === 'you' ? 'you' : 'dispatch', text: clip(m.text, 1200), at: +m.at || 0})).concat(S.convo.filter(m => !m.sample)).slice(-60);
+  if (typeof v.seq === 'number') S.seq = Math.max(S.seq, v.seq | 0);
+}
+function savedLine(t) { qs('#saved').textContent = t; }
+async function initStore(d, u) {
+  let uid = null; try { uid = u ? await u.id() : null; } catch (e) {}
+  if (!d || !uid) { savedLine(inClaude ? 'Sign in on claude.ai to keep this board between visits.' : 'This browser blocks storage, so the board resets when you leave.'); return; }
+  let board, tasks;
+  try { board = d.doc('data/users/' + uid + '/dispatch'); tasks = board.collection('tasks'); } catch (e) { savedLine('This board cannot be saved here.'); return; }
+  const timer = setTimeout(() => note('load', 'Your saved board is slow to arrive. Keep working; it shows up when it loads.'), 10000);
+  try {
+    const [b, q] = await Promise.all([board.get(), tasks.orderBy('createdAt', 'desc').limit(400).get()]);
+    clearTimeout(timer); dropNote('load');
+    const rows = q.docs.map(x => x.data()).filter(x => x && typeof x.id === 'string' && typeof x.n === 'number');
+    if (b.exists || rows.length) clearSamples();
+    const fresh = S.tasks.filter(t => !t.sample);
+    if (b.exists) applyBoard(b.data() || {});
+    const have = new Set(S.tasks.map(t => t.id));
+    for (const x of rows) {
+      if (have.has(x.id)) continue;
+      const t = {...x, after: Array.isArray(x.after) ? [...x.after] : [], handoffs: Array.isArray(x.handoffs) ? [...x.handoffs] : []};
+      if (t.status === 'working' || t.status === 'queued') t.status = 'paused';
+      S.tasks.push(t);
+    }
+    const used = new Set(rows.map(x => x.n)); let next = Math.max(S.seq, ...S.tasks.map(t => t.n + 1));
+    for (const t of fresh) if (used.has(t.n)) t.n = next++;
+    S.seq = Math.max(next, ...S.tasks.map(t => t.n + 1));
+    store = {board, tasks};
+    fresh.forEach(save); if (fresh.length) saveBoard();
+    const p = S.tasks.filter(t => t.status === 'paused').length;
+    if (p) note('resume', `${p} unfinished ${p > 1 ? 'tasks were' : 'task was'} paused when you left.`, 'Resume', resumeAll);
+    savedLine(inClaude ? 'Saved to your Claude account. Only you can see this board.' : 'Saved in this browser only.');
+  } catch (e) { clearTimeout(timer); dropNote('load'); savedLine('Could not load your saved board, so changes here will not be kept.'); }
+  render(); renderLog(); paintLive();
+}
+
+/* ---------- sample board ---------- */
+function loadSamples() {
+  S.sampleMode = true;
+  const cmd = 'Plan our 48-hour game jam entry. Juno scopes it, Rex designs the loop, Ada builds a prototype, Echo writes the itch.io page.';
+  const now = Date.now();
+  const mk = (n, agent, title, status, x) => Object.assign({id: 's' + n, n, title, brief: '', agent, status, priority: 'normal', after: [], parent: null, depth: 0, origin: 'order', auto: false, job: 'sample', jobLabel: 'Game jam entry', voice: true, command: cmd, createdAt: now - (9 - n) * 60000, startedAt: now - (9 - n) * 55000, finishedAt: now - (7 - n) * 50000, output: '', summary: '', error: '', handoffs: [], truncated: false, sample: true}, x);
+  S.tasks = [
+    mk(1, 'juno', 'Scope a 48-hour game jam entry', 'done', {brief: 'One page: pitch, must-ship list, and what to cut on Sunday if we run late.', summary: 'Scoped a co-op gravity puzzle: three levels, one mechanic and a Sunday cut list.', output: '## Gravity Swap, 48-hour scope\n\n**Pitch:** two players share one level, and either one can flip gravity for both.\n\n**Must ship**\n- Three hand-built levels\n- Gravity flip, crate pushing, pressure plates\n- Level complete screen and a restart key\n\n**Nice to have:** a run timer, sound effects, a fourth level.\n\n**Cut at Sunday noon if late:** menus, settings, art polish.\n\nAssumption: a browser build in Three.js with keyboard controls.'}),
+    mk(2, 'rex', 'Design the core loop', 'done', {after: ['s1'], brief: 'Turn the scope into a loop we can build in a day.', summary: 'Core loop: flip gravity, park crates on plates, open the exit; about ten minutes a run.', output: '## Core loop\n\n1. Read the room: plates, crates, exit.\n2. Flip gravity to slide crates along the new floor.\n3. Park every crate on a plate to open the exit.\n4. Both players reach the exit within 5 seconds of each other.\n\n**Tension:** each flip moves both players, so they must agree before flipping.\n\n**Levels:** teach the flip, teach crate stacking, then combine both against a timer.', handoffs: ['s4']}),
+    mk(3, 'ada', 'Build the playable prototype', 'queued', {after: ['s2'], brief: 'Three.js prototype of level one using the core loop.', startedAt: 0, finishedAt: 0}),
+    mk(4, 'quinn', 'Write a playtest checklist', 'proposed', {after: ['s2'], parent: 's2', depth: 1, origin: 'handoff', brief: 'Ten checks for the first playtest, focused on the gravity flip and co-op timing.', startedAt: 0, finishedAt: 0}),
+    mk(5, 'echo', 'Draft the itch.io page blurb', 'done', {brief: 'About 60 words and three tags.', summary: 'Wrote a 60-word itch.io blurb and picked three tags.', output: '**Gravity Swap**\n\nOne flip moves you both. Push crates onto plates, open the exit and get out together, before the timer and your friendship run out. Three levels built in 48 hours for the jam.\n\n**Tags:** co-op, puzzle, physics'})
+  ];
+  S.seq = 6;
+  S.convo = [{who: 'you', text: cmd, at: now - 560000, sample: true}, {who: 'dispatch', text: 'Copy. Juno scopes it first, then Rex designs the loop and Ada builds. Echo is on the itch.io page now.', at: now - 550000, sample: true}];
+}
+function clearSamples() {
+  if (!S.sampleMode) return;
+  S.sampleMode = false;
+  S.tasks = S.tasks.filter(t => !t.sample); S.convo = S.convo.filter(m => !m.sample);
+  S.seq = Math.max(1, ...S.tasks.map(t => t.n + 1));
+  dropNote('sample'); render(); renderLog(); paintLive();
+}
+
+/* ---------- notes ---------- */
+function note(key, text, btn, fn) { notes.set(key, {text, btn, fn}); paintNotes(); }
+function dropNote(key) { if (notes.delete(key)) paintNotes(); }
+function paintNotes() { qs('#notes').innerHTML = [...notes.entries()].map(([k, n]) => `<div class="note"><p>${esc(n.text)}</p>${n.btn ? `<button class="btn" type="button" data-note="${esc(k)}">${esc(n.btn)}</button>` : ''}<button class="btn" type="button" data-x="${esc(k)}">Close</button></div>`).join(''); }
+
+/* ---------- drawing ---------- */
+function render() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; draw(); }); }
+function agentState(a) {
+  const mine = S.tasks.filter(t => t.agent === a.id);
+  const w = mine.find(t => t.status === 'working'); if (w) return ['working', `On #${w.n}: ${w.title}`];
+  const p = mine.filter(t => t.status === 'proposed').length; if (p) return ['ask', `${p} to approve`];
+  const q = mine.filter(t => t.status === 'queued' || t.status === 'paused').length; if (q) return ['queued', `${q} up next`];
+  const last = mine.filter(t => TERM.has(t.status)).sort((x, y) => y.finishedAt - x.finishedAt)[0];
+  if (last && last.status === 'failed') return ['failed', `#${last.n} failed`];
+  if (last && last.status === 'done') return ['idle', `Finished #${last.n}`];
+  return ['idle', 'Free'];
+}
+function paintTally() {
+  const v = S.tasks.map(vstat), c = k => v.filter(x => x === k).length;
+  const next = v.filter(x => ['queued', 'waiting', 'blocked', 'paused'].includes(x)).length, ask = c('proposed');
+  qs('#tally').innerHTML = ready ? `<b>${c('working')}</b> working · <b>${next}</b> up next · <b>${c('done')}</b> done${ask ? ` · <b>${ask}</b> need your OK` : ''}${S.paused ? ' · paused' : ''}` : 'Connecting…';
+  const pb = qs('#pause'); pb.textContent = S.paused ? 'Resume' : 'Pause'; pb.classList.toggle('hot', S.paused);
+  qs('#auto').setAttribute('aria-checked', String(!!S.set.autopilot));
+}
+function drawAgents() {
+  const box = qs('#agents');
+  if (box.children.length !== S.agents.length) box.innerHTML = S.agents.map(() => '<button class="agent" type="button"><span class="mono" aria-hidden="true"></span><span class="nm"></span><span class="rl"></span><span class="now"></span></button>').join('');
+  S.agents.forEach((a, i) => {
+    const el = box.children[i], [st, now] = agentState(a);
+    el.dataset.agent = a.id; el.dataset.st = st;
+    el.children[0].textContent = a.name.slice(0, 2); el.children[1].textContent = a.name; el.children[2].textContent = a.role; el.children[3].textContent = now;
+    el.setAttribute('aria-label', `${a.name}, ${a.role}. ${now}`);
+    if (flashIds.has(a.id)) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  });
+  flashIds.clear();
+}
+function stripHTML(t) {
+  const a = agentOf(t), v = vstat(t);
+  let sub;
+  if (v === 'working') sub = tail(live.get(t.id)) || 'Thinking…';
+  else if (v === 'waiting') sub = 'After ' + t.after.map(num).join(', ');
+  else if (v === 'blocked') sub = 'Blocked: ' + t.after.map(num).join(', ') + ' did not finish';
+  else if (v === 'proposed') sub = (t.parent ? `From ${num(t.parent)}: ` : '') + (t.brief || '');
+  else if (t.error && v !== 'done') sub = t.error;
+  else sub = t.summary || t.brief || '';
+  const b = (k, label) => `<button type="button" data-act="${k}" data-id="${esc(t.id)}">${label}</button>`;
+  const acts = v === 'proposed' ? b('approve', 'Approve') + b('dismiss', 'Dismiss') : v === 'failed' || v === 'cancelled' ? b('retry', 'Retry') : v === 'paused' ? b('retry', 'Resume') : v === 'done' ? '' : b('cancel', 'Stop');
+  return `<div class="strip" data-st="${v}"><span class="n">${t.n}</span><span class="who"><i aria-hidden="true">${esc(a.name.slice(0, 2))}</i><span>${esc(a.name)}</span></span><button class="main" type="button" data-open="${esc(t.id)}"><span class="t">${esc(t.title)}</span><span class="sub"${v === 'working' ? ` data-live="${esc(t.id)}"` : ''}>${esc(sub)}</span></button><span class="st">${LABEL[v] || esc(v)}</span><span class="acts">${acts}</span></div>`;
+}
+function rack(sel, list, empty) { qs(sel).innerHTML = list.length ? list.map(stripHTML).join('') : `<div class="empty">${esc(empty)}</div>`; }
+function draw() {
+  paintTally(); drawAgents();
+  const ord = {proposed: 0, blocked: 1, paused: 2, queued: 3, waiting: 4};
+  const W = S.tasks.filter(t => t.status === 'working').sort((a, b) => a.startedAt - b.startedAt);
+  const N = S.tasks.filter(t => t.status !== 'working' && !TERM.has(t.status)).sort((a, b) => (ord[vstat(a)] - ord[vstat(b)]) || (a.priority === 'high' ? 0 : 1) - (b.priority === 'high' ? 0 : 1) || a.n - b.n);
+  const D = S.tasks.filter(t => TERM.has(t.status)).sort((a, b) => (b.finishedAt - a.finishedAt) || b.n - a.n);
+  rack('#bWork', W, 'Nobody is working. Give an order and the right agents pick it up.');
+  rack('#bNext', N, 'Nothing waiting.');
+  rack('#bDone', showAllDone ? D : D.slice(0, 10), 'Finished work lands here.');
+  if (D.length > 10) qs('#bDone').insertAdjacentHTML('beforeend', `<button class="btn more" id="moreDone" type="button">${showAllDone ? 'Show fewer' : 'Show all ' + D.length}</button>`);
+  qs('#cWork').textContent = W.length ? `${W.length} of ${S.set.par} at once` : '';
+  qs('#cNext').textContent = N.length ? String(N.length) : '';
+  qs('#cDone').textContent = D.length ? String(D.length) : '';
+  qs('#clearBtn').hidden = !D.length || S.sampleMode;
+  qs('#sampleNote').hidden = !S.sampleMode;
+  if (openTaskId) fillTask();
+}
+function liveUpdate(t) {
+  const el = document.querySelector(`[data-live="${CSS.escape(t.id)}"]`); if (el) el.textContent = tail(live.get(t.id)) || 'Thinking…';
+  if (openTaskId === t.id) { const now = Date.now(); if (now - liveTick > 450) { liveTick = now; const o = qs('#dTaskIn .out'), bd = qs('#dTaskIn .body'); if (o) { const atEnd = bd.scrollHeight - bd.scrollTop - bd.clientHeight < 40; o.innerHTML = md(bodyOf(live.get(t.id))) || '<p class="p">Thinking…</p>'; if (atEnd) bd.scrollTop = bd.scrollHeight; } } }
+}
+function renderLog() {
+  const el = qs('#log');
+  el.innerHTML = S.convo.slice(-30).map(m => `<div class="msg${m.who === 'you' ? ' you' : ''}"><b>${m.who === 'you' ? 'You' : 'Dispatch'}</b>${esc(m.text)}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+  qs('#chips').innerHTML = S.convo.some(m => !m.sample) ? '' : EXAMPLES.map(x => `<button class="chip" type="button">${esc(x)}</button>`).join('');
+}
+function paintMic() {
+  const m = qs('#mic'); let st = micSt;
+  if (st === 'idle' && dispatching) st = 'thinking';
+  m.dataset.st = st;
+  m.disabled = !(ready && dict && !claudeOff);
+  m.setAttribute('aria-pressed', String(st === 'listening'));
+  m.setAttribute('aria-label', st === 'listening' ? 'Stop and send' : 'Talk to Dispatch');
+  qs('#cap').textContent = capFlash || (!ready ? 'Connecting to Claude…'
+    : claudeOff ? (inClaude ? 'Agents are offline in this view.' : 'Connect your API key to start.')
+    : !dict ? (micMsg || (inClaude ? 'Voice input works in Chrome and the Claude desktop app. Type your orders below.' : 'Voice input works in Chrome, Edge and Safari. Type your orders below.'))
+    : st === 'starting' ? 'Opening the mic…'
+    : st === 'listening' ? (framed ? 'Listening. Tap again to send.' : 'Listening. Tap again, or let go of Space, to send.')
+    : st === 'finishing' ? 'Catching your last words…'
+    : st === 'thinking' ? 'Dispatch is thinking…'
+    : framed ? 'Tap the mic to talk.' : 'Tap the mic or hold Space to talk.');
+}
+function paintLive() {
+  const el = qs('#live'); el.hidden = false;
+  if (micSt !== 'idle' || heard || partial) { el.innerHTML = `<span class="who">You </span>${esc(heard)}${partial ? ` <span class="p">${esc(partial)}</span>` : ''}${!heard && !partial ? '<span class="p">listening…</span>' : ''}`; return; }
+  if (dispatching) { el.innerHTML = `<span class="who">You </span>${esc(clip(lastCmd, 160))}<br><span class="p">Dispatch is thinking…</span>`; return; }
+  if (!narrow()) { el.hidden = true; return; }
+  if (capFlash) { el.innerHTML = `<span class="p">${esc(capFlash)}</span>`; return; }
+  const last = [...S.convo].reverse().find(m => m.who === 'dispatch');
+  el.innerHTML = last ? `<span class="who">Dispatch </span>${esc(last.text)}` : '<span class="p">Dispatch is standing by.</span>';
+}
+
+/* ---------- dialogs ---------- */
+function openTask(id) { openTaskId = id; taskSig = ''; fillTask(); const d = qs('#dTask'); if (!d.open) d.showModal(); }
+function fillTask() {
+  const t = byId(openTaskId); if (!t) { if (qs('#dTask').open) qs('#dTask').close(); return; }
+  const a = agentOf(t), v = vstat(t), kids = S.tasks.filter(x => x.parent === t.id), par = t.parent && byId(t.parent);
+  const sig = [t.status, v, t.agent, t.output.length, t.summary, t.error, kids.length, ttsOn].join('|');
+  if (sig === taskSig) return; taskSig = sig;
+  const body = v === 'working' ? bodyOf(live.get(t.id)) : t.output;
+  const tm = ms => ms ? new Date(ms).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
+  const took = t.finishedAt && t.startedAt ? Math.max(1, Math.round((t.finishedAt - t.startedAt) / 1000)) + ' s' : '';
+  const bd = qs('#dTaskIn .body'), keep = bd ? bd.scrollTop : 0;
+  qs('#dTaskIn').innerHTML = `<header><h3>#${t.n} ${esc(t.title)}</h3><p>${esc(a.name)} · ${esc(a.role)} · ${LABEL[v]}${t.jobLabel ? ' · ' + esc(t.jobLabel) : ''}${t.sample ? ' · sample' : ''}</p></header>
+<div class="body"><div class="meta">${t.createdAt ? `<span>Created ${tm(t.createdAt)}</span>` : ''}${took ? `<span>Took ${took}</span>` : ''}${par ? `<span>Follow-up from <button class="lnk" type="button" data-open="${esc(par.id)}">#${par.n}</button></span>` : ''}${t.after.length ? `<span>After ${t.after.map(id => byId(id) ? `<button class="lnk" type="button" data-open="${esc(id)}">${num(id)}</button>` : '#?').join(', ')}</span>` : ''}${kids.length ? `<span>Handed off ${kids.map(x => `<button class="lnk" type="button" data-open="${esc(x.id)}">#${x.n}</button>`).join(', ')}</span>` : ''}</div>
+${t.brief ? `<p class="brief">${esc(t.brief)}</p>` : ''}${t.summary && v === 'done' ? `<p class="sum">${esc(t.summary)}</p>` : ''}${t.error ? `<p class="err">${esc(t.error)}</p>` : ''}
+<div class="out">${body ? md(body) : `<p class="p">${v === 'working' ? 'Thinking…' : 'No result yet.'}</p>`}</div>${t.truncated ? '<p class="err">This answer hit the length limit and stops mid-thought.</p>' : ''}</div>
+<footer>${body ? '<button class="btn" type="button" data-t="copy">Copy result</button>' : ''}${tts && ttsOn && t.status === 'done' ? '<button class="btn" type="button" data-t="read">Read aloud</button>' : ''}${v === 'proposed' ? '<button class="btn pri" type="button" data-t="approve">Approve</button><button class="btn" type="button" data-t="dismiss">Dismiss</button>' : ''}${['failed', 'cancelled', 'paused'].includes(v) ? `<button class="btn" type="button" data-t="retry">${v === 'paused' ? 'Resume' : 'Retry'}</button>` : ''}${!TERM.has(t.status) && v !== 'proposed' && v !== 'paused' ? '<button class="btn" type="button" data-t="cancel">Stop</button>' : ''}${t.status !== 'working' && !TERM.has(t.status) && !t.sample ? `<select id="reas" aria-label="Reassign to">${S.agents.map(x => `<option value="${esc(x.id)}"${x.id === t.agent ? ' selected' : ''}>${esc(x.name)} · ${esc(x.role)}</option>`).join('')}</select>` : ''}<span class="grow"></span><button class="btn" type="button" data-t="close">Close</button></footer>`;
+  const nb = qs('#dTaskIn .body'); if (nb) nb.scrollTop = keep;
+}
+function openAgent(id) {
+  const a = S.agents.find(x => x.id === id); if (!a) return; openAgentId = id;
+  const mine = S.tasks.filter(t => t.agent === id).sort((x, y) => y.n - x.n).slice(0, 8);
+  qs('#dAgentIn').innerHTML = `<header><h3>${esc(a.name)}</h3><p>${esc(a.role)} · ${esc(agentState(a)[1])}</p></header>
+<div class="body"><form id="giveForm" class="field"><label for="give">Give ${esc(a.name)} a task</label><textarea id="give" placeholder="What should ${esc(a.name)} do? Include anything they need to know."></textarea><div class="row"><button class="btn pri" type="submit">Assign</button><small>Goes straight to ${esc(a.name)}, skipping Dispatch.</small></div></form>
+<div class="field"><label for="aName">Name</label><input id="aName" maxlength="24" value="${esc(a.name)}"></div>
+<div class="field"><label for="aRole">Role</label><input id="aRole" maxlength="32" value="${esc(a.role)}"></div>
+<div class="field"><label for="aFocus">What ${esc(a.name)} is good at</label><textarea id="aFocus" maxlength="240">${esc(a.focus)}</textarea><small>Dispatch reads this when it picks who gets a task, and ${esc(a.name)} works from it.</small></div>
+${mine.length ? `<p class="lab">Recent tasks</p><div class="mini">${mine.map(stripHTML).join('')}</div>` : ''}</div>
+<footer><button class="btn pri" type="button" data-a="save">Save changes</button><span class="grow"></span><button class="btn" type="button" data-a="close">Close</button></footer>`;
+  const d = qs('#dAgent'); if (!d.open) d.showModal();
+}
+function giveTask() {
+  const a = S.agents.find(x => x.id === openAgentId), v = qs('#give').value.trim(); if (!a || !v) return;
+  if (!ready) { flashCap('One moment, still connecting.'); return; }
+  clearSamples();
+  const t = newTask({title: clip(v.split('\n')[0], 90), brief: v, agent: a.id, job: rid(), jobLabel: a.name + "'s task", command: v});
+  save(t); flashIds.add(a.id);
+  S.convo.push({who: 'dispatch', text: `${a.name} has #${t.n}: ${t.title}`, at: Date.now()}); trimConvo(); renderLog(); paintLive(); saveBoard();
+  qs('#dAgent').close(); render(); pump();
+}
+function saveAgent() {
+  const a = S.agents.find(x => x.id === openAgentId); if (!a) return;
+  const nm = clip(qs('#aName').value, 24), rl = clip(qs('#aRole').value, 32), fc = clip(qs('#aFocus').value, 240);
+  if (nm && !S.agents.some(x => x !== a && norm(x.name) === norm(nm))) a.name = nm;
+  if (rl) a.role = rl; if (fc) a.focus = fc;
+  saveBoard(); render(); qs('#dAgent').close();
+}
+function doAct(k, t) {
+  if (t.sample) { note('sample', 'That is the sample board. Give your first order and your own agents take over.'); return; }
+  if (k === 'approve' && t.status === 'proposed') { t.status = 'queued'; announced.delete(t.job); save(t); }
+  else if (k === 'dismiss' && t.status === 'proposed') { Object.assign(t, {status: 'cancelled', error: 'Dismissed', finishedAt: Date.now()}); save(t); checkJob(t.job); }
+  else if (k === 'retry') { retryTask(t); if (S.paused && !claudeOff) note('rate', 'Work is paused. Resume to run it.', 'Resume', resumeAll); }
+  else if (k === 'cancel') cancelTask(t);
+  render(); pump();
+}
+function copyText(text, btn) {
+  const reset = () => setTimeout(() => { btn.textContent = 'Copy result'; }, 1600);
+  try { navigator.clipboard.writeText(String(text || '')).then(() => { btn.textContent = 'Copied'; reset(); }, () => { btn.textContent = 'Copy blocked, select the text instead'; reset(); }); }
+  catch (e) { btn.textContent = 'Copy blocked, select the text instead'; reset(); }
+}
+function syncSet() { qs('#sCap').value = String(S.set.cap); qs('#sTier').value = S.set.tier; qs('#sPar').value = String(S.set.par); qs('#sVoice').value = S.set.voice; qs('#sRate').value = String(S.set.rate); qs('#sRateOut').textContent = (+S.set.rate).toFixed(1) + '×'; qs('#sSpeak').checked = S.set.speak; qs('#sAnn').checked = S.set.announce; }
+
+/* ---------- events ---------- */
+qs('#mic').addEventListener('click', () => { if (micSt === 'idle') micStart(); else micSend(); });
+const typing = el => !!(el && el.closest && (el.closest('input,textarea,select,[contenteditable],dialog') || (el.closest('button') && el.closest('button').id !== 'mic')));
+// In a hall frame, Space belongs to the hall (it jumps), so push-to-talk is the mic button only.
+document.addEventListener('keydown', e => {
+  if (framed || e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !dict || !ready || claudeOff) return;
+  e.preventDefault();
+  if (micSt === 'idle') { holding = true; micStart(); }
+});
+document.addEventListener('keyup', e => { if (e.code !== 'Space' || !holding) return; e.preventDefault(); holding = false; micSend(); });
+qs('#sayForm').addEventListener('submit', e => { e.preventDefault(); const v = qs('#say').value.trim(); if (!v) return; if (!ready) { flashCap('One moment, still connecting.'); return; } qs('#say').value = ''; submit(v, 'typed'); });
+qs('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; if (!ready) { flashCap('One moment, still connecting.'); return; } submit(b.textContent, 'typed'); });
+qs('#stopVoice').addEventListener('click', () => { if (tts) Promise.resolve().then(() => tts.stop()).catch(() => {}); });
+qs('#notes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.note) { const n = notes.get(b.dataset.note); dropNote(b.dataset.note); if (n && n.fn) n.fn(); } else if (b.dataset.x) dropNote(b.dataset.x); });
+qs('#agents').addEventListener('animationend', e => { const el = e.target.closest('.agent'); if (el) el.classList.remove('flash'); });
+qs('#deck').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.agent) return openAgent(b.dataset.agent);
+  if (b.dataset.open) return openTask(b.dataset.open);
+  if (b.id === 'moreDone') { showAllDone = !showAllDone; return render(); }
+  if (b.id === 'clearBtn') return clearDone();
+  const t = b.dataset.act && byId(b.dataset.id); if (t) doAct(b.dataset.act, t);
+});
+qs('#dTask').addEventListener('click', e => {
+  if (e.target === e.currentTarget) return qs('#dTask').close();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.open) return openTask(b.dataset.open);
+  const t = byId(openTaskId), k = b.dataset.t;
+  if (k === 'close' || !t) return qs('#dTask').close();
+  if (k === 'copy') return copyText(t.status === 'working' ? bodyOf(live.get(t.id)) : t.output, b);
+  if (k === 'read') return speak(readLines(t));
+  if (k) { doAct(k, t); taskSig = ''; fillTask(); }
+});
+qs('#dTask').addEventListener('change', e => { if (e.target.id !== 'reas') return; const t = byId(openTaskId); if (t && !t.sample && t.status !== 'working' && !TERM.has(t.status)) { t.agent = e.target.value; save(t); flashIds.add(t.agent); taskSig = ''; render(); pump(); } });
+qs('#dTask').addEventListener('close', () => { openTaskId = null; });
+qs('#dAgent').addEventListener('click', e => {
+  if (e.target === e.currentTarget) return qs('#dAgent').close();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.open) { qs('#dAgent').close(); return openTask(b.dataset.open); }
+  if (b.dataset.act) { const t = byId(b.dataset.id); if (t) { doAct(b.dataset.act, t); openAgent(openAgentId); } return; }
+  if (b.dataset.a === 'close') return qs('#dAgent').close();
+  if (b.dataset.a === 'save') return saveAgent();
+});
+qs('#dAgent').addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'giveForm') giveTask(); });
+qs('#dSet').addEventListener('click', e => { if (e.target === e.currentTarget) qs('#dSet').close(); });
+qs('#setBtn').addEventListener('click', () => { syncSet(); qs('#dSet').showModal(); });
+qs('#sRate').addEventListener('input', e => { qs('#sRateOut').textContent = (+e.target.value).toFixed(1) + '×'; });
+qs('#setForm').addEventListener('submit', e => {
+  e.preventDefault();
+  Object.assign(S.set, {cap: +qs('#sCap').value, tier: qs('#sTier').value, par: +qs('#sPar').value, voice: qs('#sVoice').value, rate: +qs('#sRate').value, speak: qs('#sSpeak').checked, announce: qs('#sAnn').checked});
+  saveBoard(); qs('#dSet').close(); render(); pump();
+});
+qs('#stopAll').addEventListener('click', () => { S.tasks.filter(t => !t.sample && !TERM.has(t.status)).forEach(t => { if (t.status === 'proposed' || t.status === 'paused') { Object.assign(t, {status: 'cancelled', error: 'Stopped', finishedAt: Date.now()}); save(t); } else cancelTask(t); }); render(); });
+qs('#resetTeam').addEventListener('click', () => { S.agents = DEF(); saveBoard(); render(); });
+qs('#auto').addEventListener('click', () => { S.set.autopilot = !S.set.autopilot; saveBoard(); paintTally(); });
+qs('#pause').addEventListener('click', () => { if (S.paused) resumeAll(); else { S.paused = true; render(); } });
+try { window.matchMedia('(max-width: 899px)').addEventListener('change', paintLive); } catch (e) {}
+
+/* ---------- off claude.ai: the visitor's own key, the browser's voice and storage ---------- */
+function keyedSample(key) {
+  const codeFor = s => s === 401 || s === 403 ? 'not_granted' : s === 429 ? 'rate_limited' : s === 413 ? 'prompt_too_large' : s === 400 || s === 404 ? 'invalid_request' : 'upstream_error';
+  const call = async (input, o = {}) => {
+    const prompt = typeof input === 'string' ? input : input.map(m => m.content).join('\n\n');
+    const tier = MODELS[o.modelTier] ? o.modelTier : 'default';
+    let res;
+    try {
+      res = await fetch(API, {method: 'POST', signal: o.signal, headers: {'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'}, body: JSON.stringify({model: MODELS[tier], max_tokens: o.maxTokens || 8000, stream: true, messages: [{role: 'user', content: prompt}]})});
+    } catch (e) { throw {code: o.signal && o.signal.aborted ? 'cancelled' : 'upstream_error', message: 'Could not reach Anthropic from this browser.', viewer: true}; }
+    if (!res.ok) { let m = ''; try { m = (await res.json()).error.message; } catch (e) {} throw {code: codeFor(res.status), message: clip(m || 'Anthropic answered ' + res.status + '.', 200), viewer: true}; }
+    const rd = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', text = '', stop = '';
+    try {
+      for (;;) {
+        const {value, done} = await rd.read(); if (done) break;
+        buf += dec.decode(value, {stream: true});
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const data = buf.slice(0, i).split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join(''); buf = buf.slice(i + 2);
+          if (!data) continue;
+          let ev; try { ev = JSON.parse(data); } catch (e) { continue; }
+          if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { text += ev.delta.text; if (o.onText && text.trim()) o.onText({text, delta: ev.delta.text}); }
+          else if (ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+          else if (ev.type === 'error') throw {code: 'upstream_error', message: clip((ev.error && ev.error.message) || 'Anthropic stopped mid-answer.', 200), viewer: true, text};
+        }
+      }
+    } catch (e) { if (e && e.code) throw e; throw {code: o.signal && o.signal.aborted ? 'cancelled' : 'upstream_error', message: 'The connection to Anthropic dropped.', viewer: true, text}; }
+    if (stop === 'refusal') throw {code: 'refused', message: 'Declined.'};
+    if (!text.trim()) throw {code: 'empty_completion', message: 'No text came back.'};
+    return {text, truncated: stop === 'max_tokens', modelTierApplied: tier};
+  };
+  call.json = async (input, o = {}) => {
+    const {text} = await call(input, {...o, maxTokens: 4000, onText: null});
+    const parse = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
+    let v = parse(text.trim());
+    if (v === undefined) { const f = text.match(/```(?:json)?\s*([\s\S]*?)```/); if (f) v = parse(f[1]); }
+    if (v === undefined) { const a = text.search(/[[{]/), b = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']')); if (a >= 0 && b > a) v = parse(text.slice(a, b + 1)); }
+    if (v === undefined) throw {code: 'invalid_json', message: 'The reply was not JSON.', text};
+    return v;
+  };
+  return call;
+}
+function browserVoice() {
+  const ss = window.speechSynthesis;
+  if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return null;
+  const hs = [], order = ['buttery', 'airy', 'glassy', 'rounded'];
+  let st = 'idle', live = 0, gen = 0;
+  const set = (s, reason) => { st = s; hs.forEach(h => { try { h(reason ? {state: s, reason} : {state: s}); } catch (e) {} }); };
+  const voiceFor = name => { const vs = ss.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang)); return vs.length ? vs[Math.max(0, order.indexOf(name)) % vs.length] : null; };
+  const pieces = text => { const out = []; for (const s of String(text).match(/[^.!?]+[.!?]*\s*/g) || [String(text)]) { if (out.length && (out[out.length - 1] + s).length < 220) out[out.length - 1] += s; else out.push(s); } return out; };
+  const play = lines => new Promise((resolve, reject) => {
+    const g = gen, us = [];
+    for (const l of lines) for (const p of pieces(l.text)) { if (!p.trim()) continue; const u = new SpeechSynthesisUtterance(p.trim()); const v = voiceFor(l.voice); if (v) u.voice = v; u.rate = Math.min(1.5, Math.max(0.7, +l.rate || 1)); us.push(u); }
+    if (!us.length) { resolve({playedMs: 0}); return; }
+    live++;
+    let over = false;
+    const end = (ok, reason) => {
+      if (over) return; over = true;
+      if (g === gen) { live = Math.max(0, live - 1); if (!live) set('idle', reason); }
+      if (ok) resolve({playedMs: 0}); else reject({code: reason === 'not_granted' ? 'not_granted' : 'stopped'});
+    };
+    us[0].onstart = () => { if (g === gen) set('speaking'); };
+    us[us.length - 1].onend = () => end(true, 'completed');
+    us.forEach(u => { u.onerror = e => end(false, e.error === 'not-allowed' ? 'not_granted' : 'stopped'); });
+    if (st === 'idle') set('starting');
+    setTimeout(() => { if (g === gen) us.forEach(u => ss.speak(u)); else end(false, 'stopped'); }, 50);
+  });
+  return {
+    speak: lines => { gen++; live = 0; ss.cancel(); return play(lines); },
+    add: lines => play(lines),
+    stop: async () => { gen++; live = 0; ss.cancel(); set('idle', 'stopped'); },
+    active: () => st !== 'idle',
+    onState: h => { hs.push(h); return () => {}; }
+  };
+}
+function browserMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const H = {state: [], partial: [], final: []}, waiters = [];
+  let rec = null, st = 'idle', stopping = false, fail = '';
+  const emit = (k, v) => H[k].forEach(h => { try { h(v); } catch (e) {} });
+  const set = (s, reason) => { st = s; emit('state', reason ? {state: s, reason} : {state: s}); };
+  return {
+    start() {
+      if (st !== 'idle') return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        let r;
+        try { r = new SR(); } catch (e) { reject({code: 'unavailable', message: 'No speech recognition here.'}); return; }
+        rec = r; stopping = false; fail = '';
+        r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US';
+        r.onstart = () => { set('listening'); resolve(); };
+        r.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) emit('final', {text: ' ' + x[0].transcript.trim()}); else interim += x[0].transcript; } emit('partial', {text: interim.trim()}); };
+        r.onerror = e => { fail = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'not_granted' : e.error === 'no-speech' || e.error === 'aborted' ? '' : 'upstream_error'; };
+        r.onend = () => {
+          const was = st; rec = null;
+          emit('partial', {text: ''});
+          set('idle', stopping ? 'stopped' : fail || 'viewer_stopped');
+          if (was === 'starting') reject({code: fail === 'not_granted' ? 'not_granted' : stopping ? 'stopped' : 'upstream_error'});
+          waiters.splice(0).forEach(w => w());
+        };
+        set('starting');
+        try { r.start(); } catch (e) { rec = null; set('idle', 'upstream_error'); reject({code: 'upstream_error'}); }
+      });
+    },
+    stop() {
+      if (!rec || st === 'idle') return Promise.resolve();
+      return new Promise(res => { waiters.push(res); stopping = true; if (st !== 'starting') set('finishing'); try { rec.stop(); } catch (e) { res(); } });
+    },
+    active: () => st !== 'idle',
+    onState: h => { H.state.push(h); return () => {}; },
+    onPartial: h => { H.partial.push(h); return () => {}; },
+    onFinal: h => { H.final.push(h); return () => {}; }
+  };
+}
+function localDb() {
+  try { localStorage.setItem('voice-dispatch/probe', '1'); localStorage.removeItem('voice-dispatch/probe'); } catch (e) { return null; }
+  const P = 'voice-dispatch/';
+  const snap = key => { let v; try { const raw = localStorage.getItem(key); v = raw == null ? undefined : JSON.parse(raw); } catch (e) { v = undefined; } return {exists: v !== undefined, data: () => v}; };
+  const doc = path => ({
+    get: async () => snap(P + path),
+    set: async body => { try { localStorage.setItem(P + path, JSON.stringify(body)); } catch (e) { throw {code: 'quota_exceeded', message: 'Browser storage is full.'}; } },
+    delete: async () => { localStorage.removeItem(P + path); },
+    collection: name => col(path + '/' + name)
+  });
+  const col = (path, ord, lim) => ({
+    orderBy: (f, dir) => col(path, {f, dir}, lim),
+    limit: n => col(path, ord, n),
+    doc: id => doc(path + '/' + id),
+    get: async () => {
+      const pre = P + path + '/', docs = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre) && !k.slice(pre.length).includes('/')) { const s = snap(k); if (s.exists) docs.push(s); } }
+      if (ord) docs.sort((a, b) => { const x = a.data()[ord.f], y = b.data()[ord.f]; return (x < y ? -1 : x > y ? 1 : 0) * (ord.dir === 'desc' ? -1 : 1); });
+      return {docs: lim ? docs.slice(0, lim) : docs};
+    }
+  });
+  return {doc, collection: col};
+}
+function forgetKey(msg) {
+  apiKey = ''; sample = null; S.paused = true;
+  try { localStorage.removeItem(KEY_SLOT); } catch (e) {}
+  claudeOff = 'Add your Anthropic API key to start the agents.';
+  qs('#keyMsg').textContent = msg || ''; qs('#keyBox').hidden = false; qs('#forgetKey').hidden = true; qs('#keyKeep').checked = false;
+  paintMic(); render();
+}
+qs('#keyBox').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = qs('#keyIn').value.trim();
+  if (!/^sk-ant-\S{10,}$/.test(k)) { qs('#keyMsg').textContent = 'That does not look like an Anthropic API key. Those start with sk-ant-.'; return; }
+  apiKey = k; qs('#keyIn').value = ''; qs('#keyMsg').textContent = '';
+  try { if (qs('#keyKeep').checked) localStorage.setItem(KEY_SLOT, k); else localStorage.removeItem(KEY_SLOT); } catch (err) {}
+  sample = keyedSample(k); claudeOff = ''; dropNote('claude');
+  qs('#keyBox').hidden = true; qs('#forgetKey').hidden = false;
+  paintMic(); resumeAll();
+});
+qs('#forgetKey').addEventListener('click', () => { forgetKey(''); qs('#dSet').close(); });
+
+/* ---------- start ---------- */
+async function init() {
+  loadSamples(); draw(); renderLog(); paintMic(); paintLive();
+  let s = null, t = null, d = null, dbns = null, u = null;
+  if (inClaude) [s, t, d, dbns, u] = await Promise.all(['sample', 'tts', 'dictation', 'db', 'user'].map(use));
+  else {
+    try { apiKey = localStorage.getItem(KEY_SLOT) || ''; } catch (e) {}
+    if (apiKey) { s = keyedSample(apiKey); qs('#keyKeep').checked = true; }
+    t = browserVoice(); d = browserMic(); dbns = localDb(); u = dbns ? {id: async () => 'local'} : null;
+  }
+  sample = s; tts = t; dict = d;
+  if (tts) { ttsOn = true; try { tts.onState(({state, reason}) => { qs('#stopVoice').hidden = state === 'idle'; if (state === 'idle' && (reason === 'not_granted' || reason === 'unavailable')) ttsOn = false; }); } catch (e) {} }
+  if (dict) { try { dict.onState(onDictState); dict.onPartial(({text}) => { partial = text || ''; paintLive(); }); dict.onFinal(({text}) => { const x = String(text || ''); heard += heard ? x : x.replace(/^\s+/, ''); partial = ''; paintLive(); }); } catch (e) { dict = null; } }
+  await Promise.race([initStore(dbns, u), sleep(10500)]);
+  ready = true;
+  if (!sample && inClaude) { claudeOff = 'Claude is not available in this view, so the agents cannot work. Open this page on claude.ai while signed in.'; note('claude', claudeOff); }
+  else if (!sample) { claudeOff = 'Add your Anthropic API key to start the agents.'; qs('#keyBox').hidden = false; }
+  else if (!inClaude) qs('#forgetKey').hidden = false;
+  render(); renderLog(); paintMic(); paintLive();
+}
+init();
+}
+</script>
+</body>
+</html>

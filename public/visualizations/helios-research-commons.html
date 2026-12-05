@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive architecture map for Helios research: local PGlite, shared Supabase, Mini Symphony workers, evidence, simulations, and human review.">
+<meta name="theme-color" content="#0b1020">
+<title>Helios Research Commons — Local & Shared Architecture</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121b30;--panel2:#17233b;--line:#2b3a59;--ink:#edf3ff;--muted:#9aabc7;--cyan:#70e0d0;--violet:#b9a2ff;--gold:#ffd28a;--rose:#ff9eaf;font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#26365b 0,var(--bg) 60%);color:var(--ink)}main{max-width:1320px;margin:auto;padding:30px clamp(16px,3vw,42px) 56px}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--cyan);font-weight:800}.head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:10px 0 24px}.head h1{font-size:clamp(32px,5vw,58px);line-height:1;letter-spacing:-.05em;margin:8px 0}.head p{color:var(--muted);max-width:650px;margin:0}.tag{border:1px solid var(--line);border-radius:99px;padding:8px 13px;color:var(--muted);font-size:12px;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab,.action{border:1px solid var(--line);background:#111a2d;color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}.tab[aria-pressed=true]{background:#1b3042;color:var(--cyan);border-color:#4a9f9b}.tab:hover,.action:hover{border-color:var(--cyan);color:var(--ink)}
+.section{display:none}.section.active{display:block}.panel{background:linear-gradient(145deg,#15213aee,#0f1729f5);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 55px #0004}.section h2{font-size:22px;margin:0 0 6px}.intro{color:var(--muted);margin:0 0 18px}
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lane{border:1px solid var(--line);border-radius:15px;padding:18px;background:#0d1628}.lane h3{margin:0 0 4px}.lane p{color:var(--muted);font-size:13px;margin:0 0 14px}.node{position:relative;border:1px solid #3a4d70;border-radius:12px;background:#17243c;padding:13px 15px;margin:10px 0;cursor:pointer;transition:.18s}.node:hover,.node.selected{border-color:var(--cyan);background:#1a3040;transform:translateY(-1px)}.node strong{display:block;font-size:14px}.node small{color:var(--muted)}.node .kind{float:right;font-size:10px;letter-spacing:.12em;color:var(--cyan)}.down{text-align:center;color:#6884a8;font-size:18px;line-height:1}.detail{margin-top:14px;padding:16px 18px;border-radius:13px;background:#0a1324;border:1px solid var(--line);min-height:95px}.detail b{display:block;margin-bottom:4px}.detail p{margin:0;color:var(--muted);font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}.step{background:#101a2d;border:1px solid var(--line);border-radius:13px;padding:14px;min-height:142px;cursor:pointer}.step:hover,.step.selected{border-color:var(--violet);background:#211e3d}.step .num{color:var(--violet);font-size:11px;font-weight:800;letter-spacing:.15em}.step h3{font-size:14px;margin:8px 0 5px}.step p{font-size:12px;color:var(--muted);margin:0}.arrow{display:none}
+.table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}.table th,.table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.table th{color:var(--cyan);font-size:11px;letter-spacing:.1em}.table td{color:#cbd7ec}.status{display:inline-block;border:1px solid #42665f;border-radius:99px;padding:2px 8px;color:var(--cyan);font-size:11px}
+.callout{border-left:3px solid var(--gold);padding:10px 14px;background:#241f18;border-radius:0 10px 10px 0;color:#e8d7b8;font-size:13px;margin-top:16px}
+.foot{display:flex;justify-content:space-between;gap:12px;color:#71819f;font-size:11px;margin-top:20px}
+@media(max-width:850px){.arch{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.step{min-height:0}.head{align-items:start;flex-direction:column}.table{font-size:12px}.table th,.table td{padding:8px 6px}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">HELIOS · MINI SYMPHONY · RESEARCH ARCHITECTURE</div>
+<header class="head"><div><h1>Research Commons</h1><p>One evidence trail, two places to run it. Explore how a law revision becomes a research mission, how agents contribute, and where each result lives.</p></div><div class="tag">LOCAL FIRST · HUMAN REVIEW · VERSIONED EVIDENCE</div></header>
+<nav class="tabs" aria-label="Architecture views">
+<button class="tab" aria-pressed="true" data-tab="storage">01 · Where data lives</button>
+<button class="tab" aria-pressed="false" data-tab="orchestra">02 · Research orchestra</button>
+<button class="tab" aria-pressed="false" data-tab="lifecycle">03 · Evidence lifecycle</button>
+</nav>
+<section class="section active" id="storage">
+<div class="panel"><h2>Choose where the work runs</h2><p class="intro">The same application model can use a persistent local Postgres-compatible store or a shared hosted database. Select any component to inspect its responsibility.</p>
+<div class="arch">
+<div class="lane"><h3 style="color:var(--cyan)">Your machine · private workspace</h3><p>Runs without a Supabase account. The existing Helios dev server selects PGlite when no database URL is configured.</p>
+<div class="node selected" data-detail="The Helios UI and API run at 127.0.0.1:3000. The app can be developed without deploying a worker or publishing any findings."><span class="kind">APP</span><strong>Helios local app</strong><small>UI · API · research dashboard</small></div><div class="down">↓</div>
+<div class="node" data-detail="PGlite is embedded Postgres persisted to .data/pglite. It stores the application's local relational records, including research rooms and task state when the research API is enabled."><span class="kind">DATABASE</span><strong>PGlite</strong><small>.data/pglite · durable across restarts</small></div><div class="down">↓</div>
+<div class="node" data-detail="Store downloaded PDFs, source snapshots, screenshots, and large simulation traces in a local research-files directory. Keep metadata and content hashes in the database."><span class="kind">FILES</span><strong>Local research files</strong><small>PDFs · captures · checkpoints</small></div><div class="down">↓</div>
+<div class="node" data-detail="A local runner can claim and execute bounded jobs. It can call a hosted model API or, after adding a provider adapter, a model server running on this machine. Fresh web research still requires internet access."><span class="kind">WORKERS</span><strong>Mini Symphony runner</strong><small>Local process · configurable model provider</small></div>
+</div>
+<div class="lane"><h3 style="color:var(--violet)">Shared deployment · collaborative workspace</h3><p>Use this when collaborators need shared rooms, assignments, review history, and durable evidence.</p>
+<div class="node" data-detail="The deployed Helios API authenticates browser sessions and enforces same-origin, CSRF, idempotency, and revision checks for shared mutations."><span class="kind">APP</span><strong>Helios hosted app + API</strong><small>Sessions · access control · review UI</small></div><div class="down">↓</div>
+<div class="node" data-detail="Supabase Postgres stores shared law revisions, research cycles, rooms, tasks, claims, sources, verification records, objections, amendments, and reviewer decisions. Use a dedicated research schema or project with least-privilege credentials."><span class="kind">DATABASE</span><strong>Supabase Postgres</strong><small>Shared, transactional research records</small></div><div class="down">↓</div>
+<div class="node" data-detail="A private Supabase Storage bucket can hold source files and larger outputs. Store object keys, hashes, provenance, and access policy in Postgres; issue short-lived access only when needed."><span class="kind">FILES</span><strong>Private object storage</strong><small>Documents · source snapshots · artifacts</small></div><div class="down">↓</div>
+<div class="node" data-detail="Workers can run on Fly.io or on a researcher's laptop. Both use authenticated claim, heartbeat, and completion operations. The coordinator tracks leases; a runner enforces its own provider, spending, and cancellation limits."><span class="kind">WORKERS</span><strong>Remote + local runners</strong><small>Leased jobs · bounded concurrency</small></div>
+</div></div>
+<div class="detail" id="storage-detail"><b>Helios local app</b><p>The Helios UI and API run at 127.0.0.1:3000. The app can be developed without deploying a worker or publishing any findings.</p></div>
+<div class="callout">Important boundary: browser-local law-research notes and simulation baselines are currently separate from the server database. A future save/import path should attach them to an exact law revision before they become shared research records.</div>
+</div>
+</section>
+<section class="section" id="orchestra">
+<div class="panel"><h2>Mini Symphony · dependency-aware research</h2><p class="intro">A research cycle freezes the exact law revision and mission brief. Independent jobs run in parallel; synthesis waits for verified inputs instead of racing ahead of the evidence.</p>
+<div class="flow">
+<div class="step selected" data-flow="The supervisor selects a canonical law revision, jurisdiction, research question, alternatives, constraints, and a spending limit. The input bundle is immutable for this cycle."><div class="num">01 · SUPERVISOR</div><h3>Freeze mission</h3><p>Law version · question · budget</p></div>
+<div class="step" data-flow="Discovery, evidence, implementation, and affected-groups assignments can run independently against the same frozen inputs."><div class="num">02 · DISCOVERY</div><h3>Parallel research</h3><p>Sources · costs · affected groups</p></div>
+<div class="step" data-flow="A verifier opens the cited sources and checks whether they actually support each claim. Contradictory findings and source limitations remain visible."><div class="num">03 · VERIFICATION</div><h3>Check claims</h3><p>Passages · dates · uncertainty</p></div>
+<div class="step" data-flow="The options analyst compares mechanisms and alternatives. Scenario work records its seed, model version, assumptions, and outputs without treating synthetic responses as public opinion."><div class="num">04 · ANALYSIS</div><h3>Compare options</h3><p>Trade-offs · scenarios · sensitivity</p></div>
+<div class="step" data-flow="Drafting and independent critique produce an amendment packet. A human reviewer decides whether to accept, reject, or request more research. Nothing is enacted or published automatically."><div class="num">05 · REVIEW</div><h3>Amend & review</h3><p>Diff · objections · human decision</p></div>
+</div>
+<div class="detail" id="flow-detail"><b>01 · Freeze mission</b><p>The supervisor selects a canonical law revision, jurisdiction, research question, alternatives, constraints, and a spending limit. The input bundle is immutable for this cycle.</p></div>
+<table class="table"><thead><tr><th>Worker role</th><th>Deliverable</th><th>Gate before synthesis</th></tr></thead><tbody>
+<tr><td>Problem analyst</td><td>Baseline, mechanism, assumptions</td><td>Mission scope accepted</td></tr>
+<tr><td>Evidence researcher</td><td>Claim-linked sources and excerpts</td><td>Source records complete</td></tr>
+<tr><td>Implementation analyst</td><td>Authority, staffing, cost ranges</td><td>Unknowns explicitly labeled</td></tr>
+<tr><td>Affected-groups analyst</td><td>Distributional impacts and concerns</td><td>Evidence vs hypotheses separated</td></tr>
+<tr><td>Independent skeptic</td><td>Counterevidence and strongest objections</td><td>Independent critique complete</td></tr>
+<tr><td>Evidence verifier</td><td>Claim-by-claim support assessment</td><td>Material claims checked</td></tr>
+<tr><td>Synthesis + reviewer</td><td>Amendment packet and unresolved decisions</td><td>Human review required</td></tr>
+</tbody></table>
+</div>
+</section>
+<section class="section" id="lifecycle">
+<div class="panel"><h2>One traceable evidence chain</h2><p class="intro">Every proposed change should be explainable from its source revision through the research that motivated it.</p>
+<div class="flow">
+<div class="step selected" data-flow="The canonical law record is identified by law ID, version, and version ID. Never silently attach new findings to a different revision."><div class="num">SOURCE</div><h3>Law revision</h3><p>HGA-051 · exact version</p></div>
+<div class="step" data-flow="The mission records its question, jurisdiction, alternatives, assumptions, model versions, prompt versions, budget, and frozen inputs."><div class="num">MISSION</div><h3>Research cycle</h3><p>Immutable brief and limits</p></div>
+<div class="step" data-flow="Each claim links to one or more sources, specific passages, publication dates, retrieval dates, and an explicit support or contradiction assessment."><div class="num">EVIDENCE</div><h3>Claims & sources</h3><p>Provenance and verification</p></div>
+<div class="step" data-flow="Scenario outputs store code/model version, seed, parameters, baseline, and measured outputs. They are illustrative model results, not forecasts or evidence of consent."><div class="num">MODEL</div><h3>Scenario results</h3><p>Reproducible assumptions</p></div>
+<div class="step" data-flow="A reviewer sees the proposed text diff, evidence, objections, alternatives, and remaining unknowns. Approval is a research-review state, not enactment or a public ballot."><div class="num">DECISION</div><h3>Human review</h3><p>Accept · reject · investigate</p></div>
+</div>
+<div class="detail" id="life-detail"><b>Law revision</b><p>The canonical law record is identified by law ID, version, and version ID. Never silently attach new findings to a different revision.</p></div>
+<div class="callout">Do not collapse observed evidence, simulation results, and actual human participation into one score. They answer different questions and should remain separately inspectable.</div>
+</div>
+</section>
+<div class="foot"><span>HELIOS RESEARCH COMMONS · ARCHITECTURE STUDY</span><span>Illustrative architecture · no live jobs or database connection</span></div>
+</main>
+<script>
+(()=>{const tabs=[...document.querySelectorAll('[data-tab]')];tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab))}));document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('.node').forEach(x=>x.classList.remove('selected'));n.classList.add('selected');document.querySelector('#storage-detail b').textContent=n.querySelector('strong').textContent;document.querySelector('#storage-detail p').textContent=n.dataset.detail}));document.querySelectorAll('#orchestra .step').forEach((n,i)=>n.addEventListener('click',()=>{document.querySelectorAll('#orchestra .step').forEach(x=>x.classList.remove('selected'));n.classList.add('selected');document.querySelector('#flow-detail b').textContent=n.querySelector('h3').textContent;document.querySelector('#flow-detail p').textContent=n.dataset.flow}));document.querySelectorAll('#lifecycle .step').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('#lifecycle .step').forEach(x=>x.classList.remove('selected'));n.classList.add('selected');document.querySelector('#life-detail b').textContent=n.querySelector('h3').textContent;document.querySelector('#life-detail p').textContent=n.dataset.flow}))})();
+</script>
+</body></html>

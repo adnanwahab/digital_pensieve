@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception: character paths by level</title>
+<meta name="description" content="Narrative chart of the heist in Inception: one line per character moving between reality, three dream levels and limbo, with a stepper through twelve story beats.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;
+--font-sans:"Anthropic Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-voice:Georgia,"Times New Roman",serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--surface-0:#f4f3ee;--surface-1:#fff;--surface-2:#fff;--surface-3:#fff;--surface-popover:#fff;--surface-panel:#fff;
+--bg-neutral:rgba(31,30,29,.06);--bg-accent:rgba(55,138,221,.14);--bg-success:rgba(99,153,34,.16);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.14);
+--text-primary:rgba(0,0,0,.9);--text-secondary:rgba(0,0,0,.6);--text-muted:rgba(0,0,0,.465);--text-disabled:rgba(0,0,0,.3);
+--text-accent:#185FA5;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;
+--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.18);--border-stronger:rgba(0,0,0,.4);
+--border-accent:#378ADD;--border-success:#639922;--border-warning:#BA7517;--border-danger:#E24B4A;
+--fill-accent:#378ADD;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.1);
+--radius:8px;--pad-sm:8px;--pad-md:12px;--pad-lg:16px;--pad-xl:24px;--gap-xs:4px;--gap-sm:8px;--gap-md:12px;--gap-lg:16px;--gap-xl:24px;
+--p:var(--text-primary);--s:rgba(0,0,0,.66);--t:var(--text-muted);--bg2:var(--bg-neutral);--b:var(--border)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#121212;--surface-1:#191919;--surface-2:#1f1f1f;--surface-3:#1f1f1f;--surface-popover:#303030;--surface-panel:#1f1f1f;
+--bg-neutral:rgba(255,255,255,.06);--bg-accent:rgba(55,138,221,.2);--bg-success:rgba(99,153,34,.2);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.2);
+--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.4);--text-disabled:rgba(255,255,255,.28);
+--text-accent:#85B7EB;--text-success:#97C459;--text-warning:#EF9F27;--text-danger:#F09595;
+--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.18);--border-stronger:rgba(255,255,255,.4);
+--fill-ghost-hover:rgba(255,255,255,.075);--fill-ghost-selected:rgba(255,255,255,.15);--s:rgba(255,255,255,.66)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+main{max-width:712px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-weight:500;color:var(--text-primary);margin:0 0 .5rem}h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;line-height:1.3;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--fill-ghost-hover)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.pill{border-radius:999px}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;height:36px}
+textarea{height:auto;padding:8px 10px}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--text-accent)}
+svg .t{font:400 14px var(--font-sans);fill:var(--text-primary)}
+svg .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}
+svg .th{font:500 14px var(--font-sans);fill:var(--text-primary)}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .node{cursor:pointer}svg .node:hover{opacity:.82}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--text-muted);stroke-width:.5;stroke-dasharray:3 3;fill:none}
+.painting-head{margin:0 0 1.25rem}.painting-head h1{font-size:20px;margin:0}
+.painting-head p{font-size:13px;color:var(--text-secondary);margin:2px 0 0}
+#prompt-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:var(--surface-popover);border:.5px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--text-primary);box-shadow:0 8px 24px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}
+#prompt-note.on{opacity:1}
+</style>
+<script>
+// In the chat these buttons put a prompt in the message box; here they show it instead.
+window.sendPrompt = function (text) {
+  var n = document.getElementById('prompt-note');
+  n.textContent = 'In the original chat, this button asks Claude: \u201c' + text + '\u201d';
+  n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove('on'); }, 6000);
+};
+window.openLink = function (url) { window.open(url, '_blank', 'noopener'); };
+</script>
+</head>
+<body>
+<main>
+<header class="painting-head"><h1>Inception: character paths by level</h1><p>An interactive drawing from the Claude chat “Visualizing inception”.</p></header>
+<style>
+.sw{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888780;margin-right:6px;vertical-align:1px}
+#chips button{font-size:13px;padding:4px 10px}
+#chips button[aria-pressed="true"]{border-color:#D85A30}
+#chips button[aria-pressed="true"] .sw{background:#D85A30}
+.tk{cursor:pointer}
+</style>
+<h2 class="sr-only">Narrative chart of the heist in Inception: one line per character moving between reality, three dream levels and limbo, with a stepper through twelve story beats.</h2>
+<div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">
+<button data-i="0" aria-pressed="false"><span class="sw"></span>Cobb</button>
+<button data-i="1" aria-pressed="false"><span class="sw"></span>Arthur</button>
+<button data-i="2" aria-pressed="false"><span class="sw"></span>Ariadne</button>
+<button data-i="3" aria-pressed="false"><span class="sw"></span>Eames</button>
+<button data-i="4" aria-pressed="false"><span class="sw"></span>Yusuf</button>
+<button data-i="5" aria-pressed="false"><span class="sw"></span>Saito</button>
+<button data-i="6" aria-pressed="true"><span class="sw"></span>Fischer</button>
+</div>
+<svg width="100%" viewBox="0 0 680 368" role="img" aria-label="Seven lines, one per character, moving between bands for reality, level 1, level 2, level 3 and limbo">
+<rect x="0" y="6" width="680" height="66" rx="4" fill="var(--bg-neutral)"/>
+<rect x="0" y="138" width="680" height="66" rx="4" fill="var(--bg-neutral)"/>
+<rect x="0" y="270" width="680" height="66" rx="4" fill="var(--bg-neutral)"/>
+<rect id="ph" x="162" y="6" width="16" height="330" fill="var(--bg-accent)"/>
+<text class="th" x="10" y="25" dominant-baseline="central">Reality</text>
+<text class="ts" x="10" y="42" dominant-baseline="central">The flight</text>
+<text class="ts" x="10" y="57" dominant-baseline="central">10 hours</text>
+<text class="th" x="10" y="91" dominant-baseline="central">Level 1</text>
+<text class="ts" x="10" y="108" dominant-baseline="central">Yusuf's rainy city</text>
+<text class="ts" x="10" y="123" dominant-baseline="central">About a week</text>
+<text class="th" x="10" y="157" dominant-baseline="central">Level 2</text>
+<text class="ts" x="10" y="174" dominant-baseline="central">Arthur's hotel</text>
+<text class="ts" x="10" y="189" dominant-baseline="central">About 6 months</text>
+<text class="th" x="10" y="223" dominant-baseline="central">Level 3</text>
+<text class="ts" x="10" y="240" dominant-baseline="central">Eames's fortress</text>
+<text class="ts" x="10" y="255" dominant-baseline="central">About 10 years</text>
+<text class="th" x="10" y="289" dominant-baseline="central">Limbo</text>
+<text class="ts" x="10" y="306" dominant-baseline="central">Raw subconscious</text>
+<text class="ts" x="10" y="321" dominant-baseline="central">Decades or longer</text>
+<g id="lines"></g><g id="marks"></g><g id="ticks"></g>
+</svg>
+<div style="display:flex;align-items:center;gap:8px;margin:12px 0 6px">
+<button id="pv" aria-label="Previous beat"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+<button id="pl" aria-label="Play"><i id="pli" class="ti ti-player-play" aria-hidden="true"></i></button>
+<button id="nx" aria-label="Next beat"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<span id="ct" style="font-size:13px;color:var(--text-secondary);min-width:48px;text-align:center">1 / 12</span>
+<span id="tt" style="font-size:15px;font-weight:500">Boarding the flight</span>
+</div>
+<p id="cp" style="margin:0;font-size:14px;line-height:1.6;color:var(--text-secondary);min-height:4.8em"></p>
+<script>
+const NS='http://www.w3.org/2000/svg',GR='#888780',CO='#D85A30',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const X=b=>170+b*43.6,BY=l=>39+l*66;
+const C=[
+[[0,0],[1,1],[2,2],[3,3],[5,3],[6,4],[10,4],[11,0]],
+[[0,0],[1,1],[2,2],[8.66,2],[9,1],[10,1],[11,0]],
+[[0,0],[1,1],[2,2],[3,3],[5,3],[6,4],[8,4],[8.33,3],[8.66,2],[9,1],[10,1],[11,0]],
+[[0,0],[1,1],[2,2],[3,3],[8.33,3],[8.66,2],[9,1],[10,1],[11,0]],
+[[0,0],[1,1],[10,1],[11,0]],
+[[0,0],[1,1],[2,2],[3,3],[4,3],[5,4],[10,4],[11,0]],
+[[0,0],[1,1],[2,2],[3,3],[4,3],[5,4],[6,4],[7,3],[8.33,3],[8.66,2],[9,1],[10,1],[11,0]]];
+const DS=[10,0,0,0,0,10,0];
+const B=[
+["Board","Boarding the flight","The team drugs Fischer on a ten-hour flight from Sydney to Los Angeles, and everyone goes under together."],
+["L1","Level 1: Yusuf's rainy city","It won't stop raining because Yusuf drank too much champagne. They grab Fischer, but his subconscious has been trained to fight back, and Saito is shot."],
+["L2","Level 2: Arthur's hotel","Everyone except Yusuf goes under in the back of the van while he drives. In the hotel, Cobb poses as Mr. Charles and talks Fischer into going one level deeper."],
+["L3","Level 3: Eames's snow fortress","Everyone except Arthur goes under in a hotel room. Each dreamer stays behind in their own level, because someone there has to set off the kick that brings everyone below back up."],
+["Drop","The van leaves the bridge","Under fire, Yusuf sends the kick early and drives off a bridge. The free fall makes the hotel weightless and sets off an avalanche in Level 3, but nobody catches the kick. The next chance is when the van hits the water."],
+["Shot","Fischer and Saito die","Mal, a projection from Cobb's subconscious, shoots Fischer, and Saito finally succumbs to his wound. Under this much sedation, dying doesn't wake you up. Both drop into limbo."],
+["Limbo","Into limbo","Cobb and Ariadne go in after Fischer, into the ruins of the city Cobb and Mal built. Eames stays behind with Fischer's body, a defibrillator, and a fortress he's rigging to blow."],
+["Push","Fischer comes back","Ariadne pushes Fischer off a balcony just as Eames shocks his heart in Level 3, and he wakes back up there."],
+["Vault","The vault","Fischer's dying father tells him the only disappointment was that Robert tried to be him. In the safe is the pinwheel. The idea takes."],
+["Kicks","The kicks","All at once: Ariadne jumps, Eames blows the fortress, Arthur blasts the elevator, and the van hits the water. Everyone except Cobb and Saito rides the chain up into the sinking van."],
+["Saito","Old Saito","Cobb stays in limbo to find Saito, who has been there so long that he's an old man by the time Cobb reaches him. It's the scene the film opens with."],
+["Wake","Waking up","Everyone wakes on the plane. Saito makes one phone call, and Cobb walks through immigration and goes home. The film never shows how Cobb and Saito climbed back up, hence the dashed lines."]];
+function lv(k,b){if(b<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++){if(b<=k[i][0]){const a=k[i-1],c=k[i];if(a[1]===c[1])return a[1];let u=(b-a[0])/(c[0]-a[0]);u=Math.min(1,Math.max(0,(u-.2)/.6));u=u*u*(3-2*u);return a[1]+(c[1]-a[1])*u}}return k[k.length-1][1]}
+const Y=(i,b)=>BY(lv(C[i],b))+(i-3)*5;
+function dp(i,b0,b1){let d='';for(let s=Math.round(b0*50);s<=Math.round(b1*50);s++){const b=s/50;d+=(d?'L':'M')+X(b).toFixed(1)+' '+Y(i,b).toFixed(1)}return d}
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const LG=document.getElementById('lines'),MG=document.getElementById('marks'),TG=document.getElementById('ticks'),PH=document.getElementById('ph');
+let sel=6,cur=0,pos=0,raf=0,timer=null;
+const Gs=C.map((c,i)=>{const g=mk('g',{style:'cursor:pointer'},LG);mk('path',{d:dp(i,0,DS[i]||11),fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);if(DS[i])mk('path',{d:dp(i,DS[i],11),fill:'none','stroke-dasharray':'2 4','stroke-linecap':'round'},g);g.addEventListener('click',()=>pick(i));return g});
+const Ms=C.map(()=>mk('circle',{r:2.5},MG));
+const Ts=B.map((b,i)=>{const t=mk('text',{class:'ts tk',x:X(i),y:352,'text-anchor':'middle','dominant-baseline':'central'},TG);t.textContent=b[0];t.addEventListener('click',()=>{stop();go(i)});return t});
+const chips=[...document.querySelectorAll('#chips button')];
+chips.forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+function pick(i){sel=sel===i?null:i;paint()}
+function paint(){Gs.forEach((g,i)=>{const on=sel===i;g.querySelectorAll('path').forEach(p=>{p.setAttribute('stroke',on?CO:GR);p.setAttribute('stroke-width',on?2.5:1.4);p.setAttribute('opacity',sel===null||on?1:.5)})});if(sel!==null)LG.appendChild(Gs[sel]);chips.forEach((b,i)=>b.setAttribute('aria-pressed',String(sel===i)));marks()}
+function marks(){Ms.forEach((m,i)=>{const on=sel===i;m.setAttribute('cx',X(pos).toFixed(1));m.setAttribute('cy',Y(i,pos).toFixed(1));m.setAttribute('r',on?4.5:2.5);m.setAttribute('fill',on?CO:'var(--text-primary)')})}
+function text(){document.getElementById('ct').textContent=(cur+1)+' / 12';document.getElementById('tt').textContent=B[cur][1];document.getElementById('cp').textContent=B[cur][2];if(cur===0){PH.setAttribute('x',X(0)-8);PH.setAttribute('width',16)}else{PH.setAttribute('x',X(cur-1).toFixed(1));PH.setAttribute('width',43.6)}Ts.forEach((t,i)=>{t.style.fill=i===cur?'var(--text-primary)':'';t.style.fontWeight=i===cur?'500':''})}
+function go(n){n=Math.max(0,Math.min(11,n));cur=n;text();cancelAnimationFrame(raf);if(RM){pos=n;marks();return}const from=pos,t0=performance.now(),dur=420+Math.abs(n-from)*260;const f=t=>{let u=Math.min(1,(t-t0)/dur);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;pos=from+(n-from)*u;marks();if(u<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function setPlay(){document.getElementById('pli').className='ti '+(timer?'ti-player-pause':'ti-player-play');document.getElementById('pl').setAttribute('aria-label',timer?'Pause':'Play')}
+function stop(){clearInterval(timer);timer=null;setPlay()}
+document.getElementById('pl').addEventListener('click',()=>{if(timer){stop();return}if(cur===11)go(0);timer=setInterval(()=>{if(cur>=11){stop();return}go(cur+1)},3800);setPlay()});
+document.getElementById('pv').addEventListener('click',()=>{stop();go(cur-1)});
+document.getElementById('nx').addEventListener('click',()=>{stop();go(cur+1)});
+paint();text();
+</script>
+</main>
+<div id="prompt-note" role="status" aria-live="polite"></div>
+</body>
+</html>
