@@ -1,46 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>8. Global Ballot</title>
-<style>
-body { font-family: system-ui; background:#0f172a; color:#e2e8f0; padding:20px; max-width:700px; margin:auto; }
-.region { margin:10px 0; }
-button { padding:8px 16px; margin:5px; background:#334155; color:white; border:none; }
-.pass { color:#4ade80; } .fail { color:#f87171; }
-</style>
-</head>
-<body>
-<h1>Global Ballot</h1>
-<p>Proposal: “Establish a shared open standard for civic data and verifiable voting receipts.”</p>
-<p>Requires ≥60% overall <strong>and</strong> ≥40% support in every major region.</p>
-<div id="regions"></div>
-<button onclick="cast()">Simulate Fresh Global Vote</button>
-<div id="result"></div>
-<script>
-const regions = ["Africa", "Asia", "Europe", "Latin America", "North America", "Oceania"];
-let support = regions.map(() => 50 + Math.random()*30);
-function render() {
-  document.getElementById('regions').innerHTML = regions.map((r,i) => 
-    `<div class="region">${r}: <input type="range" min="0" max="100" value="${Math.round(support[i])}" oninput="support[${i}]=+this.value; render()"> ${Math.round(support[i])}%</div>`
-  ).join('');
+<html><head><meta charset="UTF-8"><title>8. Global Ballot</title><style>body{font-family:system-ui;background:#0a0a1a;color:#eee;padding:20px} .region{margin:6px;padding:8px;background:#222}</style></head><body><h1>Global Ballot</h1><p>Adjust regional support. Threshold: <input type="range" id="th" min="50" max="80" value="60" oninput="check()"> <span id="thv">60</span>%</p><div id="regions"></div><p id="status"></p><script>
+const regions = [{n:'North America',s:55},{n:'Europe',s:62},{n:'Asia',s:48},{n:'Africa',s:40},{n:'South America',s:51},{n:'Oceania',s:70}];
+function render(){
+  document.getElementById('regions').innerHTML = regions.map((r,i)=>`<div class="region">${r.n}: <input type="range" min="0" max="100" value="${r.s}" oninput="regions[${i}].s=+this.value;check()"> ${r.s}%</div>`).join('');
   check();
 }
-function cast() {
-  // Simulate a fresh round of regional support levels
-  support = regions.map(() => 35 + Math.random() * 55);
-  render();
+function check(){
+  const th = +document.getElementById('th').value;
+  document.getElementById('thv').textContent = th;
+  const avg = regions.reduce((s,r)=>s+r.s,0)/regions.length;
+  document.getElementById('status').textContent = avg >= th ? 'Global threshold reached!' : `Average support: ${avg.toFixed(1)}%`;
 }
-function check() {
-  const overall = support.reduce((a,b)=>a+b,0) / support.length;
-  const floors = support.every(s => s >= 40);
-  const passed = overall >= 60 && floors;
-  document.getElementById('result').innerHTML = `
-    <h3>Overall support: ${overall.toFixed(1)}%</h3>
-    <p class="${passed?'pass':'fail'}">${passed ? 'PASSES both thresholds' : 'Does not yet meet thresholds'}</p>
-    <p>Regional floor (≥40% everywhere): ${floors ? 'Met' : 'Not met'}</p>`;
-}
+function cast(){ regions.forEach(r=>r.s=Math.floor(Math.random()*40+40)); render(); }
 render();
-</script>
-</body>
-</html>
+</script><button onclick="cast()">Randomize Regions</button></body></html>

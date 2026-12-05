@@ -1,45 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>9. Goal Seed</title>
-<style>
-body { font-family: system-ui; background:#f0fdf4; padding:20px; max-width:700px; margin:auto; }
-.seed { background:white; margin:10px 0; padding:12px; border-radius:8px; border-left:5px solid #22c55e; }
-button { margin:4px; padding:6px 10px; }
-</style>
-</head>
-<body>
-<h1>Goal Seed</h1>
-<p>Plant a one-sentence goal. Others can water, prune, or graft it.</p>
-<input id="seedText" placeholder="Plant a clear goal sentence..." size="50">
-<button onclick="plant()">Plant Seed</button>
-<div id="garden"></div>
-<script>
-let seeds = [];
-function plant() {
-  const text = document.getElementById('seedText').value.trim();
-  if (!text) return;
-  seeds.unshift({text, water: 0, notes: []});
-  document.getElementById('seedText').value = '';
-  render();
+<html><head><meta charset="UTF-8"><title>9. Goal Seed</title><style>body{font-family:system-ui;background:#0a1a0a;color:#cfc;padding:20px} .plant{font-size:24px;transition:all 0.3s}</style></head><body><h1>Goal Seed</h1><p>Water with agreement to grow the shared goal.</p><div class="plant" id="plant">🌱</div><button onclick="water()">Water (Agree)</button><button onclick="prune()">Prune (Dissent)</button><script>
+let growth=1;
+function water(){ growth=Math.min(5,growth+0.5); update(); }
+function prune(){ growth=Math.max(0.5,growth-0.3); update(); }
+function update(){
+  const el=document.getElementById('plant');
+  el.style.fontSize = (16+growth*8)+'px';
+  el.textContent = growth>4?'🌳':growth>2?'🌿':'🌱';
 }
-function water(i) { seeds[i].water++; render(); }
-function prune(i) {
-  const note = prompt('Pruning suggestion:') || 'Tighten wording';
-  seeds[i].notes.push('Prune: ' + note);
-  render();
-}
-function render() {
-  document.getElementById('garden').innerHTML = seeds.map((s,i) => `
-    <div class="seed">
-      <strong>${s.text}</strong> <span style="color:#16a34a">💧 ${s.water}</span><br>
-      <button onclick="water(${i})">Water</button>
-      <button onclick="prune(${i})">Prune</button>
-      <div style="font-size:0.9em; color:#555;">${s.notes.join('<br>')}</div>
-    </div>
-  `).join('') || '<p>Garden is empty. Plant the first seed.</p>';
-}
-</script>
-</body>
-</html>
+</script></body></html>
