@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>2. 2036 Bubble Chart</title>
+<style>
+body { font-family: system-ui; background:#0d1117; color:#c9d1d9; padding:20px; }
+canvas { background:#161b22; border:1px solid #30363d; display:block; margin:10px auto; }
+.controls { max-width:900px; margin:10px auto; }
+label { margin-right:15px; }
+select, button { padding:6px 10px; margin:5px; }
+</style>
+</head>
+<body>
+<h1>2036 Bubble Chart</h1>
+<p>Adjust interventions and watch nations move toward different 2036 futures (income × life expectancy).</p>
+<canvas id="c" width="900" height="520"></canvas>
+<div class="controls">
+<label>Intervention: 
+<select id="interv">
+<option value="0">None (trend)</option>
+<option value="1">Education & Health Boost</option>
+<option value="2">Climate Adaptation</option>
+<option value="3">Governance & Transparency</option>
+<option value="4">Universal Basic Services</option>
+</select>
+</label>
+<label>Scenario speed: 
+<select id="speed">
+<option value="1">Continuation</option>
+<option value="1.6">Faster progress</option>
+<option value="0.6">Slower / disrupted</option>
+</select>
+</label>
+<button onclick="reset()">Reset to ~2026</button>
+<button onclick="step()">Advance 2 years</button>
+</div>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+// Simplified nations: [name, income, lifeExp, popFactor]
+let nations = [
+  ["USA", 65000, 78, 3.3], ["China", 12000, 77, 14], ["India", 2500, 70, 14],
+  ["Germany", 52000, 81, 0.8], ["Nigeria", 2200, 55, 2.2], ["Brazil", 9000, 75, 2.1],
+  ["Japan", 42000, 84, 1.2], ["Kenya", 2000, 67, 0.5], ["Sweden", 58000, 83, 0.1],
+  ["Indonesia", 4500, 72, 2.7], ["Mexico", 10000, 75, 1.3], ["Ethiopia", 1000, 67, 1.2]
+];
+let year = 2026;
+
+function draw() {
+  ctx.fillStyle = '#161b22';
+  ctx.fillRect(0,0,900,520);
+  // Axes
+  ctx.strokeStyle = '#484f58';
+  ctx.beginPath();
+  ctx.moveTo(60, 480); ctx.lineTo(860, 480);
+  ctx.moveTo(60, 40); ctx.lineTo(60, 480);
+  ctx.stroke();
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '12px system-ui';
+  ctx.fillText('Income per person →', 400, 510);
+  ctx.save(); ctx.translate(20, 280); ctx.rotate(-Math.PI/2); ctx.fillText('Life expectancy →', 0, 0); ctx.restore();
+  ctx.fillText('Year: ' + year, 70, 30);
+
+  nations.forEach(n => {
+    const x = 60 + Math.log(n[1]) * 55;
+    const y = 480 - (n[2] - 40) * 8;
+    const r = Math.sqrt(n[3]) * 8;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(88, 166, 255, 0.7)';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '11px system-ui';
+    ctx.fillText(n[0], x + r + 2, y);
+  });
+}
+
+function step() {
+  const interv = +document.getElementById('interv').value;
+  const speed = +document.getElementById('speed').value;
+  nations.forEach(n => {
+    let incGrowth = 0.015 * speed;
+    let lifeGrowth = 0.15 * speed;
+    if (interv === 1) { lifeGrowth += 0.4; incGrowth += 0.005; }
+    if (interv === 2) { lifeGrowth += 0.2; }
+    if (interv === 3) { incGrowth += 0.01; lifeGrowth += 0.1; }
+    if (interv === 4) { lifeGrowth += 0.3; incGrowth += 0.008; }
+    // Poorer countries grow faster in absolute life expectancy under good policies
+    if (n[1] < 10000) lifeGrowth *= 1.4;
+    n[1] *= (1 + incGrowth);
+    n[2] = Math.min(90, n[2] + lifeGrowth);
+  });
+  year += 2;
+  if (year > 2036) year = 2036;
+  draw();
+}
+
+function reset() {
+  nations = [
+    ["USA", 65000, 78, 3.3], ["China", 12000, 77, 14], ["India", 2500, 70, 14],
+    ["Germany", 52000, 81, 0.8], ["Nigeria", 2200, 55, 2.2], ["Brazil", 9000, 75, 2.1],
+    ["Japan", 42000, 84, 1.2], ["Kenya", 2000, 67, 0.5], ["Sweden", 58000, 83, 0.1],
+    ["Indonesia", 4500, 72, 2.7], ["Mexico", 10000, 75, 1.3], ["Ethiopia", 1000, 67, 1.2]
+  ];
+  year = 2026;
+  draw();
+}
+draw();
+</script>
+</body>
+</html>
