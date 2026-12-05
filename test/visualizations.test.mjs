@@ -112,6 +112,29 @@ test('each HTML exhibit is titled, described, safe, and has valid inline JavaScr
   }
 });
 
+test('Range of Visions hangs in the hall, is described, and stays quiet inside a museum frame', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const { files } = await (await fetch(base + '/api/visualizations')).json();
+  assert.ok(files.includes('range-of-visions.html'), 'range-of-visions.html missing from /api/visualizations');
+  const response = await fetch(base + '/visualizations/range-of-visions.html');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type') || '', /text\/html/);
+  const html = await response.text();
+  assert.match(html, /<title>Range of Visions<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]{40,}"/);
+  // In the hall it must not take focus or keystrokes from walking, and it leaves room for the Copy Link bar.
+  assert.match(html, /const QUIET = FRAMED && !HOSTED/);
+  assert.match(html, /!COARSE && !QUIET\) say\.focus/);
+  assert.match(html, /closest\('\.canvas-slot'\)/);
+  // Outside Claude, speech goes through the browser's own recognizer.
+  assert.match(html, /webkitSpeechRecognition/);
+  const ids = [...html.matchAll(/\s+id=["']([^"']+)["']/gi)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate DOM ids');
+  for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) assert.ok(ids.includes(match[1]), 'references missing #' + match[1]);
+  const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '');
+  assert.doesNotThrow(() => new Function(module), 'invalid JavaScript');
+});
+
 test('proposal workshop embeds the full public 100-goal catalog and keeps work local', async () => {
   const html = await readFile('public/visualizations/public-proposal-workshop.html', 'utf8');
   const match = html.match(/<script id="catalog-data" type="application\/json">([\s\S]*?)<\/script>/i);

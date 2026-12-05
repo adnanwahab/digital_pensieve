@@ -85,6 +85,10 @@ const featuredMetadata = Object.freeze({
     title: 'Merge Queue Atlas — GitHub PR Audit',
     description: 'A dated interactive audit of six verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.'
   },
+  'range-of-visions.html': {
+    title: 'Range of Visions',
+    description: 'A twilight archery range where every letter you type or speak is loosed as an arrow at a bullseye, and every finished word rises into the sky as a vision made of glowing particles.'
+  },
   'comlink-meridian.html': {
     title: 'Comlink Meridian — First-Person Simulator',
     description: 'Walk through a simulated city with a persistent augmented-reality comlink, Atlas dialogue that changes the scene, adjustable realism, and interactive pedestrians with branching conversations.'
@@ -120,7 +124,7 @@ export function categoryFor(path) {
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
-  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal/i.test(path)) return 'Memory & mind';
+  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood|island/i.test(path)) return 'Nature & life';
   return 'Art & experiments';
 }
