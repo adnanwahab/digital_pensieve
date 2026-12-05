@@ -88,6 +88,10 @@ const featuredMetadata = Object.freeze({
   'comlink-meridian-concept.jpg': {
     title: 'Comlink Meridian — Concept Art',
     description: 'Cinematic first-person concept art of a simulated city promenade, with subtle digital artifacts and an always-visible top-right comlink HUD.'
+  },
+  'The Clip Museum.html': {
+    title: 'The Clip Museum',
+    description: 'A walkable gallery hall that visitors fill in. Paste a YouTube link at any of its thirteen empty screens and it goes up and starts playing, muted until you walk up close. What you hang stays in your browser. Concept: a commons is whatever its visitors put on the walls.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';

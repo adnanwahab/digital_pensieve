@@ -1617,8 +1617,9 @@
 
     function isTypingTarget(t){ return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')); }
 
+    // A painting that walks on these keys itself (The Clip Museum) claims them while it's in use.
     function onMoveKeyDown(e){
-      if (pensieveOpen || !MOVE_CODES.has(e.code) || isTypingTarget(e.target)) return;
+      if (pensieveOpen || !MOVE_CODES.has(e.code) || isTypingTarget(e.target) || e.view?.claimsMuseumKeys) return;
       if (e.target?.tagName === 'BUTTON' && e.code === 'Space') return;
       keys[e.code] = true;
       e.preventDefault();
@@ -1639,7 +1640,8 @@
       if (document.pointerLockElement) document.exitPointerLock();
     }
 
-    // Movement keys and right-click look keep working while a (same-origin) painting has focus.
+    // Movement keys and right-click look keep working while a (same-origin) painting has focus,
+    // unless the painting sets window.claimsMuseumKeys (see onMoveKeyDown).
     function hookIframe(iframe){
       iframe.addEventListener('load', () => {
         let win, doc;

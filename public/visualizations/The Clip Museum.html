@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Clip Museum</title>
+<meta name="description" content="A walkable gallery that visitors fill in: hang a YouTube clip on any empty screen and it starts playing. Walk up to a screen to hear it.">
+
+<style>
+@font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(../vendor/fonts/rubik-latin-wght-normal.woff2) format('woff2')}
+/* VOICE   a calm gallery where the visitors are the artists
+   IDEA    a museum hall whose screens and wall labels wait for an open call
+   PICTURE the walkable hall itself, edge to edge
+   COLOUR  gallery white, charcoal frames, one cobalt for "your turn"; TYPE --font-display + --font-ui
+   LAYOUT  the hall fills the viewport; label cards sit at the edges; the hang-a-clip form is a wall label */
+:root{--font-display:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--font-ui:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--paper:#fbfaf7;--ink:#151515;--muted:#5f5d58;--line:#dad6cd;--accent:#2c55ff;--accent-2:#1d3fd6;--danger:#b42318;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:var(--ink);font:16px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage>.css-layer{position:absolute;left:0;top:0;pointer-events:none;background:#000}
+#stage>canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.screen-dom{width:800px;height:450px;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.screen-dom iframe{display:block;width:800px;height:450px;border:0;pointer-events:none}
+
+button{font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button:hover{border-color:#b9b4a9}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button svg{width:18px;height:18px;flex:none}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.ghost{background:transparent}
+.danger{color:var(--danger)}
+
+.hud{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;opacity:0;transition:opacity .3s}
+.in .hud{opacity:1}
+.hud>*{pointer-events:auto}
+.brand{display:grid;gap:1px;padding:9px 14px;border-radius:12px;background:rgba(251,250,247,.93);box-shadow:0 8px 28px rgba(0,0,0,.22);line-height:1.25}
+.brand strong{font:700 17px/1.2 var(--font-display);white-space:nowrap}
+.brand span{font-size:13px;color:var(--muted);white-space:nowrap}
+.actions{flex:none;display:flex;gap:8px;justify-content:flex-end}
+.actions button{box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.locked .actions{opacity:.8}
+
+.keys{position:fixed;z-index:3;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:999px;background:rgba(18,18,18,.68);color:#f1efe9;font-size:13px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.in .keys{opacity:1}
+.keys .tch,.controls.tch{display:none}
+.touch .keys .desk,.touch .controls.desk{display:none}
+.touch .keys .tch{display:inline}
+.touch .controls.tch{display:grid}
+.touch .keys{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 28px)}
+
+#crosshair{position:fixed;z-index:2;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:transform .15s,background .15s}
+.in #crosshair{opacity:1}
+#crosshair.on{transform:scale(2);background:var(--accent)}
+.touch #crosshair{display:none}
+.hint{position:fixed;z-index:3;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 50px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(88vw,460px);padding:8px 12px;border-radius:10px;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;pointer-events:none}
+.hint[hidden]{display:none}
+.hint span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+kbd{flex:none;min-width:24px;padding:1px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:#fff;font:600 13px/1.5 var(--font-ui);text-align:center}
+
+.overlay{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(12,12,12,.36);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.overlay[hidden]{display:none}
+.card{width:min(480px,100%);max-height:100%;overflow:auto;padding:26px 26px 20px;border-radius:16px;background:var(--paper);box-shadow:0 30px 90px rgba(0,0,0,.45)}
+.card h1{margin:4px 0 12px;font:700 clamp(34px,7vw,48px)/1.05 var(--font-display);letter-spacing:-.01em;text-wrap:balance}
+.card h2{margin:2px 0 8px;font:700 30px/1.1 var(--font-display)}
+.card p{margin:0 0 12px}
+.small{font-size:13px;color:var(--muted);margin:0!important}
+.muted{color:var(--muted)}
+.controls{margin:18px 0 20px;display:grid;gap:8px;font-size:15px}
+.controls div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px}
+.controls dt{font-weight:600}
+.controls dd{margin:0;color:var(--muted)}
+.wide{width:100%;min-height:52px;font-size:16px}
+.fine{margin:14px 0 0!important;font-size:13px;color:var(--muted)}
+.link{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;font-size:13px}
+input{width:100%;min-height:50px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:16px/1.3 var(--font-ui)}
+.err{min-height:20px;margin:6px 0!important;color:var(--danger);font-size:13px}
+.picks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:18px;font-size:13px;color:var(--muted)}
+.picks button{min-height:36px;padding:6px 11px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grow{flex:1}
+
+.toast{position:fixed;z-index:20;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 66px);max-width:min(92vw,480px);padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.joy{position:fixed;z-index:4;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.12);pointer-events:none}
+.joy[hidden]{display:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (max-width:600px){
+  .brand{padding:9px 12px}
+  .brand strong{font-size:15px}
+  .brand span{display:none}
+  #soundBtn span{display:none}
+  .actions button{padding:9px 12px;min-width:44px}
+  .card{padding:22px 20px 18px}
+}
+@media (max-height:640px){
+  .card{padding:20px 22px 16px}
+  .card h1{font-size:34px;margin-bottom:8px}
+  .controls,.fine{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="crosshair" aria-hidden="true"></div>
+<div id="hint" class="hint" hidden></div>
+
+<header class="hud">
+  <div class="brand"><strong>The Clip Museum</strong><span id="count">0 of 13 screens hung</span></div>
+  <div class="actions">
+    <button id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <span>Sound on</span>
+    </button>
+    <button id="addBtn" type="button" class="primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Hang a clip</span>
+    </button>
+  </div>
+</header>
+
+<p id="keys" class="keys"><span class="desk">W A S D walk · Mouse looks · Shift runs · E hangs a clip · M sound · Esc frees the mouse</span><span class="tch">Left thumb walks · Drag to look · Tap a screen to hang a clip</span></p>
+<div id="joy" class="joy" hidden><div class="knob"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<section id="intro" class="overlay" aria-labelledby="introTitle">
+  <div class="card">
+    <p class="small">A museum the visitors fill in</p>
+    <h1 id="introTitle">The Clip Museum</h1>
+    <p>Walk the hall and hang a YouTube clip on any empty screen. It goes up and starts playing. Walk up to a screen to hear it.</p>
+    <dl class="controls desk">
+      <div><dt>Walk</dt><dd>W A S D, hold Shift to run</dd></div>
+      <div><dt>Look</dt><dd data-look>Move the mouse (Esc frees it), or drag</dd></div>
+      <div><dt>Hang a clip</dt><dd>Look at a screen and press E, or click it</dd></div>
+      <div><dt>Sound</dt><dd>M turns it on or off</dd></div>
+    </dl>
+    <dl class="controls tch">
+      <div><dt>Walk</dt><dd>Drag with your left thumb</dd></div>
+      <div><dt>Look</dt><dd>Drag anywhere else</dd></div>
+      <div><dt>Hang a clip</dt><dd>Tap a screen</dd></div>
+    </dl>
+    <button id="enterBtn" type="button" class="primary wide">Enter the museum</button>
+    <p class="fine">Clips start muted and fade in as you get close. What you hang is saved in this browser. <button id="resetBtn" type="button" class="link">Reset to the starting clips</button></p>
+  </div>
+</section>
+
+<div id="modal" class="overlay" hidden>
+  <form id="clipForm" class="card" novalidate aria-labelledby="formTitle">
+    <p class="small" id="slotName">No. 1 · Left wall</p>
+    <h2 id="formTitle">Hang a clip</h2>
+    <p class="muted">Paste a YouTube link. It goes up on this screen and starts playing.</p>
+    <label class="sr" for="clipUrl">YouTube link</label>
+    <input id="clipUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="youtube.com/watch?v=…  or  youtu.be/…">
+    <p id="clipErr" class="err" role="alert"></p>
+    <div class="picks"><span>Or try</span>
+      <button type="button" data-v="jNQXAC9IVRw">Me at the zoo (2005)</button>
+      <button type="button" data-v="D7o7BrlbaDs">Virtual Choir</button>
+      <button type="button" data-v="aqz-KE-bpKQ">Big Buck Bunny</button>
+    </div>
+    <div class="row">
+      <button type="button" id="removeBtn" class="ghost danger" hidden>Take it down</button>
+      <button type="button" id="soundRetryBtn" class="ghost" hidden>Restart with sound</button>
+      <span class="grow"></span>
+      <button type="button" id="cancelBtn" class="ghost">Cancel</button>
+      <button type="submit" class="primary">Hang it</button>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+// The Clip Museum: a walkable gallery where visitors hang YouTube clips on empty screens.
+//
+// How the screens work: WebGL draws the hall. Each hung clip is a real YouTube <iframe>
+// placed in a CSS3D layer *behind* the WebGL canvas, using the same camera. Where a screen
+// is, WebGL draws a fully transparent "hole", so the iframe shows through, and walls in front
+// of a screen still hide it correctly. Clips autoplay muted (browsers always allow that);
+// sound fades in through the YouTube player's postMessage API as you walk up to a screen.
+import * as THREE from '../vendor/three-r170/three.module.min.js';
+import { CSS3DRenderer, CSS3DObject } from '../vendor/three-r170/addons/CSS3DRenderer.js';
+
+/* ───────────────────────── layout ───────────────────────── */
+const HALL_W = 18, HALL_L = 40, HALL_H = 7;
+const HX = HALL_W / 2, HZ = HALL_L / 2;
+const EYE = 1.62, RADIUS = 0.35;
+const CSS_SCALE = 100;          // the CSS world is 100x the WebGL world, which keeps transforms crisp
+const IFR_W = 800, IFR_H = 450; // iframe size before the 3D transform
+const STORE_KEY = 'clip-museum:v1';
+const ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const YT_ORIGIN = /^https:\/\/(www\.)?youtube(-nocookie)?\.com$/;
+const rootStyle = getComputedStyle(document.documentElement);
+const DISPLAY = rootStyle.getPropertyValue('--font-display').trim() || '"Helvetica Neue", Arial, sans-serif';
+const UI = rootStyle.getPropertyValue('--font-ui').trim() || 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const TEST = new URLSearchParams(location.search).has('test');
+// Hung inside another page (a frame in a 3D hall, a viewer dialog): no pointer lock, and keep keys to ourselves while in use.
+const EMBEDDED = (() => { try { return window.self !== window.top; } catch { return true; } })();
+
+const SAMPLES = {
+  jNQXAC9IVRw: { title: 'Me at the zoo', author: 'jawed' },
+  D7o7BrlbaDs: { title: 'Virtual Choir: Lux Aurumque', author: 'Eric Whitacre' },
+  'aqz-KE-bpKQ': { title: 'Big Buck Bunny', author: 'Blender' },
+};
+const DEFAULTS = [['L1', 'jNQXAC9IVRw'], ['R1', 'D7o7BrlbaDs'], ['FAR', 'aqz-KE-bpKQ']];
+
+// key, number, place, point on the wall (x, y, z), facing (rotation about y), screen width
+const SLOT_DEFS = [
+  ['L1', 1, 'Left wall', -HX, 2.7, 13, Math.PI / 2, 3.6],
+  ['L2', 2, 'Left wall', -HX, 2.7, 4.5, Math.PI / 2, 3.6],
+  ['L3', 3, 'Left wall', -HX, 2.7, -4.5, Math.PI / 2, 3.6],
+  ['L4', 4, 'Left wall', -HX, 2.7, -13, Math.PI / 2, 3.6],
+  ['FAR', 5, 'Far wall', 0, 3.35, -HZ, 0, 7.2],
+  ['R4', 6, 'Right wall', HX, 2.7, -13, -Math.PI / 2, 3.6],
+  ['R3', 7, 'Right wall', HX, 2.7, -4.5, -Math.PI / 2, 3.6],
+  ['R2', 8, 'Right wall', HX, 2.7, 4.5, -Math.PI / 2, 3.6],
+  ['R1', 9, 'Right wall', HX, 2.7, 13, -Math.PI / 2, 3.6],
+  ['TL1', 10, 'Left partition, entrance side', -4.3, 2.2, 0.18, 0, 3.0],
+  ['TL2', 11, 'Left partition, far side', -4.3, 2.2, -0.18, Math.PI, 3.0],
+  ['TR1', 12, 'Right partition, entrance side', 4.3, 2.2, 0.18, 0, 3.0],
+  ['TR2', 13, 'Right partition, far side', 4.3, 2.2, -0.18, Math.PI, 3.0],
+];
+
+// Things you can't walk through, as boxes on the floor plan
+const OBSTACLES = [
+  { x0: -6.05, x1: -2.55, z0: -0.32, z1: 0.32 }, // left partition
+  { x0: 2.55, x1: 6.05, z0: -0.32, z1: 0.32 },   // right partition
+  { x0: -1.5, x1: 1.5, z0: -0.35, z1: 0.35 },    // centre bench
+  { x0: -2.1, x1: 2.1, z0: -14.15, z1: -13.45 }, // bench facing the far wall
+];
+const BOUNDS = { x0: -HX + 0.55, x1: HX - 0.55, z0: -HZ + 0.6, z1: HZ - 0.45 };
+
+/* ───────────────────────── page ───────────────────────── */
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), hintEl = $('hint'), crossEl = $('crosshair'), toastEl = $('toast');
+const introEl = $('intro'), enterBtn = $('enterBtn'), resetBtn = $('resetBtn');
+const modalEl = $('modal'), formEl = $('clipForm'), urlInput = $('clipUrl'), errEl = $('clipErr');
+const slotNameEl = $('slotName'), formTitleEl = $('formTitle');
+const removeBtn = $('removeBtn'), soundRetryBtn = $('soundRetryBtn'), cancelBtn = $('cancelBtn');
+const addBtn = $('addBtn'), soundBtn = $('soundBtn'), countEl = $('count');
+const joyEl = $('joy'), knobEl = joyEl.querySelector('.knob');
+
+const isTouch = matchMedia('(pointer: coarse)').matches;
+document.body.classList.toggle('touch', isTouch);
+document.body.classList.toggle('embedded', EMBEDDED);
+if (EMBEDDED) {
+  document.querySelector('#keys .desk').textContent = 'W A S D walk · Drag to look · E hangs a clip · M sound · Click outside the frame to leave';
+  document.querySelector('[data-look]').textContent = 'Drag with the mouse';
+}
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────────────────────── renderers ───────────────────────── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
+const canvas = renderer.domElement;
+canvas.tabIndex = 0;
+canvas.setAttribute('aria-label', 'Museum hall');
+
+const cssRenderer = new CSS3DRenderer();
+cssRenderer.domElement.className = 'css-layer';
+stage.append(cssRenderer.domElement, canvas);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0e0e0e);
+scene.fog = new THREE.Fog(0xebe8e2, 30, 95);
+const world = new THREE.Group();
+scene.add(world);
+const cssScene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 160);
+camera.rotation.order = 'YXZ';
+const cssCamera = new THREE.PerspectiveCamera(70, 1, 1, 30000);
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+/* ───────────────────────── helpers ───────────────────────── */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const clampPitch = (p) => clamp(p, -1.25, 1.25);
+const str = (v, n = 140) => (typeof v === 'string' ? v.slice(0, n) : '');
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function canvasTex(c, repeat) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = maxAniso;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function fit(g, text, maxW) {
+  if (g.measureText(text).width <= maxW) return text;
+  let t = text.replace(/…$/, '');
+  while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t.trimEnd() + '…';
+}
+function wrap(g, text, maxW, maxLines) {
+  const words = String(text).trim().split(/\s+/);
+  const lines = [];
+  let i = 0;
+  while (i < words.length && lines.length < maxLines) {
+    let line = fit(g, words[i++], maxW);
+    while (i < words.length && g.measureText(line + ' ' + words[i]).width <= maxW) line += ' ' + words[i++];
+    lines.push(line);
+  }
+  if (i < words.length) lines[lines.length - 1] = fit(g, lines[lines.length - 1] + '…', maxW);
+  return lines;
+}
+
+/* ───────────────────────── textures ───────────────────────── */
+function floorCanvas() {
+  const S = 1024, T = S / 4, c = makeCanvas(S, S), g = c.getContext('2d'), r = rng(11);
+  for (let ty = 0; ty < 4; ty++) {
+    for (let tx = 0; tx < 4; tx++) {
+      const v = (r() - 0.5) * 12;
+      g.fillStyle = `rgb(${(186 + v) | 0},${(181 + v) | 0},${(172 + v) | 0})`;
+      g.fillRect(tx * T, ty * T, T, T);
+    }
+  }
+  const img = g.getImageData(0, 0, S, S), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  g.fillStyle = 'rgba(86,80,72,.6)';
+  for (let i = 0; i <= 4; i++) { g.fillRect(i * T - 1.5, 0, 3, S); g.fillRect(0, i * T - 1.5, S, 3); }
+  return c;
+}
+function noiseCanvas(S, rgb, amp, seed) {
+  const c = makeCanvas(S, S), g = c.getContext('2d'), r = rng(seed);
+  g.fillStyle = `rgb(${rgb})`;
+  g.fillRect(0, 0, S, S);
+  const img = g.getImageData(0, 0, S, S), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * amp; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+function washCanvas() {
+  const c = makeCanvas(256, 256), g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 118, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(255,246,228,1)');
+  gr.addColorStop(0.35, 'rgba(255,242,220,.55)');
+  gr.addColorStop(0.7, 'rgba(255,240,215,.14)');
+  gr.addColorStop(1, 'rgba(255,240,215,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+  return c;
+}
+function haloCanvas() {
+  const c = makeCanvas(512, 300), g = c.getContext('2d');
+  g.shadowColor = 'rgba(70,110,255,1)';
+  g.shadowBlur = 36;
+  g.strokeStyle = 'rgba(140,170,255,1)';
+  g.lineWidth = 9;
+  roundRect(g, 46, 46, 512 - 92, 300 - 92, 10);
+  g.stroke();
+  g.stroke();
+  return c;
+}
+function shadowCanvas() {
+  const c = makeCanvas(256, 128), g = c.getContext('2d');
+  g.shadowColor = 'rgba(0,0,0,1)';
+  g.shadowBlur = 26;
+  g.shadowOffsetX = 1000;
+  g.fillStyle = '#000';
+  roundRect(g, 40 - 1000, 38, 176, 52, 18);
+  g.fill();
+  return c;
+}
+
+/* ───────────────────────── materials ───────────────────────── */
+const floorMat = new THREE.MeshStandardMaterial({ map: canvasTex(floorCanvas(), [HALL_W / 8, (HALL_L + 3) / 8]), roughness: 0.36, metalness: 0 });
+const wallMat = new THREE.MeshStandardMaterial({ map: canvasTex(noiseCanvas(256, '238,235,228', 5, 3), [10, 2]), roughness: 0.95 });
+const ceilMat = new THREE.MeshStandardMaterial({ color: 0xe9e5de, roughness: 1 });
+const trimLightMat = new THREE.MeshStandardMaterial({ color: 0xbfbab1, roughness: 0.9 });
+const trimMat = new THREE.MeshStandardMaterial({ color: 0x2b2926, roughness: 0.6 });
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.32, metalness: 0.35 });
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x9b7652, roughness: 0.5 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.4, metalness: 0.6 });
+const vestMat = new THREE.MeshStandardMaterial({ color: 0x3a3733, roughness: 0.9 });
+const skyMat = new THREE.MeshBasicMaterial({ color: 0xfffcf3, toneMapped: false, fog: false });
+const lobbyMat = new THREE.MeshBasicMaterial({ color: 0xfff0d8, toneMapped: false, fog: false });
+// The hole writes (0,0,0,0) straight into the canvas so the iframe behind shows through.
+const holeMat = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending, fog: false, toneMapped: false });
+const decal = (map, opacity, extra = {}) => new THREE.MeshBasicMaterial({
+  map, transparent: true, opacity, depthWrite: false, toneMapped: false, fog: false,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, ...extra,
+});
+const washTex = canvasTex(washCanvas());
+const haloTex = canvasTex(haloCanvas());
+const shadowTex = canvasTex(shadowCanvas());
+
+/* ───────────────────────── the hall ───────────────────────── */
+const P = (w, h) => new THREE.PlaneGeometry(w, h);
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function addMesh(geo, mat, x, y, z, rx = 0, ry = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, 0);
+  world.add(m);
+  return m;
+}
+const occluders = [];
+const DOOR_W = 3.2, DOOR_H = 3.4, SIDE_W = (HALL_W - DOOR_W) / 2;
+
+addMesh(P(HALL_W, HALL_L + 3), floorMat, 0, 0, 1.5, -Math.PI / 2);
+occluders.push(addMesh(P(HALL_L, HALL_H), wallMat, -HX, HALL_H / 2, 0, 0, Math.PI / 2));
+occluders.push(addMesh(P(HALL_L, HALL_H), wallMat, HX, HALL_H / 2, 0, 0, -Math.PI / 2));
+occluders.push(addMesh(P(HALL_W, HALL_H), wallMat, 0, HALL_H / 2, -HZ));
+for (const s of [-1, 1]) occluders.push(addMesh(P(SIDE_W, HALL_H), wallMat, s * (DOOR_W / 2 + SIDE_W / 2), HALL_H / 2, HZ, 0, Math.PI));
+occluders.push(addMesh(P(DOOR_W, HALL_H - DOOR_H), wallMat, 0, (HALL_H + DOOR_H) / 2, HZ, 0, Math.PI));
+addMesh(P(HALL_W, HALL_L), ceilMat, 0, HALL_H, 0, Math.PI / 2);
+for (const x of [-5, 0, 5]) {
+  addMesh(P(1.34, HALL_L - 5.6), trimLightMat, x, HALL_H - 0.01, 0, Math.PI / 2);
+  addMesh(P(1.1, HALL_L - 6), skyMat, x, HALL_H - 0.02, 0, Math.PI / 2);
+}
+// entrance passage, glowing at the far end like a bright lobby
+for (const s of [-1, 1]) addMesh(P(3, DOOR_H), vestMat, s * DOOR_W / 2, DOOR_H / 2, HZ + 1.5, 0, -s * Math.PI / 2);
+addMesh(P(DOOR_W, 3), vestMat, 0, DOOR_H, HZ + 1.5, Math.PI / 2);
+addMesh(P(DOOR_W, DOOR_H), lobbyMat, 0, DOOR_H / 2, HZ + 3, 0, Math.PI);
+// skirting
+addMesh(B(0.025, 0.12, HALL_L), trimMat, -HX + 0.0125, 0.06, 0);
+addMesh(B(0.025, 0.12, HALL_L), trimMat, HX - 0.0125, 0.06, 0);
+addMesh(B(HALL_W, 0.12, 0.025), trimMat, 0, 0.06, -HZ + 0.0125);
+for (const s of [-1, 1]) addMesh(B(SIDE_W, 0.12, 0.025), trimMat, s * (DOOR_W / 2 + SIDE_W / 2), 0.06, HZ - 0.0125);
+// two free-standing partitions, a screen on each face
+for (const x of [-4.3, 4.3]) {
+  occluders.push(addMesh(B(3.5, 3.6, 0.36), wallMat, x, 1.8, 0));
+  addMesh(B(3.52, 0.12, 0.385), trimMat, x, 0.06, 0);
+  addMesh(P(4.3, 1.3), decal(shadowTex, 0.32), x, 0.006, 0, -Math.PI / 2);
+}
+function bench(z, len) {
+  addMesh(B(len, 0.08, 0.7), woodMat, 0, 0.44, z);
+  for (const s of [-1, 1]) addMesh(B(0.07, 0.4, 0.58), metalMat, s * (len / 2 - 0.28), 0.2, z);
+  addMesh(P(len + 0.9, 1.4), decal(shadowTex, 0.3), 0, 0.006, z, -Math.PI / 2);
+}
+bench(0, 3.0);
+bench(-13.8, 4.2);
+// lighting track along the walls
+for (const s of [-1, 1]) addMesh(B(0.06, 0.04, HALL_L - 3), metalMat, s * (HX - 1.7), HALL_H - 0.03, 0);
+addMesh(B(HALL_W - 3, 0.04, 0.06), metalMat, 0, HALL_H - 0.03, -HZ + 1.7);
+
+// wall lettering
+const textPlanes = [];
+function textPlane(w, h, cw, ch, draw) {
+  const c = makeCanvas(cw, ch), tex = canvasTex(c);
+  const mesh = new THREE.Mesh(P(w, h), decal(tex, 1));
+  const redraw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, cw, ch); draw(g, cw, ch); tex.needsUpdate = true; };
+  textPlanes.push(redraw);
+  redraw();
+  world.add(mesh);
+  return mesh;
+}
+const farTitle = textPlane(7.4, 0.95, 2048, 263, (g, W, H) => {
+  g.fillStyle = '#191919';
+  g.font = `700 168px ${DISPLAY}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('The Clip Museum', W / 2, H / 2 + 8);
+});
+farTitle.position.set(0, 6.15, -HZ + 0.015);
+const motto = textPlane(8.6, 1.4, 2048, 333, (g, W) => {
+  g.textAlign = 'center';
+  g.fillStyle = '#191919';
+  g.font = `600 86px ${DISPLAY}`;
+  g.fillText(fit(g, 'Every screen here was hung by a visitor.', W - 40), W / 2, 140);
+  g.fillStyle = '#5f5d58';
+  g.font = `400 56px ${UI}`;
+  g.fillText('Walk up to a screen to hear it.', W / 2, 248);
+});
+motto.position.set(0, 5.15, HZ - 0.015);
+motto.rotation.y = Math.PI;
+
+/* ───────────────────────── screens ───────────────────────── */
+const slots = [], slotByKey = new Map(), rayTargets = [];
+const headGeo = new THREE.CylinderGeometry(0.085, 0.06, 0.26, 16);
+const stemGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6);
+
+function addFixtures(slot) {
+  if (slot.key.startsWith('T')) return;
+  const t = new THREE.Vector3(slot.n.z, 0, -slot.n.x); // along the wall
+  for (const off of slot.big ? [-2.4, 0, 2.4] : [0]) {
+    const p = slot.pos.clone().addScaledVector(slot.n, 1.57).addScaledVector(t, off);
+    const head = addMesh(headGeo, metalMat, p.x, HALL_H - 0.28, p.z);
+    head.lookAt(slot.pos.x + t.x * off * 0.5, slot.pos.y + 0.4, slot.pos.z + t.z * off * 0.5);
+    head.rotateX(Math.PI / 2);
+    addMesh(stemGeo, metalMat, p.x, HALL_H - 0.13, p.z);
+  }
+}
+
+for (const [key, num, place, sx, sy, sz, rotY, w] of SLOT_DEFS) {
+  const h = (w * 9) / 16, big = w > 5, onPartition = key.startsWith('T');
+  const n = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
+  const pos = new THREE.Vector3(sx, sy, sz).addScaledVector(n, 0.13);
+  const g = new THREE.Group();
+  g.position.copy(pos);
+  g.rotation.y = rotY;
+  world.add(g);
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+
+  const frame = add(B(w + 0.24, h + 0.24, 0.12), frameMat, 0, 0, -0.07);
+  const phCanvas = makeCanvas(1024, 576), phTex = canvasTex(phCanvas);
+  const placeholder = add(P(w, h), new THREE.MeshBasicMaterial({ map: phTex, toneMapped: false }), 0, 0, 0);
+  const hole = add(P(w, h), holeMat, 0, 0, 0);
+  hole.visible = false;
+  const plCanvas = makeCanvas(720, 280), plTex = canvasTex(plCanvas);
+  add(P(1.0, 0.39), new THREE.MeshBasicMaterial({ map: plTex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 0, -h / 2 - 0.46, -0.124);
+  const ww = onPartition ? 3.4 : w + 2.8, wh = onPartition ? 2.8 : h + 3.2, wy = onPartition ? 0 : 0.55;
+  add(P(ww, wh), decal(washTex, big ? 0.3 : 0.34, { blending: THREE.AdditiveBlending }), 0, wy, -0.127);
+  const halo = add(P(w + 1.1, h + 1.1), decal(haloTex, 0, { blending: THREE.AdditiveBlending }), 0, 0, -0.125);
+  halo.visible = false;
+
+  const slot = { key, num, place, pos, rotY, n, w, h, big, range: big ? 26 : 13, frame, placeholder, hole, phCanvas, phTex, plCanvas, plTex, halo, glow: 0, pulseT: 0, clip: null };
+  frame.userData.slot = slot;
+  rayTargets.push(frame);
+  slots.push(slot);
+  slotByKey.set(key, slot);
+  addFixtures(slot);
+}
+rayTargets.push(...occluders);
+
+scene.add(new THREE.HemisphereLight(0xfffcf6, 0xd2cbbf, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(5, 12, 7);
+scene.add(sun);
+
+/* ───────────────────────── screen and label drawing ───────────────────────── */
+function drawPlaceholder(s) {
+  const c = s.phCanvas, g = c.getContext('2d'), W = c.width, H = c.height;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#22252b');
+  bg.addColorStop(1, '#131519');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  g.save();
+  g.setLineDash([20, 14]);
+  g.lineWidth = 4;
+  g.strokeStyle = 'rgba(255,255,255,.24)';
+  roundRect(g, 44, 44, W - 88, H - 88, 22);
+  g.stroke();
+  g.restore();
+  const cy = H / 2 - 62;
+  g.fillStyle = '#2c55ff';
+  g.beginPath();
+  g.arc(W / 2, cy, 50, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#fff';
+  g.fillRect(W / 2 - 22, cy - 4, 44, 8);
+  g.fillRect(W / 2 - 4, cy - 22, 8, 44);
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#f4f2ec';
+  g.font = `700 52px ${DISPLAY}`;
+  g.fillText('Hang a YouTube clip here', W / 2, H / 2 + 46);
+  g.fillStyle = '#a9a7a0';
+  g.font = `400 30px ${UI}`;
+  g.fillText(isTouch ? 'Tap the screen, then paste a link' : 'Press E or click, then paste a link', W / 2, H / 2 + 98);
+  g.textAlign = 'left';
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  g.font = `600 26px ${UI}`;
+  g.fillText(`No. ${s.num}`, 72, 100);
+  s.phTex.needsUpdate = true;
+}
+function errTitle(code) {
+  if (code === 101 || code === 150) return "The owner doesn't allow embedding";
+  if (code === 100) return 'This video is private or gone';
+  if (code === 2) return "That link isn't a playable video";
+  return "YouTube couldn't play this here";
+}
+function drawPlaque(s) {
+  const c = s.plCanvas, g = c.getContext('2d'), W = c.width, H = c.height, clip = s.clip;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#fbfaf7';
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#d9d5cc';
+  g.lineWidth = 2;
+  g.strokeRect(1, 1, W - 2, H - 2);
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#6a6862';
+  g.font = `600 26px ${UI}`;
+  g.fillText(`No. ${s.num}`, 34, 56);
+  let title, sub;
+  if (!clip) { title = 'Unclaimed screen'; sub = 'Waiting for a visitor'; }
+  else if (clip.err) { title = errTitle(clip.err); sub = 'Swap it for another clip'; }
+  else { title = clip.title || 'YouTube clip'; sub = (clip.author ? clip.author + ' · ' : '') + 'hung by a visitor'; }
+  g.fillStyle = '#151515';
+  g.font = `700 40px ${DISPLAY}`;
+  const lines = wrap(g, title, W - 68, 2);
+  lines.forEach((ln, i) => g.fillText(ln, 34, 112 + i * 46));
+  g.fillStyle = '#6a6862';
+  g.font = `400 26px ${UI}`;
+  g.fillText(fit(g, sub, W - 68), 34, lines.length > 1 ? 232 : 190);
+  s.plTex.needsUpdate = true;
+}
+function redrawAll() {
+  for (const s of slots) { drawPlaceholder(s); drawPlaque(s); }
+  for (const r of textPlanes) r();
+}
+
+/* ───────────────────────── YouTube ───────────────────────── */
+function parseTime(t) {
+  if (!t) return 0;
+  if (/^\d+$/.test(t)) return Math.min(+t, 86400);
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);
+  return m ? Math.min((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0), 86400) : 0;
+}
+function parseYouTube(raw) {
+  const s = String(raw || '').trim();
+  if (ID_RE.test(s)) return { id: s, start: 0 };
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch' || u.pathname === '/watch/') id = u.searchParams.get('v');
+    else { const m = /^\/(?:embed|shorts|live|v|e)\/([^/?#]+)/.exec(u.pathname); if (m) id = m[1]; }
+  }
+  if (!id || !ID_RE.test(id)) return null;
+  const hashT = /(?:^#|&)t=([^&]+)/.exec(u.hash);
+  return { id, start: parseTime(u.searchParams.get('t') || u.searchParams.get('start') || (hashT && hashT[1])) };
+}
+function embedSrc(c) {
+  const p = new URLSearchParams({
+    autoplay: '1', mute: String(c.muteParam), playsinline: '1', controls: '0', rel: '0',
+    loop: '1', playlist: c.id, enablejsapi: '1', iv_load_policy: '3', disablekb: '1', fs: '0',
+  });
+  if (c.start) p.set('start', String(c.start));
+  if (/^https?:\/\//.test(location.origin)) p.set('origin', location.origin);
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.id)}?${p}`;
+}
+function post(c, msg) {
+  try { c.iframe.contentWindow?.postMessage(JSON.stringify({ ...msg, id: c.num, channel: 'widget' }), '*'); } catch { /* frame gone */ }
+}
+function cmd(c, func, args = []) { post(c, { event: 'command', func, args }); }
+function handshake(slot, c) {
+  if (slot.clip !== c) return;
+  clearInterval(c.hs);
+  c.tries = 0;
+  post(c, { event: 'listening' });
+  c.hs = setInterval(() => {
+    if (slot.clip !== c || c.ready) { clearInterval(c.hs); return; }
+    if (++c.tries > 40) { clearInterval(c.hs); c.apiDead = true; return; }
+    post(c, { event: 'listening' });
+  }, 250);
+}
+function mountClip(slot, info) {
+  unmountClip(slot);
+  const wrapEl = document.createElement('div');
+  wrapEl.className = 'screen-dom';
+  const ifr = document.createElement('iframe');
+  ifr.width = String(IFR_W);
+  ifr.height = String(IFR_H);
+  ifr.title = `Screen ${slot.num}: YouTube clip`;
+  ifr.allow = 'autoplay; encrypted-media; picture-in-picture';
+  ifr.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube refuses embeds that send no referrer
+  ifr.setAttribute('frameborder', '0');
+  ifr.tabIndex = -1;
+  const clip = {
+    id: info.id, start: info.start || 0, title: info.title || '', author: info.author || '',
+    num: slot.num, muteParam: info.unmuted ? 0 : 1, iframe: ifr, css: null,
+    ready: false, readyAt: 0, muted: true, vol: -1, state: -1, err: 0,
+    hs: 0, tries: 0, cmdAt: 0, kickAt: 0, apiDead: false,
+  };
+  ifr.src = embedSrc(clip);
+  ifr.addEventListener('load', () => handshake(slot, clip));
+  wrapEl.append(ifr);
+  const obj = new CSS3DObject(wrapEl);
+  obj.position.copy(slot.pos).multiplyScalar(CSS_SCALE);
+  obj.rotation.y = slot.rotY;
+  obj.scale.setScalar((slot.w * CSS_SCALE) / IFR_W);
+  cssScene.add(obj);
+  clip.css = obj;
+  slot.clip = clip;
+  slot.placeholder.visible = false;
+  slot.hole.visible = true;
+  drawPlaque(slot);
+  if (!clip.title) fetchTitle(slot, clip);
+}
+function unmountClip(slot) {
+  const c = slot.clip;
+  if (!c) return;
+  clearInterval(c.hs);
+  cssScene.remove(c.css); // removing the CSS3D object takes its iframe out of the page
+  slot.clip = null;
+  slot.placeholder.visible = true;
+  slot.hole.visible = false;
+  drawPlaque(slot);
+}
+async function fetchTitle(slot, c) {
+  // A nice-to-have: the player also reports the title once it's ready.
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + c.id), { credentials: 'omit' });
+    if (!r.ok || slot.clip !== c) return;
+    const j = await r.json();
+    if (slot.clip !== c || c.title || typeof j.title !== 'string' || !j.title) return;
+    c.title = j.title.slice(0, 140);
+    c.author = str(j.author_name, 80);
+    drawPlaque(slot);
+    save();
+  } catch { /* offline, or no CORS: fine */ }
+}
+
+let soundOn = true, soundHeld = false, refusals = 0;
+function soundRefused() {
+  refusals++;
+  soundHeld = true;
+  if (refusals >= 3) {
+    setSound(false);
+    toast('This browser blocks sound for embedded clips here, so they keep playing muted.', 4200);
+  } else {
+    toast('Your browser held the sound back. Click or press any key to let it play.', 3600);
+  }
+}
+function onState(slot, c, st, now) {
+  const prev = c.state;
+  c.state = st;
+  if (st === 2 && prev !== 2) {
+    // Nothing in the museum pauses a clip, so a pause right after unmuting means the browser refused sound.
+    if (!c.muted && now - c.cmdAt < 2500) { c.muted = true; c.cmdAt = now; cmd(c, 'mute'); soundRefused(); }
+    cmd(c, 'playVideo');
+  }
+  if (st === 0) { cmd(c, 'seekTo', [c.start || 0, true]); cmd(c, 'playVideo'); }
+}
+window.addEventListener('message', (e) => {
+  if (!YT_ORIGIN.test(e.origin)) return;
+  let d = e.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return; } }
+  if (!d || typeof d !== 'object') return;
+  const slot = slots.find((s) => s.clip && s.clip.iframe.contentWindow === e.source);
+  if (!slot) return;
+  const c = slot.clip, now = performance.now();
+  if (!c.ready) { c.ready = true; c.readyAt = now; c.apiDead = false; c.muted = c.muteParam === 1; c.vol = -1; clearInterval(c.hs); }
+  const info = d.info;
+  if (d.event === 'onError') {
+    c.err = Number(info) || 1;
+    drawPlaque(slot);
+    if (target === slot) setHint(slot);
+    toast(`No. ${slot.num}: ${errTitle(c.err)}.`, 3600);
+    return;
+  }
+  if (d.event === 'onStateChange' && typeof info === 'number') onState(slot, c, info, now);
+  if (info && typeof info === 'object') {
+    if (typeof info.playerState === 'number' && info.playerState !== c.state) onState(slot, c, info.playerState, now);
+    if (typeof info.muted === 'boolean' && now - c.cmdAt > 1500) c.muted = info.muted;
+    const vd = info.videoData;
+    if (vd && typeof vd.title === 'string' && vd.title && vd.title !== c.title) {
+      c.title = vd.title.slice(0, 140);
+      if (typeof vd.author === 'string' && vd.author) c.author = vd.author.slice(0, 80);
+      drawPlaque(slot);
+      save();
+      if (target === slot) setHint(slot);
+    }
+  }
+});
+
+// Volume follows distance: full in front of a screen, silent a few steps away.
+function audioTick(now) {
+  for (const s of slots) {
+    const c = s.clip;
+    if (!c || !c.ready || c.err) continue;
+    let want = 0;
+    if (soundOn && started && !soundHeld && !document.hidden) {
+      const dx = player.x - s.pos.x, dz = player.z - s.pos.z;
+      const d = Math.hypot(dx, dz), front = dx * s.n.x + dz * s.n.z;
+      if (front > -0.25) {
+        const near = s.big ? 5 : 2.6, far = s.big ? 16 : 8;
+        const v = clamp((far - d) / (far - near), 0, 1);
+        want = Math.round(v ** 1.5 * 100);
+      }
+    }
+    if (want < 3) {
+      if (!c.muted) { cmd(c, 'mute'); c.muted = true; c.cmdAt = now; }
+      continue;
+    }
+    if (Math.abs(want - c.vol) >= 3 || (want === 100 && c.vol !== 100)) { cmd(c, 'setVolume', [want]); c.vol = want; }
+    if (c.muted) { cmd(c, 'unMute'); c.muted = false; c.cmdAt = now; }
+  }
+}
+// If autoplay didn't start (some browsers wait), nudge it. Muted playback is always allowed.
+function kickTick(now) {
+  for (const s of slots) {
+    const c = s.clip;
+    if (!c || !c.ready || c.err) continue;
+    if ((c.state === -1 || c.state === 5) && now - c.readyAt > 2500 && now - c.kickAt > 4000) { c.kickAt = now; cmd(c, 'playVideo'); }
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  for (const s of slots) if (s.clip && s.clip.ready && !s.clip.muted) { cmd(s.clip, 'mute'); s.clip.muted = true; }
+});
+
+/* ───────────────────────── saving ───────────────────────── */
+function save() {
+  try {
+    const hung = slots.filter((s) => s.clip).map((s) => ({ k: s.key, id: s.clip.id, t: s.clip.start || 0, ti: s.clip.title || '', au: s.clip.author || '' }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, hung }));
+  } catch { /* storage can be unavailable; the museum still works */ }
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw == null) return null;
+    const data = JSON.parse(raw);
+    return data && Array.isArray(data.hung) ? data.hung : null;
+  } catch { return null; }
+}
+function restore() {
+  const saved = loadSaved();
+  const list = saved ?? DEFAULTS.map(([k, id]) => ({ k, id }));
+  for (const e of list) {
+    if (!e || typeof e !== 'object') continue;
+    const slot = slotByKey.get(e.k), id = str(e.id, 11);
+    if (!slot || !ID_RE.test(id)) continue;
+    const sample = SAMPLES[id] || {};
+    mountClip(slot, { id, start: clamp(Math.floor(Number(e.t) || 0), 0, 86400), title: str(e.ti) || sample.title || '', author: str(e.au, 80) || sample.author || '' });
+  }
+  updateCount();
+}
+function updateCount() {
+  const n = slots.filter((s) => s.clip).length;
+  countEl.textContent = `${n} of ${slots.length} screens hung`;
+}
+
+/* ───────────────────────── walking ───────────────────────── */
+const player = { x: 0, z: 17.2 };
+const vel = { x: 0, z: 0 };
+let yaw = 0, pitch = -0.02, bob = 0, tween = null;
+let started = false, modalOpen = false, modalSlot = null, relockAfter = false, wantLock = false, lockFails = 0;
+let target = null;
+const keys = Object.create(null);
+const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
+
+function collides(x, z) {
+  for (const b of OBSTACLES) if (x > b.x0 - RADIUS && x < b.x1 + RADIUS && z > b.z0 - RADIUS && z < b.z1 + RADIUS) return true;
+  return false;
+}
+function tryMove(dx, dz) {
+  const nx = clamp(player.x + dx, BOUNDS.x0, BOUNDS.x1), nz = clamp(player.z + dz, BOUNDS.z0, BOUNDS.z1);
+  if (!collides(nx, nz)) { player.x = nx; player.z = nz; return; }
+  if (!collides(nx, player.z)) player.x = nx;
+  else if (!collides(player.x, nz)) player.z = nz;
+}
+function step(dt) {
+  if (tween) {
+    tween.t = Math.min(1, tween.t + dt / tween.dur);
+    const k = 1 - (1 - tween.t) ** 3;
+    yaw = tween.y0 + (tween.y1 - tween.y0) * k;
+    pitch = tween.p0 + (tween.p1 - tween.p0) * k;
+    if (tween.t >= 1) tween = null;
+  }
+  let f = 0, r = 0;
+  if (started && !modalOpen) {
+    const turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
+    if (turn) { yaw += turn * 1.9 * dt; tween = null; }
+    f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
+    r = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x;
+    const len = Math.hypot(f, r);
+    if (len > 1) { f /= len; r /= len; }
+  }
+  const speed = keys.ShiftLeft || keys.ShiftRight ? 6.2 : 3.4;
+  const sin = Math.sin(yaw), cos = Math.cos(yaw);
+  const tx = (-sin * f + cos * r) * speed, tz = (-cos * f - sin * r) * speed;
+  const a = 1 - Math.exp(-dt * 10);
+  vel.x += (tx - vel.x) * a;
+  vel.z += (tz - vel.z) * a;
+  if (Math.abs(vel.x) + Math.abs(vel.z) > 1e-4) { tryMove(vel.x * dt, 0); tryMove(0, vel.z * dt); }
+  const sp = Math.hypot(vel.x, vel.z);
+  bob += dt * sp * 2.3;
+  camera.position.set(player.x, EYE + Math.sin(bob) * 0.022 * Math.min(1, sp / 3), player.z);
+  camera.rotation.set(pitch, yaw, 0);
+}
+function faceSlot(s) {
+  const dx = s.pos.x - player.x, dz = s.pos.z - player.z, dist = Math.hypot(dx, dz);
+  let dyaw = Math.atan2(-dx, -dz) - yaw;
+  dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+  const tp = clampPitch(Math.atan2(s.pos.y - EYE, dist) * 0.8);
+  if (Math.abs(dyaw) < 0.5 && Math.abs(tp - pitch) < 0.35) return;
+  tween = { y0: yaw, y1: yaw + dyaw, p0: pitch, p1: tp, t: 0, dur: reduceMotion ? 0.01 : 0.7 };
+}
+
+/* ───────────────────────── aiming ───────────────────────── */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function slotAt(x, y) {
+  ndc.set(x, y);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(rayTargets, false)[0];
+  const s = hit && hit.object.userData.slot;
+  return s && hit.distance <= s.range ? s : null;
+}
+function setHint(s) {
+  if (!s || isTouch) { hintEl.hidden = true; return; }
+  const k = document.createElement('kbd');
+  k.textContent = 'E';
+  const span = document.createElement('span');
+  const t = s.clip && (s.clip.title || 'this clip');
+  span.textContent = s.clip ? `Swap or take down “${t.length > 44 ? t.slice(0, 43) + '…' : t}”` : `Hang a clip on No. ${s.num}`;
+  hintEl.replaceChildren(k, span);
+  hintEl.hidden = false;
+}
+function setTarget(s) {
+  if (s === target) return;
+  target = s;
+  crossEl.classList.toggle('on', !!s);
+  setHint(s);
+}
+function pickSlot() {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  for (const emptyOnly of [true, false]) {
+    let best = null, bestScore = Infinity;
+    for (const s of slots) {
+      if (emptyOnly && s.clip) continue;
+      const dx = s.pos.x - player.x, dz = s.pos.z - player.z, d = Math.hypot(dx, dz) || 1;
+      const inFront = dx * s.n.x + dz * s.n.z < 0;
+      const ahead = (dx * fx + dz * fz) / d;
+      const score = d * (ahead > 0.4 ? 1 : 2) * (inFront ? 1 : 3);
+      if (score < bestScore) { bestScore = score; best = s; }
+    }
+    if (best) return best;
+  }
+  return slots[0];
+}
+
+/* ───────────────────────── the hang-a-clip card ───────────────────────── */
+function openModal(s) {
+  if (!s) return;
+  modalOpen = true;
+  modalSlot = s;
+  setTarget(null);
+  for (const k in keys) keys[k] = false;
+  relockAfter = document.pointerLockElement === canvas;
+  if (relockAfter) document.exitPointerLock();
+  slotNameEl.textContent = `No. ${s.num} · ${s.place}`;
+  formTitleEl.textContent = s.clip ? 'Swap this clip' : 'Hang a clip';
+  urlInput.value = s.clip ? `https://youtu.be/${s.clip.id}${s.clip.start ? `?t=${s.clip.start}` : ''}` : '';
+  errEl.textContent = '';
+  removeBtn.hidden = !s.clip;
+  soundRetryBtn.hidden = !(s.clip && s.clip.apiDead);
+  modalEl.hidden = false;
+  requestAnimationFrame(() => { urlInput.focus({ preventScroll: true }); urlInput.select(); });
+}
+function closeModal(relock) {
+  const s = modalSlot;
+  modalEl.hidden = true;
+  modalOpen = false;
+  modalSlot = null;
+  if (relock && relockAfter && wantLock) requestLock();
+  relockAfter = false;
+  return s;
+}
+function hang(s, parsed) {
+  const sample = SAMPLES[parsed.id] || {};
+  const same = s.clip && s.clip.id === parsed.id && (s.clip.start || 0) === parsed.start && !s.clip.err;
+  closeModal(true);
+  if (!same) mountClip(s, { id: parsed.id, start: parsed.start, title: sample.title || '', author: sample.author || '' });
+  s.pulseT = 1.6;
+  save();
+  updateCount();
+  faceSlot(s);
+  toast(`Hung on No. ${s.num}. ${soundOn ? 'Walk up to hear it.' : 'Sound is off. Press M to turn it on.'}`);
+}
+formEl.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const s = modalSlot;
+  if (!s) return;
+  const parsed = parseYouTube(urlInput.value);
+  if (!parsed) {
+    errEl.textContent = "That doesn't look like a YouTube link. Try youtube.com/watch?v=… or youtu.be/…";
+    urlInput.focus();
+    return;
+  }
+  hang(s, parsed);
+});
+for (const b of formEl.querySelectorAll('[data-v]')) {
+  b.addEventListener('click', () => { if (modalSlot) hang(modalSlot, { id: b.dataset.v, start: 0 }); });
+}
+removeBtn.addEventListener('click', () => {
+  const s = closeModal(true);
+  if (!s) return;
+  unmountClip(s);
+  save();
+  updateCount();
+  toast(`No. ${s.num} is empty again.`);
+});
+soundRetryBtn.addEventListener('click', () => {
+  const s = closeModal(true);
+  if (!s || !s.clip) return;
+  const c = s.clip;
+  mountClip(s, { id: c.id, start: c.start, title: c.title, author: c.author, unmuted: true });
+  toast('Restarted with sound.');
+});
+cancelBtn.addEventListener('click', () => closeModal(true));
+modalEl.addEventListener('pointerdown', (e) => { if (e.target === modalEl) closeModal(true); });
+
+/* ───────────────────────── input ───────────────────────── */
+let toastTimer = 0;
+function toast(msg, ms = 2800) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+function setSound(on) {
+  soundOn = on;
+  if (on) { soundHeld = false; refusals = 0; }
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+  soundBtn.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
+  soundBtn.querySelector('.wave').style.opacity = on ? '1' : '0.2';
+}
+function requestLock() {
+  try {
+    const r = canvas.requestPointerLock();
+    if (r && typeof r.catch === 'function') r.catch(lockFailed);
+  } catch { lockFailed(); }
+}
+function lockFailed() {
+  if (!wantLock) return;
+  if (++lockFails >= 2) wantLock = false;
+  if (lockFails === 1) toast('Drag to look around. Click a screen to hang a clip.', 3200);
+}
+document.addEventListener('pointerlockerror', lockFailed);
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === canvas;
+  document.body.classList.toggle('locked', locked);
+  if (locked) lockFails = 0;
+});
+
+function enter() {
+  if (started) return;
+  started = true;
+  introEl.hidden = true;
+  document.body.classList.add('in');
+  if (!isTouch && !EMBEDDED && typeof canvas.requestPointerLock === 'function') { wantLock = true; requestLock(); }
+  canvas.focus({ preventScroll: true });
+  if (isTouch) toast('Tap any empty screen to hang a clip.', 3200);
+  else if (EMBEDDED) toast('W A S D to walk, drag to look. Click outside the frame to leave.', 3600);
+  else toast('Walk with W A S D. Press E at a screen.', 3200);
+}
+enterBtn.addEventListener('click', enter);
+resetBtn.addEventListener('click', () => {
+  for (const s of slots) unmountClip(s);
+  try { localStorage.removeItem(STORE_KEY); } catch { /* ignore */ }
+  restore();
+  toast('Back to the starting clips.');
+});
+addBtn.addEventListener('click', () => { if (!started) enter(); openModal(target || pickSlot()); });
+soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+const userGesture = () => { soundHeld = false; };
+window.addEventListener('pointerdown', userGesture, true);
+// Hung in the Pensieve hall, which also walks on W A S D: while the museum is in use, tell the hall
+// these keys belong to this painting (the hall checks window.claimsMuseumKeys on each key).
+if (EMBEDDED) Object.defineProperty(window, 'claimsMuseumKeys', { get: () => started || modalOpen, configurable: true });
+window.addEventListener('keydown', (e) => {
+  userGesture();
+  if (modalOpen) {
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(false); }
+    return;
+  }
+  if (!started || e.target instanceof HTMLInputElement) return;
+  if (MOVE_KEYS.has(e.code)) { keys[e.code] = true; e.preventDefault(); return; }
+  if (e.code === 'KeyE' && target) { e.preventDefault(); openModal(target); return; }
+  if (e.code === 'KeyM') setSound(!soundOn);
+}, true);
+window.addEventListener('keyup', (e) => { keys[e.code] = false; }, true);
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+const pointers = new Map();
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+function tapAt(x, y, type) {
+  const s = slotAt((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  if (s) { openModal(s); return; }
+  if (type === 'mouse' && wantLock) requestLock();
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (!started || modalOpen) return;
+  if (document.pointerLockElement === canvas) {
+    if (e.button === 0 && target) openModal(target);
+    return;
+  }
+  if (e.pointerType === 'touch' && joy.id === null && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.4) {
+    joy.id = e.pointerId;
+    joy.ox = e.clientX;
+    joy.oy = e.clientY;
+    joy.x = joy.y = 0;
+    joyEl.style.left = e.clientX + 'px';
+    joyEl.style.top = e.clientY + 'px';
+    knobEl.style.transform = '';
+    joyEl.hidden = false;
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, type: e.pointerType });
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (document.pointerLockElement === canvas) return;
+  if (e.pointerId === joy.id) {
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+    const len = Math.hypot(dx, dy), max = 46;
+    if (len > max) { dx *= max / len; dy *= max / len; }
+    joy.x = dx / max;
+    joy.y = dy / max;
+    knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+    return;
+  }
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX;
+  p.y = e.clientY;
+  p.moved += Math.abs(dx) + Math.abs(dy);
+  const k = p.type === 'touch' ? 0.0055 : 0.0042;
+  yaw += dx * k;
+  pitch = clampPitch(pitch + dy * k);
+  tween = null;
+});
+function endPointer(e) {
+  if (e.pointerId === joy.id) {
+    joy.id = null;
+    joy.x = joy.y = 0;
+    joyEl.hidden = true;
+    return;
+  }
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  pointers.delete(e.pointerId);
+  if (e.type === 'pointerup' && p.moved < 10 && performance.now() - p.t < 500) tapAt(e.clientX, e.clientY, p.type);
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== canvas || modalOpen) return;
+  yaw -= e.movementX * 0.0022;
+  pitch = clampPitch(pitch - e.movementY * 0.0022);
+  tween = null;
+});
+
+/* ───────────────────────── frame loop ───────────────────────── */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  cssRenderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.fov = w < h ? 82 : 70;
+  camera.updateProjectionMatrix();
+  cssCamera.aspect = camera.aspect;
+  cssCamera.fov = camera.fov;
+  cssCamera.updateProjectionMatrix();
+}
+function captureEnvironment() {
+  // Reflections and soft fill light come from the hall itself, captured once from the middle.
+  try {
+    const pm = new THREE.PMREMGenerator(renderer);
+    world.position.set(0, -2.2, -3);
+    world.updateMatrixWorld(true);
+    scene.environment = pm.fromScene(scene, 0.04, 0.1, 120).texture;
+    scene.environmentIntensity = 0.7;
+    pm.dispose();
+  } catch (err) {
+    console.warn('Environment capture skipped', err);
+  } finally {
+    world.position.set(0, 0, 0);
+    world.updateMatrixWorld(true);
+  }
+}
+
+resize();
+window.addEventListener('resize', resize);
+redrawAll();
+captureEnvironment();
+restore();
+setSound(true);
+if (document.fonts) {
+  document.fonts.ready.then(redrawAll).catch(() => {});
+  document.fonts.addEventListener?.('loadingdone', redrawAll);
+  Promise.all([document.fonts.load(`700 40px ${DISPLAY}`), document.fonts.load(`400 26px ${UI}`)]).then(redrawAll).catch(() => {});
+}
+window.addEventListener('load', redrawAll);
+
+let last = performance.now(), audioClock = 0;
+renderer.setAnimationLoop(() => {
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!started && !reduceMotion) yaw = Math.sin(now / 9000) * 0.22;
+  step(dt);
+  setTarget(started && !modalOpen ? slotAt(0, 0) : null);
+  for (const s of slots) {
+    s.glow += ((s === target ? 1 : 0) - s.glow) * (1 - Math.exp(-dt * 10));
+    let o = s.glow * 0.9;
+    if (s.pulseT > 0) { s.pulseT = Math.max(0, s.pulseT - dt); o = Math.max(o, Math.sin((s.pulseT / 1.6) * Math.PI)); }
+    s.halo.material.opacity = o;
+    s.halo.visible = o > 0.01;
+  }
+  audioClock += dt;
+  if (audioClock > 0.12) { audioClock = 0; audioTick(now); kickTick(now); }
+  renderer.render(scene, camera);
+  cssCamera.position.copy(camera.position).multiplyScalar(CSS_SCALE);
+  cssCamera.quaternion.copy(camera.quaternion);
+  cssRenderer.render(cssScene, cssCamera);
+});
+
+if (TEST) {
+  window.museum = {
+    parse: parseYouTube,
+    teleport(x, z, y = yaw, p = 0) { player.x = x; player.z = z; yaw = y; pitch = p; vel.x = vel.z = 0; tween = null; },
+    state: () => slots.map((s) => ({ key: s.key, num: s.num, id: s.clip?.id, title: s.clip?.title, ready: s.clip?.ready, muted: s.clip?.muted, vol: s.clip?.vol, err: s.clip?.err, state: s.clip?.state })),
+    get target() { return target?.key ?? null; },
+    get player() { return { ...player, yaw, pitch }; },
+  };
+}
+</script>
+</body>
+</html>

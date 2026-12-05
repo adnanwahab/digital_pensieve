@@ -28,6 +28,7 @@ const pages = [
   'contraption-lab.html',
   'temperance-quarter-pans.html',
   'netherbrain-atlas.html',
+  'The Clip Museum.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -209,5 +210,29 @@ test('Pachinko uses local Three.js WebGPU only and keeps its library out of the 
     assert.equal(asset.status, 200);
     assert.match(asset.headers.get('content-type') || '', /javascript/);
     assert.ok((await asset.text()).length > 100000, file + ' was truncated');
+  }
+});
+
+test('The Clip Museum hangs YouTube clips muted first, on vendored Three.js r170, without fighting the hall for keys', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/The Clip Museum.html', 'utf8');
+  // Browsers only autoplay muted video, and YouTube refuses embeds that send no referrer (Error 153).
+  assert.match(exhibit, /https:\/\/www\.youtube-nocookie\.com\/embed\//);
+  assert.match(exhibit, /muteParam: info\.unmuted \? 0 : 1/);
+  assert.match(exhibit, /referrerPolicy = 'strict-origin-when-cross-origin'/);
+  // Hung in a hall frame, W A S D drives the small museum, not the hall behind it.
+  assert.match(exhibit, /Object\.defineProperty\(window, 'claimsMuseumKeys'/);
+  const hall = await readFile('public/mueseum-mode/index.html', 'utf8');
+  assert.match(hall, /isTypingTarget\(e\.target\) \|\| e\.view\?\.claimsMuseumKeys\) return;/);
+  const imports = [...exhibit.matchAll(/^\s*import\s+.*?from\s+["']([^"']+)["']/gm)].map(match => match[1]);
+  assert.deepEqual(imports, ['../vendor/three-r170/three.module.min.js', '../vendor/three-r170/addons/CSS3DRenderer.js']);
+  const addon = await readFile('public/vendor/three-r170/addons/CSS3DRenderer.js', 'utf8');
+  assert.match(addon, /} from '\.\.\/three\.module\.min\.js';/, 'CSS3DRenderer must import the vendored build');
+  assert.doesNotMatch(addon, /} from 'three';/, 'CSS3DRenderer still imports a bare specifier');
+  for (const file of ['three-r170/three.module.min.js', 'three-r170/addons/CSS3DRenderer.js']) {
+    const asset = await fetch(base + '/vendor/' + file);
+    assert.equal(asset.status, 200, file);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.match(asset.headers.get('cache-control') || '', /immutable/);
   }
 });
