@@ -120,6 +120,14 @@ test('Same Deck, Different Planet is filed under Games & meaning, not science, d
  expect(filterCollection([item],'miscommunication audiences','Games & meaning')).toHaveLength(1);
 });
 
+test('Point Cloud Walk is titled and searchable in Worlds & simulation', () => {
+ const [item]=collection(['point-cloud-walk.html']);
+ expect(item.title).toBe('Point Cloud Walk — Cross Sections as You Walk');
+ expect(item.category).toBe('Worlds & simulation');
+ expect(item.description.length).toBeGreaterThan(80);
+ for(const query of ['lidar','floor plan','cross section','stairs']) expect(filterCollection([item],query,'Worlds & simulation')).toHaveLength(1);
+});
+
 test('Voice Dispatch is titled and searchable in Tools & craft', () => {
  const [item]=collection(['voice-dispatch.html']);
  expect(item.title).toBe('Voice Dispatch — Twenty Agents You Talk To');

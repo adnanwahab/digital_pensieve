@@ -1,0 +1,23 @@
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('public');
+const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!path.startsWith(root+'/'))throw Error('bad path');const file=await readFile(path);res.setHeader('Content-Type',extname(path)==='.js'?'text/javascript':extname(path)==='.html'?'text/html':'application/octet-stream');res.end(file);}catch{res.statusCode=404;res.end('not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+try{const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')console.log('browser:',m.text());});
+ const origin='http://127.0.0.1:'+server.address().port;
+ await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+ await page.goto(origin+'/visualizations/domino-five-worlds.html');
+ await page.waitForFunction(()=>document.querySelector('#ready').textContent==='5/5',{},{timeout:120000});
+ assert.equal(page.frames().length,6);
+ for(const f of page.frames().slice(1))assert.equal(await f.locator('html').getAttribute('data-engine'),'jolt');
+ await page.click('#play');
+ await page.waitForFunction(()=>[...document.querySelectorAll('.tile output')].every(x=>parseInt(x.textContent,10)>=3),{},{timeout:120000});
+ console.log('Real Jolt collision counts:',await page.locator('.tile output').allTextContents());
+ await page.click('#pause');await page.waitForTimeout(500);const paused=await page.locator('#fallen').innerText();await page.waitForTimeout(800);assert.equal(await page.locator('#fallen').innerText(),paused);
+ await page.click('#reset');await page.waitForFunction(()=>document.querySelector('#fallen').textContent==='0');
+ assert.deepEqual(errors,[]);console.log('PASS: five real WASM worlds, collisions, pause and reset; no external requests.');
+}finally{await browser.close();server.close();}
