@@ -20,6 +20,7 @@ const pages = [
   'wives_hivemind_world_simulation.html',
   'five-blogs-one-constitutional-amendment.html',
   'subtext-ai-sitcom.html',
+  'contraption-lab.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -153,6 +154,38 @@ test('Subtext turns a pasted YouTube transcript into timed lines with speakers',
     [9, 'JUNE', 'Honestly.'],
     [9, 'JUNE', 'Fine.'],
   ]);
+});
+
+test('Contraption Lab runs on the vendored three.js WebGPU build and Jolt, with nothing loaded from outside', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/contraption-lab.html', 'utf8');
+  assert.match(html, /new THREE\.WebGPURenderer/);
+  assert.match(html, /isWebGPUBackend/);
+  assert.match(html, /from '\.\.\/vendor\/three-r186\/three\.webgpu\.min\.js'/);
+  assert.match(html, /from '\.\.\/vendor\/jolt-physics-1\.1\.1\/jolt-physics\.wasm-compat\.js'/);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus
+  assert.match(html, /classList\.add\('framed'\)/);
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js', /javascript/, 1000000],
+    ['/vendor/three-r186/addons/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r186/addons/RoomEnvironment.js', /javascript/, 2000],
+    ['/vendor/fonts/rubik-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of ['OrbitControls.js', 'RoomEnvironment.js']) {
+    const source = await readFile('public/vendor/three-r186/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.webgpu\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {

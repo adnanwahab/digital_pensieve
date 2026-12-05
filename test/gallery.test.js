@@ -82,3 +82,11 @@ test('titles keep the letter after an apostrophe lowercase', () => {
  expect(collection(["notes/eeyore's_birthday.png"])[0].title).toBe("Eeyore's Birthday");
  expect(collection(['giza in particles.html'])[0].title).toBe('Giza In Particles');
 });
+
+test('Contraption Lab is titled and searchable in Games & meaning', () => {
+ const [item]=collection(['contraption-lab.html']);
+ expect(item.title).toBe('Contraption Lab — Chain-Reaction Workshop');
+ expect(item.category).toBe('Games & meaning');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'rube goldberg dominoes','Games & meaning')).toHaveLength(1);
+});

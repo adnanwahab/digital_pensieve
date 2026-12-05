@@ -33,6 +33,10 @@ const featuredMetadata = Object.freeze({
     title: 'Subtext — An AI Sitcom With the Implications Shown',
     description: 'A sitcom where nothing happens and every line is annotated: a red pen circles the loaded word, the script notes what each line presupposes, means and leads to, and pasted YouTube transcripts are performed by the cast.'
   },
+  'contraption-lab.html': {
+    title: 'Contraption Lab — Chain-Reaction Workshop',
+    description: 'A Rube Goldberg puzzle game on a pegboard: place planks, dominoes, seesaws, fans and conveyors, then run the machine on Jolt physics in three.js WebGPU. Eight machines from one plank to a full chain, plus a sandbox.'
+  },
   'wives_hivemind_world_simulation.html': {
     title: 'Wives Hivemind World Simulation',
     description: 'Every household on the world map pulses to its own rhythm until the hivemind link pulls them into one, and the hivemind starts issuing directives to the whole planet. Give a region a husband’s opinion and time how fast it is absorbed.'
@@ -80,7 +84,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit/i.test(path)) return 'Tools & craft';
-  if (/play-why-/i.test(path)) return 'Games & meaning';
+  if (/play-why-|contraption-lab/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
