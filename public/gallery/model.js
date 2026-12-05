@@ -28,6 +28,10 @@ const featuredMetadata = Object.freeze({
     title: 'The Netherbrain Atlas',
     description: 'Every Netherbrain and Rainbow Brain diagram from four repositories, together in one hall: the original vector Netherbrain, the Rainbow Brain Chronicles timeline from 2019 to 2033, the Rainbow Pensieve garden, the Prism of Many Minds and its constellation of ideas. A fictional Baldur’s Gate 3 fan parody.'
   },
+  'voice-dispatch.html': {
+    title: 'Voice Dispatch — Twenty Agents You Talk To',
+    description: 'Say what you want and a dispatcher splits it into tasks for a team of 20 AI agents, from Architect to Ops, on a strip board you can watch. Agents hand follow-up work to each other, capped per order or held for your OK, and results are read back aloud. Bring your own Anthropic API key; a sample board runs without one.'
+  },
   'feed-check.html': {
     title: 'Feed Check: Organic, Coordinated, or Fake?',
     description: 'Drop in a screenshot of a recommendations feed and Claude reads each post, rating it as organic, coordinated, fake news, or designed news, with the signals behind each call and what a single screenshot cannot show. A made-up sample feed runs without any upload.'
@@ -123,7 +127,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
-  if (/llama-tools-magazine|github-pr-merge-audit/i.test(path)) return 'Tools & craft';
+  if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
   if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
