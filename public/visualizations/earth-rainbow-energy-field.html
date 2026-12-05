@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earth's Rainbow Energy Field</title>
+<meta name="description" content="Seven real energy layers around Earth, from its infrared heat glow to cosmic rays, each drawn as its own pattern of rainbow particles with a color legend.">
+<style>
+:root{color-scheme:dark;--ink:#f3f1fb;--muted:#a3abc8;--dim:#6b7290;--line:rgba(160,176,230,.18);--panel:rgba(8,11,24,.8)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#03060e;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0}
+#scene{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.title{position:absolute;left:22px;top:18px;max-width:min(430px,48vw);pointer-events:none;text-shadow:0 1px 10px #03060e}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#b9b0ff}
+h1{margin:6px 0 4px;font:400 clamp(22px,3.2vw,32px)/1.12 Georgia,"Times New Roman",serif}
+.sub{margin:0;color:var(--muted);font-size:13px}
+.note{position:absolute;left:22px;bottom:14px;margin:0;font-size:11px;color:#8d95b5;pointer-events:none}
+.legend{position:fixed;right:16px;top:16px;bottom:16px;width:258px;display:flex;flex-direction:column;gap:3px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}
+.legend h2{margin:0 4px 6px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.row{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.row:hover{border-color:var(--line);background:rgba(255,255,255,.04)}
+.row:focus-visible{outline:2px solid #8fb8ff;outline-offset:1px}
+.sw{flex:none;width:12px;height:12px;margin-top:3px;border-radius:50%;border:2px solid}
+.nm{display:block;font-weight:600;font-size:13px;line-height:1.35}
+.pt{display:block;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.row[aria-pressed="false"] .sw{background:transparent!important}
+.row[aria-pressed="false"] .nm,.row[aria-pressed="false"] .pt{color:var(--dim)}
+.fact{margin:6px 4px 0;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:#d5d9ec;min-height:64px}
+.ctrl{display:flex;gap:8px;margin-top:auto;padding:8px 4px 0}
+.ctrl button{flex:1;font:inherit;font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.ctrl button:hover{background:rgba(255,255,255,.1)}
+.ctrl button:focus-visible{outline:2px solid #8fb8ff;outline-offset:1px}
+@media (max-width:700px){
+html,body{overflow:auto;height:auto}
+.stage{position:relative;height:62vh;min-height:340px}
+.title{left:14px;top:12px;max-width:80vw}
+.note{left:14px;bottom:10px}
+.legend{position:static;width:auto;margin:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px}
+.legend h2,.fact,.ctrl{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="stage" id="stage">
+<canvas id="scene" aria-label="Animated globe wrapped in seven rainbow particle layers, each a real energy field around Earth" role="img"></canvas>
+<header class="title"><div class="eyebrow">Pensieve · Energy study</div><h1>Earth's Rainbow Energy Field</h1><p class="sub">Seven real energy layers around the planet, one rainbow color each.</p></header>
+<p class="note">Sun is off to the left · not to scale · drag to orbit</p>
+</div>
+<aside class="legend" id="legend" aria-label="Color legend">
+<h2>Color legend</h2>
+<button class="row" data-id="heat" aria-pressed="true"><span class="sw" style="background:#ff5a4f;border-color:#ff5a4f"></span><span><span class="nm">Heat glow</span><span class="pt">Red · embers rising off the surface</span></span></button>
+<button class="row" data-id="wind" aria-pressed="true"><span class="sw" style="background:#ff9a2e;border-color:#ff9a2e"></span><span><span class="nm">Solar wind</span><span class="pt">Orange · streams bending around it</span></span></button>
+<button class="row" data-id="shock" aria-pressed="true"><span class="sw" style="background:#ffe04d;border-color:#ffe04d"></span><span><span class="nm">Bow shock</span><span class="pt">Yellow · shimmering arc facing the Sun</span></span></button>
+<button class="row" data-id="aurora" aria-pressed="true"><span class="sw" style="background:#3cf08c;border-color:#3cf08c"></span><span><span class="nm">Aurora</span><span class="pt">Green · curtains ringing both poles</span></span></button>
+<button class="row" data-id="field" aria-pressed="true"><span class="sw" style="background:#3ab0ff;border-color:#3ab0ff"></span><span><span class="nm">Magnetic field</span><span class="pt">Blue · loops pole to pole, tail swept back</span></span></button>
+<button class="row" data-id="belts" aria-pressed="true"><span class="sw" style="background:#7c6cff;border-color:#7c6cff"></span><span><span class="nm">Van Allen belts</span><span class="pt">Indigo · bouncing inside two donuts</span></span></button>
+<button class="row" data-id="cosmic" aria-pressed="true"><span class="sw" style="background:#dc6bff;border-color:#dc6bff"></span><span><span class="nm">Cosmic rays</span><span class="pt">Violet · fast streaks that spark on impact</span></span></button>
+<p class="fact" id="fact" aria-live="polite">Hover a color to spotlight it. Click it to switch that layer off.</p>
+<div class="ctrl"><button id="all" type="button">Show all</button><button id="pause" type="button" aria-pressed="false">Pause</button></div>
+</aside>
+</main>
+<script>
+(()=>{
+const stage=document.getElementById('stage'),cv=document.getElementById('scene'),ctx=cv.getContext('2d'),legend=document.getElementById('legend');
+const info=document.getElementById('fact'),pauseBtn=document.getElementById('pause'),allBtn=document.getElementById('all');
+const rows=[...legend.querySelectorAll('.row')];
+const TAU=Math.PI*2,rnd=Math.random,sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt;
+const DEF=info.textContent;
+const LY={
+heat:{c:'#ff5a4f',n:'Heat glow',f:'Earth sheds the Sun’s heat back into space as infrared light, a faint glow off the whole planet.'},
+wind:{c:'#ff9a2e',n:'Solar wind',f:'Charged particles streaming off the Sun at roughly 400 km/s, deflected around the magnetic field.'},
+shock:{c:'#ffe04d',n:'Bow shock',f:'Where the solar wind slams into the magnetic field and piles up, about 90,000 km out.'},
+aurora:{c:'#3cf08c',n:'Aurora',f:'Particles funneled down the field lines make oxygen glow green, about 100–300 km up.'},
+field:{c:'#3ab0ff',n:'Magnetic field',f:'Made by the churning iron outer core. Squashed on the day side, stretched into a long tail on the night side.'},
+belts:{c:'#7c6cff',n:'Van Allen belts',f:'Trapped protons and electrons bouncing between the hemispheres while drifting around the planet.'},
+cosmic:{c:'#dc6bff',n:'Cosmic rays',f:'Near-light-speed particles from deep space. When one hits the air, it sets off a shower of particles.'}
+};
+const IDS=Object.keys(LY),on={},vis={};
+IDS.forEach(k=>{on[k]=true;vis[k]=1;});
+let focus=null,paused=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const framed=(()=>{try{return window.self!==window.top;}catch(_){return true;}})();
+function sprite(hex){
+const s=48,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');
+const r=parseInt(hex.slice(1,3),16),gg=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16),m=v=>Math.round(v+(255-v)*0.42);
+const gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+gr.addColorStop(0,'rgba('+m(r)+','+m(gg)+','+m(b)+',1)');gr.addColorStop(0.17,'rgba('+r+','+gg+','+b+',0.95)');
+gr.addColorStop(0.38,'rgba('+r+','+gg+','+b+',0.4)');gr.addColorStop(0.7,'rgba('+r+','+gg+','+b+',0.08)');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');
+g.fillStyle=gr;g.fillRect(0,0,s,s);return c;}
+const SP={};IDS.forEach(k=>SP[k]=sprite(LY[k].c));
+let yaw=-0.3,pitch=0.32,cY=1,sY=0,cP=1,sP=0,dragged=false;
+const D=13;let W=0,H=0,cx=0,cy=0,F=1,s0=1,Rs=1,dpr=1,stars=null;
+let mH=0,mW=0,mS=0,mA=0,mFc=0,mFo=0,mB=0,mC=0;
+const P={x:0,y:0,z:0,s:1},V={x:0,y:0,z:0};
+function pr(x,y,z){const x1=x*cY+z*sY,z1=-x*sY+z*cY,y2=y*cP-z1*sP,z2=y*sP+z1*cP,s=F/(D-z2);P.x=cx+x1*s;P.y=cy-y2*s;P.z=z2;P.s=s/s0;}
+function rz(x,y,z){return y*sP+(-x*sY+z*cY)*cP;}
+function rUnit(){const u=rnd()*2-1,t=rnd()*TAU,s=sqrt(1-u*u);return [s*cos(t),u,s*sin(t)];}
+const MP={S:2.9,k:0.22,R:4.6},BS={S:3.7,k:0.18,R:5.6};
+function surf(o,x){const d=x+o.S;if(d<=0)return 0;return o.R*Math.tanh(sqrt(d/o.k)/o.R);}
+function sm(a){a=a<0?0:a>1?1:a;return a*a*(3-2*a);}
+function dip(Lv,lam,ph){const cl=cos(lam),r=Lv*cl*cl,rho=r*cl;let x=rho*cos(ph);const k=sm((r-1.05)/0.9),e=(Lv-1)/2.3;x*=x<0?1-0.24*e*k:1+0.45*Math.pow(e,1.4)*k;V.x=x;V.y=r*sin(lam);V.z=rho*sin(ph);}
+const FL=[];[1.55,2.1,2.75,3.5].forEach(Lv=>{const lm=Math.acos(sqrt(1/Lv));for(let k=0;k<10;k++)FL.push({L:Lv,lm:lm,ph:k*TAU/10+0.16});});
+const OL=[];for(let h=-1;h<=1;h+=2)for(let k=0;k<10;k++){const ph=k*TAU/10+0.31,th=0.3+0.05*((k*7)%5)/4,sx=sin(th);
+OL.push({p0:[sx*cos(ph),h*cos(th),sx*sin(ph)],p1:[sx*cos(ph)*1.8+0.15,h*cos(th)*1.8,sx*sin(ph)*1.8],p2:[2.3,h*2.15,1.4*sin(ph)],p3:[9.2,h*1.5,2.2*sin(ph)]});}
+function bez(o,t){const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;V.x=a*o.p0[0]+b*o.p1[0]+c*o.p2[0]+d*o.p3[0];V.y=a*o.p0[1]+b*o.p1[1]+c*o.p2[1]+d*o.p3[1];V.z=a*o.p0[2]+b*o.p1[2]+c*o.p2[2]+d*o.p3[2];}
+const GL=[];
+FL.forEach(o=>{const p=[];for(let i=0;i<=44;i++){dip(o.L,-o.lm+2*o.lm*i/44,o.ph);p.push(V.x,V.y,V.z);}GL.push({p:p,a:0.16,ph:o.ph});});
+OL.forEach(o=>{const p=[];for(let i=0;i<=40;i++){bez(o,i/40);p.push(V.x,V.y,V.z);}GL.push({p:p,a:0.1,ph:null});});
+function mk(n){return {x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),s:new Float32Array(n),a:new Float32Array(n)};}
+function put(B,i,size,a){B.x[i]=P.x;B.y[i]=P.y;B.z[i]=P.z;B.s[i]=size*P.s;B.a[i]=a;}
+const NH=420,heat=[],BH=mk(NH);
+for(let i=0;i<NH;i++)heat.push({d:rUnit(),r:1+rnd()*0.45,v:0.09+rnd()*0.12,w:rnd()*TAU});
+function upHeat(dt,t){for(let i=0;i<mH;i++){const p=heat[i];p.r+=p.v*dt;if(p.r>1.45){p.d=rUnit();p.r=1.01;p.v=0.07+rnd()*0.1;}
+const k=(p.r-1)/0.45,lb=1-Math.abs(rz(p.d[0],p.d[1],p.d[2])),a=(k<0.1?k/0.1:1-(k-0.1)/0.9)*(0.75+0.25*sin(t*3+p.w))*(0.2+1.15*lb);pr(p.d[0]*p.r,p.d[1]*p.r,p.d[2]*p.r);put(BH,i,10,a);}}
+const NW=480,wind=[],BW={x0:new Float32Array(NW),y0:new Float32Array(NW),x1:new Float32Array(NW),y1:new Float32Array(NW),z:new Float32Array(NW),a:new Float32Array(NW)};
+function newWind(p,x){p.x=x;p.b=rnd()*3.6;p.ph=rnd()<0.85?(rnd()<0.5?0:Math.PI)+(rnd()-0.5)*0.7:rnd()*TAU;p.v=1.3+rnd()*0.8;p.j=rnd()*TAU;}
+for(let i=0;i<NW;i++){const p={};newWind(p,-7+rnd()*14.4);wind.push(p);}
+function wr(b,x){const f=surf(MP,x);return sqrt(b*b+f*f);}
+function upWind(dt,t){for(let i=0;i<mW;i++){const p=wind[i];let r=wr(p.b,p.x);const sl=(wr(p.b,p.x+0.03)-r)/0.03,ins=p.x>-BS.S&&r<surf(BS,p.x),vx=p.v*(ins?0.5:1)/sqrt(1+sl*sl);
+p.x+=vx*dt;if(p.x>7.4)newWind(p,-7-rnd()*0.6);
+const jt=ins?0.06:0;r=wr(p.b,p.x)+jt*sin(t*6+p.j+p.x*3);const cph=cos(p.ph),sph=sin(p.ph),tx=p.x-Math.max(0.2,vx*0.16),tr=wr(p.b,tx)+jt*sin(t*6+p.j+tx*3);
+pr(tx,tr*cph,tr*sph);BW.x0[i]=P.x;BW.y0[i]=P.y;pr(p.x,r*cph,r*sph);BW.x1[i]=P.x;BW.y1[i]=P.y;BW.z[i]=P.z;
+const fe=Math.max(0,Math.min(1,(p.x+7)/1.5)*Math.min(1,(7.4-p.x)/1.5));BW.a[i]=(ins?0.95:0.6)*fe*(0.25+0.75*cph*cph);}}
+const NS=480,shock=[],BSb=mk(NS),SMAX=sqrt((BS.S+1.8)/BS.k);
+function shPh(){return rnd()<0.75?(rnd()<0.5?0:Math.PI)+(rnd()-0.5)*1.1:rnd()*TAU;}
+for(let i=0;i<NS;i++)shock.push({u:rnd(),ph:shPh(),w:rnd()*TAU,v:0.03+rnd()*0.035});
+function upShock(dt,t){for(let i=0;i<mS;i++){const p=shock[i];p.u+=p.v*dt;if(p.u>1){p.u=0;p.ph=shPh();}
+const s=p.u*SMAX,x=-BS.S+BS.k*s*s,th=Math.tanh(s/BS.R),r=BS.R*th+0.07*sin(9*p.u-2.2*t+p.ph*3);
+const dx=2*BS.k*s,dr=1-th*th,nl=sqrt(dx*dx+dr*dr),nx=-dr/nl,nr=dx/nl,c=cos(p.ph),sn=sin(p.ph),limb=1-Math.abs(rz(nx,nr*c,nr*sn));
+const a=(0.1+0.9*limb*limb*limb)*Math.pow(1-p.u,0.6)*(0.55+0.45*sin(t*4+p.w));pr(x,r*c,r*sn);put(BSb,i,8.5,a*1.35);}}
+const NA=640,aur=[],BA=mk(NA);
+for(let i=0;i<NA;i++)aur.push({ph:rnd()*TAU,h:Math.pow(rnd(),1.7),hm:i%2?1:-1,f:rnd()*TAU,d:0.04+rnd()*0.08});
+function upAur(dt,t){for(let i=0;i<mA;i++){const p=aur[i];p.ph+=p.d*dt;const ph=p.ph,th=0.36+0.05*cos(ph)+0.045*sin(3*ph+0.5*t+p.hm)+0.018*sin(9*ph-1.4*t);
+const hh=p.h+0.03*sin(t*2+p.f),r=1.025+0.21*hh,st=sin(th),ray=0.5+0.5*sin(38*ph+1.7*t+p.hm*2);
+const a=(0.15+0.85*ray)*Math.pow(1-p.h,1.3)*(0.75+0.25*sin(t*7+p.f*3));pr(r*st*cos(ph),p.hm*r*cos(th),r*st*sin(ph));put(BA,i,6.5,a*1.1);}}
+const NFC=360,NFO=180,fc=[],fo=[],BFc=mk(NFC),BFo=mk(NFO);
+for(let i=0;i<NFC;i++){const l=i%FL.length;fc.push({l:l,t:rnd(),v:(0.28+rnd()*0.12)/FL[l].L});}
+for(let i=0;i<NFO;i++)fo.push({l:i%OL.length,t:rnd(),v:0.1+rnd()*0.08});
+function upField(dt){for(let i=0;i<mFc;i++){const p=fc[i],o=FL[p.l];p.t+=p.v*dt;if(p.t>1)p.t-=1;dip(o.L,-o.lm+2*o.lm*p.t,o.ph);pr(V.x,V.y,V.z);put(BFc,i,5,0.85*Math.pow(sin(Math.PI*p.t),0.5)*(0.12+0.88*Math.abs(cos(o.ph-yaw))));}
+for(let j=0;j<mFo;j++){const p=fo[j],o=OL[p.l];p.t+=p.v*dt;if(p.t>1)p.t-=1;bez(o,p.t);pr(V.x,V.y,V.z);put(BFo,j,5,0.75*Math.pow(1-p.t,0.7)*sm(p.t*5));}}
+const NB=820,belt=[],BB=mk(NB);
+for(let i=0;i<NB;i++){const inn=rnd()<0.36,Lv=inn?1.6+(rnd()+rnd()-1)*0.16:2.8+(rnd()+rnd()-1)*0.38,lmx=Math.acos(sqrt(1/Lv))-0.1;
+belt.push({L:Lv,ph:rnd()*TAU,lm:Math.min(lmx,0.1+rnd()*0.36),b:rnd()*TAU,w:1.2+rnd()*1.6,d:(inn?-1:1)*(0.12+rnd()*0.18)});}
+function upBelt(dt){for(let i=0;i<mB;i++){const p=belt[i];p.b+=p.w*dt;p.ph+=p.d*dt;dip(p.L,p.lm*sin(p.b),p.ph);pr(V.x,V.y,V.z);put(BB,i,6,0.72);}}
+const NC=16,rays=[],sparks=[];
+for(let i=0;i<NC;i++)rays.push({live:false,wait:rnd()*2.5,tr:[]});
+function newRay(p){const d=rUnit();p.x=d[0]*8;p.y=d[1]*8;p.z=d[2]*8;const tg=rUnit(),tr=rnd()*2.4;let vx=tg[0]*tr-p.x,vy=tg[1]*tr-p.y,vz=tg[2]*tr-p.z;
+const vl=sqrt(vx*vx+vy*vy+vz*vz),sp=7+rnd()*3;p.vx=vx/vl*sp;p.vy=vy/vl*sp;p.vz=vz/vl*sp;p.tr=[];p.live=true;}
+function burst(nx,ny,nz){for(let k=0;k<12&&sparks.length<220;k++){const d=rUnit(),sp=0.2+rnd()*0.35,l=0.4+rnd()*0.5;
+sparks.push({x:nx*1.03,y:ny*1.03,z:nz*1.03,vx:d[0]*sp+nx*0.3,vy:d[1]*sp+ny*0.3,vz:d[2]*sp+nz*0.3,life:l,ml:l});}}
+function upCos(dt){for(let i=0;i<mC;i++){const p=rays[i];
+if(!p.live){if(dt>0&&p.tr.length)p.tr.splice(0,3);p.wait-=dt;if(p.wait<=0&&!p.tr.length)newRay(p);continue;}
+if(dt<=0)continue;const h=dt/3;
+for(let k=0;k<3&&p.live;k++){const r=sqrt(p.x*p.x+p.y*p.y+p.z*p.z);
+if(r<3.8){const an=2.4*h/Math.pow(Math.max(1,r),2.4),ca=cos(an),sa=sin(an),vx=p.vx*ca-p.vz*sa,vz=p.vx*sa+p.vz*ca;p.vx=vx;p.vz=vz;}
+p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h;const r2=sqrt(p.x*p.x+p.y*p.y+p.z*p.z);
+if(r2<1.03){burst(p.x/r2,p.y/r2,p.z/r2);p.live=false;p.wait=0.4+rnd()*2.2;}
+else if(r2>9.5&&p.x*p.vx+p.y*p.vy+p.z*p.vz>0){p.live=false;p.wait=0.2+rnd()*1.8;}}
+p.tr.push(p.x,p.y,p.z);if(p.tr.length>48)p.tr.splice(0,3);}
+for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){sparks.splice(i,1);continue;}s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;const f=dt>0?0.95:1;s.vx*=f;s.vy*=f;s.vz*=f;}}
+const LAND=[],GRID=[];
+(function(){let sd=7;const sr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};const bl=[];
+for(let i=0;i<10;i++){const u=sr()*1.6-0.8,t=sr()*TAU,s=sqrt(1-u*u);bl.push([s*cos(t),u,s*sin(t),cos(0.22+sr()*0.38)]);}
+const N=1500,ga=Math.PI*(3-sqrt(5));
+for(let i=0;i<N;i++){const y=1-2*(i+0.5)/N,r=sqrt(1-y*y),t=ga*i,x=r*cos(t),z=r*sin(t);let best=-1;
+for(const b of bl){const d=x*b[0]+y*b[1]+z*b[2]-b[3];if(d>best)best=d;}
+if(best+0.035*sin(11*x+5*y)*cos(9*z-3*y)>0&&Math.abs(y)<0.93)LAND.push(x,y,z,sr()<0.35?1:0);}
+for(let la=-60;la<=60;la+=30){const p=[],c=cos(la*Math.PI/180),s=sin(la*Math.PI/180);for(let i=0;i<=72;i++){const t=i/72*TAU;p.push(c*cos(t),s,c*sin(t));}GRID.push(p);}
+for(let lo=0;lo<180;lo+=30){const p=[],a=lo*Math.PI/180;for(let i=0;i<=72;i++){const t=i/72*TAU;p.push(cos(t)*cos(a),sin(t),cos(t)*sin(a));}GRID.push(p);}})();
+function resize(){const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+const side=getComputedStyle(legend).position==='fixed'?legend.getBoundingClientRect().width+28:0;
+dpr=Math.min(framed?1.5:2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=w;H=h;
+const usable=Math.max(240,W-side);cx=usable*0.54;cy=H*0.52;
+s0=Math.min(usable/9.4,H/7.2);F=s0*D;Rs=F/sqrt(D*D-1);const q=Math.max(0.45,Math.min(1,usable*H/(680*450)));
+mH=Math.round(NH*q);mW=Math.round(NW*q);mS=Math.round(NS*q);mA=Math.round(NA*q);mFc=Math.round(NFC*q);mFo=Math.round(NFO*q);mB=Math.round(NB*q);mC=Math.max(8,Math.round(NC*q));
+stars=document.createElement('canvas');stars.width=cv.width;stars.height=cv.height;const g=stars.getContext('2d'),n=Math.round(W*H/1400);
+for(let i=0;i<n;i++){g.globalAlpha=0.15+rnd()*0.55;g.fillStyle=rnd()<0.15?'#ffe9c4':'#dfe8ff';g.beginPath();g.arc(rnd()*stars.width,rnd()*stars.height,(rnd()<0.08?1.3:0.7)*dpr,0,TAU);g.fill();}}
+function drawB(B,spr,f,v,m){for(let i=0;i<m;i++){if((B.z[i]>=0)!==f)continue;let a=B.a[i]*v;if(a<0.02)continue;if(a>1)a=1;const s=B.s[i];ctx.globalAlpha=a;ctx.drawImage(spr,B.x[i]-s*0.5,B.y[i]-s*0.5,s,s);}}
+function drawWind(f,v){ctx.strokeStyle=LY.wind.c;ctx.lineWidth=1.35;ctx.lineCap='round';
+for(let k=0;k<4;k++){const lo=k*0.25,hi=lo+0.25;ctx.beginPath();let any=false;
+for(let i=0;i<mW;i++){if((BW.z[i]>=0)!==f)continue;const a=BW.a[i];if(a<lo||(a>=hi&&k<3))continue;ctx.moveTo(BW.x0[i],BW.y0[i]);ctx.lineTo(BW.x1[i],BW.y1[i]);any=true;}
+if(any){ctx.globalAlpha=Math.min(1,(lo+0.125)*1.3*v);ctx.stroke();}}}
+function drawGuides(f,v){ctx.lineWidth=1;ctx.strokeStyle=LY.field.c;
+for(const g of GL){ctx.globalAlpha=g.a*v*(g.ph===null?1:0.12+0.88*Math.abs(cos(g.ph-yaw)));ctx.beginPath();const p=g.p;let pen=false,px=0,py=0,pz=0;
+for(let i=0;i<p.length;i+=3){pr(p[i],p[i+1],p[i+2]);if(i>0){const fr=pz>=0||P.z>=0;if(fr===f){if(!pen){ctx.moveTo(px,py);pen=true;}ctx.lineTo(P.x,P.y);}else pen=false;}px=P.x;py=P.y;pz=P.z;}
+ctx.stroke();}}
+function drawCos(f,v){const sp=SP.cosmic;ctx.lineCap='round';ctx.lineWidth=1.6;
+for(let i=0;i<mC;i++){const p=rays[i],tr=p.tr,n=tr.length/3;if(n<2)continue;const e=tr.length-3;pr(tr[e],tr[e+1],tr[e+2]);
+const hx=P.x,hy=P.y,hs=P.s;if((P.z>=0)!==f)continue;pr(tr[0],tr[1],tr[2]);const g=ctx.createLinearGradient(P.x,P.y,hx,hy);
+g.addColorStop(0,'rgba(220,107,255,0)');g.addColorStop(1,'rgba(242,196,255,0.95)');ctx.strokeStyle=g;ctx.globalAlpha=v;ctx.beginPath();
+for(let k=0;k<n;k++){pr(tr[3*k],tr[3*k+1],tr[3*k+2]);if(k)ctx.lineTo(P.x,P.y);else ctx.moveTo(P.x,P.y);}ctx.stroke();
+if(p.live){const s=13*hs;ctx.drawImage(sp,hx-s/2,hy-s/2,s,s);}}
+for(const s of sparks){pr(s.x,s.y,s.z);if((P.z>=0)!==f)continue;ctx.globalAlpha=Math.min(1,s.life/s.ml*v);const z=6*P.s;ctx.drawImage(sp,P.x-z/2,P.y-z/2,z,z);}}
+function drawLayers(f){
+if(vis.field>0.01)drawGuides(f,vis.field);
+if(vis.wind>0.01)drawWind(f,vis.wind);
+if(vis.heat>0.01)drawB(BH,SP.heat,f,vis.heat,mH);
+if(vis.shock>0.01)drawB(BSb,SP.shock,f,vis.shock,mS);
+if(vis.belts>0.01)drawB(BB,SP.belts,f,vis.belts,mB);
+if(vis.field>0.01){drawB(BFc,SP.field,f,vis.field,mFc);drawB(BFo,SP.field,f,vis.field,mFo);}
+if(vis.aurora>0.01)drawB(BA,SP.aurora,f,vis.aurora,mA);
+if(vis.cosmic>0.01)drawCos(f,vis.cosmic);}
+function drawGlobe(spin){
+const hx=cx-cY*Rs*0.55,hy=cy+sY*sP*Rs*0.55,g=ctx.createRadialGradient(hx,hy,Rs*0.05,cx,cy,Rs);
+g.addColorStop(0,'#3f86de');g.addColorStop(0.4,'#1b4a8f');g.addColorStop(0.75,'#0c1d45');g.addColorStop(1,'#060d22');
+ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,Rs,0,TAU);ctx.fill();
+const cw=cos(spin),sw=sin(spin);
+ctx.strokeStyle='#8cc0ff';ctx.lineWidth=0.7;ctx.globalAlpha=0.1;ctx.beginPath();
+for(const p of GRID){let pen=false;for(let i=0;i<p.length;i+=3){const x=p[i]*cw+p[i+2]*sw,z=-p[i]*sw+p[i+2]*cw;pr(x,p[i+1],z);if(P.z>0.08){if(pen)ctx.lineTo(P.x,P.y);else ctx.moveTo(P.x,P.y);pen=true;}else pen=false;}}
+ctx.stroke();
+for(let i=0;i<LAND.length;i+=4){const x=LAND[i]*cw+LAND[i+2]*sw,z=-LAND[i]*sw+LAND[i+2]*cw;pr(x,LAND[i+1],z);if(P.z<0.08)continue;
+const l=-x,ds=1.9*P.s;if(l>-0.05){ctx.fillStyle='#9ef0d2';ctx.globalAlpha=0.16+0.64*Math.max(0,l);}else if(LAND[i+3]){ctx.fillStyle='#ffd27a';ctx.globalAlpha=0.6;}else{ctx.fillStyle='#6fa8c8';ctx.globalAlpha=0.12;}
+ctx.fillRect(P.x-ds/2,P.y-ds/2,ds,ds);}
+const ag=ctx.createRadialGradient(cx,cy,0,cx,cy,Rs*1.18);
+ag.addColorStop(0,'rgba(110,180,255,0)');ag.addColorStop(0.8,'rgba(110,180,255,0)');ag.addColorStop(0.85,'rgba(140,200,255,0.5)');ag.addColorStop(0.9,'rgba(110,180,255,0.16)');ag.addColorStop(1,'rgba(110,180,255,0)');
+ctx.globalAlpha=1;ctx.fillStyle=ag;ctx.beginPath();ctx.arc(cx,cy,Rs*1.18,0,TAU);ctx.fill();}
+let last=performance.now(),T=0,spin=0;
+function frame(now){requestAnimationFrame(frame);
+const dtR=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;const dt=paused?0:dtR;T+=dt;spin+=dt*0.12;
+if(!dragged)yaw=-0.3+0.24*sin(T*0.11);cY=cos(yaw);sY=sin(yaw);cP=cos(pitch);sP=sin(pitch);
+const fo2=focus&&on[focus]?focus:null;
+IDS.forEach(k=>{const tg=on[k]?(fo2&&fo2!==k?0.1:1):0;vis[k]+=(tg-vis[k])*Math.min(1,dtR*7);});
+if(vis.heat>0.01)upHeat(dt,T);if(vis.wind>0.01)upWind(dt,T);if(vis.shock>0.01)upShock(dt,T);if(vis.aurora>0.01)upAur(dt,T);
+if(vis.field>0.01)upField(dt);if(vis.belts>0.01)upBelt(dt);if(vis.cosmic>0.01)upCos(dt);
+ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#03060e';ctx.fillRect(0,0,W,H);ctx.drawImage(stars,0,0,W,H);
+const sg=ctx.createRadialGradient(-H*0.25,cy,0,-H*0.25,cy,H*0.95);sg.addColorStop(0,'rgba(255,205,130,0.2)');sg.addColorStop(1,'rgba(255,205,130,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+ctx.globalCompositeOperation='lighter';drawLayers(false);
+ctx.globalCompositeOperation='source-over';drawGlobe(spin);
+ctx.globalCompositeOperation='lighter';drawLayers(true);
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
+function setInfo(k){info.textContent=k?LY[k].n+': '+LY[k].f:DEF;}
+rows.forEach(b=>{const k=b.dataset.id;
+b.addEventListener('mouseenter',()=>{focus=k;setInfo(k);});b.addEventListener('mouseleave',()=>{focus=null;setInfo(null);});
+b.addEventListener('focus',()=>{focus=k;setInfo(k);});b.addEventListener('blur',()=>{focus=null;setInfo(null);});
+b.addEventListener('click',()=>{on[k]=!on[k];b.setAttribute('aria-pressed',on[k]?'true':'false');setInfo(k);});});
+allBtn.addEventListener('click',()=>{IDS.forEach(k=>on[k]=true);rows.forEach(b=>b.setAttribute('aria-pressed','true'));});
+function syncPause(){pauseBtn.textContent=paused?'Play':'Pause';pauseBtn.setAttribute('aria-pressed',paused?'true':'false');}
+pauseBtn.addEventListener('click',()=>{paused=!paused;syncPause();});
+let drag=false,lx=0,ly=0;
+cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=true;dragged=true;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId);}catch(_){}cv.style.cursor='grabbing';});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=Math.max(-1.1,Math.min(1.1,yaw+(e.clientX-lx)*0.006));pitch=Math.max(-0.7,Math.min(0.8,pitch+(e.clientY-ly)*0.005));lx=e.clientX;ly=e.clientY;});
+const end=()=>{drag=false;cv.style.cursor='grab';};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+window.addEventListener('resize',resize);
+if('ResizeObserver' in window)new ResizeObserver(()=>{if(Math.abs(stage.clientWidth-W)>1||Math.abs(stage.clientHeight-H)>1)resize();}).observe(stage);
+resize();syncPause();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

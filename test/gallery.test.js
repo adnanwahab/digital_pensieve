@@ -78,6 +78,14 @@ test('HappyBearLandia civic comics are numbered, described by their concept, and
  expect(find('ethics board')).toEqual([civicComics[7][0]]);
  expect(find('surveillance')).toEqual([civicComics[6][0]]);
 });
+test('The Six Factions is titled and searchable in Games & meaning', () => {
+ const [item]=collection(['the-six-factions.html']);
+ expect(item.title).toBe('The Six Factions — Six Tokens, One Ring');
+ expect(item.category).toBe('Games & meaning');
+ expect(item.description).toContain('Concept:');
+ expect(item.image).toBe(false);
+ for(const query of ['mushrooms','bioreactors','README editors','rival']) expect(filterCollection([item],query,'Games & meaning')).toHaveLength(1);
+});
 test('titles keep the letter after an apostrophe lowercase', () => {
  expect(collection(["notes/eeyore's_birthday.png"])[0].title).toBe("Eeyore's Birthday");
  expect(collection(['giza in particles.html'])[0].title).toBe('Giza In Particles');
@@ -104,4 +112,12 @@ test('The Clip Museum is titled and found by what it does', () => {
  expect(item.category).toBe('Art & experiments');
  expect(item.description).toContain('YouTube');
  expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
+});
+
+test('The Mountain Flood has editorial metadata and is searchable in Nature & life', () => {
+ const items=collection(['the-mountain-flood.html']);
+ expect(items[0].title).toBe('The Mountain Flood');
+ expect(items[0].description).toContain('island');
+ expect(items[0].category).toBe('Nature & life');
+ expect(filterCollection(items,'snowmelt summit','Nature & life').map(item=>item.path)).toEqual(['the-mountain-flood.html']);
 });

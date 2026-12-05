@@ -31,6 +31,7 @@ const pages = [
   'The Clip Museum.html',
   'feed-check.html',
   'same-deck-different-planet.html',
+  'the-six-factions.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -110,6 +111,29 @@ test('each HTML exhibit is titled, described, safe, and has valid inline JavaScr
       assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
     }
   }
+});
+
+test('Range of Visions hangs in the hall, is described, and stays quiet inside a museum frame', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const { files } = await (await fetch(base + '/api/visualizations')).json();
+  assert.ok(files.includes('range-of-visions.html'), 'range-of-visions.html missing from /api/visualizations');
+  const response = await fetch(base + '/visualizations/range-of-visions.html');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type') || '', /text\/html/);
+  const html = await response.text();
+  assert.match(html, /<title>Range of Visions<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]{40,}"/);
+  // In the hall it must not take focus or keystrokes from walking, and it leaves room for the Copy Link bar.
+  assert.match(html, /const QUIET = FRAMED && !HOSTED/);
+  assert.match(html, /!COARSE && !QUIET\) say\.focus/);
+  assert.match(html, /closest\('\.canvas-slot'\)/);
+  // Outside Claude, speech goes through the browser's own recognizer.
+  assert.match(html, /webkitSpeechRecognition/);
+  const ids = [...html.matchAll(/\s+id=["']([^"']+)["']/gi)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate DOM ids');
+  for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) assert.ok(ids.includes(match[1]), 'references missing #' + match[1]);
+  const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '');
+  assert.doesNotThrow(() => new Function(module), 'invalid JavaScript');
 });
 
 test('proposal workshop embeds the full public 100-goal catalog and keeps work local', async () => {
@@ -227,6 +251,66 @@ test('Same Deck, Different Planet runs on vendored three.js r147 and local fonts
     assert.match(asset.headers.get('content-type') || '', type, path);
     assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
   }
+});
+
+async function sixFactionsRules() {
+  const html = await readFile('public/visualizations/the-six-factions.html', 'utf8');
+  const start = html.indexOf('// ---- rules'), end = html.indexOf('// ---- end of rules ----');
+  assert.ok(start > 0 && end > start, 'rules block missing');
+  return new Function(html.slice(start, end) + '\nreturn { TIERS, FACTIONS, QUESTS, RIVAL_COST, QUEST_COST, MAX_STANDING, rivalOf, questsOf, freshState, tierIndex, doDeed, canStartQuest, startQuest };')();
+}
+
+test('The Six Factions keeps the ring order: allies side by side, rivals directly across', async () => {
+  const rules = await sixFactionsRules();
+  assert.deepEqual(rules.FACTIONS.map(f => f.subject), ['mushrooms', 'weed', 'yoga', 'bioreactors', 'README editors', 'video games']);
+  assert.deepEqual(rules.FACTIONS.map(f => f.tokens), ['Spores', 'Leaves', 'Breaths', 'Cultures', 'Stars', 'Credits']);
+  assert.deepEqual([0, 1, 2].map(i => [rules.FACTIONS[i].short, rules.FACTIONS[rules.rivalOf(i)].short]),
+    [['Mycelium', 'Vat Guild'], ['Green Room', 'README'], ['Stillpoint', 'Arcade']]);
+  rules.QUESTS.forEach((quest, q) => assert.deepEqual([quest.a, quest.b], [q, (q + 1) % 6], quest.name + ' must join ring neighbors'));
+  for (const f of rules.FACTIONS) {
+    assert.equal(f.deeds.length, 4, f.name + ' needs four deeds');
+    assert.equal(f.rewards.length, rules.TIERS.length - 1, f.name + ' needs one reward per tier above Stranger');
+  }
+});
+
+test('The Six Factions: a deed pays its own token and costs standing with the rival across the ring', async () => {
+  const rules = await sixFactionsRules();
+  let state = rules.freshState();
+  state.standing[3] = 10;
+  state = rules.doDeed(state, 0, 2); // Mycelium: heal a blighted tile
+  assert.deepEqual(state.tokens, [2, 0, 0, 0, 0, 0]);
+  assert.equal(state.standing[0], 10);
+  assert.equal(state.standing[3], 10 - rules.RIVAL_COST, 'the Vat Guild should lose standing');
+  state = rules.doDeed(state, 0, 1);
+  assert.equal(rules.TIERS[rules.tierIndex(state.standing[0])].name, 'Regular');
+  for (let k = 0; k < 20; k++) state = rules.doDeed(state, 0, 3);
+  assert.equal(state.standing[0], rules.MAX_STANDING, 'standing stops at the rim');
+  assert.equal(state.standing[3], 0, 'standing never goes below zero');
+  assert.equal(rules.TIERS[rules.tierIndex(state.standing[0])].name, 'Legend');
+});
+
+test('The Six Factions: an ally quest takes three of each neighbor’s token and runs once', async () => {
+  const rules = await sixFactionsRules();
+  const growHouse = rules.QUESTS.findIndex(quest => quest.name === 'Grow house');
+  let state = rules.doDeed(rules.doDeed(rules.freshState(), 0, 3), 0, 3); // 4 Spores
+  assert.equal(rules.canStartQuest(state, growHouse), false, 'no Leaves yet');
+  assert.equal(rules.startQuest(state, growHouse), state, 'an unaffordable quest changes nothing');
+  state = rules.doDeed(rules.doDeed(state, 1, 2), 1, 0); // 3 Leaves
+  assert.equal(rules.canStartQuest(state, growHouse), true);
+  state = rules.startQuest(state, growHouse);
+  assert.deepEqual([state.tokens[0], state.tokens[1], state.quests[growHouse]], [4 - rules.QUEST_COST, 3 - rules.QUEST_COST, true]);
+  assert.equal(rules.canStartQuest(state, growHouse), false, 'a finished quest cannot run again');
+  assert.deepEqual(rules.questsOf(0).map(q => rules.QUESTS[q].name), ['Extra-life mushroom', 'Grow house']);
+});
+
+test('The Six Factions embeds its fonts and loads nothing from outside the museum', async () => {
+  const html = await readFile('public/visualizations/the-six-factions.html', 'utf8');
+  for (const family of ['Grenze Gotisch', 'Atkinson Hyperlegible', 'IBM Plex Mono']) {
+    assert.match(html, new RegExp('@font-face\\{font-family:"' + family + '";[^}]*base64,'), family + ' must be embedded');
+  }
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /prefers-reduced-motion/);
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {

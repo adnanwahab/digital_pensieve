@@ -85,6 +85,10 @@ const featuredMetadata = Object.freeze({
     title: 'Merge Queue Atlas — GitHub PR Audit',
     description: 'A dated interactive audit of six verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.'
   },
+  'range-of-visions.html': {
+    title: 'Range of Visions',
+    description: 'A twilight archery range where every letter you type or speak is loosed as an arrow at a bullseye, and every finished word rises into the sky as a vision made of glowing particles.'
+  },
   'comlink-meridian.html': {
     title: 'Comlink Meridian — First-Person Simulator',
     description: 'Walk through a simulated city with a persistent augmented-reality comlink, Atlas dialogue that changes the scene, adjustable realism, and interactive pedestrians with branching conversations.'
@@ -93,6 +97,10 @@ const featuredMetadata = Object.freeze({
     title: 'Five Blogs, One Amendment — Helios Drafting Room',
     description: 'A self-playing mockup of the Helios reader: five blogs that rarely agree are read, and their ideas run as colored threads into one draft amendment for the U.S., Texas or the Helios constitution.'
   },
+  'the-mountain-flood.html': {
+    title: 'The Mountain Flood',
+    description: 'A cel-shaded valley under a snow-capped mountain storms and floods: rain, lightning and snowmelt streams raise the water until only the summit is left, an island ringed in foam. Scrub the timeline or orbit the scene.'
+  },
   'comlink-meridian-concept.jpg': {
     title: 'Comlink Meridian — Concept Art',
     description: 'Cinematic first-person concept art of a simulated city promenade, with subtle digital artifacts and an always-visible top-right comlink HUD.'
@@ -100,6 +108,10 @@ const featuredMetadata = Object.freeze({
   'The Clip Museum.html': {
     title: 'The Clip Museum',
     description: 'A walkable gallery hall that visitors fill in. Paste a YouTube link at any of its thirteen empty screens and it goes up and starts playing, muted until you walk up close. What you hang stays in your browser. Concept: a commons is whatever its visitors put on the walls.'
+  },
+  'the-six-factions.html': {
+    title: 'The Six Factions — Six Tokens, One Ring',
+    description: 'Mushrooms, weed, video games, yoga, bioreactors and README editors as six factions, each paying its own token for a different kind of work. A deed raises your standing with its faction and lowers it with the rival across the ring, and neighbors team up on ally quests. Concept: when every kind of contribution has a group that rewards it, everyone finds a home faction.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
@@ -112,12 +124,12 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit/i.test(path)) return 'Tools & craft';
-  if (/play-why-|contraption-lab|same-deck-different-planet/i.test(path)) return 'Games & meaning';
+  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
-  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal/i.test(path)) return 'Memory & mind';
-  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree/i.test(path)) return 'Nature & life';
+  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions/i.test(path)) return 'Memory & mind';
+  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';
   return 'Art & experiments';
 }
 export function collection(files) {
