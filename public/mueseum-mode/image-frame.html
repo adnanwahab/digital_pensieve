@@ -14,13 +14,17 @@
   <script type="module">
     import { isStillImage, paintingPath } from '/mueseum-mode/painting-links.js';
     // Fits one still image from /visualizations/ inside a museum frame. Anything else shows a notice.
-    const file = new URLSearchParams(location.search).get('src') || '';
-    const safe = isStillImage(file) && !file.startsWith('/') && !file.includes('\\') &&
-      file.split('/').every(part => part && part !== '.' && part !== '..');
+    // ?edit=<id> fits a fork of a still painting instead, served from /edits/<id>/file (see edits.ts).
+    const params = new URLSearchParams(location.search);
+    const file = params.get('src') || '';
+    const edit = params.get('edit') || '';
+    const isEdit = /^[a-z0-9][a-z0-9-]{2,80}$/.test(edit);
+    const safe = isEdit || (isStillImage(file) && !file.startsWith('/') && !file.includes('\\') &&
+      file.split('/').every(part => part && part !== '.' && part !== '..'));
     if (safe) {
       const img = document.createElement('img');
-      img.src = paintingPath(file);
-      img.alt = file.split('/').pop().replace(/\.[^.]+$/, '');
+      img.src = isEdit ? `/edits/${edit}/file` : paintingPath(file);
+      img.alt = isEdit ? 'A fork of this painting' : file.split('/').pop().replace(/\.[^.]+$/, '');
       document.title = img.alt;
       document.body.append(img);
     } else {
