@@ -2,7 +2,89 @@
 export const isRenderable = path => typeof path === 'string' && !path.startsWith('/') && !path.includes('\\') && !path.split('/').some(p => !p || p === '.' || p === '..') && /\.(html?|png|jpe?g|gif|webp|avif|svg)$/i.test(path);
 export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
 export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
+// HappyBearLandia civic comics: one four-panel comic per concept. The two-digit prefix keeps
+// reading order, and "civic" in the folder name keeps all fourteen together in the hall.
+const civicComicsFolder = 'happybearlandia-civic-comics/';
+const civicComics = [
+  ['01 · The Offer.webp', 'The Offer', "Mister More, a salesman with a speedometer for a head, promises HappyBearLandia that every number will go up. The dashboard soars while the town turns grey, until Juniper reads the journals and says no thanks. Concept: when a number becomes the goal, it stops telling the truth (Goodhart's law)."],
+  ['02 · A Thousand Little Lights.webp', 'A Thousand Little Lights', "A giant Mister More comes to chop down the glowing Big Oak, because lumber is a number. Pip's kind journal entry floats up as a lantern, then every house sends one, until there are too many to count. Concept: small acts, counted together, can stop a giant."],
+  ['03 · Day 1.webp', 'Day 1', "Pip hands the defeated Mister More a journal of his own. His first entry: he made every number go up and nobody hugged him. On Day 2 he buys a cinnamon bun and the town says good morning. Concept: even villains get a journal."],
+  ['04 · The Glooms.webp', 'The Glooms', "Grumpy storm clouds called Glooms gather over Maple Street when delivery trucks rumble by at 5 AM. Swatting one only splits it in two. The journals all blame the trucks, Civic Synthesis moves deliveries to 8 AM, and the Glooms fade. Concept: you can't punch a feeling; fix what caused it."],
+  ['05 · The Ghost Bear Wants to Vote.webp', 'The Ghost Bear Wants to Vote', "A badger wizard summons a ghost bear to carry his groceries. Three years later the ghost bear asks to vote, Rule 4 says voters must have a body, and the town amends it to voters must live here. Concept: who counts as one of us? Every town has to keep re-answering."],
+  ['06 · The Reactor Pitch.webp', 'The Reactor Pitch', "Sunpipe Power Co. pitches one teensy reactor. A ten-year simulation shows a sunny upper deck over a dark underdeck where a cub asks what the sun is, so the town votes no and approves solar roofs instead. Concept: simulate before you build, and look at who ends up underneath."],
+  ['07 · King Echo Visits.webp', 'King Echo Visits', "A bat king with giant ears boasts that he hears every whisper in his kingdom. Juniper shows him journals where people choose what to share, and he admits his citizens whisper less lately. Concept: listening is a gift when it's invited; uninvited, it's surveillance."],
+  ['08 · Goldilocks, Data Scientist.webp', 'Goldilocks, Data Scientist', "In a lab coat, Goldilocks A/B/C-tests porridge, chairs and beds, breaks chair C and falls asleep mid-note. The three bears ask whether anyone agreed to this study; she asks if there is an ethics board. After the folk tale. Concept: ask before you experiment on someone's home."],
+  ["09 · Eeyore's Birthday.webp", "Eeyore's Birthday", "A mood model flags a gloomy donkey at 2 out of 10 and proposes 400 confetti cannons. Instead, friends bring an empty pot and a popped balloon: mood still 2, belonging 10. After A. A. Milne's Winnie-the-Pooh (1926). Concept: not everyone needs fixing; everyone needs including."],
+  ["10 · Baloo's Civics Class.webp", "Baloo's Civics Class", "Baloo teaches cubs the Law in a jungle classroom, drawing me, neighbors and town as one loop beside Kipling's line about the Pack and the Wolf. After Rudyard Kipling's Jungle Books (1894–95). Concept: strong neighbors make a strong town, and a strong town makes strong neighbors."],
+  ['11 · Pleasantdale, 100% Happy.webp', 'Pleasantdale: 100% Happy', "Pleasantdale's billboard claims 100% happiness from a survey whose only answers are very and extremely, while unhappy residents ride the Grumbleton Express out of town. Concept: before you trust a perfect number, ask who's missing from it (survivorship bias)."],
+  ['12 · New Here.webp', 'New Here', "An armadillo arrives wearing a new-here tag and waits six days for a hello, until a new rule makes every tag ping three neighbors. By day 30 the tag reads not new anymore. Concept: welcome is a system, not luck."],
+  ['13 · The Statue Glitch.webp', 'The Statue Glitch', "The town remembers the founder statue holding a honey pot; the digital twin says fish. Old photos show both, because the pot was stolen in 1998, so the record history now keeps both versions. Concept: keep the history, not just the latest version."],
+  ['14 · The Audit.webp', 'The Audit', "An owl auditor scores Pip's honey for grandma at minus one after the smoky truck, the tired bees and the plastic jar. Nobody has ever scored positive, so the owl adds columns for tried their best and learned something. Concept: if nobody can pass your test, fix the test."],
+];
+const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
+  [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'area-51-telepathy.html': {
+    title: 'Area 51 — The Night Telepathy Was Invented',
+    description: 'A cartoon cutaway of Area 51 at night. Under the hangar, two alien scientists in colander helmets test a telepathy machine: the first thought arrives as jello, the second reaches Bessie the cow, and on the third their brainwaves lock at 51 Hz. Then type your own thought and beam it between them.'
+  },
+  'netherbrain-atlas.html': {
+    title: 'The Netherbrain Atlas',
+    description: 'Every Netherbrain and Rainbow Brain diagram from four repositories, together in one hall: the original vector Netherbrain, the Rainbow Brain Chronicles timeline from 2019 to 2033, the Rainbow Pensieve garden, the Prism of Many Minds and its constellation of ideas. A fictional Baldur’s Gate 3 fan parody.'
+  },
+  'voice-dispatch.html': {
+    title: 'Voice Dispatch — Twenty Agents You Talk To',
+    description: 'Say what you want and a dispatcher splits it into tasks for a team of 20 AI agents, from Architect to Ops, on a strip board you can watch. Agents hand follow-up work to each other, capped per order or held for your OK, and results are read back aloud. Bring your own Anthropic API key; a sample board runs without one.'
+  },
+  'feed-check.html': {
+    title: 'Feed Check: Organic, Coordinated, or Fake?',
+    description: 'Drop in a screenshot of a recommendations feed and Claude reads each post, rating it as organic, coordinated, fake news, or designed news, with the signals behind each call and what a single screenshot cannot show. A made-up sample feed runs without any upload.'
+  },
+  'temperance-quarter-pans.html': {
+    title: 'Filling Temperance Quarter Pans',
+    description: 'An oddly satisfying watercolor ASMR scene in three.js: a glass dropper fills twelve quarter pans in a tin, one calm color at a time. Paint ripples where the stream lands, pigment swirls and settles, shimmer colors sparkle as you orbit, and a Temperance swatch card paints itself as each pan fills.'
+  },
+  'pours/2026-12-05/helios-law-town.html': {
+    title: 'Helios Law Town',
+    description: 'Pick any of the 100 Helios laws on a ten-by-ten wall and watch one simulated town of about 2,300 residents change over ten years. Gold residents are better off with the law than the same people, with the same luck, without it; blue are worse off. A row puts a whole area of life into law at once.'
+  },
+  'pours/2026-11-30/monday-morning-room.html': {
+    title: 'Room at 8:10 AM',
+    description: 'A Monday-morning webcam selfie, rebuilt as a room you can walk around: cream paneled walls, a cherry bookshelf, a witch-hat lamp and a low-poly figure in a brown parka mid-sip. The light switch and the lamp work, the window skips to night, and the laptop shows a live webcam feed.'
+  },
+  'pours/2026-12-05/simulate-before-you-legislate.html': {
+    title: 'Simulate Before You Legislate',
+    description: 'Excerpts of the U.S. Constitution sort into parameters, rules, objectives, meta-rules and behavior, then run a simulated world. Real veto data (112 of 2,599 overridden) tunes its behavior, and Article V rewrites the text. Click to propose an amendment.'
+  },
+  'pours/2026-12-05/eight-billion-blogs.html': {
+    title: 'Eight Billion Blogs, One Conversation',
+    description: 'How every blog on Earth could talk to every other. Private AI agents send each writer’s chosen claims up a five-level tree of cited summaries, from circles of about 150 people to one planet, while daily briefs and introductions flow back down. Click a level to see what it does; the full design and its numbers are inside.'
+  },
+  'dreamcaster.html': {
+    title: 'Dreamcaster',
+    description: 'Send Theo four dreams a night across a 7 to 10 year window, then read what he did the next morning, usually a new scheme to win back his ex. Scores climb a top-1000 board.'
+  },
+  ...civicComicMetadata,
+  'subtext-ai-sitcom.html': {
+    title: 'Subtext — An AI Sitcom With the Implications Shown',
+    description: 'A sitcom where nothing happens and every line is annotated: a red pen circles the loaded word, the script notes what each line presupposes, means and leads to, and pasted YouTube transcripts are performed by the cast.'
+  },
+  'same-deck-different-planet.html': {
+    title: 'Same Deck, Different Planet',
+    description: 'One all-hands deck, two rooms of stick figures, zero shared understanding. Pick any two of seven audiences (engineers, executives, marketing, legal, interns, cats, aliens) and watch each hear something different on every slide, from "Quick sync?" to a lone thumbs-up, while a meter scores the miscommunication.'
+  },
+  'contraption-lab.html': {
+    title: 'Contraption Lab — Chain-Reaction Workshop',
+    description: 'A Rube Goldberg puzzle game on a pegboard: place planks, dominoes, seesaws, fans and conveyors, then run the machine on Jolt physics in three.js WebGPU. Eight machines from one plank to a full chain, plus a sandbox.'
+  },
+  'wives_hivemind_world_simulation.html': {
+    title: 'Wives Hivemind World Simulation',
+    description: 'Every household on the world map pulses to its own rhythm until the hivemind link pulls them into one, and the hivemind starts issuing directives to the whole planet. Give a region a husband’s opinion and time how fast it is absorbed.'
+  },
+  'aqueduct-into-brains.html': {
+    title: 'Aqueduct Into Brains',
+    description: 'An aqueduct keeps one brain full while water runs between friends. Everyone has exactly four friends; send a few friendships across town and every brain fills sooner.'
+  },
   'llama-tools-magazine.html': {
     title: 'Llama Tools — The Workshop Issue',
     description: 'A page-turning workshop magazine starring a tool-belted llama, with embedded cover art and playful maker-culture features.'
@@ -14,6 +96,46 @@ const featuredMetadata = Object.freeze({
   'play-why-hologram-webgpu.html': {
     title: 'PLAY / WHY — Holographic Edition',
     description: 'A WebGPU holographic projection of the game archive, with animated pages, shader-driven light, particles, and adjustable projection controls.'
+  },
+  'github-pr-merge-audit.html': {
+    title: 'Merge Queue Atlas — GitHub PR Audit',
+    description: 'A dated interactive audit of six verified GitHub pull-request merges and the remaining open backlog across 85 repositories, with per-repository counts and source links.'
+  },
+  'range-of-visions.html': {
+    title: 'Range of Visions',
+    description: 'A twilight archery range where every letter you type or speak is loosed as an arrow at a bullseye, and every finished word rises into the sky as a vision made of glowing particles.'
+  },
+  'comlink-meridian.html': {
+    title: 'Comlink Meridian — First-Person Simulator',
+    description: 'Walk through a simulated city with a persistent augmented-reality comlink, Atlas dialogue that changes the scene, adjustable realism, and interactive pedestrians with branching conversations.'
+  },
+  'five-blogs-one-constitutional-amendment.html': {
+    title: 'Five Blogs, One Amendment — Helios Drafting Room',
+    description: 'A self-playing mockup of the Helios reader: five blogs that rarely agree are read, and their ideas run as colored threads into one draft amendment for the U.S., Texas or the Helios constitution.'
+  },
+  'the-mountain-flood.html': {
+    title: 'The Mountain Flood',
+    description: 'A cel-shaded valley under a snow-capped mountain storms and floods: rain, lightning and snowmelt streams raise the water until only the summit is left, an island ringed in foam. Scrub the timeline or orbit the scene.'
+  },
+  'comlink-meridian-concept.jpg': {
+    title: 'Comlink Meridian — Concept Art',
+    description: 'Cinematic first-person concept art of a simulated city promenade, with subtle digital artifacts and an always-visible top-right comlink HUD.'
+  },
+  'The Clip Museum.html': {
+    title: 'The Clip Museum',
+    description: 'A walkable gallery hall that visitors fill in. Paste a YouTube link at any of its thirteen empty screens and it goes up and starts playing, muted until you walk up close. What you hang stays in your browser. Concept: a commons is whatever its visitors put on the walls.'
+  },
+  'the-six-factions.html': {
+    title: 'The Six Factions — Six Tokens, One Ring',
+    description: 'Mushrooms, weed, video games, yoga, bioreactors and README editors as six factions, each paying its own token for a different kind of work. A deed raises your standing with its faction and lowers it with the rival across the ring, and neighbors team up on ally quests. Concept: when every kind of contribution has a group that rewards it, everyone finds a home faction.'
+  },
+  'courtroom-clash.html': {
+    title: 'Courtroom Clash — The Midnight Croissant',
+    description: 'An anime courtroom drama in cel-shaded three.js. Cross-examine a nervous pastry chef: press him for details, present evidence from the case file and shout OBJECTION! when a statement breaks, with camera whip pans, speed lines and a witness breakdown. Wrong evidence costs the judge\'s patience. Original cast; free camera to tour the room.'
+  },
+  'idea-commons-nano-machine-lab.html': {
+    title: 'Idea Commons & Nano Machine Lab',
+    description: 'A three-panel interactive studio: write a civic idea or fictional nanomachine specification, compile local perspectives, and watch 720 particles respond to directives such as attract, orbit, pulse, assemble, flow, shield and disperse. The museum edition is self-contained and uses illustrative local logic, not live votes or real nanotechnology.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
@@ -21,15 +143,17 @@ export const titleFor = path => {
   if (featuredMetadata[path]) return featuredMetadata[path].title;
   const parts = path.replace(/\.[^.]+$/, '').split('/');
   const name = parts.at(-1).toLowerCase() === 'index' && parts.length > 1 ? parts.at(-2) : parts.at(-1);
-  return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+  // Capitalize each word, but not the letter after an apostrophe ("Eeyore's", not "Eeyore'S").
+  return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
-  if (/llama-tools-magazine/i.test(path)) return 'Tools & craft';
-  if (/play-why-/i.test(path)) return 'Games & meaning';
-  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
+  if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
+  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
+  if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
+  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
-  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal/i.test(path)) return 'Memory & mind';
-  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree/i.test(path)) return 'Nature & life';
+  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room|telepathy/i.test(path)) return 'Memory & mind';
+  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';
   return 'Art & experiments';
 }
 export function collection(files) {
@@ -37,5 +161,5 @@ export function collection(files) {
 }
 export function filterCollection(items, query, category) {
   const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  return items.filter(item => (!category || item.category === category) && terms.every(term => `${item.title} ${item.description || ''} ${item.category} ${item.path}`.toLocaleLowerCase().includes(term)));
+  return items.filter(item => (!category || item.category === category) && terms.every(term => [item.title, item.description || '', item.category, item.path].join(' ').toLocaleLowerCase().includes(term)));
 }

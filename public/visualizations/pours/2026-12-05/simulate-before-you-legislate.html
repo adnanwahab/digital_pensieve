@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulate Before You Legislate</title>
+<meta name="description" content="A live painting: a constitution's text is sorted into parameters, rules, objectives, meta-rules and behavior, run in a simulated world, and fit to real-world data.">
+<!--
+  Poured into the hall on 2026-12-05 from the spec
+  "Mapping a Constitution to a Simulator — and to the Real World".
+  Real data: 112 of 2,599 presidential vetoes overridden, 1789 to present
+  (U.S. Senate, https://www.senate.gov/legislative/vetoes/vetoCounts.htm).
+  Text excerpts: U.S. Constitution; Amendments XVII (1913) and XX (1933).
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #07090f; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; touch-action: manipulation; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Simulate Before You Legislate: a constitution's text is sorted into parameters, rules, objectives, meta-rules and behavior, run in a simulated world, and fit to real-world data."></canvas>
+<p class="sr-only">An animated painting. On the left, excerpts of the U.S. Constitution send colored tokens into five trays: parameters, rules, objectives, meta-rules and behavior. Parameters, rules, meta-rules and behavior flow into a simulated world, where agents hold veto-override votes against a two-thirds threshold and bounce off a protected region labeled rights; measurements flow back out to the objectives tray. Below, the real world sends data up into the behavior tray, pulling the simulator's override probability from 31 percent toward the real rate of 4.3 percent (112 of 2,599 presidential vetoes overridden since 1789, U.S. Senate), while forecasts, pilots and proposed patches fall from the simulator into the real world. Every so often an Article V token rises from the real world and rewrites a line of the text: the Seventeenth Amendment in 1913, then the Twentieth in 1933. Then history replays. Click to propose an amendment.</p>
+<script>
+(() => {
+  'use strict';
+
+  const W = 960, H = 600;              // the hall hangs paintings at exactly 960 × 600
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Deterministic randomness, so the painting reads the same on every wall.
+  let seed = 1205;
+  const rnd = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  const SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif';
+  const MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace';
+  const C = {
+    bg: '#07090f', ink: '#efe6d2', soft: '#b9b09c', quiet: '#7f796d', text: '#d9cdb0',
+    param: '#f2c27a', rule: '#8fb8ff', obj: '#f39bb4', meta: '#c49bff', beh: '#5fd4c9',
+    gold: '#ffd27a', world: '#e9a35b', agent: '#c9d3ea', yes: '#ffd27a', no: '#7088ff',
+    pass: '#8ee3a6', fail: '#ff8f80'
+  };
+  const RGB = {};
+  const rgbOf = hex => {
+    let v = RGB[hex];
+    if (!v) { const n = parseInt(hex.slice(1), 16); v = RGB[hex] = [n >> 16, (n >> 8) & 255, n & 255]; }
+    return v;
+  };
+  const col = (hex, a) => { const v = rgbOf(hex); return `rgba(${v[0]},${v[1]},${v[2]},${a})`; };
+  const mix = (h1, h2, t, a) => {
+    const p = rgbOf(h1), q = rgbOf(h2);
+    return `rgba(${Math.round(lerp(p[0], q[0], t))},${Math.round(lerp(p[1], q[1], t))},${Math.round(lerp(p[2], q[2], t))},${a})`;
+  };
+
+  /* ---------- layout ---------- */
+  const TEXT = { x: 32, y: 100, w: 236, h: 324 };
+  const TRAY = { x: 324, w: 188, h: 52 };
+  const ARENA = { x: 556, y: 100, w: 372, h: 324 };
+  const BAND = { x: 32, y: 470, w: 896, h: 56 };
+
+  // The behavior layer is fit to this: 112 of 2,599 presidential vetoes overridden, 1789 to present (U.S. Senate).
+  const P_REAL = 112 / 2599, P_START = 0.31, P_MAX = 0.35;
+
+  const trays = [
+    { key: 'param', label: 'PARAMETERS', note: 'from the text', color: C.param, y: 100 },
+    { key: 'rule', label: 'RULES', note: 'from the text', color: C.rule, y: 162 },
+    { key: 'obj', label: 'OBJECTIVES', note: 'measured only', color: C.obj, y: 224 },
+    { key: 'meta', label: 'META-RULES', note: 'rewrite rules', color: C.meta, y: 286 },
+    { key: 'beh', label: 'BEHAVIOR', note: 'fit to real data', color: C.beh, y: 348 }
+  ].map(t => Object.assign(t, { chips: [], glow: 0 }));
+  const trayBy = {};
+  trays.forEach(t => { trayBy[t.key] = t; });
+
+  // Excerpts of the text, each tagged with the layer it feeds.
+  const LINES = [
+    { ref: 'Pmbl.', text: 'promote the general Welfare', layer: 'obj', chip: 'general Welfare' },
+    { ref: 'I §3', text: 'two Senators from each State,', layer: 'param', chip: '2 per state', gap: true },
+    { ref: '', text: 'chosen by the Legislature thereof,', layer: 'rule', chip: 'chosen by legislature',
+      amend: { text: 'elected by the people thereof,', ref: 'XVII', year: 'amended 1913', chip: 'elected by the people' } },
+    { ref: 'I §4', text: 'on the first Monday in December', layer: 'param', chip: 'Dec. session', gap: true,
+      amend: { text: 'at noon on the 3d day of January', ref: 'XX', year: 'amended 1933', chip: 'Jan. 3 session' } },
+    { ref: 'I §7', text: 'two thirds of that House', layer: 'param', chip: '2/3 override', gap: true },
+    { ref: 'II §1', text: 'the Age of thirty five Years', layer: 'param', chip: 'age 35', gap: true },
+    { ref: 'Am. I', text: 'Congress shall make no law', layer: 'rule', chip: 'no law abridging', gap: true },
+    { ref: 'I §9', text: 'No Bill of Attainder', layer: 'rule', chip: 'no attainder', gap: true },
+    { ref: '', text: 'or ex post facto Law', layer: 'rule', chip: 'no ex post facto' },
+    { ref: 'I §9', text: 'in Cases of Rebellion or Invasion', layer: 'meta', chip: 'emergency mode', gap: true },
+    { ref: 'V', text: 'shall propose Amendments', layer: 'meta', chip: 'Article V', gap: true }
+  ];
+  {
+    let y = TEXT.y + 52;
+    LINES.forEach((L, i) => {
+      if (i) y += 21 + (L.gap ? 5 : 0);
+      Object.assign(L, { y, glow: 0, state: 0, anim: 0, tint: 0 });
+    });
+  }
+  const AMENDS = LINES.filter(L => L.amend);
+
+  /* ---------- the simulated world ---------- */
+  const AX0 = ARENA.x + 12, AX1 = ARENA.x + ARENA.w - 12, AY0 = ARENA.y + 66, AY1 = ARENA.y + ARENA.h - 12;
+  const GUARD = { x: ARENA.x + ARENA.w * 0.7, y: ARENA.y + ARENA.h * 0.66, r: 44, glow: 0 };
+  const agents = [];
+  for (let i = 0; i < 150; i++) {
+    let x, y;
+    do { x = lerp(AX0, AX1, rnd()); y = lerp(AY0, AY1, rnd()); } while (Math.hypot(x - GUARD.x, y - GUARD.y) < GUARD.r + 8);
+    const a = rnd() * Math.PI * 2, sp = 5 + rnd() * 9;
+    agents.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 1.5 + rnd() * 1.3, vote: 0, flash: 0, delay: 0 });
+  }
+
+  const buildings = [];
+  {
+    const base = BAND.y + BAND.h - 5;
+    let x = 296;
+    while (x < BAND.x + BAND.w - 18) {
+      const w = 6 + rnd() * 12, h = 7 + rnd() * 24, wins = [];
+      for (let yy = 5; yy < h - 3; yy += 5.5) {
+        for (let xx = 2; xx < w - 2.5; xx += 4.5) {
+          if (rnd() < 0.42) wins.push({ x: x + xx, y: base - h + yy, ph: rnd() * 6.283, sp: 0.4 + rnd() * 1.4 });
+        }
+      }
+      buildings.push({ x, w, h, base, wins });
+      x += w + 2 + rnd() * 6;
+    }
+  }
+
+  const model = { p: P_START, votes: 0, overrides: 0, tick: 0, run: 1, year: '1787' };
+  const parts = [], sparks = [], ripples = [];
+  const vote = { phase: 'idle', t: 0, fill: 0, target: 0, pass: false, short: false, next: 1.4 };
+  const timers = { token: 0.5, spec: 0.1, meas: 0.4, s2r: 0.2, r2s: 0.8, amend: 14 };
+  const replay = { phase: 'none', t: 0 };
+  let amendIdx = 0, amendBusy = false, sinceDone = 0, clock = 0;
+  let order = [], orderAt = 0;
+
+  function nextLine() {
+    if (orderAt >= order.length) {
+      order = LINES.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      orderAt = 0;
+    }
+    return LINES[order[orderAt++]];
+  }
+
+  /* ---------- flows ---------- */
+  function spawn(o) { o.t = 0; o.trail = []; o.alpha = o.alpha == null ? 1 : o.alpha; parts.push(o); }
+  function bez(o, t) {
+    const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    return [a * o.p0[0] + b * o.c1[0] + c * o.c2[0] + d * o.p1[0], a * o.p0[1] + b * o.c1[1] + c * o.c2[1] + d * o.p1[1]];
+  }
+  function addChip(tray, text) {
+    tray.chips.unshift({ text, age: 0 });
+    if (tray.chips.length > 4) tray.chips.length = 4;
+    tray.glow = 1;
+  }
+
+  // A clause leaves the text and lands in the layer it belongs to.
+  function emitToken(L) {
+    if (L.state === 1) return;
+    const tr = trayBy[L.layer];
+    const sx = TEXT.x + TEXT.w - 10, sy = L.y - 4, ex = TRAY.x, ey = tr.y + TRAY.h / 2;
+    const chip = L.state === 2 ? L.amend.chip : L.chip;
+    L.glow = 1;
+    spawn({ p0: [sx, sy], c1: [sx + 34, sy], c2: [ex - 34, ey], p1: [ex + 1, ey], dur: 1.35, easing: true,
+      color: tr.color, size: 3, trailLen: 10, onArrive: () => addChip(tr, chip) });
+  }
+  // Parameters, rules, meta-rules and behavior run the simulator.
+  function emitSpec() {
+    const keys = ['param', 'rule', 'meta', 'beh'];
+    const tr = trayBy[keys[Math.floor(rnd() * keys.length)]];
+    const sx = TRAY.x + TRAY.w, sy = tr.y + 12 + rnd() * (TRAY.h - 24);
+    const ex = ARENA.x, ey = AY0 + rnd() * (AY1 - AY0);
+    spawn({ p0: [sx, sy], c1: [sx + 20, sy], c2: [ex - 20, ey], p1: [ex, ey], dur: 0.9 + rnd() * 0.4,
+      color: tr.color, size: 1.5, alpha: 0.75, trailLen: 5 });
+  }
+  // Objectives are measured from the world, never invoked by it.
+  function emitMeasure() {
+    const tr = trayBy.obj;
+    const sx = ARENA.x, sy = AY0 + rnd() * (AY1 - AY0) * 0.6;
+    const ex = TRAY.x + TRAY.w, ey = tr.y + 12 + rnd() * (TRAY.h - 24);
+    spawn({ p0: [sx, sy], c1: [sx - 20, sy], c2: [ex + 20, ey], p1: [ex, ey], dur: 1 + rnd() * 0.4,
+      color: C.obj, size: 1.5, alpha: 0.75, trailLen: 5, onArrive: () => { tr.glow = Math.max(tr.glow, 0.3); } });
+  }
+  // sim2real: forecasts, pilots and proposed patches fall into the world.
+  function emitSim2Real() {
+    const x = ARENA.x + 204 + rnd() * 140, y0 = ARENA.y + ARENA.h, y1 = BAND.y;
+    const xe = x + (rnd() - 0.5) * 14;
+    spawn({ p0: [x, y0], c1: [x, y0 + 16], c2: [xe, y1 - 16], p1: [xe, y1], dur: 1.1 + rnd() * 0.5,
+      color: C.gold, size: 1.8, alpha: 0.9, trailLen: 7, onArrive: () => ripples.push({ x: xe, y: y1 + 2, t: 0, color: C.gold }) });
+  }
+  // real2sim: each piece of real data pulls the fitted behavior toward reality.
+  function emitReal2Sim() {
+    const tr = trayBy.beh;
+    const x = 372 + rnd() * 96, y0 = BAND.y, y1 = tr.y + TRAY.h;
+    const xe = x + (rnd() - 0.5) * 18;
+    spawn({ p0: [x, y0], c1: [x, y0 - 18], c2: [xe, y1 + 18], p1: [xe, y1], dur: 1.2 + rnd() * 0.5,
+      color: C.beh, size: 2.1, trailLen: 8,
+      onArrive: () => { model.p += (P_REAL - model.p) * 0.06; tr.glow = Math.max(tr.glow, 0.55); } });
+  }
+  // Article V: rarely, the real world rewrites the text itself.
+  function emitAmendment() {
+    if (amendBusy || amendIdx >= AMENDS.length || replay.phase !== 'none') return false;
+    const L = AMENDS[amendIdx];
+    amendBusy = true;
+    const sx = 150, sy = BAND.y, ex = TEXT.x + 46 + 70, ey = L.y - 4;
+    spawn({ p0: [sx, sy], c1: [sx + 6, sy - 40], c2: [ex + 70, ey + 60], p1: [ex, ey], dur: 2.4, easing: true,
+      color: C.meta, size: 3.6, trailLen: 16, onArrive: () => { L.state = 1; L.anim = 0; } });
+    trayBy.meta.glow = 1;
+    return true;
+  }
+
+  /* ---------- veto override votes ---------- */
+  function startVote() {
+    vote.pass = rnd() < model.p;
+    vote.short = !vote.pass && rnd() < 0.16;
+    vote.target = vote.pass ? 0.68 + rnd() * 0.16 : vote.short ? 0.655 : 0.3 + rnd() * 0.3;
+    vote.phase = 'count'; vote.t = 0; vote.fill = 0;
+    for (const a of agents) { a.vote = rnd() < vote.target ? 1 : -1; a.delay = 0.05 + ((a.x - AX0) / (AX1 - AX0)) * 0.9; }
+    model.votes++;
+  }
+  function stepVote(dt) {
+    vote.t += dt;
+    if (vote.phase === 'idle') {
+      vote.next -= dt;
+      if (vote.next <= 0) startVote();
+    } else if (vote.phase === 'count') {
+      vote.fill = vote.target * ease(clamp(vote.t / 1.1, 0, 1));
+      if (vote.t >= 1.1) { vote.phase = 'result'; vote.t = 0; if (vote.pass) model.overrides++; }
+    } else if (vote.phase === 'result') {
+      if (vote.t >= 1.6) { vote.phase = 'fade'; vote.t = 0; }
+    } else if (vote.phase === 'fade') {
+      vote.fill = vote.target * (1 - clamp(vote.t / 0.5, 0, 1));
+      if (vote.t >= 0.5) { vote.phase = 'idle'; vote.t = 0; vote.fill = 0; vote.next = 0.3 + rnd() * 0.5; }
+    }
+  }
+
+  /* ---------- update ---------- */
+  function stepAgents(dt) {
+    for (const a of agents) {
+      a.vx += (rnd() - 0.5) * 28 * dt; a.vy += (rnd() - 0.5) * 28 * dt;
+      const sp = Math.hypot(a.vx, a.vy);
+      if (sp > 15) { a.vx *= 15 / sp; a.vy *= 15 / sp; }
+      a.x += a.vx * dt; a.y += a.vy * dt;
+      if (a.x < AX0) { a.x = AX0; a.vx = Math.abs(a.vx); } else if (a.x > AX1) { a.x = AX1; a.vx = -Math.abs(a.vx); }
+      if (a.y < AY0) { a.y = AY0; a.vy = Math.abs(a.vy); } else if (a.y > AY1) { a.y = AY1; a.vy = -Math.abs(a.vy); }
+      // Rights are guards: no agent may enter the protected region.
+      const dx = a.x - GUARD.x, dy = a.y - GUARD.y, d = Math.hypot(dx, dy) || 1, lim = GUARD.r + 3;
+      if (d < lim) {
+        const nx = dx / d, ny = dy / d;
+        a.x = GUARD.x + nx * lim; a.y = GUARD.y + ny * lim;
+        const dot = a.vx * nx + a.vy * ny;
+        if (dot < 0) { a.vx -= 2 * dot * nx; a.vy -= 2 * dot * ny; }
+        if (sparks.length < 20) sparks.push({ x: a.x, y: a.y, t: 0 });
+        GUARD.glow = Math.min(1, GUARD.glow + 0.3);
+      }
+      if (a.delay > 0) { a.delay -= dt; if (a.delay <= 0) a.flash = 1; }
+      else a.flash = Math.max(0, a.flash - dt * 0.6);
+    }
+  }
+  function stepParts(dt) {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i];
+      q.t += dt / q.dur;
+      const k = clamp(q.t, 0, 1);
+      q.pos = bez(q, q.easing ? ease(k) : k);
+      q.trail.push(q.pos);
+      if (q.trail.length > q.trailLen) q.trail.shift();
+      if (q.t >= 1) { parts.splice(i, 1); if (q.onArrive) q.onArrive(q); }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) { sparks[i].t += dt * 1.8; if (sparks[i].t >= 1) sparks.splice(i, 1); }
+    for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].t += dt * 1.4; if (ripples[i].t >= 1) ripples.splice(i, 1); }
+  }
+  function stepLines(dt) {
+    for (const L of LINES) {
+      L.glow = Math.max(0, L.glow - dt * 0.8);
+      if (L.state === 1) {
+        L.anim += dt / 1.8;
+        if (L.anim >= 1) {
+          L.state = 2; L.tint = 1; model.year = L.amend.year;
+          amendIdx++; amendBusy = false;
+          addChip(trayBy.meta, 'Amend. ' + L.amend.ref);
+        }
+      } else if (L.state === 2) {
+        L.tint = Math.max(0.35, L.tint - dt * 0.2);
+      }
+    }
+  }
+  function startReplay() { if (replay.phase === 'none') { replay.phase = 'out'; replay.t = 0; } }
+  function stepReplay(dt) {
+    if (replay.phase === 'none') return;
+    replay.t += dt;
+    if (replay.phase === 'out' && replay.t >= 1.4) {
+      for (const L of LINES) { L.state = 0; L.anim = 0; L.tint = 0; }
+      for (const t of trays) t.chips.length = 0;
+      amendIdx = 0; amendBusy = false; sinceDone = 0; timers.amend = 14;
+      Object.assign(model, { p: P_START, votes: 0, overrides: 0, tick: 0, run: model.run + 1, year: '1787' });
+      replay.phase = 'in'; replay.t = 0;
+    } else if (replay.phase === 'in' && replay.t >= 1.4) {
+      replay.phase = 'none'; replay.t = 0;
+    }
+  }
+  function stepTimers(dt) {
+    if ((timers.token -= dt) <= 0) { emitToken(nextLine()); timers.token = 1.2 + rnd() * 0.5; }
+    if ((timers.spec -= dt) <= 0) { emitSpec(); timers.spec = 0.16 + rnd() * 0.18; }
+    if ((timers.meas -= dt) <= 0) { emitMeasure(); timers.meas = 0.45 + rnd() * 0.4; }
+    if ((timers.s2r -= dt) <= 0) { emitSim2Real(); timers.s2r = 0.2 + rnd() * 0.2; }
+    if ((timers.r2s -= dt) <= 0) { emitReal2Sim(); timers.r2s = 0.75 + rnd() * 0.35; }
+    if ((timers.amend -= dt) <= 0) timers.amend = emitAmendment() ? 20 : 1;
+    if (amendIdx >= AMENDS.length && !amendBusy && replay.phase === 'none') {
+      sinceDone += dt;
+      if (sinceDone > 16) startReplay();
+    }
+  }
+  function update(dt) {
+    clock += dt;
+    model.tick += dt * 12;
+    stepTimers(dt); stepParts(dt); stepAgents(dt); stepVote(dt); stepLines(dt); stepReplay(dt);
+    for (const t of trays) { t.glow = Math.max(0, t.glow - dt * 1.2); for (const c of t.chips) c.age += dt; }
+    GUARD.glow = Math.max(0, GUARD.glow - dt * 1.5);
+  }
+
+  /* ---------- drawing ---------- */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  const hasSpacing = 'letterSpacing' in ctx;
+  function label(text, x, y, color, size, align, spacing, weight) {
+    ctx.font = `${weight || 500} ${size}px ${MONO}`; ctx.fillStyle = color; ctx.textAlign = align || 'left';
+    if (hasSpacing) ctx.letterSpacing = (spacing == null ? 1.4 : spacing) + 'px';
+    ctx.fillText(text, x, y);
+    if (hasSpacing) ctx.letterSpacing = '0px';
+  }
+  function mono(text, x, y, color, size, align) {
+    ctx.font = `400 ${size || 9.5}px ${MONO}`; ctx.fillStyle = color; ctx.textAlign = align || 'left';
+    ctx.fillText(text, x, y);
+  }
+  function serif(text, x, y, color, size, align) {
+    ctx.font = `italic 400 ${size}px ${SERIF}`; ctx.fillStyle = color; ctx.textAlign = align || 'left';
+    ctx.fillText(text, x, y);
+  }
+
+  let TXT = 12;                        // text-column font size, shrunk if a line would overflow
+  function fitText() {
+    ctx.font = `italic 400 12px ${SERIF}`;
+    let widest = 1;
+    for (const L of LINES) {
+      widest = Math.max(widest, ctx.measureText(L.text).width);
+      if (L.amend) widest = Math.max(widest, ctx.measureText(L.amend.text).width);
+    }
+    TXT = clamp((12 * 178) / widest, 10, 12);
+  }
+
+  let G = null;
+  function gradients() {
+    const glow = ctx.createRadialGradient(400, 230, 30, 400, 230, 640);
+    glow.addColorStop(0, 'rgba(242,194,122,0.065)'); glow.addColorStop(0.55, 'rgba(90,110,190,0.025)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    const vig = ctx.createRadialGradient(480, 300, 260, 480, 300, 640);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.42)');
+    const band = ctx.createLinearGradient(0, BAND.y, 0, BAND.y + BAND.h);
+    band.addColorStop(0, 'rgba(233,163,91,0.10)'); band.addColorStop(1, 'rgba(233,163,91,0.035)');
+    G = { glow, vig, band };
+  }
+
+  function drawHeader() {
+    serif('Simulate Before You Legislate', 32, 40, C.ink, 24);
+    serif('The text fixes the parameters and the rules. Real data has to fit the behavior.', 32, 63, C.soft, 13.5);
+    mono('click to propose an amendment', 928, 40, C.quiet, 9.5, 'right');
+    label('THE TEXT', TEXT.x, 90, C.quiet, 9.5);
+    label('THE SPEC', TRAY.x, 90, C.quiet, 9.5);
+    label('THE SIMULATOR', ARENA.x, 90, C.quiet, 9.5);
+    mono(`run ${model.run} · tick ${String(Math.floor(model.tick)).padStart(5, '0')}`, ARENA.x + ARENA.w, 90, C.quiet, 9.5, 'right');
+  }
+
+  function drawText() {
+    const { x, y, w, h } = TEXT;
+    rr(x, y, w, h, 8); ctx.fillStyle = 'rgba(242,194,122,0.045)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(242,194,122,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+    serif('Constitution', x + 12, y + 24, C.soft, 12.5);
+    mono(model.year, x + w - 12, y + 24, model.year === '1787' ? C.quiet : C.meta, 9.5, 'right');
+    ctx.strokeStyle = 'rgba(242,194,122,0.14)';
+    ctx.beginPath(); ctx.moveTo(x + 12, y + 34); ctx.lineTo(x + w - 12, y + 34); ctx.stroke();
+
+    const tx = x + 46;
+    for (const L of LINES) {
+      const tr = trayBy[L.layer];
+      if (L.glow > 0) {
+        ctx.font = `italic 400 ${TXT}px ${SERIF}`;
+        const tw = ctx.measureText(L.state === 2 ? L.amend.text : L.text).width;
+        rr(tx - 5, L.y - TXT - 1, tw + 10, TXT + 6, 4); ctx.fillStyle = col(tr.color, 0.12 * L.glow); ctx.fill();
+      }
+      const ref = L.state === 2 ? L.amend.ref : L.ref;
+      if (ref) mono(ref, x + 12, L.y, L.state === 2 ? C.meta : C.quiet, 9);
+      ctx.beginPath(); ctx.arc(x + w - 10, L.y - 4, 2.2 + L.glow * 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = col(tr.color, 0.45 + 0.55 * L.glow); ctx.fill();
+
+      if (L.state === 0) {
+        serif(L.text, tx, L.y, col(C.text, 0.82 + 0.18 * L.glow), TXT);
+      } else if (L.state === 1) {
+        const s = clamp(L.anim / 0.45, 0, 1), k = clamp((L.anim - 0.45) / 0.55, 0, 1);
+        ctx.font = `italic 400 ${TXT}px ${SERIF}`;
+        const tw = ctx.measureText(L.text).width;
+        serif(L.text, tx, L.y, col(C.text, 0.82 * (1 - k)), TXT);
+        ctx.strokeStyle = col(C.meta, 0.9 * (1 - k * 0.6)); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(tx - 2, L.y - TXT * 0.32); ctx.lineTo(tx - 2 + (tw + 4) * s, L.y - TXT * 0.32); ctx.stroke();
+        if (k > 0) serif(L.amend.text, tx, L.y, col(C.meta, k), TXT);
+      } else {
+        serif(L.amend.text, tx, L.y, mix(C.text, C.meta, L.tint, 0.92), TXT);
+      }
+    }
+  }
+
+  function drawGauge(x, y, w) {
+    const gx0 = x + 12, gx1 = x + w - 12, gy = y + 31;
+    const X = v => gx0 + (gx1 - gx0) * clamp(v / P_MAX, 0, 1);
+    ctx.lineCap = 'round'; ctx.lineWidth = 3;
+    ctx.strokeStyle = col(C.beh, 0.18); ctx.beginPath(); ctx.moveTo(gx0, gy); ctx.lineTo(gx1, gy); ctx.stroke();
+    ctx.strokeStyle = col(C.beh, 0.6); ctx.beginPath(); ctx.moveTo(gx0, gy); ctx.lineTo(X(model.p), gy); ctx.stroke();
+    ctx.lineCap = 'butt';
+    const tx = X(P_REAL);
+    ctx.strokeStyle = C.beh; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, gy - 6); ctx.lineTo(tx, gy + 6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(X(model.p), gy, 4, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill();
+    ctx.strokeStyle = C.beh; ctx.lineWidth = 1.5; ctx.stroke();
+    mono(`p(override) ${(model.p * 100).toFixed(1)}%`, gx0, y + 46, C.ink, 9.5);
+    mono(`real ${(P_REAL * 100).toFixed(1)}%`, gx1, y + 46, C.beh, 9.5, 'right');
+  }
+
+  function drawTrays() {
+    for (const t of trays) {
+      const x = TRAY.x, y = t.y, w = TRAY.w, h = TRAY.h, gl = t.glow, isBeh = t.key === 'beh';
+      if (gl > 0) { rr(x - 3, y - 3, w + 6, h + 6, 9); ctx.fillStyle = col(t.color, 0.07 * gl); ctx.fill(); }
+      rr(x, y, w, h, 7); ctx.fillStyle = col(t.color, 0.045 + 0.05 * gl); ctx.fill();
+      ctx.strokeStyle = col(t.color, isBeh ? 0.7 : 0.32 + 0.4 * gl); ctx.lineWidth = isBeh ? 1.5 : 1; ctx.stroke();
+      label(t.label, x + 12, y + 18, t.color, 10, 'left', 1.4, 600);
+      mono(t.note, x + w - 12, y + 18, C.quiet, 9, 'right');
+      if (isBeh) { drawGauge(x, y, w); continue; }
+      if (!t.chips.length) { mono('waiting for the text…', x + 12, y + 39, col(C.quiet, 0.7), 9.5); continue; }
+      ctx.font = `400 10px ${MONO}`; ctx.textAlign = 'left';
+      let cx = x + 12;
+      for (let i = 0; i < t.chips.length; i++) {
+        const c = t.chips[i], s = (i ? '· ' : '') + c.text, cw = ctx.measureText(s).width;
+        if (cx + cw > x + w - 10) break;
+        ctx.fillStyle = i ? col(C.soft, Math.max(0.25, 0.6 - i * 0.12)) : col(t.color, clamp(1 - c.age / 4, 0.6, 1));
+        ctx.fillText(s, cx, y + 39);
+        cx += cw + 6;
+      }
+    }
+  }
+
+  function drawArena() {
+    const { x, y, w, h } = ARENA;
+    rr(x, y, w, h, 10); ctx.fillStyle = 'rgba(143,184,255,0.035)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(143,184,255,0.26)'; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.save(); rr(x, y, w, h, 10); ctx.clip();
+    ctx.strokeStyle = 'rgba(143,184,255,0.045)'; ctx.beginPath();
+    for (let gx = x + 28; gx < x + w; gx += 28) { ctx.moveTo(gx, y + 58); ctx.lineTo(gx, y + h); }
+    for (let gy = y + 86; gy < y + h; gy += 28) { ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); }
+    ctx.stroke(); ctx.restore();
+
+    // The override vote: a parameter (2/3) applied by a rule, decided by behavior.
+    const bx0 = x + 16, bx1 = x + w - 16, by = y + 30, thx = bx0 + (bx1 - bx0) * (2 / 3);
+    label('VETO OVERRIDE VOTE', bx0, y + 22, C.quiet, 9, 'left', 1.2);
+    mono('2/3', thx, y + 22, C.param, 9.5, 'center');
+    {
+      // key for the agents' vote colors
+      ctx.font = `400 9px ${MONO}`; ctx.textAlign = 'right'; ctx.fillStyle = C.quiet;
+      const ly = y + 22, wNo = ctx.measureText('no').width, xYes = bx1 - wNo - 16, wYes = ctx.measureText('yes').width;
+      ctx.fillText('no', bx1, ly); ctx.fillText('yes', xYes, ly);
+      ctx.beginPath(); ctx.arc(bx1 - wNo - 6, ly - 3, 2.6, 0, Math.PI * 2); ctx.fillStyle = C.no; ctx.fill();
+      ctx.beginPath(); ctx.arc(xYes - wYes - 6, ly - 3, 2.6, 0, Math.PI * 2); ctx.fillStyle = C.yes; ctx.fill();
+    }
+    rr(bx0, by, bx1 - bx0, 7, 3.5); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
+    if (vote.fill > 0.002) {
+      rr(bx0, by, (bx1 - bx0) * vote.fill, 7, 3.5);
+      ctx.fillStyle = vote.fill >= 2 / 3 ? col(C.gold, 0.9) : col(C.rule, 0.75); ctx.fill();
+    }
+    ctx.strokeStyle = C.param; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(thx, by - 4); ctx.lineTo(thx, by + 11); ctx.stroke();
+    mono(`this run: ${model.overrides} of ${model.votes} overridden`, bx0, y + 52, C.quiet, 9.5);
+    if (vote.phase === 'result' || vote.phase === 'fade') {
+      const a = vote.phase === 'result' ? clamp(vote.t / 0.25, 0, 1) : 1 - clamp(vote.t / 0.5, 0, 1);
+      const txt = vote.pass ? 'OVERRIDDEN' : vote.short ? 'SUSTAINED, 1 VOTE SHORT' : 'SUSTAINED';
+      label(txt, bx1, y + 52, col(vote.pass ? C.pass : C.fail, a), 9.5, 'right', 1.2, 600);
+    }
+
+    const g = GUARD.glow;
+    ctx.beginPath(); ctx.arc(GUARD.x, GUARD.y, GUARD.r, 0, Math.PI * 2);
+    ctx.fillStyle = col(C.rule, 0.05 + 0.07 * g); ctx.fill();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = col(C.rule, 0.38 + 0.5 * g); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+    label('RIGHTS', GUARD.x, GUARD.y + 3, col(C.rule, 0.75), 9, 'center', 1.6, 600);
+    for (const s of sparks) {
+      ctx.beginPath(); ctx.arc(s.x, s.y, 1.5 + s.t * 7, 0, Math.PI * 2);
+      ctx.strokeStyle = col(C.rule, 0.6 * (1 - s.t)); ctx.lineWidth = 1; ctx.stroke();
+    }
+    for (const a of agents) {
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fillStyle = col(C.agent, 0.5); ctx.fill();
+      if (a.flash > 0.01) {
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r + 0.9 * a.flash, 0, Math.PI * 2);
+        ctx.fillStyle = col(a.vote > 0 ? C.yes : C.no, 0.95 * a.flash); ctx.fill();
+      }
+    }
+  }
+
+  function drawBand() {
+    const { x, y, w, h } = BAND;
+    rr(x, y, w, h, 8); ctx.fillStyle = G.band; ctx.fill();
+    ctx.strokeStyle = col(C.world, 0.28); ctx.lineWidth = 1; ctx.stroke();
+    label('THE REAL WORLD', x + 12, y + 22, C.world, 10, 'left', 1.4, 600);
+    mono('legislatures · courts · voters · agencies', x + 12, y + 39, C.quiet, 9);
+    for (const b of buildings) {
+      ctx.fillStyle = col(C.world, 0.085); ctx.fillRect(b.x, b.base - b.h, b.w, b.h);
+      for (const wv of b.wins) {
+        ctx.fillStyle = col(C.world, 0.18 + 0.6 * (0.5 + 0.5 * Math.sin(clock * wv.sp + wv.ph)));
+        ctx.fillRect(wv.x, wv.y, 1.6, 1.6);
+      }
+    }
+    for (const r of ripples) {
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, 2 + r.t * 12, 1 + r.t * 3, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = col(r.color, 0.7 * (1 - r.t)); ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+
+  function drawFlowLabels() {
+    label('ARTICLE V', 162, 446, col(C.meta, amendBusy ? 1 : 0.55), 9, 'left', 1.2, 600);
+    mono('amendments rewrite the text', 162, 459, C.quiet, 9);
+    label('REAL2SIM', 482, 446, C.beh, 9, 'left', 1.2, 600);
+    mono('data fits behavior', 482, 459, C.quiet, 9);
+    label('SIM2REAL', 750, 446, C.gold, 9, 'right', 1.2, 600);
+    mono('forecasts · pilots · patches', 750, 459, C.quiet, 9, 'right');
+  }
+
+  function drawParticles() {
+    ctx.lineCap = 'round';
+    for (const q of parts) {
+      const tr = q.trail, n = tr.length;
+      for (let i = 1; i < n; i++) {
+        ctx.strokeStyle = col(q.color, (i / n) * 0.4 * q.alpha); ctx.lineWidth = q.size * 0.9 * (i / n);
+        ctx.beginPath(); ctx.moveTo(tr[i - 1][0], tr[i - 1][1]); ctx.lineTo(tr[i][0], tr[i][1]); ctx.stroke();
+      }
+      if (!q.pos) continue;
+      ctx.beginPath(); ctx.arc(q.pos[0], q.pos[1], q.size * 2.6, 0, Math.PI * 2); ctx.fillStyle = col(q.color, 0.12 * q.alpha); ctx.fill();
+      ctx.beginPath(); ctx.arc(q.pos[0], q.pos[1], q.size * 0.85, 0, Math.PI * 2); ctx.fillStyle = col(q.color, 0.95 * q.alpha); ctx.fill();
+    }
+    ctx.lineCap = 'butt';
+  }
+
+  function drawFootnote() {
+    mono('Real data: 112 of 2,599 presidential vetoes overridden, 1789 to present (U.S. Senate).', 480, 556, C.quiet, 9, 'center');
+    mono('Text: U.S. Constitution, with Amendments XVII (1913) and XX (1933). From the spec "Mapping a Constitution to a Simulator, and to the Real World."', 480, 571, col(C.quiet, 0.8), 9, 'center');
+  }
+
+  function drawReplay() {
+    if (replay.phase === 'none') return;
+    const a = replay.phase === 'out' ? clamp(replay.t / 1.4, 0, 1) : 1 - clamp(replay.t / 1.4, 0, 1);
+    ctx.fillStyle = `rgba(7,9,15,${0.86 * a})`; ctx.fillRect(0, 0, W, H);
+    serif('history replays', 480, 292, col(C.soft, a), 20, 'center');
+    mono(`run ${model.run + (replay.phase === 'out' ? 1 : 0)}`, 480, 314, col(C.quiet, a), 10, 'center');
+  }
+
+  let dpr = 1, scale = 1, ox = 0, oy = 0;
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = Math.max(1, window.innerWidth), ch = Math.max(1, window.innerHeight);
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    scale = Math.min(cw / W, ch / H); ox = (cw - W * scale) / 2; oy = (ch - H * scale) / 2;
+    fitText();
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = G.glow; ctx.fillRect(0, 0, W, H);
+    drawHeader();
+    drawText();
+    drawTrays();
+    drawArena();
+    drawBand();
+    drawFlowLabels();
+    drawParticles();
+    ctx.fillStyle = G.vig; ctx.fillRect(0, 0, W, H);
+    drawFootnote();
+    drawReplay();
+  }
+
+  gradients();
+  resize();
+  addEventListener('resize', resize);
+
+  // Click (or the hall's forwarded click): propose the next amendment, or replay history once both are in.
+  cv.addEventListener('click', () => {
+    if (replay.phase !== 'none') return;
+    if (amendIdx < AMENDS.length) { if (emitAmendment()) timers.amend = 20; }
+    else if (!amendBusy) startReplay();
+  });
+
+  // Warm up, so the first frame already shows a running world.
+  for (let i = 0; i < 90; i++) update(1 / 30);
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)) * (reduceMotion ? 0.4 : 1);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

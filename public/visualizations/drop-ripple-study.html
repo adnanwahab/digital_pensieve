@@ -4,6 +4,7 @@
 <meta name="category" content="Art & experiments"><title>Drop — A Ripple Study | Digital Pensieve</title>
 <style>
 :root{color-scheme:dark;--ink:#f4f5f7;--muted:#81858d;--line:#ffffff25}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030405;color:var(--ink);font:13px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,transparent 35%,#0007 100%)}.heading{position:fixed;top:clamp(18px,4vh,42px);left:0;right:0;text-align:center;pointer-events:none}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.28em;text-transform:uppercase;color:#9da3ac}.heading h1{font-weight:300;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(19px,3vw,30px);margin:8px 0 4px}.heading p{color:#777d86;font-size:11px;letter-spacing:.08em;margin:0}.panel{position:fixed;right:18px;top:18px;width:min(270px,calc(100vw - 36px));padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:#0a0b0dc9;backdrop-filter:blur(16px);opacity:1;transition:opacity .25s,transform .25s}.panel.hidden{opacity:0;pointer-events:none;transform:translateX(12px)}.panel h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin:0 0 12px;color:#d7d9dd}.control{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;margin:11px 0}.control label{font-size:11px;color:#a6abb3}.control output{font:11px ui-monospace,monospace;color:#e5e7eb}.control input{grid-column:1/-1;width:100%;accent-color:#e8edf5}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}button{border:1px solid #ffffff35;background:#ffffff0b;color:#f4f5f7;padding:8px 10px;border-radius:7px;font:11px system-ui;cursor:pointer}button:hover,button[aria-pressed=true]{background:#ffffff20;border-color:#ffffff80}.toggle{position:fixed;right:18px;top:18px;width:38px;height:38px;padding:0;font-size:16px}.timeline{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 34px));display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:99px;background:#090a0ccc;backdrop-filter:blur(18px)}.timeline button{border:0;background:transparent;font-size:19px;padding:3px 8px}.timeline input{width:100%;accent-color:#e8edf5}.time{font:10px ui-monospace,monospace;color:#a3a7ae;min-width:42px;text-align:center}.profile{position:fixed;left:18px;bottom:18px;width:min(210px,35vw);padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#08090bbd;backdrop-filter:blur(12px)}.profile small{display:block;color:#888e98;font:9px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px}.profile svg{width:100%;height:54px;overflow:visible}.profile path{fill:none;stroke:#e9edf2;stroke-width:1.3}.profile .axis{stroke:#ffffff25;stroke-width:.7}.credit{position:fixed;right:18px;bottom:18px;color:#646a73;font-size:9px;letter-spacing:.1em;text-transform:uppercase}@media(max-width:600px){.panel{top:65px;right:12px}.profile{left:12px;bottom:85px;width:155px}.credit{display:none}.heading p{font-size:9px}.timeline{gap:5px;padding:8px 10px}}
+body.embedded .timeline{display:none}body.embedded .profile{bottom:18px}body.embedded .credit{bottom:18px}@media(max-width:600px){body.embedded .profile{bottom:20px}}
 </style>
 <script src="../vendor/periodic-d3-7.9.0.min.js"></script></head><body>
 <canvas id="scene" aria-label="Three dimensional droplet falling into a reflective dark water surface, producing concentric ripples"></canvas><div class="veil"></div>
@@ -17,25 +18,60 @@
 <div class="actions"><button id="play" aria-pressed="true">Ⅱ Pause</button><button id="reset">↺ Reset</button><button id="spectrum" aria-pressed="false">Spectrum</button><button id="focus">Focus</button></div></aside>
 <div class="profile"><small>Radial wave profile · D3</small><svg id="profile" viewBox="0 0 180 54" role="img" aria-label="Live radial wave amplitude profile"></svg></div>
 <div class="timeline"><button id="back" aria-label="Rewind">−</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation timeline"><span class="time" id="clock">00:00</span><button id="forward" aria-label="Advance">+</button></div>
-<div class="credit">Three.js × D3 · Digital Pensieve</div>
+<div class="credit">Three.js × D3 · Digital Pensieve · <a style="color:#9ba5af" href="https://x.com/ALCrego_/status/2127134376278278384" target="_blank" rel="noopener noreferrer">Art reference: A. L. Crego</a></div>
 <script type="module">
 import * as THREE from '../vendor/three.module.js';
-const canvas=document.querySelector('#scene'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x030405,1);
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,7.2,14);camera.lookAt(0,0,0);
-scene.add(new THREE.AmbientLight(0x8b9bab,.65));const key=new THREE.PointLight(0xffffff,85,35);key.position.set(-2,7,2);scene.add(key);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x080b10,metalness:.88,roughness:.2}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(22,22,1,1),new THREE.MeshStandardMaterial({color:0x121923,metalness:.95,roughness:.14,transparent:true,opacity:.7}));water.rotation.x=-Math.PI/2;water.position.y=0;scene.add(water);
+let canvas=document.querySelector('#scene');
+const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+let renderer=null,ctx=null;
+try {
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(0x030405,1);
+} catch(error) {
+  console.warn('WebGL unavailable, switching to Canvas 2D',error);
+  const next=document.createElement('canvas');next.id=canvas.id;
+  canvas.replaceWith(next);canvas=next;ctx=canvas.getContext('2d');
+}
+function resizeFallback(){if(!ctx)return;canvas.width=Math.round(innerWidth*pixelRatio);canvas.height=Math.round(innerHeight*pixelRatio);ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0)}
+if(!renderer)resizeFallback();
+if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embedded');
+document.body.dataset.renderer=renderer?'threejs':'canvas2d';
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,7.2,14);camera.lookAt(0,2.2,0);
+scene.add(new THREE.AmbientLight(0x8b9bab,.65));const key=new THREE.PointLight(0xffffff,12,35);key.position.set(-2,7,2);scene.add(key);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({color:0x030405}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(22,22,1,1),new THREE.MeshBasicMaterial({color:0x030405,transparent:true,opacity:.95}));water.rotation.x=-Math.PI/2;water.position.y=0;scene.add(water);
 const drop=new THREE.Mesh(new THREE.SphereGeometry(.105,32,24),new THREE.MeshPhysicalMaterial({color:0xf4f7fa,metalness:.25,roughness:.06,clearcoat:1,clearcoatRoughness:.02}));scene.add(drop);
 const rings=[];for(let i=0;i<24;i++){const geo=new THREE.TorusGeometry(1,.008,5,180);const mat=new THREE.MeshBasicMaterial({color:0xe8eef6,transparent:true,opacity:0});const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=Math.PI/2;mesh.position.y=.018+i*.0002;mesh.scale.setScalar(.001);scene.add(mesh);rings.push(mesh)}
 const glow=new THREE.PointLight(0xddeeff,0,12);glow.position.set(0,.4,0);scene.add(glow);
-let t=0,playing=true,speed=1,count=12,persistence=.72,height=4,spectrum=false,drag=false,lastX=0,rot=0,phase=0;const duration=12;
+let t=0,playing=true,speed=1,count=12,persistence=.72,height=4,spectrum=false,drag=false,lastX=0,rot=0,phase=0,cameraDistance=14;const duration=12;
 function colorFor(i){if(!spectrum)return new THREE.Color(0xe8eef6);return new THREE.Color().setHSL((.56+i*.025+t*.012)%1,.8,.68)}
-function renderAt(time){t=Math.max(0,time);phase=t%duration;const impact=2.8,cycle=Math.floor(t/duration),local=t%duration;const fall=THREE.MathUtils.clamp(local/impact,0,1);drop.visible=local<impact+.35;drop.position.set(0,height*(1-fall)+.12,0);drop.scale.setScalar(local>impact&&local<impact+.3?1+Math.sin((local-impact)*22)*.65:1);const since=local-impact;for(let i=0;i<rings.length;i++){const age=since-i*.19,active=i<count&&age>=0&&age<8;const radius=active?.12+age*1.03:0;rings[i].visible=active;rings[i].scale.set(radius,radius,1);rings[i].material.opacity=active?Math.pow(Math.max(0,1-age/8),1+(1-persistence)*5)*.72:0;rings[i].material.color.copy(colorFor(i));}glow.intensity=local>impact&&local<impact+1?Math.max(0,1-(local-impact))*4:0;water.material.opacity=.42+.06*Math.sin(t*1.2);document.querySelector('#clock').textContent=String(Math.floor(local/60)).padStart(2,'0')+':'+String(Math.floor(local%60)).padStart(2,'0');document.querySelector('#scrub').value=Math.round(local/duration*1000);drawProfile(local-impact);}
-function drawProfile(since){const data=d3.range(0,36).map(i=>({x:i/35,y:since<0?0:Math.sin(i*.72-since*1.8)*Math.exp(-i*.055)*Math.max(0,1-since/9)}));const x=d3.scale.linear().domain([0,1]).range([0,180]),y=d3.scale.linear().domain([-1,1]).range([49,4]);const line=d3.svg.line().x(d=>x(d.x)).y(d=>y(d.y)).interpolate('basis');const svg=d3.select('#profile');svg.selectAll('*').remove();svg.append('path').attr('class','axis').attr('d','M0,27H180');svg.append('path').attr('d',line(data));}
-let last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(playing)t+=dt*speed;renderAt(t);camera.position.x=Math.sin(rot)*14;camera.position.z=Math.cos(rot)*14;camera.lookAt(0,0,0);renderer.render(scene,camera)}requestAnimationFrame(loop);
+function renderAt(time){t=Math.max(0,time);phase=t%duration;const impact=2.8,cycle=Math.floor(t/duration),local=t%duration;const fall=THREE.MathUtils.clamp(local/impact,0,1);drop.visible=local<impact+.35;drop.position.set(0,height*(1-fall)+.12,0);drop.scale.setScalar(local>impact&&local<impact+.3?1+Math.sin((local-impact)*22)*.65:1);const since=local-impact;for(let i=0;i<rings.length;i++){const age=since-i*.19,active=i<count&&age>=0&&age<8;const radius=active?0.12+age*2.4:0;rings[i].visible=active;rings[i].scale.set(radius,radius,1);rings[i].material.opacity=active?Math.pow(Math.max(0,1-age/8),1+(1-persistence)*5)*.72:0;rings[i].material.color.copy(colorFor(i));}glow.intensity=local>impact&&local<impact+1?Math.max(0,1-(local-impact))*4:0;water.material.opacity=.42+.06*Math.sin(t*1.2);document.querySelector('#clock').textContent=String(Math.floor(local/60)).padStart(2,'0')+':'+String(Math.floor(local%60)).padStart(2,'0');document.querySelector('#scrub').value=Math.round(local/duration*1000);drawProfile(local-impact);document.body.dataset.rippleFrame=String(Math.max(0,Math.floor((local-impact)*30)));}
+function drawProfile(since){const data=d3.range(0,36).map(i=>({x:i/35,y:since<0?0:Math.sin(i*.72-since*1.8)*Math.exp(-i*.055)*Math.max(0,1-since/9)}));const x=d3.scaleLinear().domain([0,1]).range([0,180]),y=d3.scaleLinear().domain([-1,1]).range([49,4]);const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y)).curve(d3.curveBasis);const svg=d3.select('#profile');svg.selectAll('*').remove();svg.append('path').attr('class','axis').attr('d','M0,27H180');svg.append('path').attr('d',line(data));}
+function drawFallback(){
+  if(!ctx)return;
+  const w=innerWidth,h=innerHeight,cx=w/2,cy=h*.7,unit=Math.min(w*.075,h*.12);
+  ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  ctx.fillStyle='#030405';ctx.fillRect(0,0,w,h);
+  for(let i=rings.length-1;i>=0;i--){
+    const ring=rings[i];if(!ring.visible)continue;
+    const rx=ring.scale.x*unit,alpha=ring.material.opacity;
+    ctx.beginPath();ctx.ellipse(cx,cy,rx,rx*.32,rot*.08,0,Math.PI*2);
+    ctx.lineWidth=.9;
+    ctx.strokeStyle=spectrum?'hsla('+Math.round((.56+i*.025+t*.012)%1*360)+',90%,75%,'+alpha+')':'rgba(236,241,248,'+alpha+')';
+    ctx.stroke();
+  }
+  if(drop.visible){
+    const local=t%duration,py=cy-(height*(1-Math.min(1,local/2.8))+.12)*unit*.7;
+    ctx.beginPath();ctx.ellipse(cx,py,3,5,0,0,Math.PI*2);
+    ctx.fillStyle='#f3f8ff';ctx.shadowColor='#b9d7ff';ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;
+  }
+}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min(.7,(now-last)/1000);last=now;if(playing)t+=dt*speed;renderAt(t);camera.position.x=Math.sin(rot)*cameraDistance;camera.position.z=Math.cos(rot)*cameraDistance;camera.lookAt(0,2.2,0);if(renderer)renderer.render(scene,camera);else drawFallback()}requestAnimationFrame(loop);
 function reset(){t=0;renderAt(t)}document.querySelector('#play').onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?'Ⅱ Pause':'▶ Play';e.currentTarget.setAttribute('aria-pressed',String(playing))};document.querySelector('#reset').onclick=reset;
 for(const [id,set,out,format] of [['rings',v=>count=+v,'ringsOut',v=>v],['speed',v=>speed=+v,'speedOut',v=>Number(v).toFixed(1)+'×'],['decay',v=>persistence=+v/100,'decayOut',v=>v+'%'],['height',v=>height=+v,'heightOut',v=>Number(v).toFixed(1)]])document.getElementById(id).addEventListener('input',e=>{set(e.target.value);document.getElementById(out).textContent=format(e.target.value)});
 document.querySelector('#spectrum').onclick=e=>{spectrum=!spectrum;e.currentTarget.setAttribute('aria-pressed',String(spectrum))};document.querySelector('#focus').onclick=()=>document.querySelector('#panel').classList.toggle('hidden');document.querySelector('#panelToggle').onclick=()=>{const p=document.querySelector('#panel');p.classList.toggle('hidden');document.querySelector('#panelToggle').setAttribute('aria-expanded',String(!p.classList.contains('hidden')))};
 document.querySelector('#scrub').addEventListener('input',e=>{t=(+e.target.value/1000)*duration;renderAt(t)});document.querySelector('#back').onclick=()=>{t=Math.max(0,t-.5);renderAt(t)};document.querySelector('#forward').onclick=()=>{t+=.5;renderAt(t)};
-canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){rot+=(e.clientX-lastX)*.004;lastX=e.clientX}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('wheel',e=>{camera.position.z=THREE.MathUtils.clamp(camera.position.z+e.deltaY*.01,8,24);},{passive:true});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){rot+=(e.clientX-lastX)*.004;lastX=e.clientX}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.01,8,24);},{passive:true});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(renderer)renderer.setSize(innerWidth,innerHeight);else resizeFallback()});
 </script></body></html>

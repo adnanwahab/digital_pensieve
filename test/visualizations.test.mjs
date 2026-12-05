@@ -5,11 +5,40 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'area-51-telepathy.html',
+  'pours/2026-11-30/monday-morning-room.html',
+  'pours/2026-12-05/eight-billion-blogs.html',
+  'pours/2026-12-05/helios-law-town.html',
+  'pours/2026-12-05/simulate-before-you-legislate.html',
+  'dreamcaster.html',
   'mini-symphony-research-orchestra.html',
+  'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
+  'helios-morpheus-accord.html',
   'communal-science-lab.html',
   'public-proposal-workshop.html',
+  'nyc-311-sla-accountability.html',
+  'citizen-lives-wants-memories.html',
+  'github-pr-merge-audit.html',
+  'comlink-meridian.html',
+  'pachinko.html',
+  'life-read-for-grace.html',
+  'dynamicland-every-city.html',
+  'aqueduct-into-brains.html',
+  'wives_hivemind_world_simulation.html',
+  'five-blogs-one-constitutional-amendment.html',
+  'subtext-ai-sitcom.html',
+  'contraption-lab.html',
+  'temperance-quarter-pans.html',
+  'netherbrain-atlas.html',
+  'The Clip Museum.html',
+  'feed-check.html',
+  'same-deck-different-planet.html',
+  'the-six-factions.html',
+  'voice-dispatch.html',
+  'courtroom-clash.html',
 ];
+const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
 
 before(async () => {
@@ -37,7 +66,8 @@ before(async () => {
 
 after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
 
-test('all three paintings are discovered and directly served by the museum', async () => {
+
+test('HTML exhibits and concept art are discovered and directly served by the museum', async () => {
   const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
   assert.equal(response.status, 200);
   const { files } = await response.json();
@@ -49,9 +79,17 @@ test('all three paintings are discovered and directly served by the museum', asy
     assert.match(direct.headers.get('content-type') || '', /text\/html/);
     assert.match(await direct.text(), /<!doctype html>/i);
   }
+  for (const image of images) {
+    const path = 'visualizations/' + image;
+    assert.ok(files.includes(image), image + ' missing from /api/visualizations');
+    const direct = await fetch('http://127.0.0.1:' + port + '/' + path);
+    assert.equal(direct.status, 200, path + ' did not resolve directly');
+    assert.match(direct.headers.get('content-type') || '', /image\/jpeg/);
+    assert.ok(Number(direct.headers.get('content-length')) > 1000, path + ' is unexpectedly small');
+  }
 });
 
-test('each painting is self-contained, titled, described, and has valid inline scripts', async () => {
+test('each HTML exhibit is titled, described, safe, and has valid inline JavaScript', async () => {
   for (const page of pages) {
     const html = await readFile('public/visualizations/' + page, 'utf8');
     assert.match(html, /<title>[^<]+<\/title>/i, page + ' missing title');
@@ -60,7 +98,7 @@ test('each painting is self-contained, titled, described, and has valid inline s
     assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet["'][^>]*href=/i, page + ' has an external stylesheet dependency');
     assert.doesNotMatch(html, /(?:sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})/, page + ' contains a credential-like string');
 
-    const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+    const ids = [...html.matchAll(/\s+id=["']([^"']+)["']/gi)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length, page + ' has duplicate DOM ids');
     const idSet = new Set(ids);
     for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) {
@@ -71,10 +109,47 @@ test('each painting is self-contained, titled, described, and has valid inline s
     }
 
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-      if (/type=["']application\/json["']/.test(match[1])) continue;
-      assert.doesNotThrow(() => new Function(match[2]), page + ' contains invalid JavaScript');
+      if (/type=["'](?:application\/json|importmap)["']/.test(match[1])) continue;
+      const source = /type=["']module["']/.test(match[1])
+        ? match[2].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '')
+        : match[2];
+      assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
     }
   }
+});
+
+test('Range of Visions hangs in the hall, is described, and stays quiet inside a museum frame', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const { files } = await (await fetch(base + '/api/visualizations')).json();
+  assert.ok(files.includes('range-of-visions.html'), 'range-of-visions.html missing from /api/visualizations');
+  const response = await fetch(base + '/visualizations/range-of-visions.html');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type') || '', /text\/html/);
+  const html = await response.text();
+  assert.match(html, /<title>Range of Visions<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]{40,}"/);
+  // In the hall it must not take focus or keystrokes from walking, and it leaves room for the Copy Link bar.
+  assert.match(html, /const QUIET = FRAMED && !HOSTED/);
+  assert.match(html, /!COARSE && !QUIET\) say\.focus/);
+  assert.match(html, /closest\('\.canvas-slot'\)/);
+  // Outside Claude, speech goes through the browser's own recognizer.
+  assert.match(html, /webkitSpeechRecognition/);
+  const ids = [...html.matchAll(/\s+id=["']([^"']+)["']/gi)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate DOM ids');
+  for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) assert.ok(ids.includes(match[1]), 'references missing #' + match[1]);
+  const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '');
+  assert.doesNotThrow(() => new Function(module), 'invalid JavaScript');
+});
+
+test('Area 51 telepathy lab loads nothing from outside, clears the link bar in the hall, and leaves the hall its keys', async () => {
+  const html = await readFile('public/visualizations/area-51-telepathy.html', 'utf8');
+  assert.doesNotMatch(html, /https?:\/\//, 'everything must come from the museum');
+  assert.match(html, /window\.frameElement\.closest\('\.canvas-slot'\)/);
+  assert.match(html, /\.in-hall body\{padding-bottom:66px\}/, "the controls must clear the hall's link bar");
+  // Enter in the thought box is the only key it handles; the hall already ignores keys typed into inputs.
+  assert.deepEqual([...new Set([...html.matchAll(/e\.key\s*===\s*'([^']+)'/g)].map(m => m[1]))], ['Enter']);
+  assert.doesNotMatch(html, /keydown[^\n]*(?:Arrow|Key[WASD]|Space)/, 'movement keys belong to the hall');
+  assert.doesNotMatch(html, /claimsMuseumKeys/);
 });
 
 test('proposal workshop embeds the full public 100-goal catalog and keeps work local', async () => {
@@ -87,4 +162,365 @@ test('proposal workshop embeds the full public 100-goal catalog and keeps work l
   assert.match(html, /localStorage/);
   assert.match(html, /not a public vote/i);
   assert.match(html, /not enacted laws/i);
+});
+
+test('merge audit painting records the corrected five-repository snapshot and six merges', async () => {
+  const html = await readFile('public/visualizations/github-pr-merge-audit.html', 'utf8');
+  assert.match(html, /198 open PRs/);
+  assert.match(html, /186 of 198/);
+  assert.match(html, /80 other repositories/);
+  assert.match(html, /Digital Pensieve · PR #46/);
+  assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
+  assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
+});
+
+test('Five Blogs painting is a labeled mockup that names the five blogs and invents no posts', async () => {
+  const html = await readFile('public/visualizations/five-blogs-one-constitutional-amendment.html', 'utf8');
+  assert.match(html, /Mockup · sample run/);
+  for (const blog of ['The Volokh Conspiracy', 'Balkinization', 'Verfassungsblog', 'Lawfare', 'Collective Intelligence Project']) assert.ok(html.includes(blog), blog + ' missing');
+  assert.match(html, /38 of 50 states ratify/);
+  assert.match(html, /clause S-006/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+});
+
+test('Subtext is self-contained, has an original cast, and only links out to timestamped YouTube moments', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  for (const name of ['Milo', 'June', 'Oscar', 'Dot']) assert.ok(html.includes(`name:'${name}'`), name + ' missing from the cast');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must be embedded, not fetched');
+  assert.match(html, /@font-face\{font-family:Caveat;[^}]*base64,/);
+  assert.match(html, /Show transcript/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg|www\.youtube\.com\/watch\?v=)/, 'only timestamp links back to YouTube may point outside');
+});
+
+test('Subtext turns a pasted YouTube transcript into timed lines with speakers', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  const start = html.indexOf('const toSec='), end = html.indexOf('function castFor(');
+  assert.ok(start > 0 && end > start, 'transcript parser missing');
+  const parseTranscript = new Function(html.slice(start, end) + '\nreturn parseTranscript;')();
+  const lines = parseTranscript("0:00\n>> hey everyone welcome back\n0:03\nso today we're testing\n0:05\n>> you set your alarm for 5 a.m. once\n0:09\nJUNE: Honestly. Fine.");
+  assert.deepEqual(lines.map(line => [line.t, line.spk, line.text]), [
+    [0, 'Speaker 1', "Hey everyone welcome back so today we're testing"],
+    [5, 'Speaker 2', 'You set your alarm for 5 a.m. once'],
+    [9, 'JUNE', 'Honestly.'],
+    [9, 'JUNE', 'Fine.'],
+  ]);
+});
+
+test('Contraption Lab runs on the vendored three.js WebGPU build and Jolt, with nothing loaded from outside', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/contraption-lab.html', 'utf8');
+  assert.match(html, /new THREE\.WebGPURenderer/);
+  assert.match(html, /isWebGPUBackend/);
+  assert.match(html, /from '\.\.\/vendor\/three-r186\/three\.webgpu\.min\.js'/);
+  assert.match(html, /from '\.\.\/vendor\/jolt-physics-1\.1\.1\/jolt-physics\.wasm-compat\.js'/);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus
+  assert.match(html, /classList\.add\('framed'\)/);
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js', /javascript/, 1000000],
+    ['/vendor/three-r186/addons/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r186/addons/RoomEnvironment.js', /javascript/, 2000],
+    ['/vendor/fonts/rubik-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of ['OrbitControls.js', 'RoomEnvironment.js']) {
+    const source = await readFile('public/vendor/three-r186/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.webgpu\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Same Deck, Different Planet runs on vendored three.js r147 and local fonts, and leaves the hall its keys when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/same-deck-different-planet.html', 'utf8');
+  for (const file of ['three.min.js', 'OrbitControls.js', 'OutlineEffect.js']) {
+    assert.match(html, new RegExp("from '\\.\\./vendor/three-r147/" + file.replace('.', '\\.') + "'"), file + ' import missing');
+  }
+  assert.ok(html.indexOf('three-r147/three.min.js') < html.indexOf('three-r147/OrbitControls.js'), 'three.js must be imported before its add-ons');
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /if\(framed\)\{[^}]*k==='n'/, 'framed painting must leave arrows and Space to the hall');
+  assert.match(html, /enablePan=!framed/, 'right-drag belongs to the hall when framed');
+  for (const group of ['engineers', 'execs', 'marketing', 'legal', 'interns', 'cats', 'aliens']) {
+    assert.equal((html.match(new RegExp('\\n ' + group + ':\\[', 'g')) || []).length, 10, group + ' must react to all ten slides');
+  }
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/three-r147/three.min.js', /javascript/, 500000],
+    ['/vendor/three-r147/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r147/OutlineEffect.js', /javascript/, 5000],
+    ['/vendor/fonts/fredoka-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/nunito-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+});
+
+async function sixFactionsRules() {
+  const html = await readFile('public/visualizations/the-six-factions.html', 'utf8');
+  const start = html.indexOf('// ---- rules'), end = html.indexOf('// ---- end of rules ----');
+  assert.ok(start > 0 && end > start, 'rules block missing');
+  return new Function(html.slice(start, end) + '\nreturn { TIERS, FACTIONS, QUESTS, RIVAL_COST, QUEST_COST, MAX_STANDING, rivalOf, questsOf, freshState, tierIndex, doDeed, canStartQuest, startQuest };')();
+}
+
+test('The Six Factions keeps the ring order: allies side by side, rivals directly across', async () => {
+  const rules = await sixFactionsRules();
+  assert.deepEqual(rules.FACTIONS.map(f => f.subject), ['mushrooms', 'weed', 'yoga', 'bioreactors', 'README editors', 'video games']);
+  assert.deepEqual(rules.FACTIONS.map(f => f.tokens), ['Spores', 'Leaves', 'Breaths', 'Cultures', 'Stars', 'Credits']);
+  assert.deepEqual([0, 1, 2].map(i => [rules.FACTIONS[i].short, rules.FACTIONS[rules.rivalOf(i)].short]),
+    [['Mycelium', 'Vat Guild'], ['Green Room', 'README'], ['Stillpoint', 'Arcade']]);
+  rules.QUESTS.forEach((quest, q) => assert.deepEqual([quest.a, quest.b], [q, (q + 1) % 6], quest.name + ' must join ring neighbors'));
+  for (const f of rules.FACTIONS) {
+    assert.equal(f.deeds.length, 4, f.name + ' needs four deeds');
+    assert.equal(f.rewards.length, rules.TIERS.length - 1, f.name + ' needs one reward per tier above Stranger');
+  }
+});
+
+test('The Six Factions: a deed pays its own token and costs standing with the rival across the ring', async () => {
+  const rules = await sixFactionsRules();
+  let state = rules.freshState();
+  state.standing[3] = 10;
+  state = rules.doDeed(state, 0, 2); // Mycelium: heal a blighted tile
+  assert.deepEqual(state.tokens, [2, 0, 0, 0, 0, 0]);
+  assert.equal(state.standing[0], 10);
+  assert.equal(state.standing[3], 10 - rules.RIVAL_COST, 'the Vat Guild should lose standing');
+  state = rules.doDeed(state, 0, 1);
+  assert.equal(rules.TIERS[rules.tierIndex(state.standing[0])].name, 'Regular');
+  for (let k = 0; k < 20; k++) state = rules.doDeed(state, 0, 3);
+  assert.equal(state.standing[0], rules.MAX_STANDING, 'standing stops at the rim');
+  assert.equal(state.standing[3], 0, 'standing never goes below zero');
+  assert.equal(rules.TIERS[rules.tierIndex(state.standing[0])].name, 'Legend');
+});
+
+test('The Six Factions: an ally quest takes three of each neighbor’s token and runs once', async () => {
+  const rules = await sixFactionsRules();
+  const growHouse = rules.QUESTS.findIndex(quest => quest.name === 'Grow house');
+  let state = rules.doDeed(rules.doDeed(rules.freshState(), 0, 3), 0, 3); // 4 Spores
+  assert.equal(rules.canStartQuest(state, growHouse), false, 'no Leaves yet');
+  assert.equal(rules.startQuest(state, growHouse), state, 'an unaffordable quest changes nothing');
+  state = rules.doDeed(rules.doDeed(state, 1, 2), 1, 0); // 3 Leaves
+  assert.equal(rules.canStartQuest(state, growHouse), true);
+  state = rules.startQuest(state, growHouse);
+  assert.deepEqual([state.tokens[0], state.tokens[1], state.quests[growHouse]], [4 - rules.QUEST_COST, 3 - rules.QUEST_COST, true]);
+  assert.equal(rules.canStartQuest(state, growHouse), false, 'a finished quest cannot run again');
+  assert.deepEqual(rules.questsOf(0).map(q => rules.QUESTS[q].name), ['Extra-life mushroom', 'Grow house']);
+});
+
+test('The Six Factions embeds its fonts and loads nothing from outside the museum', async () => {
+  const html = await readFile('public/visualizations/the-six-factions.html', 'utf8');
+  for (const family of ['Grenze Gotisch', 'Atkinson Hyperlegible', 'IBM Plex Mono']) {
+    assert.match(html, new RegExp('@font-face\\{font-family:"' + family + '";[^}]*base64,'), family + ' must be embedded');
+  }
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /prefers-reduced-motion/);
+});
+
+test('Voice Dispatch runs on the visitor\'s own key, loads no outside fonts, and leaves Space to the hall when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/voice-dispatch.html', 'utf8');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /if \(framed \|\| e\.code !== 'Space'/, 'framed painting must leave Space to the hall');
+  assert.match(html, /'anthropic-dangerous-direct-browser-access': 'true'/, 'model calls go from the browser with the visitor\'s key');
+  assert.doesNotMatch(html, /fetch\(\s*['"`]\/api\//, 'model calls must not go through the museum server');
+  const hosts = new Set([...html.matchAll(/https:\/\/([a-z0-9.-]+)/gi)].map(match => match[1].toLowerCase()));
+  assert.deepEqual([...hosts], ['api.anthropic.com'], 'the only outside host is the Anthropic API');
+  assert.match(html, /\.\.\/vendor\/fonts\/hanken-grotesk-latin-wght-normal\.woff2/);
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  const font = '/vendor/fonts/hanken-grotesk-latin-wght-normal.woff2';
+  assert.ok(!catalog.includes(font.split('/').pop()), font + ' must not become a painting');
+  const asset = await fetch(base + font);
+  assert.equal(asset.status, 200, font);
+  assert.match(asset.headers.get('content-type') || '', /font\/woff2/, font);
+  assert.ok((await asset.arrayBuffer()).byteLength > 10000, font + ' was truncated');
+});
+
+test('Courtroom Clash runs on vendored three.js r170 and local fonts, and leaves the hall its keys when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/courtroom-clash.html', 'utf8');
+  const addons = ['OutlineEffect.js', 'OrbitControls.js', 'RoundedBoxGeometry.js', 'BufferGeometryUtils.js'];
+  const imports = [...html.matchAll(/^\s*import\s+.*?from\s+["']([^"']+)["']/gm)].map(match => match[1]);
+  assert.deepEqual(imports, ['../vendor/three-r170/three.module.min.js', ...addons.map(file => '../vendor/three-r170/addons/' + file)]);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus; Enter and clicks still advance the case
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /else if \(FRAMED\) return;/);
+  assert.match(html, /controls\.enablePan = !FRAMED/);
+  for (const name of ['Juno Park', 'Rex Valentine', 'Judge Hale', 'Basil Crumb']) assert.ok(html.includes(`name: '${name}'`), name + ' missing from the cast');
+  // every cross-examination answer points at evidence that exists in the case file
+  const evidence = new Set([...html.matchAll(/^\s{2}(\w+): \{ name: '/gm)].map(match => match[1]));
+  for (const key of ['croissant', 'program', 'weather', 'plan', 'log']) assert.ok(evidence.has(key), key + ' missing from the case file');
+  const answers = [...html.matchAll(/answer: \[(\d), '(\w+)'\]/g)];
+  assert.equal(answers.length, 2);
+  for (const [, , key] of answers) assert.ok(evidence.has(key), key + ' is not evidence');
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ...addons.map(file => ['/vendor/three-r170/addons/' + file, /javascript/, 2000]),
+    ['/vendor/fonts/bangers-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/dela-gothic-one-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/m-plus-rounded-1c-latin-500-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/m-plus-rounded-1c-latin-800-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of addons) {
+    const source = await readFile('public/vendor/three-r170/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.module\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Room at 8:10 AM is poured on Nov 30, runs on vendored three.js r186, and claims the hall keys only while walking', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const page = 'pours/2026-11-30/monday-morning-room.html';
+  const html = await readFile('public/visualizations/' + page, 'utf8');
+  assert.match(html, /from '\.\.\/\.\.\/\.\.\/vendor\/three-r186\/three\.module\.min\.js'/, 'three.js import missing');
+  const addons = ['OrbitControls', 'RoomEnvironment', 'RoundedBoxGeometry', 'BufferGeometryUtils'];
+  for (const addon of addons) {
+    assert.match(html, new RegExp("from '\\.\\./\\.\\./\\.\\./vendor/three-r186/addons/webgl/" + addon + "\\.js'"), addon + ' import missing');
+  }
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /claimsMuseumKeys', \{ get: \(\) => mode === 'walk'/, 'framed room must claim the hall keys only while walking');
+  assert.match(html, /if \(k === 'Escape' && mode === 'walk'\) setView\('room'\)/, 'Esc must stop walking and hand the keys back');
+  assert.match(html, /if \(!framed && mode === 'orbit'/, 'framed room must not start walking on the hall keys');
+  assert.match(html, /enablePan: !framed/, 'right-drag belongs to the hall when framed');
+  assert.doesNotMatch(html, /RectAreaLight/, 'r186 rejects draws with RectAreaLights beside two shadow maps and the webcam pass');
+  for (const addon of addons.slice(2)) {
+    const source = await readFile('public/vendor/three-r186/addons/webgl/' + addon + '.js', 'utf8');
+    assert.match(source, /from '\.\.\/\.\.\/three\.module\.min\.js'/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /from 'three'/, addon + ' must not need an import map');
+  }
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  assert.ok(catalog.includes(page), page + ' missing from the catalog, so it would not show in Our memories');
+  for (const [path, type, min] of [
+    ['/vendor/three-r186/three.module.min.js', /javascript/, 300000],
+    ['/vendor/three-r186/three.core.js', /javascript/, 300000],
+    ['/vendor/three-r186/addons/webgl/RoundedBoxGeometry.js', /javascript/, 5000],
+    ['/vendor/three-r186/addons/webgl/BufferGeometryUtils.js', /javascript/, 30000],
+    ['/vendor/fonts/instrument-sans-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/instrument-sans-latin-600-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+});
+
+test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/pachinko.html', 'utf8');
+  assert.match(exhibit, /new T\.WebGPURenderer/);
+  assert.match(exhibit, /isWebGPUBackend/);
+  assert.doesNotMatch(exhibit, /getContext\s*\(\s*['"]2d/i);
+  assert.match(exhibit, /The Bog field notes/);
+  const catalog = await (await fetch(base + '/api/visualizations')).json();
+  for (const file of ['three.webgpu.min.js', 'three.core.js']) {
+    assert.ok(!catalog.files.includes(file), file + ' must not become a painting');
+    const asset = await fetch(base + '/vendor/three-r186/' + file);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.ok((await asset.text()).length > 100000, file + ' was truncated');
+  }
+});
+
+test('The Clip Museum hangs YouTube clips muted first, on vendored Three.js r170, without fighting the hall for keys', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/The Clip Museum.html', 'utf8');
+  // Browsers only autoplay muted video, and YouTube refuses embeds that send no referrer (Error 153).
+  assert.match(exhibit, /https:\/\/www\.youtube-nocookie\.com\/embed\//);
+  assert.match(exhibit, /muteParam: info\.unmuted \? 0 : 1/);
+  assert.match(exhibit, /referrerPolicy = 'strict-origin-when-cross-origin'/);
+  // Hung in a hall frame, W A S D drives the small museum, not the hall behind it.
+  assert.match(exhibit, /Object\.defineProperty\(window, 'claimsMuseumKeys'/);
+  const hall = await readFile('public/mueseum-mode/index.html', 'utf8');
+  assert.match(hall, /isTypingTarget\(e\.target\) \|\| e\.view\?\.claimsMuseumKeys\) return;/);
+  const imports = [...exhibit.matchAll(/^\s*import\s+.*?from\s+["']([^"']+)["']/gm)].map(match => match[1]);
+  assert.deepEqual(imports, ['../vendor/three-r170/three.module.min.js', '../vendor/three-r170/addons/CSS3DRenderer.js']);
+  const addon = await readFile('public/vendor/three-r170/addons/CSS3DRenderer.js', 'utf8');
+  assert.match(addon, /} from '\.\.\/three\.module\.min\.js';/, 'CSS3DRenderer must import the vendored build');
+  assert.doesNotMatch(addon, /} from 'three';/, 'CSS3DRenderer still imports a bare specifier');
+  for (const file of ['three-r170/three.module.min.js', 'three-r170/addons/CSS3DRenderer.js']) {
+    const asset = await fetch(base + '/vendor/' + file);
+    assert.equal(asset.status, 200, file);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.match(asset.headers.get('cache-control') || '', /immutable/);
+  }
+});
+
+test('Feed Check is self-contained and its server endpoint rejects bad input before calling Claude', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/feed-check.html', 'utf8');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must come from the museum vendor folder');
+  assert.match(html, /\/api\/feed-check/);
+  assert.match(html, /informed guesses, not proof/);
+  for (const name of ['@truth_now_8812', 'channel5news.com.co', 'Maple Street Bakery']) assert.ok(html.includes(name), name + ' missing from sample feed');
+  const post = body => fetch(base + '/api/feed-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  assert.equal((await post({})).status, 400);
+  assert.equal((await post({ image: 'data:text/html;base64,PGgxPg==' })).status, 400);
+  assert.equal((await post({ image: 'https://example.com/feed.png' })).status, 400);
+  const notJson = await fetch(base + '/api/feed-check', { method: 'POST', body: 'nope' });
+  assert.equal(notJson.status, 400);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    const unset = await post({ transcript: '1. @a: hello' });
+    assert.equal(unset.status, 503, 'without a key the endpoint says it is not set up');
+    assert.match((await unset.json()).error, /not set up/);
+  }
+});
+
+test('Eight Billion Blogs is self-contained, leaves the hall its keys, and shows only figures its own model computes', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/pours/2026-12-05/eight-billion-blogs.html', 'utf8');
+  // Nothing loads from outside the museum: fonts are the vendored files, and outside addresses are only source links.
+  assert.doesNotMatch(html, /@import|url\(\s*["']?https?:/i, 'fonts and images must come from the museum');
+  for (const match of html.matchAll(/https?:\/\//g)) {
+    assert.match(html.slice(Math.max(0, match.index - 6), match.index), /href="$/, 'outside addresses may only be source links');
+  }
+  for (const [, src] of html.matchAll(/url\(([^)]+)\)/g)) {
+    assert.match(src, /^\.\.\/\.\.\/\.\.\/vendor\/fonts\/[a-z0-9-]+\.woff2$/, src + ' is not a vendored font');
+    const asset = await fetch(base + '/vendor/fonts/' + src.split('/').pop());
+    assert.equal(asset.status, 200, src);
+  }
+  // Hung in a frame it keeps the hall's keys: Escape, which closes the design text, is the only key it handles.
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.deepEqual([...new Set([...html.matchAll(/e\.key\s*===\s*'([^']+)'/g)].map(m => m[1]))], ['Escape']);
+  assert.doesNotMatch(html, /keydown[^\n]*(?:Arrow|Key[WASD]|Space)/, 'movement keys belong to the hall');
+  assert.doesNotMatch(html, /claimsMuseumKeys/);
+  assert.match(html, /\.framed #essay\{bottom:45px\}/, "the design text must clear the hall's link bar");
+  // Every figure comes from MODEL, and each figure printed in the HTML is the one compute() gives.
+  const start = html.indexOf('const MODEL'), end = html.indexOf('// end of model');
+  assert.ok(start > 0 && end > start, 'model missing');
+  const { MODEL, compute, figures } = new Function(html.slice(start, end) + '\nreturn { MODEL, compute, figures };')();
+  const r = compute(MODEL);
+  assert.equal(r.levels, 5);
+  assert.deepEqual(r.groups, [53333334, 355556, 2371, 16, 1]);
+  assert.equal(r.tokensPerDay, 3.2e12);
+  assert.equal(Math.round(r.costPerDay), 666846);
+  assert.equal(Math.round(r.gpus), 2606);
+  assert.equal(r.indexBytes, 256e9);
+  assert.equal(Math.round(r.yearsToRead), 18265);
+  const want = figures(r);
+  const shown = [...html.matchAll(/data-k="([^"]+)">([^<]*)</g)].map(([, key, text]) => [key, text]);
+  for (const [key, text] of shown) assert.equal(text, want[key], key + ' shows a number the model does not compute');
+  for (const key of Object.keys(want)) assert.ok(shown.some(([k]) => k === key), key + ' is computed but never shown');
 });

@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight Billion Blogs, One Conversation</title>
+<meta name="description" content="A live painting of how 8 billion blogs could talk to each other: private AI agents send each writer's chosen claims up a five-level tree of cited summaries, and daily briefs and introductions flow back down.">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<!--
+  Poured into the hall on 2026-12-05 from a Claude chat on 2026-11-30 that asked how to design
+  8 billion blogs talking to each other, with an AI intermediary that summarizes.
+  Every figure on the page is computed by compute() from MODEL in the script below.
+  The sources are listed at the end of the design text.
+-->
+<script>if (window.self !== window.top) document.documentElement.classList.add('framed');</script>
+<style>
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:500;font-display:swap;src:url(../../../vendor/fonts/newsreader-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:600;font-display:swap;src:url(../../../vendor/fonts/newsreader-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400;font-display:swap;src:url(../../../vendor/fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:500;font-display:swap;src:url(../../../vendor/fonts/instrument-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:600;font-display:swap;src:url(../../../vendor/fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+:root{--bg:#07090f;--ink:#efe6d2;--body:#ddd4c0;--soft:#b9b09c;--quiet:#8a8476;--gold:#ffd27a;--blue:#8fb8ff;--teal:#5fd4c9;--line:rgba(239,230,210,.14);
+  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* one 960 x 600 stage, the size the hall hangs paintings at, scaled to fit any window */
+#stage{position:absolute;left:50%;top:50%;width:960px;height:600px;transform:translate(-50%,-50%);transform-origin:50% 50%;overflow:hidden}
+#flow{position:absolute;left:0;top:0;width:960px;height:600px;display:block}
+#head{position:absolute;left:24px;top:16px;width:580px;pointer-events:none}
+#title{margin:0;font:600 26px/1.1 var(--serif);color:var(--ink)}
+#legend{margin:8px 0 0;font:500 12px/1 var(--sans);color:var(--soft);display:flex;gap:16px;align-items:center}
+#legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tier{position:absolute;left:14px;width:146px;height:42px;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(12,16,26,.84);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,background-color .2s}
+.tier .tn{display:block;font:600 12.5px/1.2 var(--sans)}
+.tier .tc{display:block;margin-top:2px;font:500 11px/1.3 var(--sans);color:var(--quiet)}
+.tier:hover{border-color:rgba(255,210,122,.45)}
+.tier[aria-pressed="true"]{border-color:rgba(255,210,122,.8);background:rgba(44,35,15,.9)}
+.tier[aria-pressed="true"] .tc{color:var(--gold)}
+.tier:focus-visible,#read:focus-visible,#close:focus-visible,#essayBody:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#panel{position:absolute;left:626px;top:16px;width:318px;display:flex;flex-direction:column}
+#card{height:210px;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(14,18,28,.92);transition:opacity .18s}
+#card.swap{opacity:0}
+#kicker{margin:0;font:600 11.5px/1.3 var(--sans);letter-spacing:.03em;color:var(--gold)}
+#cardTitle{margin:7px 0 8px;font:600 22px/1.15 var(--serif);color:var(--ink)}
+#cardText{margin:0;font:400 13.5px/1.5 var(--sans);color:var(--body)}
+#nums{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nums li{height:52px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(239,230,210,.07)}
+#nums b{display:block;font:600 18px/1.1 var(--serif);color:var(--gold);white-space:nowrap}
+#nums span{display:block;margin-top:3px;font:500 11px/1.25 var(--sans);color:var(--soft);white-space:nowrap}
+#read{margin-top:10px;height:40px;border-radius:10px;border:1px solid rgba(143,184,255,.55);background:rgba(143,184,255,.12);color:var(--ink);font:600 13.5px/1 var(--sans);cursor:pointer}
+#read:hover{background:rgba(143,184,255,.22)}
+#origin{margin:7px 0 0;font:500 11px/1.3 var(--sans);color:var(--quiet);text-align:center}
+#foot{position:absolute;left:24px;right:24px;top:563px;margin:0;font:500 10.5px/1.45 var(--sans);color:var(--quiet)}
+/* the design text covers the whole window at real size, outside the scaled stage, so it stays readable on a phone */
+#essay{position:absolute;left:0;top:0;right:0;bottom:0;z-index:5;background:var(--bg);display:flex;flex-direction:column}
+#essay[hidden]{display:none}
+.framed #essay{bottom:45px} /* the hall's link bar covers the bottom 45px of a hung painting */
+#essayBar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px 10px 28px;border-bottom:1px solid var(--line)}
+#essayTitle{margin:0;font:600 19px/1.2 var(--serif)}
+#close{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 19px/1 var(--sans);cursor:pointer}
+#close:hover{border-color:rgba(239,230,210,.45)}
+#essayBody{flex:1;overflow:auto;padding:18px 28px 32px;scrollbar-color:rgba(239,230,210,.25) transparent}
+#essayBody article{max-width:660px;margin:0 auto;font:400 14.5px/1.62 var(--sans);color:#e2d9c4}
+#essayBody h3{margin:24px 0 6px;font:600 18px/1.25 var(--serif);color:var(--ink)}
+#essayBody p,#essayBody ul,#essayBody ol{margin:0 0 10px}
+#essayBody ul,#essayBody ol{padding-left:20px}
+#essayBody li{margin:0 0 7px}
+#essayBody strong{font-weight:600;color:var(--ink)}
+#essayBody a{color:var(--blue)}
+#essayBody code{font:500 13px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink)}
+#essayBody .lede{font:500 16.5px/1.55 var(--serif);color:var(--soft)}
+#essayBody table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:13.5px;line-height:1.5}
+#essayBody td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#essayBody td:first-child{color:var(--gold);white-space:nowrap;font:600 15px/1.4 var(--serif)}
+#essayBody .fine{font-size:12.5px;color:var(--quiet)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="flow" role="img" aria-label="Eight Billion Blogs, One Conversation: claims rise from blogs through private agents into a five-level tree of cited summaries, and briefs and introductions flow back down."></canvas>
+  <header id="head">
+    <h1 id="title">Eight Billion Blogs, One Conversation</h1>
+    <p id="legend"><span><i style="background:var(--gold)"></i>claims rise</span><span><i style="background:var(--blue)"></i>briefs come down</span><span><i style="background:var(--teal)"></i>introductions cross</span></p>
+  </header>
+  <nav id="tiers" aria-label="Levels of the tree">
+    <button type="button" class="tier" data-tier="5" style="top:91px" aria-pressed="false"><span class="tn">Planet</span><span class="tc">1 summary a day</span></button>
+    <button type="button" class="tier" data-tier="4" style="top:157px" aria-pressed="false"><span class="tn">Regions</span><span class="tc"><span data-k="g3">~2,400</span>, then <span data-k="g4">16</span></span></button>
+    <button type="button" class="tier" data-tier="3" style="top:223px" aria-pressed="false"><span class="tn">Towns &amp; topics</span><span class="tc"><span data-k="g2">~356,000</span> summaries</span></button>
+    <button type="button" class="tier" data-tier="2" style="top:289px" aria-pressed="false"><span class="tn">Circles of ~150</span><span class="tc"><span data-k="g1">~53 million</span> summaries</span></button>
+    <button type="button" class="tier" data-tier="1" style="top:363px" aria-pressed="false"><span class="tn">Your agent</span><span class="tc">private, one each</span></button>
+    <button type="button" class="tier" data-tier="0" style="top:437px" aria-pressed="true"><span class="tn">Your blog</span><span class="tc">8 billion writers</span></button>
+  </nav>
+  <aside id="panel" aria-label="About this level">
+    <div id="card">
+      <p id="kicker">8 billion writers</p>
+      <h2 id="cardTitle">Your blog</h2>
+      <p id="cardText">Everyone writes whenever. You own your blog, and it publishes as open records anyone can read. Every summary above it must cite back to sentences that live here.</p>
+    </div>
+    <ul id="nums" aria-label="The numbers">
+      <li><b data-k="tokens">3.2 trillion</b><span>tokens written a day</span></li>
+      <li><b data-k="levels">5 levels</b><span>of ~150 reach everyone</span></li>
+      <li><b data-k="perPerson">≈3¢</b><span>per person, per year</span></li>
+      <li><b data-k="share">+16%</b><span>to summarize summaries</span></li>
+      <li><b data-k="gpus">≈2,600</b><span>GPUs: one datacenter</span></li>
+      <li><b data-k="index">256 GB</b><span>indexes every interest</span></li>
+      <li><b data-k="brief">≈4 min</b><span>a day to hear the planet</span></li>
+      <li><b data-k="years">18,000 yrs</b><span>to read one day alone</span></li>
+    </ul>
+    <button type="button" id="read" aria-haspopup="dialog" aria-expanded="false">Read the design</button>
+    <p id="origin">From a chat with Claude, Nov 30, 2026</p>
+  </aside>
+  <p id="foot">Back-of-envelope: 300 words per person a day, groups of ~150, 1,000-token summaries, a small model at $0.10 in and $0.40 out per million tokens, and about 25,000 input and 10,000 output tokens a second per GPU. Every dot and node stands for millions.</p>
+</div>
+
+  <section id="essay" role="dialog" aria-modal="true" aria-labelledby="essayTitle" hidden>
+    <div id="essayBar">
+      <h2 id="essayTitle">Eight Billion Blogs, One Conversation</h2>
+      <button type="button" id="close" aria-label="Close the design">×</button>
+    </div>
+    <div id="essayBody" tabindex="0">
+      <article>
+        <p class="lede">How every blog on Earth could talk to every other, with AI that summarizes up and briefs back down. A design from a chat with Claude on November 30, 2026, poured into the Pensieve on December 5.</p>
+
+        <h3>The idea</h3>
+        <p>The blogs never talk to each other directly. 8 billion blogs make about <span data-k="pairs">3.2×10¹⁹</span> possible pairs, and one person reading a single day of everyone's writing would need about <span data-k="yearsLong">18,000 years</span>. So the network is a zoomable tree instead. Writing is summarized upward in groups of about 150, which reaches the whole planet in <span data-k="levels">5 levels</span>. Each person gets a short brief back down, plus introductions to specific people.</p>
+
+        <h3>One building block</h3>
+        <p>A summary is a blog post that cites other blog posts. A level-1 node is a bot blog: it reads about 150 human blogs and publishes a post where every sentence links back to the claims it came from. Level 2 reads 150 of those posts, and so on up the tree. Nothing else is needed for the blogs to talk, and any sentence at the planet level can be clicked down to the original human sentences.</p>
+
+        <h3>Three flows</h3>
+        <ul>
+          <li><strong>Up.</strong> Your agent pulls claims out of your posts and tags each one as a need, offer, opinion, question or story. It sends only the ones you've agreed to share. Each circle's summarizer groups them and writes a summary in a fixed format: what people agree on, the main disagreements and how many people hold each side, a minority report, new ideas and open needs.</li>
+          <li><strong>Down.</strong> One page a day covering what your circle, town, region and the world are saying, and where you agree or differ: five zoom levels in under 1,000 words, about <span data-k="briefLong">4 minutes</span> of reading.</li>
+          <li><strong>Across.</strong> Matching by similar interests pairs a need with an offer, a question with someone who has already written the answer, and two people from opposite camps who agree on one thing. The point is to introduce people to each other, not to talk for them.</li>
+        </ul>
+
+        <h3>Two kinds of AI, kept separate</h3>
+        <p><strong>Your agent works only for you.</strong> It runs on your phone or your own server, reads your private posts, and controls what leaves with four sharing levels: public, your circle, “count me but don't quote me,” and private. This is already being tried. On Habermolt, each user's AI agent interviews them, keeps a running memory and deliberates for them. Its problems are the ones to design against: opinions the agents wrote on their own came out more alike than ones taken from interviews (in one case 36 of 54 began with the same phrase), and only 8 of 91 users ever revised one. So the agent should quote you rather than paraphrase you, and send you a weekly “here's how I represented you” report.</p>
+        <p><strong>The summarizer works for the group,</strong> so anyone has to be able to check it. Use an open-weights model, publish the prompt, sign every output and record a hash of the inputs, so anyone can re-run it and get the same result. Run at least two independent summarizers per node and show where they disagree. In DeepMind's Habermas Machine study, people preferred the AI's group statement to a human mediator's 56% of the time, and it worked dissenting views in. But after reading people's critiques it tended to give minority views too much weight, so members should keep rating “does this represent me?”</p>
+
+        <h3>It already works at city scale</h3>
+        <p>In Bowling Green, Kentucky, nearly 8,000 residents, about 10% of the city, took part in a month-long online conversation about its future. Jigsaw's open-source Sensemaker used LLMs to sort what they said into topics and to find where they agreed and disagreed. That is one level-2 node.</p>
+
+        <h3>The numbers</h3>
+        <p>Rough estimates, worked out in this page's source. Assumptions: about 300 words per person a day, groups of about 150, 1,000-token summaries, and a small model priced like Gemini 2.5 Flash-Lite at $0.10 per million input tokens and $0.40 per million output tokens.</p>
+        <table>
+          <tr><td data-k="tokens">3.2 trillion</td><td>tokens written a day, about <span data-k="tokensPerPerson">400</span> per person</td></tr>
+          <tr><td data-k="levels">5 levels</td><td>of about 150 reach everyone: <span data-k="g1">~53 million</span> circles, <span data-k="g2">~356,000</span> towns and topics, <span data-k="g3">~2,400</span> regions, <span data-k="g4">16</span> mega-topics and 1 planet</td></tr>
+          <tr><td data-k="costDay">$670,000</td><td>a day to run, or <span data-k="costYear">$240 million</span> a year: about <span data-k="perPersonCents">3 cents</span> per person per year. At the cheapest listed small-model price, $0.02 in and $0.05 out per million tokens, it falls to about <span data-k="floorYear">$41 million</span> a year.</td></tr>
+          <tr><td data-k="share">+16%</td><td>is all that summarizing the summaries adds to the cost of reading every post once. Reading the raw posts is where the money goes.</td></tr>
+          <tr><td data-k="gpus">≈2,600</td><td>high-end GPUs running a small (~8B) model at about 25,000 input and 10,000 output tokens a second each: one datacenter</td></tr>
+          <tr><td data-k="index">256 GB</td><td>holds everyone's current interests as 256-bit codes, which fits in one large server's memory</td></tr>
+          <tr><td data-k="brief">≈4 min</td><td>of reading a day to hear your circle, town, region and the planet</td></tr>
+        </table>
+        <p>Computing power isn't the hard part. Getting people to trust the summaries is.</p>
+
+        <h3>Where it breaks</h3>
+        <ol>
+          <li><strong>Whoever writes the summary holds power.</strong> The prompt shapes what 8 billion people “said.” The fix is the checking above: open models, re-runnable results, competing summarizers and member ratings.</li>
+          <li><strong>Meaning drifts over five levels,</strong> like a game of telephone. Pass exact quotes and links to the original claims up through every level, and automatically check that each summary sentence is supported by its sources.</li>
+          <li><strong>Averaging erases unusual views.</strong> Make the minority report and new-ideas sections required. Let new ideas rise through the tree even when they aren't popular. Only call something consensus when people from different camps both endorse it, the way X's Community Notes decides which notes to show.</li>
+          <li><strong>Fake accounts.</strong> 8 billion blogs invites 80 billion bot blogs. Count people, not posts: one vote per person per circle per day, backed by proof that each account is a real person or by vouching from people who are.</li>
+          <li><strong>Summaries can reveal individuals.</strong> In a circle of 150, a rare situation points straight at the one person who has it. Only include a point if enough people raised it, unless the writer agrees to be singled out.</li>
+          <li><strong>About 7,000 languages.</strong> Store claims in a structured, language-neutral form and translate them into each reader's language.</li>
+        </ol>
+
+        <h3>Build path for Helios</h3>
+        <ul>
+          <li><strong>Foundation:</strong> don't invent a protocol. Standard.site is a set of shared formats for publishing long-form writing on AT Protocol, the open network Bluesky runs on. Bluesky now supports it and WordPress has a plugin for it, so a blog post becomes data on the network itself instead of just a shared link. Blogs publish <code>site.standard.document</code> records, and the summarizers read RSS feeds for the rest of the web.</li>
+          <li><strong>v0:</strong> one city. Pull in the feeds, extract claims, store them in Postgres with pgvector, group similar claims, write a summary with citations, publish it as a post and email everyone a daily brief.</li>
+          <li><strong>v1:</strong> add a second level and the matching.</li>
+          <li><strong>v2:</strong> add competing summarizers, the sharing levels and proof that each account is a real person. Then Civic Synthesis sits on top and acts on the results: summaries become needs, then votes, then a plan.</li>
+        </ul>
+
+        <h3>Sources</h3>
+        <ul>
+          <li><a href="https://arxiv.org/pdf/2605.24413" target="_blank" rel="noopener">Habermolt: Delegating Deliberation to AI Representatives</a> (arXiv preprint, May 2026)</li>
+          <li><a href="https://arxiv.org/pdf/2605.26940" target="_blank" rel="noopener">Accountable Human-AI Deliberation with LLMs</a> (arXiv preprint, 2026), on the Habermas Machine's results</li>
+          <li><a href="https://arxiv.org/pdf/2601.05904" target="_blank" rel="noopener">Can AI Mediation Improve Democratic Deliberation?</a> (arXiv preprint, 2026)</li>
+          <li><a href="https://services.google.com/fh/files/blogs/final_jigsaw_sensemaking_howtoguide.pdf" target="_blank" rel="noopener">How to use Google AI to understand large-scale conversation</a> (Jigsaw, with the Bowling Green case study)</li>
+          <li><a href="https://gizmodo.com/a-kentucky-town-experimented-with-ai-the-results-were-stunning-2000641233" target="_blank" rel="noopener">A Kentucky town experimented with AI</a> (Gizmodo)</li>
+          <li><a href="https://jigsaw-code.github.io/sensemaking-tools/docs" target="_blank" rel="noopener">Sensemaking tools documentation</a> (Jigsaw)</li>
+          <li><a href="https://atproto.com/blog/standard-site-bluesky-timeline" target="_blank" rel="noopener">Now in your timeline: Standard.site</a> (AT Protocol blog)</li>
+          <li><a href="https://techcrunch.com/2026/05/28/bluesky-embraces-long-form-content-to-counter-x-articles/" target="_blank" rel="noopener">Bluesky embraces long-form content to counter X Articles</a> (TechCrunch, May 2026)</li>
+          <li><a href="https://fungies.io/llm-api-pricing-comparison-2026-openai-claude-gemini-deepseek/" target="_blank" rel="noopener">LLM API pricing comparison 2026</a> (Gemini 2.5 Flash-Lite list price)</li>
+          <li><a href="https://getdeploying.com/llms?creator=cohere" target="_blank" rel="noopener">LLM API pricing</a> (GetDeploying, cheapest listed 8B model)</li>
+        </ul>
+        <p class="fine">Every figure here is a rounded back-of-envelope estimate. compute() in this page's source derives each one from the assumptions above.</p>
+      </article>
+    </div>
+  </section>
+<p class="sr-only">An animated painting of a tree of summaries. At the bottom, a field of dots stands for 8 billion blogs, with one marked you. Gold claims rise from the blogs to a dashed line where each writer's private agent keeps some back. The rest rise into twelve circle nodes, which fill like bowls and, when full, send one brighter summary up to the towns, then the regions, then a single planet node, each trailing a thread back to its sources. Blue briefs come down from the planet, your region, your town and your circle to you, and teal arcs below the blogs introduce two people: a need and an offer, a question and an answer, or two camps that agree on one thing. Buttons on the left name each level; the panel on the right explains the selected level and gives the numbers, and Read the design opens the full text.</p>
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- the model: every figure on this page comes from here ---------- */
+  const MODEL = {
+    people: 8e9,
+    wordsPerPersonPerDay: 300,
+    tokensPerWord: 4 / 3,
+    claimTokensPerPerson: 80,                   // what each agent extracts and shares, per person per day
+    fanIn: 150,                                 // people per circle, circles per town, and so on up
+    summaryTokens: 1000,
+    priceIn: 0.10, priceOut: 0.40,              // $ per million tokens: Gemini 2.5 Flash-Lite list price, 2026
+    floorIn: 0.02, floorOut: 0.05,              // cheapest listed small (8B) model
+    prefillPerGpu: 25000, decodePerGpu: 10000,  // tokens a second per high-end GPU on an ~8B model
+    interestBits: 256,
+    readingWpm: 250,
+    briefWordsPerLevel: 150, introWords: 200
+  };
+  function compute(m) {
+    const tokensPerDay = m.people * m.wordsPerPersonPerDay * m.tokensPerWord;
+    const claimTokensPerDay = m.people * m.claimTokensPerPerson;
+    const levels = Math.ceil(Math.log(m.people) / Math.log(m.fanIn));
+    const groups = [];
+    let below = m.people, perChild = m.claimTokensPerPerson, treeIn = 0, treeOut = 0;
+    for (let level = 1; level <= levels; level++) {
+      const g = Math.ceil(below / m.fanIn);
+      treeIn += below * perChild;
+      treeOut += g * m.summaryTokens;
+      groups.push(g);
+      below = g;
+      perChild = m.summaryTokens;
+    }
+    const usd = (tin, tout, pin, pout) => tin / 1e6 * pin + tout / 1e6 * pout;
+    const readCost = usd(tokensPerDay, claimTokensPerDay, m.priceIn, m.priceOut);
+    const treeCost = usd(treeIn, treeOut, m.priceIn, m.priceOut);
+    const costPerDay = readCost + treeCost;
+    const inRate = (tokensPerDay + treeIn) / 86400, outRate = (claimTokensPerDay + treeOut) / 86400;
+    return {
+      tokensPerDay, tokensPerPerson: m.wordsPerPersonPerDay * m.tokensPerWord, levels, groups, costPerDay,
+      costPerYear: costPerDay * 365,
+      perPersonPerYear: costPerDay * 365 / m.people,
+      pyramidShare: treeCost / readCost,
+      floorPerYear: usd(tokensPerDay + treeIn, claimTokensPerDay + treeOut, m.floorIn, m.floorOut) * 365,
+      gpus: inRate / m.prefillPerGpu + outRate / m.decodePerGpu,
+      indexBytes: m.people * m.interestBits / 8,
+      yearsToRead: m.people * m.wordsPerPersonPerDay / m.readingWpm / 60 / 24 / 365,
+      briefMinutes: (levels * m.briefWordsPerLevel + m.introWords) / m.readingWpm,
+      pairs: m.people * (m.people - 1) / 2
+    };
+  }
+  function figures(r) {
+    const near = (v, step) => (Math.round(v / step) * step).toLocaleString('en-US');
+    const sup = s => String(s).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const exp = Math.floor(Math.log10(r.pairs));
+    const cents = Math.round(r.perPersonPerYear * 100);
+    return {
+      tokens: (r.tokensPerDay / 1e12).toFixed(1) + ' trillion',
+      tokensPerPerson: String(Math.round(r.tokensPerPerson)),
+      levels: r.levels + ' levels',
+      perPerson: '≈' + cents + '¢',
+      perPersonCents: cents + ' cents',
+      share: '+' + Math.round(r.pyramidShare * 100) + '%',
+      gpus: '≈' + near(r.gpus, 100),
+      index: Math.round(r.indexBytes / 1e9) + ' GB',
+      brief: '≈' + Math.round(r.briefMinutes) + ' min',
+      briefLong: Math.round(r.briefMinutes) + ' minutes',
+      years: near(r.yearsToRead, 1000) + ' yrs',
+      yearsLong: near(r.yearsToRead, 1000) + ' years',
+      costDay: '$' + near(r.costPerDay, 10000),
+      costYear: '$' + Math.round(r.costPerYear / 1e7) * 10 + ' million',
+      floorYear: '$' + Math.round(r.floorPerYear / 1e6) + ' million',
+      pairs: (r.pairs / 10 ** exp).toFixed(1) + '×10' + sup(exp),
+      g1: '~' + Math.round(r.groups[0] / 1e6) + ' million',
+      g2: '~' + near(r.groups[1], 1000),
+      g3: '~' + near(r.groups[2], 100),
+      g4: String(r.groups[3])
+    };
+  }
+  // end of model
+
+  const F = figures(compute(MODEL));
+  const $ = id => document.getElementById(id);
+  for (const el of document.querySelectorAll('[data-k]')) if (F[el.dataset.k] != null) el.textContent = F[el.dataset.k];
+
+  const W = 960, H = 600, TAU = Math.PI * 2;
+  const stage = $('stage'), cv = $('flow'), ctx = cv.getContext('2d');
+  const essay = $('essay'), readBtn = $('read'), closeBtn = $('close');
+  const card = $('card'), kicker = $('kicker'), cardTitle = $('cardTitle'), cardText = $('cardText');
+  const tierButtons = [...document.querySelectorAll('.tier')];
+  const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const C = { bg: '#07090f', ink: '#efe6d2', soft: '#b9b09c', gold: '#ffd27a', claim: '#f3dca8', blue: '#8fb8ff', teal: '#5fd4c9', node: '#0d121d' };
+  const RGB = {};
+  const col = (hex, a) => {
+    let v = RGB[hex];
+    if (!v) { const n = parseInt(hex.slice(1), 16); v = RGB[hex] = [n >> 16, (n >> 8) & 255, n & 255]; }
+    return `rgba(${v[0]},${v[1]},${v[2]},${a})`;
+  };
+  const SANS = '"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+  // Deterministic randomness, so the painting reads the same on every wall.
+  let seed = 2026;
+  const rnd = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+  /* ---------- the levels ---------- */
+  const TIERS = [
+    { name: 'Your blog', kicker: () => '8 billion writers',
+      text: 'Everyone writes whenever. You own your blog, and it publishes as open records anyone can read. Every summary above it must cite back to sentences that live here.' },
+    { name: 'Your agent', kicker: () => 'Private, one per person',
+      text: 'An AI that works only for you. It pulls claims out of your posts (needs, offers, opinions, questions, stories) and sends up only what you allow: public, your circle, “count me but don’t quote me,” or nothing.' },
+    { name: 'Circles of ~150', kicker: () => `Level 1 · ${F.g1} summaries`,
+      text: 'About as many people as one person can know. A summarizer writes one post per circle: what people agree on, where they split and by how much, a minority report, new ideas and open needs. Every sentence cites its sources.' },
+    { name: 'Towns and topics', kicker: () => `Level 2 · ${F.g2} summaries`,
+      text: '150 circles each. Towns are places, for civic questions; topics gather everyone writing about the same thing anywhere. You live in one town and many topics. Bowling Green, Kentucky has run a city-sized version.' },
+    { name: 'Regions and mega-topics', kicker: () => `Levels 3–4 · ${F.g3}, then ${F.g4}`,
+      text: 'Summaries of summaries. Each level passes exact quotes and links to the original claims upward, with its minority report and new ideas, so meaning can’t drift like a game of telephone.' },
+    { name: 'Planet', kicker: () => 'Level 5 · 1 summary a day',
+      text: 'One daily summary of what 8 billion people wrote. Any sentence clicks down through every level to the people who said it. Two independent summarizers write it, and the page shows where they disagree.' }
+  ];
+  const TIER_Y = [458, 384, 310, 244, 178, 112];   // blog, agent, circles, towns, regions, planet
+  const MEMBRANE = TIER_Y[1];
+
+  /* ---------- the tree: 12 circles, 6 towns, 3 regions, 1 planet (each stands for millions) ---------- */
+  const nodes = [];
+  const node = (level, x, need, r) => {
+    const n = { level, x, y: TIER_Y[level + 1], r, need, count: 0, flash: 0, pulse: 0, parent: null };
+    nodes.push(n);
+    return n;
+  };
+  const X0 = 190, X1 = 578;
+  const circles = Array.from({ length: 12 }, (_, i) => node(1, X0 + i * (X1 - X0) / 11, 5, 5));
+  const towns = Array.from({ length: 6 }, (_, i) => node(2, (circles[2 * i].x + circles[2 * i + 1].x) / 2, 2, 7));
+  const regions = Array.from({ length: 3 }, (_, i) => node(3, (towns[2 * i].x + towns[2 * i + 1].x) / 2, 2, 10));
+  const planet = node(4, (regions[0].x + regions[1].x + regions[2].x) / 3, 3, 15);
+  circles.forEach((n, i) => { n.parent = towns[i >> 1]; });
+  towns.forEach((n, i) => { n.parent = regions[i >> 1]; });
+  regions.forEach(n => { n.parent = planet; });
+
+  const blogs = [];
+  for (const c of circles) for (let j = 0; j < 22; j++) blogs.push({ x: c.x + (rnd() - 0.5) * 26, y: TIER_Y[0] - 22 + rnd() * 44, c, flash: 0 });
+  const you = blogs[4 * 22];
+  you.x = circles[4].x + 3; you.y = TIER_Y[0] + 12; you.glow = 0;
+  const yourChain = new Set();
+  for (let n = you.c; n; n = n.parent) yourChain.add(n);
+
+  /* ---------- what moves ---------- */
+  const parts = [], rings = [], threads = [], arcs = [];
+  const LINKS = ['need ↔ offer', 'question ↔ answer', 'two camps, one agreement'];
+  const claimRate = reduceMotion ? 6 : 16;
+  let claimClock = 0, arcClock = 0.8, publishGlow = 0;
+
+  function spawnClaim() {
+    const b = pick(blogs);
+    b.flash = 1;
+    parts.push({ kind: 'claim', b, x: b.x, y: b.y, v: 44 + rnd() * 22, up: true, fate: '' });
+  }
+  // The tree's edges leave a node straight up and arrive at the parent from below.
+  function along(a, b, t) {
+    const cx = a.x, cy = (a.y + b.y) / 2, u = 1 - t;
+    return [u * u * a.x + 2 * u * t * cx + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y];
+  }
+  function briefAt(p, t) {
+    const a = p.from, cx = Math.min(a.x, you.x) - 70, cy = (a.y + you.y) / 2, u = 1 - t;
+    return [u * u * a.x + 2 * u * t * cx + t * t * you.x, u * u * a.y + 2 * u * t * cy + t * t * you.y];
+  }
+  function arrive(n) {
+    n.count++;
+    n.flash = 1;
+    if (n.count < n.need) return;
+    n.count -= n.need;
+    n.pulse = 1;
+    if (yourChain.has(n) && (n === planet || rnd() < 0.35)) parts.push({ kind: 'brief', from: n, t: 0, dur: 1.5 + 0.2 * n.level });
+    if (n.parent) parts.push({ kind: 'sum', from: n, to: n.parent, t: 0, dur: 1 + 0.2 * n.level });
+    else publishGlow = 1;
+  }
+  function step(p, dt) {               // true when the particle is done
+    if (p.kind === 'claim') {
+      if (p.up) {
+        p.y -= p.v * dt;
+        if (p.y > MEMBRANE) return false;
+        p.y = MEMBRANE;
+        p.up = false;
+        const r = rnd();
+        if (r < 0.15) { rings.push({ x: p.x, y: MEMBRANE, t: 0, life: 0.8, color: C.teal }); return true; } // kept private
+        p.fate = r < 0.4 ? 'count' : 'quote';                                                              // count me, or quote me
+        return false;
+      }
+      const c = p.b.c, dx = c.x - p.x, dy = c.y - p.y, d = Math.hypot(dx, dy), s = p.v * 1.3 * dt;
+      if (d <= s + c.r) { arrive(c); return true; }
+      p.x += dx / d * s;
+      p.y += dy / d * s;
+      return false;
+    }
+    p.t += dt / p.dur;
+    if (p.t < 1) return false;
+    if (p.kind === 'sum') { threads.push({ a: p.from, b: p.to, life: 1 }); arrive(p.to); }
+    else { you.glow = 1; rings.push({ x: you.x, y: you.y, t: 0, life: 0.9, color: C.blue }); }
+    return true;
+  }
+  function spawnArc() {
+    const a = rnd() < 0.35 ? you : pick(blogs);
+    let b = pick(blogs), tries = 0;
+    while ((b.c === a.c || Math.abs(b.x - a.x) < 80) && tries++ < 20) b = pick(blogs);
+    arcs.push({ a, b, t: 0, life: 3.4, label: pick(LINKS) });
+  }
+  function update(dt) {
+    claimClock += dt * claimRate;
+    while (claimClock >= 1) { claimClock -= 1; spawnClaim(); }
+    arcClock -= dt;
+    if (arcClock <= 0) { spawnArc(); arcClock = (reduceMotion ? 5 : 2.6) + rnd() * 1.4; }
+    for (const b of blogs) if (b.flash) b.flash = Math.max(0, b.flash - dt * 2.4);
+    for (const n of nodes) { n.flash = Math.max(0, n.flash - dt * 2.2); n.pulse = Math.max(0, n.pulse - dt * 1.1); }
+    you.glow = Math.max(0, you.glow - dt * 1.4);
+    publishGlow = Math.max(0, publishGlow - dt * 0.45);
+    for (let i = parts.length - 1; i >= 0; i--) if (step(parts[i], dt)) parts.splice(i, 1);
+    for (let i = rings.length - 1; i >= 0; i--) if ((rings[i].t += dt) >= rings[i].life) rings.splice(i, 1);
+    for (let i = threads.length - 1; i >= 0; i--) if ((threads[i].life -= dt * 0.9) <= 0) threads.splice(i, 1);
+    for (let i = arcs.length - 1; i >= 0; i--) if ((arcs[i].t += dt) >= arcs[i].life) arcs.splice(i, 1);
+  }
+
+  /* ---------- drawing ---------- */
+  const glow = ctx.createRadialGradient(384, 250, 30, 384, 250, 440);
+  glow.addColorStop(0, 'rgba(46,56,92,0.34)');
+  glow.addColorStop(1, 'rgba(7,9,15,0)');
+  const halo = ctx.createRadialGradient(planet.x, planet.y, 0, planet.x, planet.y, 48);
+  halo.addColorStop(0, col(C.gold, 0.3));
+  halo.addColorStop(1, col(C.gold, 0));
+
+  function edge(a, b) {
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo(a.x, (a.y + b.y) / 2, b.x, b.y);
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function arcPoint(arc, t) {
+    const { a, b } = arc, cx = (a.x + b.x) / 2, cy = 556, u = 1 - t;
+    return [u * u * a.x + 2 * u * t * cx + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y];
+  }
+  function dot(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
+  function ring(x, y, r, stroke, lw) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+
+  function draw() {
+    const k = cv.width / W;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // the selected level
+    const ty = TIER_Y[tier];
+    roundRect(164, ty - 31, 440, 62, 12);
+    ctx.fillStyle = col(C.gold, 0.045);
+    ctx.fill();
+    ctx.strokeStyle = col(C.gold, 0.16);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // guides from the agents up to the circles, and the tree's edges
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = col(C.ink, 0.06);
+    for (const c of circles) { ctx.beginPath(); ctx.moveTo(c.x, MEMBRANE - 2); ctx.lineTo(c.x, c.y + c.r + 2); ctx.stroke(); }
+    ctx.strokeStyle = col(C.ink, 0.13);
+    for (const n of nodes) if (n.parent) { edge(n, n.parent); ctx.stroke(); }
+
+    // the agents: one consent filter between every blog and the tree
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = col(C.teal, 0.5);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(176, MEMBRANE); ctx.lineTo(594, MEMBRANE); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = `500 10.5px ${SANS}`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = col(C.teal, 0.8);
+    ctx.fillText('consent filter', 594, MEMBRANE - 8);
+
+    // citation threads: each summary stays linked to what it summarized
+    for (const th of threads) { edge(th.a, th.b); ctx.strokeStyle = col(C.gold, 0.32 * th.life); ctx.lineWidth = 1; ctx.stroke(); }
+
+    // introductions, below the blogs
+    arcs.forEach((arc, i) => {
+      const grow = Math.min(1, arc.t / (arc.life * 0.35));
+      const fade = arc.t < arc.life - 0.8 ? 1 : Math.max(0, (arc.life - arc.t) / 0.8);
+      ctx.beginPath();
+      for (let s = 0; s <= 24; s++) {
+        const [x, y] = arcPoint(arc, grow * s / 24);
+        if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = col(C.teal, 0.65 * fade);
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      if (grow < 1) return;
+      dot(arc.a.x, arc.a.y, 2.4, col(C.teal, 0.9 * fade));
+      dot(arc.b.x, arc.b.y, 2.4, col(C.teal, 0.9 * fade));
+      if (i === arcs.length - 1) {
+        const [mx, my] = arcPoint(arc, 0.5);
+        ctx.font = `500 10.5px ${SANS}`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = col(C.teal, 0.9 * fade);
+        ctx.fillText(arc.label, mx, my + 15);
+      }
+    });
+
+    // the blogs
+    for (const b of blogs) {
+      dot(b.x, b.y, 1.5, col(C.ink, 0.34));
+      if (b.flash) dot(b.x, b.y, 1.9, col(C.gold, 0.9 * b.flash));
+    }
+
+    // the summary nodes fill like bowls, then pour one summary upward
+    ctx.globalAlpha = 0.65 + 0.35 * planet.pulse;
+    ctx.fillStyle = halo;
+    ctx.fillRect(planet.x - 48, planet.y - 48, 96, 96);
+    ctx.globalAlpha = 1;
+    for (const n of nodes) {
+      dot(n.x, n.y, n.r, C.node);
+      ring(n.x, n.y, n.r, col(C.gold, 0.45 + 0.5 * n.flash), n === planet ? 1.6 : 1.2);
+      if (n.count > 0) dot(n.x, n.y, n.r * 0.78 * Math.sqrt(n.count / n.need), col(C.gold, 0.5));
+      if (n.pulse > 0) ring(n.x, n.y, n.r + (1 - n.pulse) * 16, col(C.gold, 0.55 * n.pulse), 1.2);
+    }
+
+    // particles
+    for (const p of parts) {
+      if (p.kind === 'claim') {
+        if (p.fate === 'count') ring(p.x, p.y, 2.1, col(C.gold, 0.85), 1);
+        else dot(p.x, p.y, 1.8, p.up ? col(C.claim, 0.8) : col(C.gold, 0.95));
+      } else if (p.kind === 'sum') {
+        const [x, y] = along(p.from, p.to, ease(Math.min(1, p.t)));
+        ctx.beginPath(); ctx.moveTo(p.from.x, p.from.y); ctx.lineTo(x, y);
+        ctx.strokeStyle = col(C.gold, 0.35); ctx.lineWidth = 1; ctx.stroke();
+        dot(x, y, 6, col(C.gold, 0.18));
+        dot(x, y, 3, C.gold);
+      } else {
+        const t = ease(Math.min(1, p.t)), [x, y] = briefAt(p, t), [tx, ty2] = briefAt(p, Math.max(0, t - 0.05));
+        ctx.beginPath(); ctx.moveTo(tx, ty2); ctx.lineTo(x, y);
+        ctx.strokeStyle = col(C.blue, 0.6); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+        dot(x, y, 2.4, C.blue);
+      }
+    }
+    for (const r of rings) { const f = r.t / r.life; ring(r.x, r.y, 2 + f * 9, col(r.color, 0.7 * (1 - f)), 1); }
+
+    // you
+    ring(you.x, you.y, 6.5, col(C.blue, 0.45 + 0.55 * you.glow), 1.3);
+    dot(you.x, you.y, 3, C.ink);
+    ctx.font = `600 11px ${SANS}`;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = col(C.ink, 0.85);
+    ctx.fillText('you', you.x + 10, you.y + 4);
+
+    if (publishGlow > 0) {
+      ctx.font = `500 11px ${SANS}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = col(C.gold, Math.min(1, publishGlow * 1.6));
+      ctx.fillText('today’s summary, every line cited', planet.x + 24, planet.y + 4);
+    }
+  }
+
+  /* ---------- the panel ---------- */
+  let tier = 0, auto = true, dwell = 0, resumeAt = 0, cardTimer = 0;
+  const DWELL = reduceMotion ? 11 : 7;
+  function renderCard(i, instant) {
+    const t = TIERS[i];
+    const apply = () => {
+      kicker.textContent = t.kicker();
+      cardTitle.textContent = t.name;
+      cardText.textContent = t.text;
+      card.classList.remove('swap');
+    };
+    clearTimeout(cardTimer);
+    if (instant || reduceMotion) { apply(); return; }
+    card.classList.add('swap');
+    cardTimer = setTimeout(apply, 180);
+  }
+  function select(i, byUser) {
+    tier = i;
+    dwell = 0;
+    for (const b of tierButtons) b.setAttribute('aria-pressed', String(Number(b.dataset.tier) === i));
+    renderCard(i);
+    if (byUser) { auto = false; resumeAt = performance.now() + 30000; }
+  }
+  for (const b of tierButtons) b.addEventListener('click', () => select(Number(b.dataset.tier), true));
+  function tick(dt, now) {
+    if (!auto) { if (now >= resumeAt) { auto = true; dwell = 0; } return; }
+    dwell += dt;
+    if (dwell >= DWELL) select((tier + 1) % TIERS.length, false);
+  }
+
+  // Click a level in the painting itself, too.
+  const stagePoint = e => {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+  };
+  function tierAt(x, y) {
+    if (x < 162 || x > 606) return -1;
+    let best = 0;
+    for (let i = 1; i < TIER_Y.length; i++) if (Math.abs(TIER_Y[i] - y) < Math.abs(TIER_Y[best] - y)) best = i;
+    return Math.abs(TIER_Y[best] - y) <= 34 ? best : -1;
+  }
+  cv.addEventListener('click', e => { const i = tierAt(...stagePoint(e)); if (i >= 0) select(i, true); });
+  cv.addEventListener('mousemove', e => { cv.style.cursor = tierAt(...stagePoint(e)) >= 0 ? 'pointer' : 'default'; });
+
+  // The design text. Escape is the only key this painting handles, so the hall keeps its own.
+  function openEssay() {
+    essay.hidden = false;
+    readBtn.setAttribute('aria-expanded', 'true');
+    closeBtn.focus();
+  }
+  function closeEssay() {
+    essay.hidden = true;
+    readBtn.setAttribute('aria-expanded', 'false');
+    readBtn.focus();
+    last = performance.now();
+  }
+  readBtn.addEventListener('click', openEssay);
+  closeBtn.addEventListener('click', closeEssay);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !essay.hidden) { e.preventDefault(); closeEssay(); } });
+
+  /* ---------- fit, warm up, run ---------- */
+  function fit() {
+    const s = Math.min(innerWidth / W, innerHeight / H) || 1;
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+    const k = s * Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(W * k));
+    cv.height = Math.max(1, Math.round(H * k));
+  }
+  addEventListener('resize', fit);
+  fit();
+  renderCard(0, true);
+
+  // Warm up, so the first frame already shows the tree mid-conversation.
+  for (let i = 0; i < 180; i++) update(1 / 30);
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (essay.hidden) {
+      update(reduceMotion ? dt * 0.5 : dt);
+      tick(dt, now);
+      draw();
+    }
+    requestAnimationFrame(frame);
+  }
+  draw();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

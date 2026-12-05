@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception: the van, the hallway and gravity bleed</title>
+<meta name="description" content="Interactive: tilting or dropping the van in dream level 1 changes which way is down, or switches gravity off, in Arthur&#x27;s hotel hallway in level 2.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;
+--font-sans:"Anthropic Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-voice:Georgia,"Times New Roman",serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--surface-0:#f4f3ee;--surface-1:#fff;--surface-2:#fff;--surface-3:#fff;--surface-popover:#fff;--surface-panel:#fff;
+--bg-neutral:rgba(31,30,29,.06);--bg-accent:rgba(55,138,221,.14);--bg-success:rgba(99,153,34,.16);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.14);
+--text-primary:rgba(0,0,0,.9);--text-secondary:rgba(0,0,0,.6);--text-muted:rgba(0,0,0,.465);--text-disabled:rgba(0,0,0,.3);
+--text-accent:#185FA5;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;
+--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.18);--border-stronger:rgba(0,0,0,.4);
+--border-accent:#378ADD;--border-success:#639922;--border-warning:#BA7517;--border-danger:#E24B4A;
+--fill-accent:#378ADD;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.1);
+--radius:8px;--pad-sm:8px;--pad-md:12px;--pad-lg:16px;--pad-xl:24px;--gap-xs:4px;--gap-sm:8px;--gap-md:12px;--gap-lg:16px;--gap-xl:24px;
+--p:var(--text-primary);--s:rgba(0,0,0,.66);--t:var(--text-muted);--bg2:var(--bg-neutral);--b:var(--border)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#121212;--surface-1:#191919;--surface-2:#1f1f1f;--surface-3:#1f1f1f;--surface-popover:#303030;--surface-panel:#1f1f1f;
+--bg-neutral:rgba(255,255,255,.06);--bg-accent:rgba(55,138,221,.2);--bg-success:rgba(99,153,34,.2);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.2);
+--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.4);--text-disabled:rgba(255,255,255,.28);
+--text-accent:#85B7EB;--text-success:#97C459;--text-warning:#EF9F27;--text-danger:#F09595;
+--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.18);--border-stronger:rgba(255,255,255,.4);
+--fill-ghost-hover:rgba(255,255,255,.075);--fill-ghost-selected:rgba(255,255,255,.15);--s:rgba(255,255,255,.66)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+main{max-width:712px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-weight:500;color:var(--text-primary);margin:0 0 .5rem}h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;line-height:1.3;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--fill-ghost-hover)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.pill{border-radius:999px}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;height:36px}
+textarea{height:auto;padding:8px 10px}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--text-accent)}
+svg .t{font:400 14px var(--font-sans);fill:var(--text-primary)}
+svg .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}
+svg .th{font:500 14px var(--font-sans);fill:var(--text-primary)}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .node{cursor:pointer}svg .node:hover{opacity:.82}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--text-muted);stroke-width:.5;stroke-dasharray:3 3;fill:none}
+.painting-head{margin:0 0 1.25rem}.painting-head h1{font-size:20px;margin:0}
+.painting-head p{font-size:13px;color:var(--text-secondary);margin:2px 0 0}
+#prompt-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:var(--surface-popover);border:.5px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--text-primary);box-shadow:0 8px 24px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}
+#prompt-note.on{opacity:1}
+</style>
+<script>
+// In the chat these buttons put a prompt in the message box; here they show it instead.
+window.sendPrompt = function (text) {
+  var n = document.getElementById('prompt-note');
+  n.textContent = 'In the original chat, this button asks Claude: \u201c' + text + '\u201d';
+  n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove('on'); }, 6000);
+};
+window.openLink = function (url) { window.open(url, '_blank', 'noopener'); };
+</script>
+</head>
+<body>
+<main>
+<header class="painting-head"><h1>Inception: the van, the hallway and gravity bleed</h1><p>An interactive drawing from the Claude chat “Visualizing inception”.</p></header>
+<h2 class="sr-only">Interactive: tilting or dropping the van in dream level 1 changes which way is down, or switches gravity off, in Arthur's hotel hallway in level 2.</h2>
+<canvas id="cv" width="680" height="300" style="width:100%;height:auto;display:block" role="img" aria-label="Left, the back of a van on a rainy bridge. Right, a cross-section of a hotel hallway with four small figures."></canvas>
+<div style="display:flex;align-items:center;gap:12px;margin:14px 0 10px">
+<label for="tilt" style="font-size:14px;color:var(--text-secondary)">Tilt the van</label>
+<input type="range" id="tilt" min="-180" max="180" value="0" step="1" style="flex:1">
+<span id="to" style="font-size:14px;font-weight:500;min-width:44px;text-align:right">0°</span>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px">
+<button id="sw">Swerve</button>
+<button id="dr">Off the bridge</button>
+<button id="rs"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:12px 14px"><div style="font-size:13px;color:var(--text-secondary)">Fall time, level 1</div><div id="m1" style="font-size:24px;font-weight:500">0.00 s</div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:12px 14px"><div style="font-size:13px;color:var(--text-secondary)">Felt in level 2</div><div id="m2" style="font-size:24px;font-weight:500">0 s</div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:12px 14px"><div style="font-size:13px;color:var(--text-secondary)">Felt in level 3</div><div id="m3" style="font-size:24px;font-weight:500">0.0 min</div></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),D=Math.min(2,window.devicePixelRatio||1);cv.width=680*D;cv.height=300*D;
+const tilt=document.getElementById('tilt'),to=document.getElementById('to'),m1=document.getElementById('m1'),m2=document.getElementById('m2'),m3=document.getElementById('m3');
+const G=9.81,TF=3,S=5.4,DROP=.5*G*TF*TF*S,ROAD=238,VX=165,HX=515,HY=168,HW=110,HH=96,K=.36,R=12,GP=700,CO='#D85A30',BL='#378ADD',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let th=0,mode='road',tf=0,kt=0,sw=null,vy0=ROAD-58,last=performance.now(),P,F='sans-serif',fr=0,spl=[],figs=[];
+const rain=Array.from({length:46},()=>({x:Math.random()*340,y:Math.random()*300}));
+function resetFigs(){figs=[-66,-22,22,66].map(v=>({x:v,y:HH-R,vx:0,vy:0,a:0,w:0}))}
+function pal(){const m=document.documentElement.dataset.mode,d=m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches;P=d?{ink:'#F1EFE8',mid:'#B4B2A9',ln:'#5F5E5A',f1:'#2C2C2A',f2:'#444441'}:{ink:'#2C2C2A',mid:'#5F5E5A',ln:'#B4B2A9',f1:'#F1EFE8',f2:'#D3D1C7'};F=getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim()||'sans-serif'}
+const rad=()=>th*Math.PI/180;
+function felt(){const s=Math.sin(rad()),c=Math.cos(rad());if(mode==='fall')return[0,0];if(mode==='kick')return[4*s,4*c];return[s,c]}
+function low(){const s=Math.sin(rad()),c=Math.cos(rad());let m=-1e9;for(const[a,b]of[[-57,-50],[57,-50],[-57,58],[57,58]])m=Math.max(m,a*s+b*c);return m}
+function syncTilt(){const v=Math.round(((th+180)%360+360)%360-180);tilt.value=v;to.textContent=v+'°'}
+function rr(a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function quad(p){x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<8;i+=2)x.lineTo(p[i],p[i+1]);x.closePath()}
+function arrow(a,b,gx,gy,L){const m=Math.hypot(gx,gy),ux=gx/m,uy=gy/m,ex=a+ux*L,ey=b+uy*L;x.strokeStyle=CO;x.fillStyle=CO;x.lineWidth=2.2;x.lineCap='round';x.beginPath();x.moveTo(a,b);x.lineTo(ex,ey);x.stroke();x.lineCap='butt';x.beginPath();x.moveTo(ex+ux*5,ey+uy*5);x.lineTo(ex-uy*4.5,ey+ux*4.5);x.lineTo(ex+uy*4.5,ey-ux*4.5);x.closePath();x.fill()}
+function van(){x.lineWidth=1.2;x.strokeStyle=P.ink;x.fillStyle=P.ink;rr(-50,40,20,18,3);x.fill();rr(30,40,20,18,3);x.fill();x.fillStyle=P.f1;rr(-55,-50,110,88,10);x.fill();x.stroke();x.fillStyle=P.f2;rr(-45,-40,40,24,3);x.fill();x.stroke();rr(5,-40,40,24,3);x.fill();x.stroke();x.beginPath();x.moveTo(0,-12);x.lineTo(0,12);x.stroke();x.fillStyle='#E24B4A';x.fillRect(-53,-4,7,14);x.fillRect(46,-4,7,14);x.fillStyle=P.f2;rr(-57,32,114,8,2);x.fill();x.stroke();x.strokeRect(-11,16,22,9)}
+function l1(){const off=mode==='road'?0:.5*G*tf*tf*S,dy=ROAD-off;x.save();x.beginPath();x.rect(0,0,336,300);x.clip();
+x.strokeStyle=P.ln;x.lineWidth=1;x.beginPath();for(const r of rain){x.moveTo(r.x,r.y);x.lineTo(r.x-2.4,r.y-11)}x.stroke();
+x.fillStyle=P.f2;x.fillRect(22,dy+14,18,DROP+60);x.fillRect(0,dy,336,14);x.fillStyle=P.mid;x.fillRect(8,dy-26,4,26);x.fillRect(324,dy-26,4,26);
+x.strokeStyle=P.mid;x.lineWidth=1;x.beginPath();x.moveTo(0,dy);x.lineTo(336,dy);x.moveTo(0,dy-22);x.lineTo(16,dy-22);x.moveTo(320,dy-22);x.lineTo(336,dy-22);x.stroke();
+x.save();x.translate(VX,vy0);x.rotate(rad());van();const[gx,gy]=felt(),L=Math.min(56,26*Math.hypot(gx,gy));if(L<1){x.fillStyle=CO;x.beginPath();x.arc(0,-6,3.5,0,7);x.fill()}else arrow(0,-6,gx,gy,L);x.restore();
+let wy=ROAD+DROP-off;if(mode==='sunk')wy-=Math.min(70,kt*30);
+if(wy<300){x.globalAlpha=.22;x.fillStyle=BL;x.fillRect(0,wy,336,300-wy);x.globalAlpha=1;x.strokeStyle=BL;x.lineWidth=1.5;x.beginPath();x.moveTo(0,wy);x.lineTo(336,wy);x.stroke()}
+x.fillStyle=BL;for(const p of spl){x.beginPath();x.arc(p.x,p.y,2,0,7);x.fill()}x.restore();
+x.fillStyle=P.mid;x.fillText("Level 1: Yusuf's van",12,18);x.fillText(mode==='road'?'On the bridge, in the rain':mode==='fall'?'Free fall, slowed down':'Into the water',12,284)}
+function door(sd,ua,ub){const pt=(u,h)=>{const ox=HX+sd*HW,ix=HX+sd*HW*K,yb=HY+HH+(HH*K-HH)*u,yt=HY-HH+(HH-HH*K)*u;return[ox+(ix-ox)*u,yb+(yt-yb)*h]};quad([...pt(ua,0),...pt(ub,0),...pt(ub,.68),...pt(ua,.68)]);x.stroke()}
+function fig(f){x.save();x.translate(HX+f.x,HY+f.y);x.rotate(f.a);x.strokeStyle=P.ink;x.fillStyle=P.ink;x.lineWidth=2;x.lineCap='round';x.beginPath();x.arc(0,-8,4,0,7);x.fill();x.beginPath();x.moveTo(0,-4);x.lineTo(0,4);x.lineTo(-4,11);x.moveTo(0,4);x.lineTo(4,11);x.moveTo(-5,3);x.lineTo(0,-2);x.lineTo(5,3);x.stroke();x.restore()}
+function l2(){const x0=HX-HW,x1=HX+HW,y0=HY-HH,y1=HY+HH,a0=HX-HW*K,a1=HX+HW*K,b0=HY-HH*K,b1=HY+HH*K;x.save();if(mode==='sunk')x.globalAlpha=Math.max(.12,1-kt*.9);
+x.fillStyle=P.f1;quad([x0,y1,x1,y1,a1,b1,a0,b1]);x.fill();x.fillStyle=P.f2;quad([HX-34,y1,HX+34,y1,HX+34*K,b1,HX-34*K,b1]);x.fill();
+x.strokeStyle=P.ln;x.lineWidth=1;for(const u of[[.1,.3],[.5,.66]])for(const sd of[-1,1])door(sd,u[0],u[1]);
+x.strokeStyle='#EF9F27';x.lineWidth=3;x.lineCap='round';for(const u of[.22,.58]){const yy=y0+(b0-y0)*u+5,hw=(HW+(HW*K-HW)*u)*.25;x.beginPath();x.moveTo(HX-hw,yy);x.lineTo(HX+hw,yy);x.stroke()}x.lineCap='butt';
+x.strokeStyle=P.mid;x.lineWidth=1;x.strokeRect(x0,y0,2*HW,2*HH);x.strokeRect(a0,b0,a1-a0,b1-b0);x.beginPath();x.moveTo(x0,y0);x.lineTo(a0,b0);x.moveTo(x1,y0);x.lineTo(a1,b0);x.moveTo(x0,y1);x.lineTo(a0,b1);x.moveTo(x1,y1);x.lineTo(a1,b1);x.stroke();
+for(const f of figs)fig(f);x.restore();
+const[gx,gy]=felt(),m=Math.hypot(gx,gy);x.strokeStyle=P.ln;x.lineWidth=1;x.beginPath();x.arc(652,26,14,0,7);x.stroke();if(m<.05){x.fillStyle=CO;x.beginPath();x.arc(652,26,2.5,0,7);x.fill()}else arrow(652,26,gx,gy,7);
+x.fillStyle=P.mid;x.textAlign='right';x.fillText('down',630,26);x.textAlign='left';x.fillText("Level 2: Arthur's hallway",356,18);
+x.fillText(mode==='road'?'Down follows the sleepers in the van':mode==='fall'?'Weightless while the van falls':mode==='kick'?'Kick':'Everyone here wakes up in the van',356,284)}
+function phys(dt){if(mode==='sunk')return;const[gx,gy]=felt(),mg=Math.hypot(gx,gy),lx=HW-R,ly=HH-R;
+for(const f of figs){f.vx+=gx*GP*dt;f.vy+=gy*GP*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+if(f.x>lx){f.x=lx;if(f.vx>0)f.vx*=-.3;f.vy*=.9}if(f.x<-lx){f.x=-lx;if(f.vx<0)f.vx*=-.3;f.vy*=.9}
+if(f.y>ly){f.y=ly;if(f.vy>0)f.vy*=-.3;f.vx*=.9}if(f.y<-ly){f.y=-ly;if(f.vy<0)f.vy*=-.3;f.vx*=.9}
+if(mg>.15){let d=Math.atan2(-gx,gy)-f.a;d=Math.atan2(Math.sin(d),Math.cos(d));f.a+=d*Math.min(1,dt*7);f.w*=.9}else f.a+=f.w*dt}
+for(let i=0;i<figs.length;i++)for(let j=i+1;j<figs.length;j++){const a=figs[i],b=figs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<2*R&&d>.01){const o=(2*R-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const im=-.65*rv;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}}}}
+function draw(){x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,680,300);x.font='12px '+F;x.textBaseline='middle';x.textAlign='left';l1();l2();x.strokeStyle=P.ln;x.lineWidth=.5;x.beginPath();x.moveTo(340,14);x.lineTo(340,286);x.stroke()}
+function burst(){for(let i=0;i<28;i++)spl.push({x:VX+(Math.random()-.5)*130,y:ROAD,vx:(Math.random()-.5)*220,vy:-(90+Math.random()*200),l:1+Math.random()*.6})}
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(fr++%30===0)pal();
+if(sw){sw.t+=dt;th=sw.b+38*Math.sin(2*Math.PI*sw.t/1.1)*Math.exp(-sw.t/1.3);if(sw.t>4.5){th=sw.b;sw=null}syncTilt()}
+const dl=dt*((mode==='fall'||mode==='kick')?.3:1);
+if(mode==='road')vy0=ROAD-low();else if(mode==='fall'){tf=Math.min(TF,tf+dl);if(tf>=TF){mode='kick';kt=0;burst()}}else if(mode==='kick'){kt+=dt;if(kt>.35){mode='sunk';kt=0}}else kt+=dt;
+if(!RM)for(const r of rain){r.y+=520*dl;r.x+=110*dl;if(r.y>305){r.y-=315;r.x=Math.random()*380-40}}
+phys(dt);for(const p of spl){p.vy+=500*dl;p.x+=p.vx*dl;p.y+=p.vy*dl;p.l-=dl}spl=spl.filter(p=>p.l>0);
+draw();m1.textContent=tf.toFixed(2)+' s';m2.textContent=Math.round(tf*20)+' s';m3.textContent=(tf*400/60).toFixed(1)+' min';requestAnimationFrame(step)}
+tilt.addEventListener('input',()=>{sw=null;th=+tilt.value;to.textContent=th+'°'});
+document.getElementById('sw').addEventListener('click',()=>{if(mode==='kick'||mode==='sunk')return;sw={t:0,b:th}});
+document.getElementById('dr').addEventListener('click',()=>{if(mode!=='road')return;sw=null;mode='fall';tf=0;const s=Math.sin(rad()),c=Math.cos(rad());for(const f of figs){const k=25+Math.random()*45;f.vx+=-s*k+(Math.random()-.5)*50;f.vy+=-c*k+(Math.random()-.5)*50;f.w=(Math.random()-.5)*2.4}});
+document.getElementById('rs').addEventListener('click',()=>{mode='road';tf=0;kt=0;th=0;sw=null;spl=[];resetFigs();syncTilt()});
+pal();resetFigs();syncTilt();requestAnimationFrame(step);
+</script>
+</main>
+<div id="prompt-note" role="status" aria-live="polite"></div>
+</body>
+</html>

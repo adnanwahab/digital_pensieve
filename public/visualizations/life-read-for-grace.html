@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Life, Read for Grace</title>
+<meta name="description" content="One whole life on a single chart, with the moments that could be read as divine intervention marked in gold and read two ways: as providence and as coincidence.">
+<style>
+/* VOICE: reverent but even-handed; a quiet, careful reading of one life.
+   IDEA: an illuminated ledger: a whole life on one page, with gold leaf only where grace might be.
+   PICTURE: the life chart: wellbeing line above five life lanes, gold threads marking possible interventions.
+   COLOUR and TYPE: white ground and ink, gold leaf reserved for the annotations; EB Garamond + Source Sans 3.
+   LAYOUT: finding as title, chart full width, chosen moment read two ways, then the full list and your own data. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17150f);--ink:light-dark(#1d1a16,#f3efe6);--mut:light-dark(#5f584c,#b9b1a2);--line:light-dark(#e6e1d6,#352f25);--gold:light-dark(#b07d12,#e0b54a);--soft:light-dark(#f6f2e7,#211e16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"EB Garamond","Iowan Old Style",Palatino,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+button,textarea{font:inherit;color:inherit}
+button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:8px}
+header h1{font-size:clamp(32px,4.6vw,50px)}
+header h1 em{font-style:italic;font-weight:500}
+header p{margin:10px 0 0;max-width:68ch;color:var(--mut);font-size:17px}
+.sample{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+<header class="band"><div class="wrap">
+  <h1 id="title">Ada Lindqvist, 1934–2021: <em>seven moments that could be read as divine intervention</em></h1>
+  <p>Her whole life on one line: how well things were going, and what happened in family, work, home, health and faith. Gold threads mark the moments a believer might call providence. Each one is read two ways, because the same facts hold either reading.</p>
+  <div class="sample">Sample life: Ada and her family are fictional. Load your own below.</div>
+</div></header>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed=false]{opacity:.45}
+.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chip.gold{border-color:var(--gold);color:var(--gold)}
+.fig{position:relative;height:440px;min-width:760px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Source Sans 3",sans-serif;fill:var(--mut);font-size:12px}
+svg .lane{font-weight:700;font-size:13px;fill:var(--ink)}
+svg .hit{cursor:pointer}
+svg .hit:focus{outline:none}
+svg .hit:focus-visible circle.r{stroke:var(--ink);stroke-width:2.5}
+</style>
+<section class="band" style="padding-top:12px"><div class="wrap">
+  <div class="ctrl" id="ctrl" role="group" aria-label="Filter lanes"></div>
+  <div class="scroll"><div class="fig"><svg id="chart" role="img" aria-label="Life timeline chart"></svg></div></div>
+</div></section>
+
+<style>
+#panel{background:var(--soft);border-block:1px solid var(--line)}
+#panel .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+#panel h2{font-size:clamp(26px,3vw,34px)}
+#panel .yr{font-weight:700;color:var(--gold);font-size:15px;white-space:nowrap}
+#panel h3{font-size:21px;margin-bottom:6px}
+#panel h3.g{color:var(--gold)}
+#panel p{margin:6px 0 0}
+.odds{display:flex;gap:6px;align-items:center;margin-top:14px;font-size:14px;color:var(--mut)}
+.odds b{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold)}.odds b.on{background:var(--gold)}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+.btn.p{background:var(--ink);color:var(--bg)}
+@media(max-width:860px){#panel .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="panel" aria-live="polite"><div class="wrap">
+  <div><div class="yr" id="pYr"></div><h2 id="pT"></h2><p id="pN"></p><div class="odds" id="pO"></div>
+    <div class="nav"><button id="prev" aria-label="Previous annotated moment">← Earlier</button><button id="next" aria-label="Next annotated moment">Later →</button></div></div>
+  <div><h3 class="g">Read as providence</h3><p id="pF"></p></div>
+  <div><h3>Read as coincidence</h3><p id="pP"></p></div>
+</div></section>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px;padding:0;list-style:none}
+.list button{width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;display:grid;gap:2px}
+.list button[aria-current=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.list .n{font:600 22px "Iowan Old Style",Palatino,Georgia,serif;color:var(--gold)}
+.list .y{font-size:14px;color:var(--mut);white-space:nowrap}
+.list .t{font-weight:700}
+section h2.s{font-size:clamp(26px,3vw,34px)}
+.how{color:var(--mut);max-width:70ch;margin:8px 0 0}
+</style>
+<section class="band"><div class="wrap">
+  <h2 class="s">The annotated moments</h2>
+  <p class="how">The dots show how striking each coincidence is: how unlikely it looks and how much turned on it. That is a rough judgment, not a measure of whether God acted.</p>
+  <ul class="list" id="list"></ul>
+</div></section>
+
+<style>
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;font:600 22px "Iowan Old Style",Palatino,Georgia,serif;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#msg{font-size:14px;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<details>
+  <summary>Chart your own life</summary>
+  <p class="how">Paste JSON in this shape. <code>wb</code> lists [age, wellbeing 0–10] points. Add <code>d</code> to any event you want annotated; <code>odds</code> is 1–3. It stays on this page and is not saved.</p>
+  <textarea id="json" spellcheck="false" aria-label="Life data JSON"></textarea>
+  <div class="row"><button class="btn p" id="load">Draw this life</button><button class="btn" id="reset">Back to the sample</button><button class="btn" id="copy">Copy JSON</button><span id="msg"></span></div>
+</details>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LANES=['Family','Work','Home','Health','Faith'];
+const LC={Family:'#d9654b',Work:'#2f8f83',Home:'#7a6bb5',Health:'#3b7dd8',Faith:'#7d8a3a'};
+const SAMPLE={name:'Ada Lindqvist',born:1934,died:2021,events:[
+ {year:1934,lane:'Health',title:'Born six weeks early',note:'Born at home in a January blizzard, with every road out of town closed.',d:{faith:'A doctor snowed in two houses away heard about the birth and walked over through the drifts. Her mother called it the first answered prayer of Ada’s life.',plain:'In a small farming town a doctor was never far from any house. Being close by in a storm was lucky, but not rare.',odds:3}},
+ {year:1940,lane:'Home',title:'Family moves to the lakeshore town',note:'Her father takes work at the cannery.'},
+ {year:1943,lane:'Health',title:'Home with a fever the day the school bus overturns',note:'Two children on the bus are badly hurt.',d:{faith:'She begged to go anyway, and her mother, who usually let her, said no. Ada told the story for the rest of her life.',plain:'Childhood fevers were common, and on any given day several children stayed home. A mother being firm once is ordinary.',odds:3}},
+ {year:1951,lane:'Work',title:'First job: switchboard operator',note:'Nights at the telephone exchange.'},
+ {year:1952,lane:'Family',title:'Meets Tomas on the 7:40 train',note:'He takes the only free seat, next to her.',d:{faith:'Her usual train was cancelled for the first and only time that year. She came to see it as the hinge her whole life turned on.',plain:'Commuters on one line meet all the time, and they might have met another week. The cancellation changed the day, not necessarily the outcome.',odds:2}},
+ {year:1954,lane:'Family',title:'Marries Tomas',note:'A June wedding at St. Brigid’s.'},
+ {year:1956,lane:'Faith',title:'Joins the St. Brigid’s choir',note:'She sings alto there for 50 years.'},
+ {year:1957,lane:'Family',title:'First child stillborn',note:'The hardest year of her life; she rarely spoke of it.'},
+ {year:1959,lane:'Family',title:'Daughter Liv born',note:''},
+ {year:1961,lane:'Work',title:'A teaching offer arrives a week late',note:'It went to the wrong house.',d:{faith:'A neighbour found the letter under a stack of catalogues and ran it over on the last day to accept. Ada taught for 33 years.',plain:'Mail went astray often, and a careful neighbour explains the rescue fully. Had she missed it, other posts would have come up.',odds:2}},
+ {year:1962,lane:'Family',title:'Son Erik born',note:''},
+ {year:1968,lane:'Health',title:'Car rolls on black ice; she walks away unhurt',note:'Erik, then six, is in the back seat.',d:{faith:'At the last stop she reached back and buckled Erik in, something she rarely did. He was unhurt too.',plain:'Low speed and a heavy car made survival likely. Habits change for many small reasons, and we only notice the times it mattered.',odds:2}},
+ {year:1971,lane:'Work',title:'Becomes head of the primary school',note:''},
+ {year:1974,lane:'Health',title:'Tomas’s cancer found early at a routine exam',note:'Surgery that spring; he lives 35 more years.',d:{faith:'The exam was only required because his employer changed insurers that month.',plain:'Screening exists to catch exactly this. Early detection here is the medical system working as designed.',odds:1}},
+ {year:1979,lane:'Faith',title:'A season of doubt after her mother dies',note:'She stops attending church for most of a year.'},
+ {year:1983,lane:'Home',title:'House burns while the family is away on retreat',note:'Faulty wiring in the kitchen.',d:{faith:'They had nearly cancelled the church retreat over the cost. No one was home when the fire started.',plain:'Many house fires start while nobody is home. Being away was fortunate, but it is the most common way such a fire goes.',odds:2}},
+ {year:1984,lane:'Home',title:'Rebuilds on the same lot',note:'Neighbours help frame the walls.'},
+ {year:1990,lane:'Family',title:'Reconciles with her brother after 15 years',note:'They had fallen out over their father’s farm.',d:{faith:'Both flights were delayed and they met by chance at the same gate in Chicago. They talked for four hours.',plain:'Both had been wanting to reach out. The meeting gave them a reason, but the willingness was already there.',odds:3}},
+ {year:1994,lane:'Work',title:'Retires after 33 years of teaching',note:''},
+ {year:2004,lane:'Family',title:'First grandchild, Nora',note:''},
+ {year:2009,lane:'Family',title:'Tomas dies after 55 years of marriage',note:''},
+ {year:2012,lane:'Faith',title:'Starts a grief circle at St. Brigid’s',note:'It still meets on Tuesdays.'},
+ {year:2015,lane:'Health',title:'Stroke; regains her speech within a year',note:''},
+ {year:2021,lane:'Family',title:'Dies at home at 87, her family around her',note:''}],
+ wb:[[0,5],[9,5],[18,6.5],[20,7.5],[23,3.5],[25,7],[27,7.5],[34,6],[37,6.5],[40,7],[45,4.8],[49,5.2],[50,6.5],[56,7.6],[60,7.5],[70,8],[75,4.4],[78,6],[81,5],[84,6.4],[87,6.2]]};
+let P=structuredClone(SAMPLE),sel=0,showD=true;const off=new Set();
+const D=()=>P.events.filter(e=>e.d).sort((a,b)=>a.year-b.year);
+
+function ctrl(){$('ctrl').innerHTML=LANES.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${!off.has(l)}"><i style="background:${LC[l]}"></i>${l}</button>`).join('')+`<button class="chip gold" id="dz" aria-pressed="${showD}">✦ Possible interventions</button>`}
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dz')showD=!showD;else{const l=b.dataset.l;off.has(l)?off.delete(l):off.add(l)}ctrl();draw()});
+
+const s=$('chart');
+function draw(){const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const span=Math.max((P.died||P.born+80)-P.born,...P.wb.map(p=>p[0]),1);
+ const L=82,R=24,x=a=>L+a/span*(W-L-R);
+ const wT=48,wB=168,y=v=>wB-(v/10)*(wB-wT);const lT=196,lH=42;const ax=lT+LANES.length*lH+14;
+ let o='';
+ // decade grid + axis
+ for(let a=0;a<=span;a+=10){o+=`<line x1="${x(a)}" x2="${x(a)}" y1="${wT-6}" y2="${ax-6}" stroke="var(--line)"/><text x="${x(a)}" y="${ax+8}" text-anchor="middle">${P.born+a}</text><text x="${x(a)}" y="${ax+24}" text-anchor="middle">age ${a}</text>`}
+ // wellbeing
+ const pts=[...P.wb].sort((a,b)=>a[0]-b[0]);
+ const line=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+ o+=`<text class="lane" x="10" y="${wT+4}">Wellbeing</text><text x="10" y="${wT+20}">0–10</text>`;
+ o+=`<path d="${line} L${x(pts.at(-1)[0])} ${wB} L${x(pts[0][0])} ${wB} Z" fill="var(--ink)" opacity=".06"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+ o+=`<line x1="${L}" x2="${W-R}" y1="${wB}" y2="${wB}" stroke="var(--line)"/>`;
+ // lanes
+ LANES.forEach((l,i)=>{const cy=lT+i*lH+lH/2;o+=`<line x1="${L}" x2="${W-R}" y1="${cy}" y2="${cy}" stroke="var(--line)" stroke-dasharray="2 4"/><text class="lane" x="10" y="${cy+4}" ${off.has(l)?'opacity=".35"':''}>${l}</text>`});
+ const ds=D();
+ // gold threads
+ if(showD)ds.forEach((e,i)=>{const li=LANES.indexOf(e.lane);if(li<0)return;const a=e.year-P.born,cx=x(a),cy=lT+li*lH+lH/2,on=i===sel;
+  o+=`<line x1="${cx}" x2="${cx}" y1="24" y2="${cy}" stroke="var(--gold)" stroke-width="${on?2.5:1.2}" ${on?'':'stroke-dasharray="3 3"'}/>`;
+  o+=`<g class="hit" tabindex="0" role="button" data-d="${i}" aria-label="${esc(e.year+': '+e.title)}"><title>${esc(e.year+' — '+e.title)}</title><circle class="r" cx="${cx}" cy="20" r="${on?13:11}" fill="${on?'var(--gold)':'var(--bg)'}" stroke="var(--gold)" stroke-width="2"/><text x="${cx}" y="24.5" text-anchor="middle" style="font-weight:700;font-size:12px;fill:${on?'var(--bg)':'var(--gold)'}">${i+1}</text></g>`});
+ // events
+ P.events.forEach(e=>{const li=LANES.indexOf(e.lane);if(li<0||off.has(e.lane))return;const a=e.year-P.born,cx=x(a),cy=lT+li*lH+lH/2,di=ds.indexOf(e);
+  o+=`<g class="hit" ${di>=0&&showD?`data-d="${di}"`:''}><title>${esc(e.year+' — '+e.title+(e.note?': '+e.note:''))}</title>${di>=0&&showD?`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--gold)" stroke-width="2"/>`:''}<circle cx="${cx}" cy="${cy}" r="6.5" fill="${LC[e.lane]}" stroke="var(--bg)" stroke-width="1.5"/></g>`});
+ // label selected
+ const se=ds[sel];if(showD&&se&&LANES.includes(se.lane)){const li=LANES.indexOf(se.lane),cx=x(se.year-P.born),cy=lT+li*lH+lH/2,left=cx>W*.62;
+  o+=`<text x="${cx+(left?-16:16)}" y="${cy+4}" text-anchor="${left?'end':'start'}" style="font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px">${esc(se.title)}</text>`}
+ s.innerHTML=o}
+const ro=new ResizeObserver(draw);ro.observe(s);
+s.addEventListener('click',e=>{const g=e.target.closest('[data-d]');if(g)pick(+g.dataset.d)});
+s.addEventListener('keydown',e=>{const g=e.target.closest('[data-d]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.d)}});
+
+function panel(){const ds=D(),e=ds[sel];
+ if(!e){$('pYr').textContent='';$('pT').textContent='No moments annotated yet';$('pN').textContent='Add a "d" block to an event to annotate it.';$('pF').textContent='';$('pP').textContent='';$('pO').innerHTML='';return}
+ $('pYr').textContent=`${sel+1} of ${ds.length} · ${e.year} · age ${e.year-P.born}`;$('pT').textContent=e.title;$('pN').textContent=e.note||'';
+ $('pF').textContent=e.d.faith||'';$('pP').textContent=e.d.plain||'';
+ const k=Math.max(1,Math.min(3,+e.d.odds||1));$('pO').innerHTML='How striking: '+[1,2,3].map(i=>`<b class="${i<=k?'on':''}"></b>`).join('')+`<span>${['','mild','notable','remarkable'][k]}</span>`;
+ $('list').innerHTML=ds.map((d,i)=>`<li><button data-i="${i}" aria-current="${i===sel}"><span class="n">${i+1}</span><span class="y">${esc(d.year)} · age ${esc(d.year-P.born)}</span><span class="t">${esc(d.title)}</span></button></li>`).join('')}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);document.querySelector('.fig').scrollIntoView({behavior:'smooth',block:'center'})}});
+function pick(i){const n=D().length;if(!n)return;sel=(i+n)%n;showD=true;ctrl();draw();panel()}
+$('prev').onclick=()=>pick(sel-1);$('next').onclick=()=>pick(sel+1);
+document.addEventListener('keydown',e=>{if(e.target.matches('textarea'))return;if(e.key==='ArrowLeft')pick(sel-1);if(e.key==='ArrowRight')pick(sel+1)});
+
+function head(){const ds=D(),end=P.died||P.events.reduce((m,e)=>Math.max(m,e.year),P.born);
+ $('title').innerHTML=`${esc(P.name)}, ${esc(P.born)}–${esc(end)}: <em>${ds.length===1?'one moment':ds.length+' moments'} that could be read as divine intervention</em>`}
+function render(){sel=Math.min(sel,Math.max(D().length-1,0));head();ctrl();draw();panel()}
+$('json').value=JSON.stringify(SAMPLE,null,1);
+$('load').onclick=()=>{try{const j=JSON.parse($('json').value);
+ if(!Array.isArray(j.events)||!Array.isArray(j.wb)||!Number.isFinite(+j.born))throw new Error('Needs "born", "events" and "wb".');
+ j.born=+j.born;j.events=j.events.filter(e=>Number.isFinite(+e.year)).map(e=>({...e,year:+e.year,lane:LANES.includes(e.lane)?e.lane:'Family'}));
+ j.wb=j.wb.filter(p=>Array.isArray(p)&&p.length===2).map(p=>[+p[0],Math.max(0,Math.min(10,+p[1]))]);if(!j.wb.length)j.wb=[[0,5]];
+ P=j;sel=0;render();$('msg').textContent='Drawn.'}catch(err){$('msg').textContent='Could not read that: '+err.message}};
+$('reset').onclick=()=>{P=structuredClone(SAMPLE);sel=0;$('json').value=JSON.stringify(SAMPLE,null,1);render();$('msg').textContent='Sample restored.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('msg').textContent='Copied.'}catch{$('msg').textContent='Copy was blocked; select the text instead.'}};
+render();
+}
+</script>
+</body>
+</html>

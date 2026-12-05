@@ -1,4 +1,32 @@
+# Documenting Pensieve 
 
+> **Implemented: comments that fork a painting** ([PR #2](https://github.com/adnanwahab/digital_pensieve/pull/2))
+>
+> - **Trigger.** Start a comment with `/edit` or `/add`, or tick **✦ Fork this painting**.
+> - **Painting.** OpenAI moderation screens the comment first.
+>   - HTML and SVG paintings: Claude rewrites the source with find/replace edits, and OpenAI takes over if Claude is down.
+>   - Still paintings (PNG/JPEG/WebP): Claude art-directs and `gpt-image-2` repaints.
+> - **Where forks live.** Each fork is committed to its own branch, `edits/<id>`, with `edits/<id>.json` recording the comment behind it. It's live at once at `/edits/<id>`: the hall walks to the painting with the fork hung in place. `main` is never touched.
+> - **Browsing.** The **/edits** button shows each painting's possibility tree: original → forks → forks of forks. It swaps forks into the frame in place, and **Choose** votes for one. `/edits/<id>/compare` shows a fork side by side with what it branched from.
+> - **Code.**
+>   - `edits.ts`: pipeline and routes
+>   - `server.ts`: comment hook and `/edits` pages
+>   - `public/mueseum-mode/index.html`: navigator, in-place swap and the "✦ n forks" badge
+>   - `public/mueseum-mode/edit-compare.html`: side-by-side page
+>   - `public/mueseum-mode/image-frame.html?edit=<id>`: still forks
+>   - `test/`: end-to-end tests against stand-in APIs; `bun run dev:edits` runs the museum on them
+> - **Turn it on.** `fly secrets set GITHUB_TOKEN=… ANTHROPIC_API_KEY=… OPENAI_API_KEY=…`. Details are in [Edits: comments that fork a painting](#edits-comments-that-fork-a-painting).
+
+# primary themes are spies(deus ex), pensieve, rainbow brain
+- figure out more larping
+- primarily voice driven game
+- opencorporates - visualize all companies
+
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+
+I've been living in a simulator for 6 years. since july 2021~
 # Pensieve can show what lead up to a discovery so its more replicable to do great work!
 # pensieve is funny
 we have 4 properties - digital-pensieve(3.js+neuralink+d3), heliosHTML(landing_pages_mini_game), civic-synthesis,happybearlandia?
@@ -7,14 +35,15 @@ dream is a visualization of what could be
 we're always dreaming - everyone in a shared simulation made from sensory input and thoughts
 past is sealed
 
+# Creativity is the combination of two things
+# Design is grids and typography?
 
-# Petal Wind 
-# Documenting Pensieve 
 
 Each painting is an idea a society runs on. Vote to change how it works.
 
 # great unlock
 # Could get systemic-updates in a day instead of decades
+# Dr. stork has been plotting for 6 years since they use visualization in the military to make good decisions.
 
 
 
@@ -32,6 +61,8 @@ public/
   favicon.svg
   vendor/three.module.js three.js r128, pinned and served locally
 server.ts                Bun.serve static server: gzip, cache headers, /healthz
+edits.ts                 comments that fork a painting (see "Edits" below)
+test/                    bun tests; edits.test.ts runs against stand-in Claude, OpenAI and GitHub APIs
 Dockerfile               oven/bun:1.2-alpine image
 fly.toml                 Fly app config (port 8080, scales to zero)
 ```
@@ -95,6 +126,203 @@ Share a museum work with `/?painting=<encoded-filename>`, for example `/?paintin
 
 Add an HTML or image file anywhere under `public/visualizations/` to discover it automatically. JS, JSON and GLB support assets are excluded. The gallery refreshes on demand and every visible minute. Existing `/api/visualizations` clients retain the `{ files: string[] }` contract.
 
+Still images (PNG, JPG, GIF, WebP, AVIF, SVG) load into hall frames and the painting viewer through `/mueseum-mode/image-frame.html`, which fits the whole image inside the frame. Browsers show an image at full size inside an iframe, so a large image used to be cropped. Open Full Screen still goes to the file itself.
+
 The complete periodic table is at `/visualizations/periodic-table-3d.html`. It uses a locally bundled PubChem snapshot for all 118 elements, Three.js, D3 comparisons and illustrative electron shells. See [scientific provenance](public/periodic-table/SOURCES.md). Missing numeric values stay null and appear as Unavailable; zero remains zero.
 
 Run `bun test` for catalog integration, URL encoding, gallery filtering and scientific-data invariants. These tests start a local server on port 18097. Browser acceptance evidence is recorded in `docs/implementation-plan.md`.
+
+## HappyBearLandia civic comics
+
+Fourteen four-panel comics hang in the hall from `public/visualizations/happybearlandia-civic-comics/`, one concept each: Goodhart's law, consent, who gets a vote, listening versus surveillance, keeping history, and more. They are 2400×1800 WebP images, so the hall and gallery discover them like any other painting.
+
+- The two-digit prefix keeps them in reading order. "civic" in the folder name keeps all fourteen together in the hall with the society and law works, and files them under Society & democracy in the gallery. Keep both if you add more.
+- Gallery titles and descriptions live in `public/gallery/model.js`. Each description ends with the comic's concept, so search finds them by idea as well as by title.
+- Everyone in them is an original HappyBearLandia character except three public-domain guests: Goldilocks (the folk tale), Eeyore (A. A. Milne, 1926) and Baloo (Rudyard Kipling, 1894–95).
+
+## The Clip Museum
+
+`public/visualizations/The Clip Museum.html` is a walkable gallery inside the museum: a hall of thirteen screens that visitors fill with YouTube clips. Paste a link at an empty screen and it goes up and starts playing.
+
+- Clips start muted, since browsers only autoplay muted video. Sound fades in through the YouTube player's postMessage API as you walk up to a screen.
+- It uses the hall's own trick: each clip is an iframe on a CSS3D layer behind the WebGL canvas, which draws a transparent hole where the screen is.
+- What a visitor hangs is saved in their browser (`localStorage`), so everyone curates their own copy. Nothing is shared or moderated.
+- YouTube refuses embeds that send no referrer (Error 153). The server's `strict-origin-when-cross-origin` policy covers it; opening the file straight from disk doesn't.
+- In a hall frame it skips pointer lock, and once you click Enter it sets `window.claimsMuseumKeys`, which tells the hall to leave W A S D to the painting. Click outside the frame to walk the hall again. Any walkable painting can do the same.
+- Three.js r170 is vendored in `public/vendor/three-r170/` for it (see the README there).
+
+## The Six Factions
+
+`public/visualizations/the-six-factions.html` is a playable faction ring: mushrooms (the Mycelium), weed (the Green Room), yoga (Stillpoint), bioreactors (the Vat Guild), README editors (the Order of the README) and video games (the Arcade). Each faction pays its own token for its own deeds. A deed raises your standing with that faction and costs 3 standing with the rival directly across the ring. Neighbors share an ally quest that takes 3 of each of their tokens. Your standing is drawn as a shape inside the ring, from 0 at the center to 100 at the rim.
+
+- Until a visitor clicks, it plays itself, like an arcade attract screen. With reduced motion on, it shows a still sample instead.
+- A visitor's own game is kept in their browser (`localStorage`), so it survives walking away from the frame.
+- In the Long Hall, the frame's Copy Link bar covers the bottom 64px of every painting. This one notices it is hanging in a hall frame and stops above the bar.
+- Factions, deeds, rewards and quests live in the rules block at the top of the page's script. `test/visualizations.test.mjs` runs that block on its own, so keep DOM code out of it.
+- Ring neighbors' colors were checked for color-vision deficiency. If you reorder the factions or change a color, check them again.
+- The fonts (Grenze Gotisch, Atkinson Hyperlegible, IBM Plex Mono; SIL Open Font License) are embedded as Latin subsets, so the page needs no network.
+
+## Edits: comments that fork a painting
+
+Each painting is an idea a society runs on, and a comment can now propose a new version of it. Start a comment with `/edit` or `/add` (or tick **✦ Fork this painting with my comment** in the Open Ballot), and the server:
+
+1. screens the request with OpenAI's moderation model,
+2. paints it:
+   - **live paintings** (HTML/SVG): Claude writes find/replace edits to the painting's source. If Claude is unavailable, an OpenAI model does the same job.
+   - **still paintings** (PNG/JPEG/WebP): Claude looks at the image and writes the art direction, then OpenAI's image model repaints it.
+3. commits the result to its own branch, `edits/<id>`, together with `edits/<id>.json`, a record of the comment that led to it,
+4. links the comment to the fork's preview, which is live as soon as the commit lands.
+
+Press **/edits** in the hall (or open `/edits`) to browse every fork. Picking one walks you to the painting and swaps that frame's iframe to the fork's file in place. **Original / Fork** flips between the two, `[` and `]` step through every fork in the hall, and **Choose** marks the fork you'd keep. A comment posted while a fork hangs branches from that fork, so each painting grows a possibility tree: original → forks → forks of forks. Paintings with forks get a **✦ n forks** badge under the frame.
+
+| Path | What it is |
+|---|---|
+| `/edits` | The hall with the edits navigator open |
+| `/edits/<id>` | The hall, walked to the painting with that fork hung in place. This is the link to share. |
+| `/edits/<id>/compare` | The fork next to what it branched from, plus every branch of that painting. Works without WebGL. |
+| `/edits/<id>/file` | The forked painting itself, read from its branch |
+| `/api/edits`, `/api/edits/<id>`, `/api/edits/config` | JSON for the above. `POST /api/edits/<id>/vote` records a Choose. |
+
+### Turning it on
+
+```sh
+fly secrets set GITHUB_TOKEN=github_pat_… ANTHROPIC_API_KEY=sk-ant-… OPENAI_API_KEY=sk-…
+```
+
+- `GITHUB_TOKEN` needs Contents read and write on this repo, plus Pull requests read and write if you set `EDITS_OPEN_PR=true`.
+- Edits need the GitHub token and at least one painter key. Still paintings also need `OPENAI_API_KEY`.
+- To keep edits off the main repo, set `GITHUB_FORK_OWNER` to a user or org. The server creates a real GitHub fork there on first use and puts the branches in it. You can't fork a repo into the account that owns it, which is why the default is branches here.
+- Edit branches never touch `main`. To adopt a fork, open its **Diff** link and turn it into a pull request, or set `EDITS_OPEN_PR=true` to get a draft PR for every edit.
+- The other settings are in `.env.example`: models, image quality, and rate limits (4 per visitor and 30 in total per hour by default).
+
+### Safety
+
+- Previews are served with a `Content-Security-Policy: sandbox` header, so a fork runs in an opaque origin. It can't read the hall's storage (the "Your memories" journal lives there), can't submit forms, and can only `fetch` hosts the painting already used. Sandboxed forks get an in-memory `localStorage` so they don't crash, and they pass movement keys back to the hall so WASD still works.
+- A painter's edits are rejected if they load anything from a new host. Claude gets the error back and tries again.
+- Comments are untrusted input: moderation screens them first, and both painters are told to decline anything that isn't a change to the painting.
+- A merged fork runs **unsandboxed** on the main hall like every other painting, so read the diff before you merge.
+
+### Notes
+
+- Forks are read back from GitHub with one GraphQL query, so they survive restarts. Comments and Choose votes are still in memory, like the rest of the ballot.
+- A fork takes from a few seconds up to a couple of minutes to paint. The status shown on the comment follows it through every step. On Fly, status checks are replayed to the machine that is doing the painting.
+- Machines stop when idle (`auto_stop_machines`). If nobody keeps the page open while a fork is painting, the job can be cut off; post the comment again.
+
+### Try it locally without keys
+
+```sh
+bun run dev:edits   # http://localhost:8080 with stand-in Claude, OpenAI and GitHub
+bun test            # end-to-end tests against the same stand-ins
+```
+
+## Voice Dispatch
+
+`public/visualizations/voice-dispatch.html` is a voice agent in charge of twenty AI agents, from the "Voice Dispatch" Claude chat. Say an order and the dispatcher splits it into tasks on a strip board. Agents hand follow-up work to each other: with Autopilot on, up to a set number per order and two hand-offs deep; anything past that waits for an OK.
+
+- On claude.ai it uses Claude's own dictation, voice, model calls and per-account storage. On this site it uses the browser's speech recognition and voices, and runs the agents on the visitor's own Anthropic API key, sent straight from the browser to `api.anthropic.com`. The museum server never sees the key and spends nothing.
+- The key stays in memory unless the visitor ticks "Remember on this browser", which puts it in `localStorage`. Every page on this site shares that storage, so it is opt-in. Settings has Forget my API key.
+- The board is saved in the visitor's browser (`localStorage`, keys starting `voice-dispatch/`). Results over 40 KB are cut there to leave room for other exhibits.
+- Without a key it shows a sample board, so the hall frame never sits empty.
+- In a hall frame, Space belongs to the hall, so talking is the mic button only. Opened full screen, holding Space also talks.
+- Speech recognition works in Chrome, Edge and Safari; elsewhere visitors type.
+
+## Courtroom Clash
+
+`public/visualizations/courtroom-clash.html` is an anime courtroom drama in three.js, from the "anime courtroom in three.js" Claude chat. It is a short playable case, The Midnight Croissant: a pastry chef swears he saw the defendant steal a bake-off trophy, and the visitor cross-examines him.
+
+- The cast is original: Juno Park for the defense, Rex Valentine for the prosecution, Judge Hale and the witness Basil Crumb. Their faces are drawn on canvas and swapped as textures, so they blink, talk and change expression.
+- Each cross-examination steps through statements. Press asks for details; Present opens the case file. The right evidence on the right statement triggers OBJECTION!, and wrong evidence costs one of five pips of the judge's patience. Losing all five stamps GUILTY and restarts that cross-examination.
+- The look comes from MeshToonMaterial with a three-step gradient and the OutlineEffect pass for ink lines. Static set pieces are merged into one mesh per material to keep draw calls low. Speed lines are a shader plane parented to the camera, just behind the character in shot.
+- Sound is synthesized with Web Audio, including three music loops, and the shouts use the browser's speech synthesis where it exists. Nothing is downloaded.
+- In a hall frame, Space and the arrow keys walk the hall, so the case advances on click or Enter, and the dialogue box stops above the frame's link bar. Free cam leaves right-drag to the hall.
+- Three.js r170 and its add-ons are vendored in `public/vendor/three-r170/`, and its three fonts in `public/vendor/fonts/` (see the READMEs there).
+
+## Helios: Global Civic Identity and Planetary Participation
+
+A design concept for making civic participation broadly accessible, privacy-preserving, voluntary, and independently verifiable. The long-term thought experiment is a system capable of serving a population measured in billions; that is a capacity goal, not a claim that universal identity, connectivity, eligibility, or participation already exists.
+
+### Core principles
+
+- **Universal access, voluntary participation.** People should be able to access civic information and participate without being compelled to create an account or vote every day.
+- **Separate identity from communication.** A legal identity is not an email address. Email is one optional notification channel; it must not become the root of trust or a prerequisite for civic participation.
+- **Privacy by design.** Keep names, birth records, contact details, biometrics, and identifiable ballot records off public blockchains.
+- **Accessible alternatives.** Support web and mobile applications, email digests, SMS/USSD where available, telephone, assisted public terminals, and paper/offline pathways.
+- **Verifiable outcomes.** Publish cryptographic evidence that lets independent observers check election or consultation integrity without exposing individual choices.
+- **Meaningful deliberation.** Let people inspect assumptions, compare policy scenarios, read competing arguments, propose revisions, and abstain.
+
+### A possible lifelong identity lifecycle
+
+1. **Birth registration:** A civil authority records a birth and issues the legally recognized identity under the applicable jurisdiction's law. Do not automatically create a public blockchain identity or require a child to have an email account.
+2. **Childhood:** Where lawful and appropriate, provide protected, age-appropriate access to education and public services. Guardian authority must be limited, reviewable, and consistent with child-protection rules.
+3. **Civic learning:** Offer nonbinding civic education, policy simulations, and age-appropriate consultations.
+4. **Eligible adulthood:** A person may choose to activate a civic account and obtain a privacy-preserving eligibility credential. Eligibility rules remain jurisdiction-specific and must be determined by the relevant election authority.
+5. **Participation:** Use the credential to prove eligibility for a particular process without disclosing identity to the public tally. Provide accessible ways to participate or abstain.
+6. **Credential recovery and retirement:** Support lost-device recovery, revocation, replacement, and end-of-life handling without linking a person's identity to their historical secret ballot.
+
+A government-issued digital identity and a civic platform account are distinct. A civic platform should accept multiple trusted credential issuers where possible and should not become a global identity authority.
+
+### Reaching people
+
+No single channel reaches everyone. Design for:
+- Email invitations or digests for people who opt in.
+- Web and mobile experiences, with low-bandwidth modes.
+- SMS/USSD and telephone interfaces where supported.
+- Libraries, community centers, and assisted public-access terminals.
+- Paper and other offline channels, with transparent procedures for secure reconciliation.
+
+Do not assume that every person has an email address, a smartphone, reliable connectivity, government-issued identification, or the legal right to vote in every process. Access and eligibility are different questions.
+
+### Privacy-preserving authentication
+
+A possible flow is:
+
+1. A trusted, jurisdictionally authorized issuer verifies a person's identity and eligibility under applicable law.
+2. The person receives a private, revocable digital credential.
+3. For a particular ballot, the client proves eligibility and uniqueness using a cryptographic protocol designed for that election.
+4. The voting system accepts an anonymous ballot and prevents duplicate participation without publishing identity.
+5. Independent auditors verify the tally and the cryptographic evidence.
+
+Technologies to investigate include W3C Verifiable Credentials, passkeys, Semaphore-style anonymous group proofs, zero-knowledge proofs, and MACI (Minimal Anti-Collusion Infrastructure). These are building blocks, not a turnkey guarantee of a secure election. Credential issuance, recovery, coercion resistance, duplicate prevention, accessibility, and cross-jurisdiction interoperability all require careful threat modeling and independent review.
+
+### Ethereum's role
+
+Use Ethereum as a public verification and timestamping layer, not as a database of citizens or individual votes.
+
+- Keep personal data and ballot choices off-chain.
+- Aggregate encrypted ballots and publish appropriately designed commitments, such as Merkle roots.
+- Use validity proofs and independent verification so a commitment is not mistaken for proof that a tally is correct.
+- Ensure the underlying data needed to audit a result remains available; a hash alone is insufficient.
+- Evaluate L2 networks, data-availability designs, privacy properties, fees, governance, and long-term operational dependencies.
+
+For private voting research, study MACI and related academic work. A production system needs an explicit trust model, independent security audits, transparent software, reproducible builds, and legally valid election procedures.
+
+### Meaningful participation experience
+
+A Helios civic experience could let a participant:
+- Read a plain-language proposal and inspect its source.
+- Compare a baseline with simulated policy alternatives.
+- See assumptions, uncertainty, distributional effects, and who may be affected.
+- Read arguments for and against, including minority viewpoints.
+- Ask questions, propose amendments, and explain a vote if they choose.
+- Return later to inspect outcomes and whether decision-makers followed through.
+
+Simulations are exploratory tools, not predictions or substitutes for democratic deliberation. Clearly label synthetic data, disclose model assumptions, and avoid presenting a simulated consensus as a real public mandate.
+
+### Scale and cost: model, don't promise
+
+A hypothetical eight-billion-person system receiving one ballot per person per day would average about 92,593 submissions per second over 24 hours. That is a demanding global distributed-systems workload, before retries, abuse prevention, identity checks, storage, auditing, or peak traffic.
+
+A useful architecture batches encrypted ballots off-chain and anchors periodic cryptographic commitments or proofs to Ethereum. This avoids treating every ballot as an individual mainnet transaction. It does not eliminate the costs of email delivery, connectivity, credential issuance, proof generation, data availability, storage, customer support, or independent oversight.
+
+Any cost estimate must state its assumptions: participation rate, messages per participant, provider pricing and sending limits, average payload size, retention period, compute duration, database operations, proof design, chain/L2, gas price, and data-availability strategy. Provider list prices should not be extrapolated into a guaranteed global service quote.
+
+### Suggested implementation stages
+
+1. Prototype with synthetic data and a small, explicitly consenting pilot.
+2. Test accessibility, usability, privacy, threat models, and credential recovery.
+3. Run nonbinding consultations with transparent moderation and independent observers.
+4. Add cryptographic auditability and publish reproducible verification tooling.
+5. Partner with legally authorized institutions before attempting any binding election use.
+6. Scale only after independent load tests, security reviews, governance agreements, and sustainable funding.
+
+**Design north star:** universal access, voluntary participation, private choices, meaningful deliberation, and verifiable collective outcomes.
