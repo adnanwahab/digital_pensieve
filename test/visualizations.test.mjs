@@ -30,6 +30,7 @@ const pages = [
   'netherbrain-atlas.html',
   'The Clip Museum.html',
   'feed-check.html',
+  'same-deck-different-planet.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -194,6 +195,37 @@ test('Contraption Lab runs on the vendored three.js WebGPU build and Jolt, with 
     const source = await readFile('public/vendor/three-r186/addons/' + addon, 'utf8');
     assert.match(source, /} from '\.\.\/three\.webgpu\.min\.js';/, addon + ' must import the vendored build');
     assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Same Deck, Different Planet runs on vendored three.js r147 and local fonts, and leaves the hall its keys when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/same-deck-different-planet.html', 'utf8');
+  for (const file of ['three.min.js', 'OrbitControls.js', 'OutlineEffect.js']) {
+    assert.match(html, new RegExp("from '\\.\\./vendor/three-r147/" + file.replace('.', '\\.') + "'"), file + ' import missing');
+  }
+  assert.ok(html.indexOf('three-r147/three.min.js') < html.indexOf('three-r147/OrbitControls.js'), 'three.js must be imported before its add-ons');
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /if\(framed\)\{[^}]*k==='n'/, 'framed painting must leave arrows and Space to the hall');
+  assert.match(html, /enablePan=!framed/, 'right-drag belongs to the hall when framed');
+  for (const group of ['engineers', 'execs', 'marketing', 'legal', 'interns', 'cats', 'aliens']) {
+    assert.equal((html.match(new RegExp('\\n ' + group + ':\\[', 'g')) || []).length, 10, group + ' must react to all ten slides');
+  }
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/three-r147/three.min.js', /javascript/, 500000],
+    ['/vendor/three-r147/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r147/OutlineEffect.js', /javascript/, 5000],
+    ['/vendor/fonts/fredoka-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/nunito-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
   }
 });
 
