@@ -90,3 +90,11 @@ test('Contraption Lab is titled and searchable in Games & meaning', () => {
  expect(item.description.length).toBeGreaterThan(80);
  expect(filterCollection([item],'rube goldberg dominoes','Games & meaning')).toHaveLength(1);
 });
+
+test('The Clip Museum is titled and found by what it does', () => {
+ const [item]=collection(['The Clip Museum.html']);
+ expect(item.title).toBe('The Clip Museum');
+ expect(item.category).toBe('Art & experiments');
+ expect(item.description).toContain('YouTube');
+ expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
+});

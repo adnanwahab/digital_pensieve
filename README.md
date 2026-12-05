@@ -120,3 +120,14 @@ Fourteen four-panel comics hang in the hall from `public/visualizations/happybea
 - The two-digit prefix keeps them in reading order. "civic" in the folder name keeps all fourteen together in the hall with the society and law works, and files them under Society & democracy in the gallery. Keep both if you add more.
 - Gallery titles and descriptions live in `public/gallery/model.js`. Each description ends with the comic's concept, so search finds them by idea as well as by title.
 - Everyone in them is an original HappyBearLandia character except three public-domain guests: Goldilocks (the folk tale), Eeyore (A. A. Milne, 1926) and Baloo (Rudyard Kipling, 1894–95).
+
+## The Clip Museum
+
+`public/visualizations/The Clip Museum.html` is a walkable gallery inside the museum: a hall of thirteen screens that visitors fill with YouTube clips. Paste a link at an empty screen and it goes up and starts playing.
+
+- Clips start muted, since browsers only autoplay muted video. Sound fades in through the YouTube player's postMessage API as you walk up to a screen.
+- It uses the hall's own trick: each clip is an iframe on a CSS3D layer behind the WebGL canvas, which draws a transparent hole where the screen is.
+- What a visitor hangs is saved in their browser (`localStorage`), so everyone curates their own copy. Nothing is shared or moderated.
+- YouTube refuses embeds that send no referrer (Error 153). The server's `strict-origin-when-cross-origin` policy covers it; opening the file straight from disk doesn't.
+- In a hall frame it skips pointer lock, and once you click Enter it sets `window.claimsMuseumKeys`, which tells the hall to leave W A S D to the painting. Click outside the frame to walk the hall again. Any walkable painting can do the same.
+- Three.js r170 is vendored in `public/vendor/three-r170/` for it (see the README there).
