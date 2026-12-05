@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>4. Needs First</title>
+<style>
+body { font-family: system-ui; background:#f7f4ef; color:#222; padding:20px; max-width:800px; margin:auto; }
+.need { display:inline-block; background:#fff; border:1px solid #ccc; margin:6px; padding:10px 14px; border-radius:20px; cursor:pointer; }
+.need.selected { background:#4a90d9; color:white; }
+.phase { background:#fff; padding:15px; margin:15px 0; border-radius:8px; box-shadow:0 1px 4px #0001; }
+button { padding:8px 16px; background:#2c6; color:white; border:none; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>Needs First</h1>
+<p>You may not propose solutions until needs are named and ranked.</p>
+<div id="phase1" class="phase">
+<h2>Phase 1: Select & Rank Needs</h2>
+<div id="needs"></div>
+<button onclick="lockNeeds()">Lock Needs & Proceed</button>
+</div>
+<div id="phase2" class="phase" style="display:none;">
+<h2>Phase 2: Propose Solutions Mapped to Needs</h2>
+<p>Selected needs: <span id="locked"></span></p>
+<textarea id="proposal" rows="3" style="width:100%;" placeholder="Write a short proposal that serves one or more of the locked needs..."></textarea><br>
+<button onclick="submitProposal()">Submit Proposal</button>
+<div id="proposals"></div>
+</div>
+<script>
+const allNeeds = ["Food & water security","Physical safety","Health care access","Belonging & community","Agency & voice","Learning & skills","Dignity & respect","Stable housing","Clean environment","Economic opportunity"];
+let selected = [];
+function renderNeeds() {
+  document.getElementById('needs').innerHTML = allNeeds.map(n => 
+    `<span class="need ${selected.includes(n)?'selected':''}" onclick="toggle('${n}')">${n}</span>`
+  ).join('');
+}
+function toggle(n) {
+  if (selected.includes(n)) selected = selected.filter(x => x!==n);
+  else if (selected.length < 5) selected.push(n);
+  else alert('Max 5 needs');
+  renderNeeds();
+}
+function lockNeeds() {
+  if (selected.length < 2) return alert('Select at least 2 needs');
+  document.getElementById('phase1').style.display = 'none';
+  document.getElementById('phase2').style.display = 'block';
+  document.getElementById('locked').textContent = selected.join(', ');
+}
+function submitProposal() {
+  const text = document.getElementById('proposal').value.trim();
+  if (!text) return;
+  const div = document.createElement('div');
+  div.style.margin = '10px 0'; div.style.padding = '10px'; div.style.background = '#eef';
+  div.innerHTML = `<strong>Proposal:</strong> ${text}<br><em>Mapped to: ${selected.join(', ')}</em>`;
+  document.getElementById('proposals').prepend(div);
+  document.getElementById('proposal').value = '';
+}
+renderNeeds();
+</script>
+</body>
+</html>

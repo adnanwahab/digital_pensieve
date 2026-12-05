@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3. Quadratic Vote Arcade</title>
+<style>
+body { font-family: system-ui; background:#111; color:#eee; padding:20px; max-width:700px; margin:auto; }
+.issue { background:#222; margin:10px 0; padding:12px; border-radius:8px; }
+button { padding:6px 12px; margin:0 4px; background:#333; color:white; border:1px solid #555; cursor:pointer; }
+.tokens { font-size:1.4em; color:#7cf; }
+.result { margin-top:20px; background:#1a1a2e; padding:15px; border-radius:8px; }
+</style>
+</head>
+<body>
+<h1>Quadratic Vote Arcade</h1>
+<p>You have <span class="tokens" id="tokens">100</span> voice tokens. Voting costs rise quadratically (1, 4, 9, 16…).</p>
+<div id="issues"></div>
+<button onclick="calculate()" style="background:#2a6; padding:10px 20px; font-size:1.1em;">Tally Results</button>
+<div id="result" class="result" style="display:none;"></div>
+<script>
+const issues = [
+  "Expand open civic data commons",
+  "Universal early childhood support",
+  "Transparent AI governance standards",
+  "Local renewable energy cooperatives",
+  "Strengthen ranked-choice voting options"
+];
+let votes = issues.map(() => 0);
+let spent = 0;
+
+function render() {
+  const container = document.getElementById('issues');
+  container.innerHTML = '';
+  issues.forEach((issue, i) => {
+    const costNext = (votes[i] + 1) ** 2 - votes[i] ** 2;
+    container.innerHTML += `
+      <div class="issue">
+        <strong>${issue}</strong><br>
+        Current votes: ${votes[i]} &nbsp;|&nbsp; Next vote costs: ${costNext} tokens
+        <br>
+        <button onclick="addVote(${i})">+1 Vote</button>
+        <button onclick="removeVote(${i})" ${votes[i]===0?'disabled':''}>-1</button>
+      </div>`;
+  });
+  document.getElementById('tokens').textContent = 100 - spent;
+}
+
+function addVote(i) {
+  const cost = (votes[i] + 1) ** 2 - votes[i] ** 2;
+  if (spent + cost <= 100) {
+    votes[i]++;
+    spent += cost;
+    render();
+  } else alert('Not enough tokens');
+}
+function removeVote(i) {
+  if (votes[i] > 0) {
+    const refund = votes[i] ** 2 - (votes[i]-1) ** 2;
+    votes[i]--;
+    spent -= refund;
+    render();
+  }
+}
+function calculate() {
+  const max = Math.max(...votes, 1);
+  let html = '<h3>Results (intensity-weighted)</h3>';
+  issues.forEach((issue, i) => {
+    const bar = '█'.repeat(Math.round(votes[i] / max * 20));
+    html += `<div>${issue}: ${votes[i]} votes ${bar}</div>`;
+  });
+  html += '<p><em>Compare mentally to simple majority — intensity changes priorities.</em></p>';
+  document.getElementById('result').innerHTML = html;
+  document.getElementById('result').style.display = 'block';
+}
+render();
+</script>
+</body>
+</html>

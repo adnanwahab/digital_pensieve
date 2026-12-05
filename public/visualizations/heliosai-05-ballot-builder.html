@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>5. Ballot Builder</title>
+<style>
+body { font-family: system-ui; background:#f0f4f8; padding:20px; max-width:800px; margin:auto; }
+.option { margin:8px 0; }
+button { padding:8px 14px; margin:5px; }
+table { border-collapse:collapse; width:100%; margin-top:15px; }
+td, th { border:1px solid #ccc; padding:6px; text-align:left; }
+</style>
+</head>
+<body>
+<h1>Ballot Builder</h1>
+<p>Cast ranked ballots, then see how different systems produce different outcomes from the same votes.</p>
+<div id="ballot"></div>
+<button onclick="addVoter()">Add My Ballot</button>
+<button onclick="tally()">Run All Systems</button>
+<div id="results"></div>
+<script>
+const options = ["Open Civic Data Commons", "Universal Early Support", "AI Transparency Standards", "Local Energy Co-ops", "Ranked-Choice Expansion"];
+let ballots = [];
+
+function renderBallot() {
+  document.getElementById('ballot').innerHTML = options.map((o,i) => 
+    `<div class="option">${o}: Rank <input type="number" id="r${i}" min="1" max="5" value="${i+1}" style="width:50px"></div>`
+  ).join('');
+}
+function addVoter() {
+  const ranks = options.map((_,i) => +document.getElementById('r'+i).value);
+  ballots.push(ranks);
+  alert('Ballot added. Total ballots: ' + ballots.length);
+}
+function tally() {
+  if (!ballots.length) return alert('Add at least one ballot');
+  // Plurality: first preferences
+  const first = Array(5).fill(0);
+  ballots.forEach(b => first[b.indexOf(1)]++);
+  // Simple Borda-like for illustration
+  const borda = Array(5).fill(0);
+  ballots.forEach(b => b.forEach((r,i) => borda[i] += (6-r)));
+  // Approval: top 2
+  const approval = Array(5).fill(0);
+  ballots.forEach(b => b.forEach((r,i) => { if (r <= 2) approval[i]++; }));
+
+  let html = '<h3>Results from ' + ballots.length + ' ballot(s)</h3><table><tr><th>Option</th><th>Plurality (1st)</th><th>Borda</th><th>Approval (top 2)</th></tr>';
+  options.forEach((o,i) => {
+    html += `<tr><td>${o}</td><td>${first[i]}</td><td>${borda[i]}</td><td>${approval[i]}</td></tr>`;
+  });
+  html += '</table><p>Notice how the “winner” can change depending on the rule.</p>';
+  document.getElementById('results').innerHTML = html;
+}
+renderBallot();
+</script>
+</body>
+</html>

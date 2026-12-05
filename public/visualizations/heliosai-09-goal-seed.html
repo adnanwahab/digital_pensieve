@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>9. Goal Seed</title>
+<style>
+body { font-family: system-ui; background:#f0fdf4; padding:20px; max-width:700px; margin:auto; }
+.seed { background:white; margin:10px 0; padding:12px; border-radius:8px; border-left:5px solid #22c55e; }
+button { margin:4px; padding:6px 10px; }
+</style>
+</head>
+<body>
+<h1>Goal Seed</h1>
+<p>Plant a one-sentence goal. Others can water, prune, or graft it.</p>
+<input id="seedText" placeholder="Plant a clear goal sentence..." size="50">
+<button onclick="plant()">Plant Seed</button>
+<div id="garden"></div>
+<script>
+let seeds = [];
+function plant() {
+  const text = document.getElementById('seedText').value.trim();
+  if (!text) return;
+  seeds.unshift({text, water: 0, notes: []});
+  document.getElementById('seedText').value = '';
+  render();
+}
+function water(i) { seeds[i].water++; render(); }
+function prune(i) {
+  const note = prompt('Pruning suggestion:') || 'Tighten wording';
+  seeds[i].notes.push('Prune: ' + note);
+  render();
+}
+function render() {
+  document.getElementById('garden').innerHTML = seeds.map((s,i) => `
+    <div class="seed">
+      <strong>${s.text}</strong> <span style="color:#16a34a">💧 ${s.water}</span><br>
+      <button onclick="water(${i})">Water</button>
+      <button onclick="prune(${i})">Prune</button>
+      <div style="font-size:0.9em; color:#555;">${s.notes.join('<br>')}</div>
+    </div>
+  `).join('') || '<p>Garden is empty. Plant the first seed.</p>';
+}
+</script>
+</body>
+</html>
