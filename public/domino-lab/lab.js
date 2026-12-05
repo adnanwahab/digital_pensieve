@@ -15,7 +15,7 @@ async function childLab(id){
  document.body.classList.add('child');const origin=location.origin,p=patterns[id];const send=(type,data={})=>parent.postMessage({lab:'domino-v3',id,type,...data},origin);
  if(!p){$('notice').textContent='Unknown world.';return;}
  try{
-  const [THREE,jolt]=await Promise.all([import('/vendor/three.module.js'),import('/domino-lab/jolt-0.23.0.wasm-compat.js')]);
+  const [THREE,jolt]=await Promise.all([import('/vendor/three.module.js'),import('/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js')]);
   const J=await jolt.default(),sim=createPhysics(J,id),scene=new THREE.Scene();scene.background=new THREE.Color('#15221f');
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(1.25,devicePixelRatio));renderer.outputEncoding=THREE.sRGBEncoding;$('stage').append(renderer.domElement);
   const cam=new THREE.PerspectiveCamera(42,1,.1,160),light=new THREE.DirectionalLight(0xffedc9,1.7);light.position.set(-8,15,10);scene.add(light,new THREE.HemisphereLight(0xc9fff1,0x263d46,1.2));

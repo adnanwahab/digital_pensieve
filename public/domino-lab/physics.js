@@ -1,4 +1,4 @@
-// Jolt 0.23.0, API matching Three.js JoltPhysics adapter.
+// Jolt Physics 1.1.1, the build vendored in public/vendor/jolt-physics-1.1.1 (shared with Contraption Lab).
 export const H=1.05,W=.37,D=.15,STEP=1/120,SPACING=.42;
 export const patterns=[
  {name:'Straight line',accent:'#a9edc1',end:'#f4e0a1',tag:'Linear'},
