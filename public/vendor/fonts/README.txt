@@ -22,3 +22,9 @@ Inter and Space Grotesk (variable, latin subsets) as woff2 files, from the @font
 5.3.0 and @fontsource-variable/space-grotesk 5.3.0 npm packages.
 SIL Open Font License 1.1: see Inter-OFL.txt and SpaceGrotesk-OFL.txt.
 Vendored so the Point Cloud Walk exhibit loads no third-party fonts.
+
+Bangers (latin, 400), Dela Gothic One (latin, 400) and M PLUS Rounded 1c (latin, 500/800) as woff2
+files, from the @fontsource/bangers 5.3.0, @fontsource/dela-gothic-one 5.3.0 and
+@fontsource/m-plus-rounded-1c 5.3.0 npm packages.
+SIL Open Font License 1.1: see Bangers-OFL.txt, DelaGothicOne-OFL.txt and MPLUSRounded1c-OFL.txt.
+Vendored so the Courtroom Clash exhibit loads no third-party fonts.

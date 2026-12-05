@@ -5,6 +5,8 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'area-51-telepathy.html',
+  'pours/2026-11-30/monday-morning-room.html',
   'pours/2026-12-05/eight-billion-blogs.html',
   'pours/2026-12-05/helios-law-town.html',
   'pours/2026-12-05/simulate-before-you-legislate.html',
@@ -35,6 +37,7 @@ const pages = [
   'the-six-factions.html',
   'voice-dispatch.html',
   'point-cloud-walk.html',
+  'courtroom-clash.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -137,6 +140,17 @@ test('Range of Visions hangs in the hall, is described, and stays quiet inside a
   for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) assert.ok(ids.includes(match[1]), 'references missing #' + match[1]);
   const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '');
   assert.doesNotThrow(() => new Function(module), 'invalid JavaScript');
+});
+
+test('Area 51 telepathy lab loads nothing from outside, clears the link bar in the hall, and leaves the hall its keys', async () => {
+  const html = await readFile('public/visualizations/area-51-telepathy.html', 'utf8');
+  assert.doesNotMatch(html, /https?:\/\//, 'everything must come from the museum');
+  assert.match(html, /window\.frameElement\.closest\('\.canvas-slot'\)/);
+  assert.match(html, /\.in-hall body\{padding-bottom:66px\}/, "the controls must clear the hall's link bar");
+  // Enter in the thought box is the only key it handles; the hall already ignores keys typed into inputs.
+  assert.deepEqual([...new Set([...html.matchAll(/e\.key\s*===\s*'([^']+)'/g)].map(m => m[1]))], ['Enter']);
+  assert.doesNotMatch(html, /keydown[^\n]*(?:Arrow|Key[WASD]|Space)/, 'movement keys belong to the hall');
+  assert.doesNotMatch(html, /claimsMuseumKeys/);
 });
 
 test('proposal workshop embeds the full public 100-goal catalog and keeps work local', async () => {
@@ -367,6 +381,85 @@ test('Point Cloud Walk: the stairs reach the upper floor, the stairwell is open,
   assert.equal(support(-10, -13, 0.3), 0.3, 'the upper floor is too far above to step onto from below');
   assert.equal(support(-10, -13, 3.5), 3.5);
   assert.ok(support(-5, -13, 3.5) < 3.5, 'the stairwell is open on the upper floor');
+});
+
+test('Courtroom Clash runs on vendored three.js r170 and local fonts, and leaves the hall its keys when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/courtroom-clash.html', 'utf8');
+  const addons = ['OutlineEffect.js', 'OrbitControls.js', 'RoundedBoxGeometry.js', 'BufferGeometryUtils.js'];
+  const imports = [...html.matchAll(/^\s*import\s+.*?from\s+["']([^"']+)["']/gm)].map(match => match[1]);
+  assert.deepEqual(imports, ['../vendor/three-r170/three.module.min.js', ...addons.map(file => '../vendor/three-r170/addons/' + file)]);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus; Enter and clicks still advance the case
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /else if \(FRAMED\) return;/);
+  assert.match(html, /controls\.enablePan = !FRAMED/);
+  for (const name of ['Juno Park', 'Rex Valentine', 'Judge Hale', 'Basil Crumb']) assert.ok(html.includes(`name: '${name}'`), name + ' missing from the cast');
+  // every cross-examination answer points at evidence that exists in the case file
+  const evidence = new Set([...html.matchAll(/^\s{2}(\w+): \{ name: '/gm)].map(match => match[1]));
+  for (const key of ['croissant', 'program', 'weather', 'plan', 'log']) assert.ok(evidence.has(key), key + ' missing from the case file');
+  const answers = [...html.matchAll(/answer: \[(\d), '(\w+)'\]/g)];
+  assert.equal(answers.length, 2);
+  for (const [, , key] of answers) assert.ok(evidence.has(key), key + ' is not evidence');
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ...addons.map(file => ['/vendor/three-r170/addons/' + file, /javascript/, 2000]),
+    ['/vendor/fonts/bangers-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/dela-gothic-one-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/m-plus-rounded-1c-latin-500-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/m-plus-rounded-1c-latin-800-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of addons) {
+    const source = await readFile('public/vendor/three-r170/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.module\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Room at 8:10 AM is poured on Nov 30, runs on vendored three.js r186, and claims the hall keys only while walking', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const page = 'pours/2026-11-30/monday-morning-room.html';
+  const html = await readFile('public/visualizations/' + page, 'utf8');
+  assert.match(html, /from '\.\.\/\.\.\/\.\.\/vendor\/three-r186\/three\.module\.min\.js'/, 'three.js import missing');
+  const addons = ['OrbitControls', 'RoomEnvironment', 'RoundedBoxGeometry', 'BufferGeometryUtils'];
+  for (const addon of addons) {
+    assert.match(html, new RegExp("from '\\.\\./\\.\\./\\.\\./vendor/three-r186/addons/webgl/" + addon + "\\.js'"), addon + ' import missing');
+  }
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /claimsMuseumKeys', \{ get: \(\) => mode === 'walk'/, 'framed room must claim the hall keys only while walking');
+  assert.match(html, /if \(k === 'Escape' && mode === 'walk'\) setView\('room'\)/, 'Esc must stop walking and hand the keys back');
+  assert.match(html, /if \(!framed && mode === 'orbit'/, 'framed room must not start walking on the hall keys');
+  assert.match(html, /enablePan: !framed/, 'right-drag belongs to the hall when framed');
+  assert.doesNotMatch(html, /RectAreaLight/, 'r186 rejects draws with RectAreaLights beside two shadow maps and the webcam pass');
+  for (const addon of addons.slice(2)) {
+    const source = await readFile('public/vendor/three-r186/addons/webgl/' + addon + '.js', 'utf8');
+    assert.match(source, /from '\.\.\/\.\.\/three\.module\.min\.js'/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /from 'three'/, addon + ' must not need an import map');
+  }
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  assert.ok(catalog.includes(page), page + ' missing from the catalog, so it would not show in Our memories');
+  for (const [path, type, min] of [
+    ['/vendor/three-r186/three.module.min.js', /javascript/, 300000],
+    ['/vendor/three-r186/three.core.js', /javascript/, 300000],
+    ['/vendor/three-r186/addons/webgl/RoundedBoxGeometry.js', /javascript/, 5000],
+    ['/vendor/three-r186/addons/webgl/BufferGeometryUtils.js', /javascript/, 30000],
+    ['/vendor/fonts/instrument-sans-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/instrument-sans-latin-600-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {

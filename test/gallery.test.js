@@ -13,6 +13,13 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+test('Area 51 telepathy lab is titled and searchable in Memory & mind', () => {
+ const [item]=collection(['area-51-telepathy.html']);
+ expect(item.title).toBe('Area 51 — The Night Telepathy Was Invented');
+ expect(item.category).toBe('Memory & mind');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'alien cow brainwaves','Memory & mind')).toHaveLength(1);
+});
 test('conversation magazines expose editorial titles, descriptions, and searchable metadata', () => {
  const items=collection([
   'llama-tools-magazine.html',
@@ -44,6 +51,14 @@ test('merge audit painting has editorial metadata and is searchable in Tools & c
  expect(items[0].description).toContain('85 repositories');
  expect(items[0].category).toBe('Tools & craft');
  expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
+});
+
+test('Courtroom Clash is titled and searchable in Games & meaning, not filed under courts', () => {
+ const [item]=collection(['courtroom-clash.html']);
+ expect(item.title).toBe('Courtroom Clash — The Midnight Croissant');
+ expect(item.category).toBe('Games & meaning');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'cross-examine evidence','Games & meaning')).toHaveLength(1);
 });
 
 test('Subtext sitcom is titled and searchable in Art & experiments', () => {
@@ -89,6 +104,13 @@ test('The Six Factions is titled and searchable in Games & meaning', () => {
 test('titles keep the letter after an apostrophe lowercase', () => {
  expect(collection(["notes/eeyore's_birthday.png"])[0].title).toBe("Eeyore's Birthday");
  expect(collection(['giza in particles.html'])[0].title).toBe('Giza In Particles');
+});
+
+test('Room at 8:10 AM keeps its clock-time title and is filed under Memory & mind', () => {
+ const [item]=collection(['pours/2026-11-30/monday-morning-room.html']);
+ expect(item.title).toBe('Room at 8:10 AM');
+ expect(item.category).toBe('Memory & mind');
+ expect(filterCollection([item],'selfie lamp','Memory & mind')).toHaveLength(1);
 });
 
 test('Same Deck, Different Planet is filed under Games & meaning, not science, despite "planet"', () => {

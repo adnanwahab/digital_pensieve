@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'area-51-telepathy.html': {
+    title: 'Area 51 — The Night Telepathy Was Invented',
+    description: 'A cartoon cutaway of Area 51 at night. Under the hangar, two alien scientists in colander helmets test a telepathy machine: the first thought arrives as jello, the second reaches Bessie the cow, and on the third their brainwaves lock at 51 Hz. Then type your own thought and beam it between them.'
+  },
   'netherbrain-atlas.html': {
     title: 'The Netherbrain Atlas',
     description: 'Every Netherbrain and Rainbow Brain diagram from four repositories, together in one hall: the original vector Netherbrain, the Rainbow Brain Chronicles timeline from 2019 to 2033, the Rainbow Pensieve garden, the Prism of Many Minds and its constellation of ideas. A fictional Baldur’s Gate 3 fan parody.'
@@ -43,6 +47,10 @@ const featuredMetadata = Object.freeze({
   'pours/2026-12-05/helios-law-town.html': {
     title: 'Helios Law Town',
     description: 'Pick any of the 100 Helios laws on a ten-by-ten wall and watch one simulated town of about 2,300 residents change over ten years. Gold residents are better off with the law than the same people, with the same luck, without it; blue are worse off. A row puts a whole area of life into law at once.'
+  },
+  'pours/2026-11-30/monday-morning-room.html': {
+    title: 'Room at 8:10 AM',
+    description: 'A Monday-morning webcam selfie, rebuilt as a room you can walk around: cream paneled walls, a cherry bookshelf, a witch-hat lamp and a low-poly figure in a brown parka mid-sip. The light switch and the lamp work, the window skips to night, and the laptop shows a live webcam feed.'
   },
   'pours/2026-12-05/simulate-before-you-legislate.html': {
     title: 'Simulate Before You Legislate',
@@ -125,6 +133,10 @@ const featuredMetadata = Object.freeze({
     title: 'Point Cloud Walk — Cross Sections as You Walk',
     description: 'Walk through a LiDAR-style point cloud of a small plaza, about 457,000 points, while a laser-red slice follows you and a drawing sheet draws it as a live 2D section: a floor plan at waist height, a cross section ahead of you, or a long section along your view. Climb the stairs and the floor plan turns into the upper floor. Concept: a cut shows what a surface hides.'
   },
+  'courtroom-clash.html': {
+    title: 'Courtroom Clash — The Midnight Croissant',
+    description: 'An anime courtroom drama in cel-shaded three.js. Cross-examine a nervous pastry chef: press him for details, present evidence from the case file and shout OBJECTION! when a statement breaks, with camera whip pans, speed lines and a witness breakdown. Wrong evidence costs the judge\'s patience. Original cast; free camera to tour the room.'
+  },
   'idea-commons-nano-machine-lab.html': {
     title: 'Idea Commons & Nano Machine Lab',
     description: 'A three-panel interactive studio: write a civic idea or fictional nanomachine specification, compile local perspectives, and watch 720 particles respond to directives such as attract, orbit, pulse, assemble, flow, shield and disperse. The museum edition is self-contained and uses illustrative local logic, not live votes or real nanotechnology.'
@@ -140,11 +152,11 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
-  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions/i.test(path)) return 'Games & meaning';
+  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
-  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions/i.test(path)) return 'Memory & mind';
+  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room|telepathy/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';
   return 'Art & experiments';
 }
