@@ -1,6 +1,12 @@
 # Documenting Pensieve 
 
+# primary themes are spies(deus ex), pensieve, rainbow brain
+- figure out more larping
+- primarily voice driven game
+- opencorporates - visualize all companies
+
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
 
 
 I've been living in a simulator for 6 years. since july 2021~
