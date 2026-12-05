@@ -46,6 +46,14 @@ test('merge audit painting has editorial metadata and is searchable in Tools & c
  expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
 });
 
+test('Courtroom Clash is titled and searchable in Games & meaning, not filed under courts', () => {
+ const [item]=collection(['courtroom-clash.html']);
+ expect(item.title).toBe('Courtroom Clash — The Midnight Croissant');
+ expect(item.category).toBe('Games & meaning');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'cross-examine evidence','Games & meaning')).toHaveLength(1);
+});
+
 test('Subtext sitcom is titled and searchable in Art & experiments', () => {
  const [item]=collection(['subtext-ai-sitcom.html']);
  expect(item.title).toBe('Subtext — An AI Sitcom With the Implications Shown');

@@ -17,3 +17,9 @@ Hanken Grotesk (variable, latin subset) as a woff2 file, from the @fontsource-va
 5.3.0 npm package.
 SIL Open Font License 1.1: see HankenGrotesk-OFL.txt.
 Vendored so the Voice Dispatch exhibit loads no third-party fonts.
+
+Bangers (latin, 400), Dela Gothic One (latin, 400) and M PLUS Rounded 1c (latin, 500/800) as woff2
+files, from the @fontsource/bangers 5.3.0, @fontsource/dela-gothic-one 5.3.0 and
+@fontsource/m-plus-rounded-1c 5.3.0 npm packages.
+SIL Open Font License 1.1: see Bangers-OFL.txt, DelaGothicOne-OFL.txt and MPLUSRounded1c-OFL.txt.
+Vendored so the Courtroom Clash exhibit loads no third-party fonts.

@@ -34,6 +34,7 @@ const pages = [
   'same-deck-different-planet.html',
   'the-six-factions.html',
   'voice-dispatch.html',
+  'courtroom-clash.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -332,6 +333,46 @@ test('Voice Dispatch runs on the visitor\'s own key, loads no outside fonts, and
   assert.equal(asset.status, 200, font);
   assert.match(asset.headers.get('content-type') || '', /font\/woff2/, font);
   assert.ok((await asset.arrayBuffer()).byteLength > 10000, font + ' was truncated');
+});
+
+test('Courtroom Clash runs on vendored three.js r170 and local fonts, and leaves the hall its keys when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/courtroom-clash.html', 'utf8');
+  const addons = ['OutlineEffect.js', 'OrbitControls.js', 'RoundedBoxGeometry.js', 'BufferGeometryUtils.js'];
+  const imports = [...html.matchAll(/^\s*import\s+.*?from\s+["']([^"']+)["']/gm)].map(match => match[1]);
+  assert.deepEqual(imports, ['../vendor/three-r170/three.module.min.js', ...addons.map(file => '../vendor/three-r170/addons/' + file)]);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus; Enter and clicks still advance the case
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /else if \(FRAMED\) return;/);
+  assert.match(html, /controls\.enablePan = !FRAMED/);
+  for (const name of ['Juno Park', 'Rex Valentine', 'Judge Hale', 'Basil Crumb']) assert.ok(html.includes(`name: '${name}'`), name + ' missing from the cast');
+  // every cross-examination answer points at evidence that exists in the case file
+  const evidence = new Set([...html.matchAll(/^\s{2}(\w+): \{ name: '/gm)].map(match => match[1]));
+  for (const key of ['croissant', 'program', 'weather', 'plan', 'log']) assert.ok(evidence.has(key), key + ' missing from the case file');
+  const answers = [...html.matchAll(/answer: \[(\d), '(\w+)'\]/g)];
+  assert.equal(answers.length, 2);
+  for (const [, , key] of answers) assert.ok(evidence.has(key), key + ' is not evidence');
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ...addons.map(file => ['/vendor/three-r170/addons/' + file, /javascript/, 2000]),
+    ['/vendor/fonts/bangers-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/dela-gothic-one-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/m-plus-rounded-1c-latin-500-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/m-plus-rounded-1c-latin-800-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of addons) {
+    const source = await readFile('public/vendor/three-r170/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.module\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
