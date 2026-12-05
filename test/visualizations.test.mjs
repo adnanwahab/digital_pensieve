@@ -20,6 +20,7 @@ const pages = [
   'comlink-meridian.html',
   'pachinko.html',
   'life-read-for-grace.html',
+  'dynamicland-every-city.html',
   'aqueduct-into-brains.html',
   'wives_hivemind_world_simulation.html',
   'five-blogs-one-constitutional-amendment.html',
