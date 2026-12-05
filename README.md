@@ -236,3 +236,93 @@ bun test            # end-to-end tests against the same stand-ins
 - Sound is synthesized with Web Audio, including three music loops, and the shouts use the browser's speech synthesis where it exists. Nothing is downloaded.
 - In a hall frame, Space and the arrow keys walk the hall, so the case advances on click or Enter, and the dialogue box stops above the frame's link bar. Free cam leaves right-drag to the hall.
 - Three.js r170 and its add-ons are vendored in `public/vendor/three-r170/`, and its three fonts in `public/vendor/fonts/` (see the READMEs there).
+
+## Helios: Global Civic Identity and Planetary Participation
+
+A design concept for making civic participation broadly accessible, privacy-preserving, voluntary, and independently verifiable. The long-term thought experiment is a system capable of serving a population measured in billions; that is a capacity goal, not a claim that universal identity, connectivity, eligibility, or participation already exists.
+
+### Core principles
+
+- **Universal access, voluntary participation.** People should be able to access civic information and participate without being compelled to create an account or vote every day.
+- **Separate identity from communication.** A legal identity is not an email address. Email is one optional notification channel; it must not become the root of trust or a prerequisite for civic participation.
+- **Privacy by design.** Keep names, birth records, contact details, biometrics, and identifiable ballot records off public blockchains.
+- **Accessible alternatives.** Support web and mobile applications, email digests, SMS/USSD where available, telephone, assisted public terminals, and paper/offline pathways.
+- **Verifiable outcomes.** Publish cryptographic evidence that lets independent observers check election or consultation integrity without exposing individual choices.
+- **Meaningful deliberation.** Let people inspect assumptions, compare policy scenarios, read competing arguments, propose revisions, and abstain.
+
+### A possible lifelong identity lifecycle
+
+1. **Birth registration:** A civil authority records a birth and issues the legally recognized identity under the applicable jurisdiction's law. Do not automatically create a public blockchain identity or require a child to have an email account.
+2. **Childhood:** Where lawful and appropriate, provide protected, age-appropriate access to education and public services. Guardian authority must be limited, reviewable, and consistent with child-protection rules.
+3. **Civic learning:** Offer nonbinding civic education, policy simulations, and age-appropriate consultations.
+4. **Eligible adulthood:** A person may choose to activate a civic account and obtain a privacy-preserving eligibility credential. Eligibility rules remain jurisdiction-specific and must be determined by the relevant election authority.
+5. **Participation:** Use the credential to prove eligibility for a particular process without disclosing identity to the public tally. Provide accessible ways to participate or abstain.
+6. **Credential recovery and retirement:** Support lost-device recovery, revocation, replacement, and end-of-life handling without linking a person's identity to their historical secret ballot.
+
+A government-issued digital identity and a civic platform account are distinct. A civic platform should accept multiple trusted credential issuers where possible and should not become a global identity authority.
+
+### Reaching people
+
+No single channel reaches everyone. Design for:
+- Email invitations or digests for people who opt in.
+- Web and mobile experiences, with low-bandwidth modes.
+- SMS/USSD and telephone interfaces where supported.
+- Libraries, community centers, and assisted public-access terminals.
+- Paper and other offline channels, with transparent procedures for secure reconciliation.
+
+Do not assume that every person has an email address, a smartphone, reliable connectivity, government-issued identification, or the legal right to vote in every process. Access and eligibility are different questions.
+
+### Privacy-preserving authentication
+
+A possible flow is:
+
+1. A trusted, jurisdictionally authorized issuer verifies a person's identity and eligibility under applicable law.
+2. The person receives a private, revocable digital credential.
+3. For a particular ballot, the client proves eligibility and uniqueness using a cryptographic protocol designed for that election.
+4. The voting system accepts an anonymous ballot and prevents duplicate participation without publishing identity.
+5. Independent auditors verify the tally and the cryptographic evidence.
+
+Technologies to investigate include W3C Verifiable Credentials, passkeys, Semaphore-style anonymous group proofs, zero-knowledge proofs, and MACI (Minimal Anti-Collusion Infrastructure). These are building blocks, not a turnkey guarantee of a secure election. Credential issuance, recovery, coercion resistance, duplicate prevention, accessibility, and cross-jurisdiction interoperability all require careful threat modeling and independent review.
+
+### Ethereum's role
+
+Use Ethereum as a public verification and timestamping layer, not as a database of citizens or individual votes.
+
+- Keep personal data and ballot choices off-chain.
+- Aggregate encrypted ballots and publish appropriately designed commitments, such as Merkle roots.
+- Use validity proofs and independent verification so a commitment is not mistaken for proof that a tally is correct.
+- Ensure the underlying data needed to audit a result remains available; a hash alone is insufficient.
+- Evaluate L2 networks, data-availability designs, privacy properties, fees, governance, and long-term operational dependencies.
+
+For private voting research, study MACI and related academic work. A production system needs an explicit trust model, independent security audits, transparent software, reproducible builds, and legally valid election procedures.
+
+### Meaningful participation experience
+
+A Helios civic experience could let a participant:
+- Read a plain-language proposal and inspect its source.
+- Compare a baseline with simulated policy alternatives.
+- See assumptions, uncertainty, distributional effects, and who may be affected.
+- Read arguments for and against, including minority viewpoints.
+- Ask questions, propose amendments, and explain a vote if they choose.
+- Return later to inspect outcomes and whether decision-makers followed through.
+
+Simulations are exploratory tools, not predictions or substitutes for democratic deliberation. Clearly label synthetic data, disclose model assumptions, and avoid presenting a simulated consensus as a real public mandate.
+
+### Scale and cost: model, don't promise
+
+A hypothetical eight-billion-person system receiving one ballot per person per day would average about 92,593 submissions per second over 24 hours. That is a demanding global distributed-systems workload, before retries, abuse prevention, identity checks, storage, auditing, or peak traffic.
+
+A useful architecture batches encrypted ballots off-chain and anchors periodic cryptographic commitments or proofs to Ethereum. This avoids treating every ballot as an individual mainnet transaction. It does not eliminate the costs of email delivery, connectivity, credential issuance, proof generation, data availability, storage, customer support, or independent oversight.
+
+Any cost estimate must state its assumptions: participation rate, messages per participant, provider pricing and sending limits, average payload size, retention period, compute duration, database operations, proof design, chain/L2, gas price, and data-availability strategy. Provider list prices should not be extrapolated into a guaranteed global service quote.
+
+### Suggested implementation stages
+
+1. Prototype with synthetic data and a small, explicitly consenting pilot.
+2. Test accessibility, usability, privacy, threat models, and credential recovery.
+3. Run nonbinding consultations with transparent moderation and independent observers.
+4. Add cryptographic auditability and publish reproducible verification tooling.
+5. Partner with legally authorized institutions before attempting any binding election use.
+6. Scale only after independent load tests, security reviews, governance agreements, and sustainable funding.
+
+**Design north star:** universal access, voluntary participation, private choices, meaningful deliberation, and verifiable collective outcomes.
