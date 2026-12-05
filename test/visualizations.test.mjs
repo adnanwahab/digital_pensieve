@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'pours/2026-11-30/monday-morning-room.html',
   'pours/2026-12-05/eight-billion-blogs.html',
   'pours/2026-12-05/helios-law-town.html',
   'pours/2026-12-05/simulate-before-you-legislate.html',
@@ -372,6 +373,45 @@ test('Courtroom Clash runs on vendored three.js r170 and local fonts, and leaves
     const source = await readFile('public/vendor/three-r170/addons/' + addon, 'utf8');
     assert.match(source, /} from '\.\.\/three\.module\.min\.js';/, addon + ' must import the vendored build');
     assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Room at 8:10 AM is poured on Nov 30, runs on vendored three.js r186, and claims the hall keys only while walking', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const page = 'pours/2026-11-30/monday-morning-room.html';
+  const html = await readFile('public/visualizations/' + page, 'utf8');
+  assert.match(html, /from '\.\.\/\.\.\/\.\.\/vendor\/three-r186\/three\.module\.min\.js'/, 'three.js import missing');
+  const addons = ['OrbitControls', 'RoomEnvironment', 'RoundedBoxGeometry', 'BufferGeometryUtils'];
+  for (const addon of addons) {
+    assert.match(html, new RegExp("from '\\.\\./\\.\\./\\.\\./vendor/three-r186/addons/webgl/" + addon + "\\.js'"), addon + ' import missing');
+  }
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /claimsMuseumKeys', \{ get: \(\) => mode === 'walk'/, 'framed room must claim the hall keys only while walking');
+  assert.match(html, /if \(k === 'Escape' && mode === 'walk'\) setView\('room'\)/, 'Esc must stop walking and hand the keys back');
+  assert.match(html, /if \(!framed && mode === 'orbit'/, 'framed room must not start walking on the hall keys');
+  assert.match(html, /enablePan: !framed/, 'right-drag belongs to the hall when framed');
+  assert.doesNotMatch(html, /RectAreaLight/, 'r186 rejects draws with RectAreaLights beside two shadow maps and the webcam pass');
+  for (const addon of addons.slice(2)) {
+    const source = await readFile('public/vendor/three-r186/addons/webgl/' + addon + '.js', 'utf8');
+    assert.match(source, /from '\.\.\/\.\.\/three\.module\.min\.js'/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /from 'three'/, addon + ' must not need an import map');
+  }
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  assert.ok(catalog.includes(page), page + ' missing from the catalog, so it would not show in Our memories');
+  for (const [path, type, min] of [
+    ['/vendor/three-r186/three.module.min.js', /javascript/, 300000],
+    ['/vendor/three-r186/three.core.js', /javascript/, 300000],
+    ['/vendor/three-r186/addons/webgl/RoundedBoxGeometry.js', /javascript/, 5000],
+    ['/vendor/three-r186/addons/webgl/BufferGeometryUtils.js', /javascript/, 30000],
+    ['/vendor/fonts/instrument-sans-latin-400-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/instrument-sans-latin-600-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
   }
 });
 
