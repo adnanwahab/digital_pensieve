@@ -3,6 +3,10 @@ export const isRenderable = path => typeof path === 'string' && !path.startsWith
 export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
 export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
 const featuredMetadata = Object.freeze({
+  'aqueduct-into-brains.html': {
+    title: 'Aqueduct Into Brains',
+    description: 'An aqueduct keeps one brain full while water runs between friends. Everyone has exactly four friends; send a few friendships across town and every brain fills sooner.'
+  },
   'llama-tools-magazine.html': {
     title: 'Llama Tools — The Workshop Issue',
     description: 'A page-turning workshop magazine starring a tool-belted llama, with embedded cover art and playful maker-culture features.'
