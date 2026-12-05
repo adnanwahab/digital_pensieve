@@ -28,6 +28,10 @@ const featuredMetadata = Object.freeze({
     title: 'The Netherbrain Atlas',
     description: 'Every Netherbrain and Rainbow Brain diagram from four repositories, together in one hall: the original vector Netherbrain, the Rainbow Brain Chronicles timeline from 2019 to 2033, the Rainbow Pensieve garden, the Prism of Many Minds and its constellation of ideas. A fictional Baldur’s Gate 3 fan parody.'
   },
+  'feed-check.html': {
+    title: 'Feed Check: Organic, Coordinated, or Fake?',
+    description: 'Drop in a screenshot of a recommendations feed and Claude reads each post, rating it as organic, coordinated, fake news, or designed news, with the signals behind each call and what a single screenshot cannot show. A made-up sample feed runs without any upload.'
+  },
   'temperance-quarter-pans.html': {
     title: 'Filling Temperance Quarter Pans',
     description: 'An oddly satisfying watercolor ASMR scene in three.js: a glass dropper fills twelve quarter pans in a tin, one calm color at a time. Paint ripples where the stream lands, pigment swirls and settles, shimmer colors sparkle as you orbit, and a Temperance swatch card paints itself as each pan fills.'
