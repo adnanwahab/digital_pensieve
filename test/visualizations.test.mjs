@@ -19,6 +19,7 @@ const pages = [
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
   'pachinko.html',
+  'life-read-for-grace.html',
   'aqueduct-into-brains.html',
   'wives_hivemind_world_simulation.html',
   'five-blogs-one-constitutional-amendment.html',
