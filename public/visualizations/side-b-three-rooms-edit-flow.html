@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side B: three rooms and an edit</title>
+<meta name="description" content="Side B as three stacked rooms: the inner sanctum that makes the director&#x27;s cut, a writers&#x27; room in between, and the general audience. People in each room talk, and an edit card moves between rooms until it is placed as a fan cut, a shared cut, canon, or an alt cut.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;
+--font-sans:"Anthropic Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-voice:Georgia,"Times New Roman",serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--surface-0:#f4f3ee;--surface-1:#fff;--surface-2:#fff;--surface-3:#fff;--surface-popover:#fff;--surface-panel:#fff;
+--bg-neutral:rgba(31,30,29,.06);--bg-accent:rgba(55,138,221,.14);--bg-success:rgba(99,153,34,.16);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.14);
+--text-primary:rgba(0,0,0,.9);--text-secondary:rgba(0,0,0,.6);--text-muted:rgba(0,0,0,.465);--text-disabled:rgba(0,0,0,.3);
+--text-accent:#185FA5;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;
+--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.18);--border-stronger:rgba(0,0,0,.4);
+--border-accent:#378ADD;--border-success:#639922;--border-warning:#BA7517;--border-danger:#E24B4A;
+--fill-accent:#378ADD;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.1);
+--radius:8px;--pad-sm:8px;--pad-md:12px;--pad-lg:16px;--pad-xl:24px;--gap-xs:4px;--gap-sm:8px;--gap-md:12px;--gap-lg:16px;--gap-xl:24px;
+--p:var(--text-primary);--s:rgba(0,0,0,.66);--t:var(--text-muted);--bg2:var(--bg-neutral);--b:var(--border)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#121212;--surface-1:#191919;--surface-2:#1f1f1f;--surface-3:#1f1f1f;--surface-popover:#303030;--surface-panel:#1f1f1f;
+--bg-neutral:rgba(255,255,255,.06);--bg-accent:rgba(55,138,221,.2);--bg-success:rgba(99,153,34,.2);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.2);
+--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.4);--text-disabled:rgba(255,255,255,.28);
+--text-accent:#85B7EB;--text-success:#97C459;--text-warning:#EF9F27;--text-danger:#F09595;
+--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.18);--border-stronger:rgba(255,255,255,.4);
+--fill-ghost-hover:rgba(255,255,255,.075);--fill-ghost-selected:rgba(255,255,255,.15);--s:rgba(255,255,255,.66)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+main{max-width:712px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-weight:500;color:var(--text-primary);margin:0 0 .5rem}h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;line-height:1.3;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--fill-ghost-hover)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.pill{border-radius:999px}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;height:36px}
+textarea{height:auto;padding:8px 10px}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--text-accent)}
+svg .t{font:400 14px var(--font-sans);fill:var(--text-primary)}
+svg .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}
+svg .th{font:500 14px var(--font-sans);fill:var(--text-primary)}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .node{cursor:pointer}svg .node:hover{opacity:.82}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--text-muted);stroke-width:.5;stroke-dasharray:3 3;fill:none}
+.painting-head{margin:0 0 1.25rem}.painting-head h1{font-size:20px;margin:0}
+.painting-head p{font-size:13px;color:var(--text-secondary);margin:2px 0 0}
+#prompt-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:var(--surface-popover);border:.5px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--text-primary);box-shadow:0 8px 24px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}
+#prompt-note.on{opacity:1}
+</style>
+<script>
+// In the chat these buttons put a prompt in the message box; here they show it instead.
+window.sendPrompt = function (text) {
+  var n = document.getElementById('prompt-note');
+  n.textContent = 'In the original chat, this button asks Claude: \u201c' + text + '\u201d';
+  n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove('on'); }, 6000);
+};
+window.openLink = function (url) { window.open(url, '_blank', 'noopener'); };
+</script>
+</head>
+<body>
+<main>
+<header class="painting-head"><h1>Side B: three rooms and an edit</h1><p>An interactive drawing from the Claude chat “Three.js WebGPU two-sided story”.</p></header>
+<h2 class="sr-only">Side B as three stacked rooms: the inner sanctum that makes the director's cut, a writers' room in between, and the general audience. People in each room talk, and an edit card moves between rooms until it is placed as a fan cut, a shared cut, canon, or an alt cut.</h2>
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:1rem 0 .5rem}
+.lbl{font-size:13px;color:var(--text-secondary);margin-right:4px}
+.ctl button{font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.ctl button[aria-pressed="true"]{border-color:var(--border-accent);color:var(--text-accent)}
+.stat{display:flex;gap:10px;align-items:baseline;min-height:44px;margin:0 0 6px}
+.dots{white-space:nowrap}.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--border-strong);margin-right:4px}.dots span.on{background:var(--text-primary)}
+#status{font-size:14px;line-height:1.5;color:var(--text-primary);margin:0}
+.bldg{position:relative;padding:0 0 1rem}
+.room{border:0.5px solid var(--border);border-radius:12px;padding:10px 12px 12px;margin:0 auto;transition:border-color .3s,background .3s}
+.room.on{border-color:var(--border-accent);background:var(--bg-neutral)}
+.rh{display:flex;align-items:center;gap:8px;min-height:26px;margin:0 0 4px}
+.rh i{font-size:16px;color:var(--text-secondary)}
+.tt{font-size:14px;font-weight:500;color:var(--text-primary)}
+.sb{font-size:12px;color:var(--text-secondary)}
+.anc{margin-left:auto;width:1px;align-self:stretch}
+.rb{display:flex;gap:14px;align-items:flex-end}
+.scr{flex:0 0 auto}.scr canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:6px}
+.cap{font-size:12px;color:var(--text-secondary);margin:4px 0 0;line-height:1.35}
+.chip{display:inline-block;margin-top:3px;font-size:12px;padding:1px 8px;border-radius:var(--radius);background:var(--bg-neutral);color:var(--text-secondary);visibility:hidden}
+.ppl{flex:1;min-width:0;position:relative;padding-top:54px}
+.lane{position:absolute;left:0;right:0;top:0;height:46px}
+.bub{position:absolute;bottom:0;transform:translateX(-50%);max-width:160px;width:max-content;font-size:12px;line-height:1.35;text-align:center;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:10px;padding:5px 9px;opacity:0;transition:opacity .25s;pointer-events:none}
+.bub::after{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:var(--surface-2);border-right:0.5px solid var(--border-strong);border-bottom:0.5px solid var(--border-strong);transform:translateX(-50%) rotate(45deg)}
+.bub.on{opacity:1}
+.row{display:flex;justify-content:space-around;align-items:flex-end}
+.tbl{height:9px;border-radius:5px;background:var(--surface-1);border:0.5px solid var(--border-strong);margin:-2px 4% 0}
+.conn{display:flex;justify-content:center;gap:28px;font-size:12px;color:var(--text-muted);padding:6px 0}
+.conn span{transition:color .3s}.conn span.on{color:var(--text-accent)}
+#card{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--surface-2);border:0.5px solid var(--border-strong);color:var(--text-primary);white-space:nowrap;opacity:0;transition:transform .9s ease,opacity .3s}
+.bdg{font-size:11px;padding:1px 6px;border-radius:6px}
+.rx{position:absolute;font-size:14px;pointer-events:none;animation:rise 1.6s ease-out forwards}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#card{transition:opacity .3s}}
+@media (max-width:520px){.room{width:100%!important}.rb{flex-wrap:wrap}.scr{width:100%!important}}
+</style>
+<div class="ctl"><span class="lbl">Propose an edit</span><span id="btns" style="display:contents"></span></div>
+<div class="stat"><span class="dots" id="dots"></span><p id="status">Choose an edit to see where it lands.</p></div>
+<div class="bldg" id="bldg">
+<div class="room" id="r-san" style="width:62%">
+<div class="rh"><i class="ti ti-lock" aria-hidden="true"></i><span class="tt">Inner sanctum</span><span class="sb">Director's cut</span><span class="anc" id="a-san"></span></div>
+<div class="rb"><div class="scr" style="width:132px"><canvas id="s-san"></canvas><p class="cap" id="c-san">Canon</p></div>
+<div class="ppl" id="p-san"><div class="lane"><div class="bub" id="b-san"></div></div><div class="row" id="w-san"></div><div class="tbl"></div></div></div>
+</div>
+<div class="conn"><span id="u1"><i class="ti ti-arrow-up" aria-hidden="true"></i> Pitches go up</span><span id="d1"><i class="ti ti-arrow-down" aria-hidden="true"></i> Cuts come down</span></div>
+<div class="room" id="r-wr" style="width:82%">
+<div class="rh"><i class="ti ti-pencil" aria-hidden="true"></i><span class="tt">Writers' room</span><span class="sb">Pitch and vote</span><span class="anc" id="a-wr"></span></div>
+<div class="rb"><div class="scr" style="width:132px"><canvas id="s-wr"></canvas><p class="cap"><span id="c-wr">Pitch board</span><br><span class="chip" id="tally"></span></p></div>
+<div class="ppl" id="p-wr"><div class="lane"><div class="bub" id="b-wr"></div></div><div class="row" id="w-wr"></div><div class="tbl"></div></div></div>
+</div>
+<div class="conn"><span id="u2"><i class="ti ti-arrow-up" aria-hidden="true"></i> Pitches go up</span><span id="d2"><i class="ti ti-arrow-down" aria-hidden="true"></i> Cuts come down</span></div>
+<div class="room" id="r-aud" style="width:100%">
+<div class="rh"><i class="ti ti-users" aria-hidden="true"></i><span class="tt">General audience</span><span class="sb">Watch, react, remix</span><span class="anc" id="a-aud"></span></div>
+<div class="rb"><div class="scr" style="width:190px"><canvas id="s-aud"></canvas><p class="cap"><span id="c-aud">What everyone sees</span><br><span class="chip" id="asks"></span></p></div>
+<div class="ppl" id="p-aud"><div class="lane"><div class="bub" id="b-aud"></div></div><div id="crowd"></div></div></div>
+</div>
+<div id="card"></div>
+</div>
+<script>
+// Its own block, so `top` here does not collide with window.top.
+{
+const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+let T=[],G=0,HS=0;const F=T;
+const face=(p,c,o)=>T.push({p,c:hex(c),o,g:G,hs:HS});
+const ring=(n,r,y,cx,cz,a0)=>Array.from({length:n},(_,i)=>{const t=a0+i*2*Math.PI/n;return[cx+r*Math.cos(t),y,cz+r*Math.sin(t)]});
+function cone(n,r,y0,y1,cx,cz,c,a0=.2){const b=ring(n,r,y0,cx,cz,a0),o=[cx,(y0+y1)/2,cz];for(let i=0;i<n;i++)face([b[i],b[(i+1)%n],[cx,y1,cz]],c,o);face(b,c,o)}
+function box(a,b,e,g,k,m,c){const o=[(a+g)/2,(b+k)/2,(e+m)/2],v=i=>[i&1?g:a,i&2?k:b,i&4?m:e];[[0,1,3,2],[4,5,7,6],[0,1,5,4],[0,2,6,4],[1,3,7,5]].forEach(q=>face(q.map(v),c,o))}
+const top=ring(7,2,0,0,0,.3),io=[0,-.5,0];face(top,'#6CC04A',io);for(let i=0;i<7;i++)face([top[i],top[(i+1)%7],[0,-1.6,0]],'#8A6A4A',io);
+G=1;box(-.95,0,.15,-.75,.5,.35,'#7A4E2D');cone(6,.6,.45,1.7,-.85,.25,'#2F8F4E');cone(5,.35,0,.9,-.1,1.15,'#3FA35F');
+HS=1;box(.25,0,-.6,1.15,.7,.2,'#F2D6A2');{const o=[.7,.85,-.2],A=[.15,.7,-.68],B=[1.25,.7,-.68],C=[1.25,.7,.28],E=[.15,.7,.28],R1=[.15,1.2,-.2],R2=[1.25,1.2,-.2];face([A,B,R2,R1],'#D9534F',o);face([E,C,R2,R1],'#D9534F',o);face([A,E,R1],'#C44A45',o);face([B,C,R2],'#C44A45',o)}HS=0;
+const TOWER=T=[];box(-.2,0,-1.3,.4,1.6,-.7,'#D3D1C7');cone(4,.45,1.6,2.15,.1,-1,'#185FA5',Math.PI/4);
+const L=(()=>{const v=[-.5,.8,-.4],m=Math.hypot(...v);return v.map(a=>a/m)})();
+const cl=v=>Math.max(0,Math.min(255,Math.round(v))),rgb=(r,g,b)=>`rgb(${cl(r)},${cl(g)},${cl(b)})`,rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
+function mesh(x,w,h,t,d,O){const a=t*.4,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(.5),sn=Math.sin(.5),cy=h*.56,k=1.45;
+const V=p=>{const X=p[0],Y=p[1],Z=p[2],x1=X*ca-Z*sa,z1=X*sa+Z*ca;return[x1,Y*ct-z1*sn,Y*sn+z1*ct]},P=q=>{const f=h*k/(q[2]+7);return[w/2+q[0]*f,cy-q[1]*f]};const out=[];
+for(const f of(O.tower?F.concat(TOWER):F)){if(O.nohouse&&f.hs)continue;const v=f.p.map(V),o=V(f.o),n=v.length,c=[0,0,0];v.forEach(p=>{c[0]+=p[0]/n;c[1]+=p[1]/n;c[2]+=p[2]/n});
+const u=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],q=[v[2][0]-v[0][0],v[2][1]-v[0][1],v[2][2]-v[0][2]];let N=[u[1]*q[2]-u[2]*q[1],u[2]*q[0]-u[0]*q[2],u[0]*q[1]-u[1]*q[0]];const m=Math.hypot(...N)||1;N=N.map(e=>e/m);
+if(N[0]*(c[0]-o[0])+N[1]*(c[1]-o[1])+N[2]*(c[2]-o[2])<0)N=N.map(e=>-e);if(N[0]*c[0]+N[1]*c[1]+N[2]*(c[2]+7)>=0)continue;
+out.push({q:v.map(P),z:c[2],g:f.g,s:.5+.5*Math.max(0,N[0]*L[0]+N[1]*L[1]+N[2]*L[2]),col:f.c})}
+out.sort((A,B)=>A.g-B.g||B.z-A.z);x.lineJoin='round';
+for(const f of out){const[r,g,b]=f.col,s=f.s,col=O.dark?rgb(r*s*.62+10,g*s*.66+14,b*s*.75+30):rgb(r*s,g*s,b*s);x.beginPath();f.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=col;x.fill();x.strokeStyle=col;x.lineWidth=.6;x.stroke()}}
+const MODE={base:{},rain:{fx:'rain'},storm:{fx:'storm'},tower:{tower:1},nohouse:{nohouse:1}};
+function screen(c,mode,t){const d=devicePixelRatio||1,r=c.getBoundingClientRect(),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+const x=c.getContext('2d'),m=MODE[mode],fx=m.fx;x.fillStyle=fx==='storm'?'#5F6B7A':fx==='rain'?'#9DB4C4':'#BFE3F5';x.fillRect(0,0,w,h);
+if(!fx){x.fillStyle='#FAC775';x.beginPath();x.arc(w*.86,h*.2,h*.09,0,7);x.fill()}
+if(fx==='storm'&&t%2.6<.16){x.strokeStyle='#FAC775';x.lineWidth=2*d;x.beginPath();x.moveTo(w*.8,0);x.lineTo(w*.74,h*.16);x.lineTo(w*.79,h*.18);x.lineTo(w*.72,h*.38);x.stroke()}
+mesh(x,w,h,t,d,{dark:fx==='storm',tower:m.tower,nohouse:m.nohouse});
+if(fx){x.strokeStyle=fx==='storm'?'#C9D3DF':'#E6F1FB';x.lineWidth=d;x.beginPath();const n=fx==='storm'?30:20;for(let i=0;i<n;i++){const X=(rnd(i)*w+t*24*d)%w,Y=(rnd(i+9)*h+t*(fx==='storm'?170:110)*d)%h;x.moveTo(X,Y);x.lineTo(X-3*d,Y+8*d)}x.stroke()}}
+const $=id=>document.getElementById(id),RM=['san','wr','aud'],ORD={aud:0,wr:1,san:2};
+const bust=(sk,sh,ha,acc)=>`<div class="bw"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" style="display:block"><path d="M7 40 Q7 25 20 25 Q33 25 33 40 Z" fill="${sh}"/><circle cx="20" cy="15" r="8" fill="${sk}"/><path d="M12 13 Q13 5 20 6 Q27 5 28 13 Q22 9 12 13 Z" fill="${ha}"/>${acc==='beret'?'<path d="M11 10 Q20 1 30 9 L28 11 Q20 6 12 12 Z" fill="#2C2C2A"/>':acc==='glasses'?'<g fill="none" stroke="#2C2C2A" stroke-width="1.2"><circle cx="16.5" cy="15" r="2.6"/><circle cx="23.5" cy="15" r="2.6"/><path d="M19 15 h2"/></g>':acc==='headset'?'<path d="M11 15 Q11 5 20 5 Q29 5 29 15" fill="none" stroke="#2C2C2A" stroke-width="1.6"/><rect x="9" y="13" width="3.5" height="6" rx="1.5" fill="#2C2C2A"/><rect x="27.5" y="13" width="3.5" height="6" rx="1.5" fill="#2C2C2A"/>':''}</svg></div>`;
+$('w-san').innerHTML=[['#C68B59','#2C2C2A','#2C2C2A','beret'],['#F1C9A5','#534AB7','#993C1D','glasses'],['#8D5A3B','#0F6E56','#1a1a1a','headset']].map(a=>bust(...a)).join('');
+$('w-wr').innerHTML=[['#E8B48F','#D4537E','#2C2C2A','glasses'],['#5C3A21','#378ADD','#0b0b0b',''],['#F5D0B5','#EF9F27','#993C1D',''],['#C68B59','#1D9E75','#412402','glasses'],['#F1C9A5','#7F77DD','#888780','']].map(a=>bust(...a)).join('');
+const seats=[];{const sk=['#F1C9A5','#C68B59','#8D5A3B','#E8B48F','#5C3A21','#F5D0B5'],sh=['#D4537E','#378ADD','#1D9E75','#EF9F27','#7F77DD','#D85A30','#888780','#5DCAA5'];let s='',k=0;
+[10,11,12].forEach((n,r)=>{const y=12+r*24,sp=300/(n+1);for(let i=0;i<n;i++,k++){const cx=sp*(i+1);if(!r)seats.push(cx);s+=`<path d="M${cx-9} ${y+15} Q${cx-9} ${y+7} ${cx} ${y+7} Q${cx+9} ${y+7} ${cx+9} ${y+15} Z" fill="${sh[(k*5)%8]}"/><circle cx="${cx}" cy="${y}" r="5.5" fill="${sk[(k*7)%6]}"/>`}});
+$('crowd').innerHTML=`<svg viewBox="0 0 300 76" style="display:block;width:100%;height:auto" aria-hidden="true">${s}</svg>`}
+const E={
+storm:{name:'A storm hits',icon:'ti-bolt',steps:[
+{room:'aud',card:'aud',asks:340,lines:[[2,'Storm!'],[6,'Make it scary'],[4,'Storm in act two']],st:'The audience keeps asking for a storm until it trends.'},
+{room:'wr',card:'wr',tally:'Vote 4–1',scr:{wr:'storm'},lines:[[0,'Storm as the twist?'],[2,'Gives the hero stakes'],[4,'Keep it to one act'],[1,'Agreed']],st:"The writers' room turns it into a pitch and votes 4–1."},
+{room:'wr',lines:[[3,"It's an event, not a world change"],[0,'We can place it ourselves']],st:"It changes the story, not the world, so it doesn't need to go upstairs."},
+{room:'aud',card:'aud',stamp:'shared',scr:{aud:'storm'},lines:[[5,"It's here!"],[1,'Whoa']],st:"Placed in the shared cut everyone watches. The director's cut is untouched."}]},
+tower:{name:'Add a tower',icon:'ti-building-castle',steps:[
+{room:'aud',card:'aud',asks:520,lines:[[6,'Build something tall'],[3,'A lookout tower?'],[8,'Yes!']],st:'A tower idea rises from the audience.'},
+{room:'wr',card:'wr',tally:'Vote 5–0',scr:{wr:'tower'},lines:[[1,'Love it'],[3,'But it changes the island'],[0,'Every story would get it'],[4,'Pitch it upstairs']],st:'The writers vote 5–0, but changing the world itself needs the inner sanctum.'},
+{room:'san',card:'san',lines:[[0,'Does it fit the world?'],[2,"It's where the island is heading"],[1,'Approved']],st:'The inner sanctum decides what is canon.'},
+{room:'san',stamp:'canon',scr:{san:'tower'},lines:[[0,'Lock it in']],st:"Approved for the director's cut."},
+{room:'aud',card:'aud',scr:{wr:'tower',aud:'tower'},lines:[[2,'Tower!'],[7,'Love the view']],st:'Released: every story built on the island now has the tower.'}]},
+house:{name:'Delete the house',icon:'ti-home-x',steps:[
+{room:'aud',card:'aud',asks:210,lines:[[1,'Lose the house?'],[5,'No way'],[7,'Cleaner without it']],st:'The audience is split.'},
+{room:'wr',card:'wr',tally:'Vote 3–2',scr:{wr:'nohouse'},lines:[[2,'Bold, but risky'],[4,'Half our stories use it'],[0,'Send it up']],st:"A narrow 3–2 vote. It's a world change, so it goes upstairs."},
+{room:'san',card:'san',lines:[[1,'The house anchors every story'],[0,'Not canon'],[2,'Keep it as an alt cut']],st:'The directors turn it down for canon.'},
+{room:'aud',card:'aud',stamp:'alt',scr:{aud:'nohouse'},lines:[[4,'Alt cut, nice'],[0,'I like the house']],st:'It lives on as an alt cut anyone can watch. Canon keeps the house.'}]},
+rain:{name:'Rain filter',icon:'ti-cloud-rain',steps:[
+{room:'aud',card:'aud',lines:[[3,'Can it rain?'],[7,'Ooh, moody'],[1,'Rain please']],st:'Someone in the audience asks for rain.'},
+{room:'aud',lines:[[5,"It's just a filter"],[8,"Doesn't touch the plot"]],st:"It's cosmetic, so nobody needs to vote on it."},
+{room:'aud',stamp:'fan',scr:{aud:'rain'},lines:[[2,'Rain on!'],[6,'So cozy']],st:'Placed as a fan cut. Anyone can switch rain on, and canon stays the same.'}]}};
+const ORDER=['storm','tower','house','rain'];
+const STAMP={fan:['Fan cut','var(--bg-neutral)','var(--text-secondary)'],shared:['Shared cut','var(--bg-accent)','var(--text-accent)'],canon:['Canon','var(--bg-success)','var(--text-success)'],alt:['Alt cut','var(--bg-warning)','var(--text-warning)']};
+const CAP={'san:base':'Canon','san:tower':'Canon, now with a tower','wr:base':'Pitch board','wr:storm':'Pitch: the storm','wr:tower':'Pitch: a tower','wr:nohouse':'Pitch: no house','aud:base':'What everyone sees','aud:rain':'Fan cut: rain on','aud:storm':'Shared cut: the storm','aud:tower':'Canon: the tower','aud:nohouse':'Alt cut: no house'};
+const SC={san:'base',wr:'base',aud:'base'},card=$('card'),bldg=$('bldg'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run=0,auto=true,cur='aud',active='';
+function setScr(k,v){SC[k]=v;$('c-'+k).textContent=CAP[k+':'+v]}
+function placeCard(room,instant){const a=$('a-'+room).getBoundingClientRect(),b=bldg.getBoundingClientRect(),X=a.right-b.left-card.offsetWidth,Y=a.top-b.top+(a.height-card.offsetHeight)/2;
+if(instant){card.style.transition='none';card.style.transform=`translate(${X}px,${Y}px)`;void card.offsetWidth;card.style.transition=''}else card.style.transform=`translate(${X}px,${Y}px)`}
+function conn(from,to){['u1','d1','u2','d2'].forEach(i=>$(i).classList.remove('on'));if(from===to)return;const up=ORD[to]>ORD[from],lo=Math.min(ORD[from],ORD[to]),hi=Math.max(ORD[from],ORD[to]);if(lo<1&&hi>=1)$(up?'u2':'d2').classList.add('on');if(lo<2&&hi>=2)$(up?'u1':'d1').classList.add('on')}
+function say(room,who,txt){RM.forEach(k=>{if(k!==room)$('b-'+k).classList.remove('on')});const b=$('b-'+room),p=$('p-'+room);b.classList.remove('on');
+setTimeout(()=>{b.textContent=txt;const W=p.clientWidth;let X;if(room==='aud')X=seats[who]/300*W;else{const el=p.querySelectorAll('.bw')[who];X=el.offsetLeft+el.offsetWidth/2}const bw=b.offsetWidth;X=Math.max(bw/2,Math.min(W-bw/2,X));b.style.left=X+'px';b.classList.add('on')},150)}
+function countUp(el,n){const t0=performance.now();el.style.visibility='visible';const f=now=>{const k=Math.min(1,(now-t0)/1500);el.textContent=Math.round(n*k)+' asks';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function dots(n,i){$('dots').innerHTML=Array.from({length:n},(_,j)=>`<span class="${j<=i?'on':''}"></span>`).join('')}
+function reset(key){const e=E[key];RM.forEach(k=>{setScr(k,'base');$('r-'+k).classList.remove('on');$('b-'+k).classList.remove('on')});conn('aud','aud');$('tally').style.visibility='hidden';$('asks').style.visibility='hidden';
+card.innerHTML=`<i class="ti ${e.icon}" aria-hidden="true"></i><span>${e.name}</span>`;card.style.opacity=0;cur='aud';placeCard('aud',true);
+document.querySelectorAll('#btns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key?'true':'false'));dots(e.steps.length,-1)}
+function apply(e,s,i){RM.forEach(k=>$('r-'+k).classList.toggle('on',k===s.room));active=s.room;$('status').textContent=s.st;dots(e.steps.length,i);
+if(s.card){conn(cur,s.card);cur=s.card;card.style.opacity=1;placeCard(cur)}else conn(cur,cur);
+if(s.stamp){const[t,bg,fg]=STAMP[s.stamp];card.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:${bg};color:${fg}">${t}</span>`);placeCard(cur)}
+if(s.tally){$('tally').textContent=s.tally;$('tally').style.visibility='visible'}if(s.asks)countUp($('asks'),s.asks);if(s.scr)for(const k in s.scr)setScr(k,s.scr[k])}
+function play(key){const id=++run,e=E[key];reset(key);let i=0;
+const next=()=>{if(id!==run)return;if(i>=e.steps.length){if(auto)setTimeout(()=>{if(id===run&&auto)play(ORDER[(ORDER.indexOf(key)+1)%ORDER.length])},2800);return}
+const s=e.steps[i];apply(e,s,i);s.lines.forEach(([w,t],j)=>setTimeout(()=>{if(id===run)say(s.room,w,t)},300+j*1150));i++;setTimeout(next,Math.max(2400,s.lines.length*1150+900))};
+setTimeout(next,250)}
+$('btns').innerHTML=ORDER.map(k=>`<button data-k="${k}" aria-pressed="false"><i class="ti ${E[k].icon}" aria-hidden="true"></i>${E[k].name}</button>`).join('');
+document.querySelectorAll('#btns button').forEach(b=>b.addEventListener('click',()=>{auto=false;play(b.dataset.k)}));
+setInterval(()=>{if(still||active!=='aud')return;const p=$('p-aud'),r=[['ti-heart','var(--text-danger)'],['ti-mood-happy','var(--text-warning)'],['ti-star','var(--text-accent)']][Math.floor(Math.random()*3)],el=document.createElement('i');
+el.className='ti '+r[0]+' rx';el.style.color=r[1];el.style.left=(4+Math.random()*90)+'%';el.style.top=(56+Math.random()*34)+'px';el.setAttribute('aria-hidden','true');p.appendChild(el);setTimeout(()=>el.remove(),1700)},420);
+if(window.ResizeObserver)new ResizeObserver(()=>placeCard(cur,true)).observe(bldg);
+const cvs=RM.map(k=>[k,$('s-'+k)]);function frame(ms){const t=still?2:ms/1000;cvs.forEach(([k,c])=>screen(c,SC[k],t));if(!still)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);if(still)setInterval(()=>frame(0),500);
+play('storm');
+}
+</script>
+</main>
+<div id="prompt-note" role="status" aria-live="polite"></div>
+</body>
+</html>

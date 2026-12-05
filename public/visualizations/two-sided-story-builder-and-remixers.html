@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-sided story: one builder, six remixers</title>
+<meta name="description" content="A person at a desk builds one 3D island scene in three.js and WebGPU, and copies fly off the screen to six people, each holding the same scene turned into a different story: a comic, a game level, a physics lesson, a film, a dream, and a blueprint.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;
+--font-sans:"Anthropic Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-voice:Georgia,"Times New Roman",serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--surface-0:#f4f3ee;--surface-1:#fff;--surface-2:#fff;--surface-3:#fff;--surface-popover:#fff;--surface-panel:#fff;
+--bg-neutral:rgba(31,30,29,.06);--bg-accent:rgba(55,138,221,.14);--bg-success:rgba(99,153,34,.16);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.14);
+--text-primary:rgba(0,0,0,.9);--text-secondary:rgba(0,0,0,.6);--text-muted:rgba(0,0,0,.465);--text-disabled:rgba(0,0,0,.3);
+--text-accent:#185FA5;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;
+--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.18);--border-stronger:rgba(0,0,0,.4);
+--border-accent:#378ADD;--border-success:#639922;--border-warning:#BA7517;--border-danger:#E24B4A;
+--fill-accent:#378ADD;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.1);
+--radius:8px;--pad-sm:8px;--pad-md:12px;--pad-lg:16px;--pad-xl:24px;--gap-xs:4px;--gap-sm:8px;--gap-md:12px;--gap-lg:16px;--gap-xl:24px;
+--p:var(--text-primary);--s:rgba(0,0,0,.66);--t:var(--text-muted);--bg2:var(--bg-neutral);--b:var(--border)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#121212;--surface-1:#191919;--surface-2:#1f1f1f;--surface-3:#1f1f1f;--surface-popover:#303030;--surface-panel:#1f1f1f;
+--bg-neutral:rgba(255,255,255,.06);--bg-accent:rgba(55,138,221,.2);--bg-success:rgba(99,153,34,.2);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.2);
+--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.4);--text-disabled:rgba(255,255,255,.28);
+--text-accent:#85B7EB;--text-success:#97C459;--text-warning:#EF9F27;--text-danger:#F09595;
+--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.18);--border-stronger:rgba(255,255,255,.4);
+--fill-ghost-hover:rgba(255,255,255,.075);--fill-ghost-selected:rgba(255,255,255,.15);--s:rgba(255,255,255,.66)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+main{max-width:712px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-weight:500;color:var(--text-primary);margin:0 0 .5rem}h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;line-height:1.3;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--fill-ghost-hover)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.pill{border-radius:999px}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;height:36px}
+textarea{height:auto;padding:8px 10px}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--text-accent)}
+svg .t{font:400 14px var(--font-sans);fill:var(--text-primary)}
+svg .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}
+svg .th{font:500 14px var(--font-sans);fill:var(--text-primary)}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .node{cursor:pointer}svg .node:hover{opacity:.82}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--text-muted);stroke-width:.5;stroke-dasharray:3 3;fill:none}
+.painting-head{margin:0 0 1.25rem}.painting-head h1{font-size:20px;margin:0}
+.painting-head p{font-size:13px;color:var(--text-secondary);margin:2px 0 0}
+#prompt-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:var(--surface-popover);border:.5px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--text-primary);box-shadow:0 8px 24px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}
+#prompt-note.on{opacity:1}
+</style>
+<script>
+// In the chat these buttons put a prompt in the message box; here they show it instead.
+window.sendPrompt = function (text) {
+  var n = document.getElementById('prompt-note');
+  n.textContent = 'In the original chat, this button asks Claude: \u201c' + text + '\u201d';
+  n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove('on'); }, 6000);
+};
+window.openLink = function (url) { window.open(url, '_blank', 'noopener'); };
+</script>
+</head>
+<body>
+<main>
+<header class="painting-head"><h1>Two-sided story: one builder, six remixers</h1><p>An interactive drawing from the Claude chat “Three.js WebGPU two-sided story”.</p></header>
+<h2 class="sr-only">A person at a desk builds one 3D island scene in three.js and WebGPU, and copies fly off the screen to six people, each holding the same scene turned into a different story: a comic, a game level, a physics lesson, a film, a dream, and a blueprint.</h2>
+<style>
+.sides{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;padding:1rem 0;align-items:start}
+@media (max-width:560px){.sides{grid-template-columns:minmax(0,1fr)}}
+.hd{font-size:12px;color:var(--text-secondary);margin:0 0 2px}
+.ttl{font-size:14px;font-weight:500;color:var(--text-primary);margin:0 0 10px}
+.remix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.remix canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:6px}
+.cap{font-size:12px;color:var(--text-secondary);text-align:center;margin:2px 0 0}
+.fly{opacity:0}
+@media (prefers-reduced-motion:no-preference){.fly{animation:fly 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes fly{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translate(40px,-26px) scale(1);opacity:0}}
+</style>
+<div class="sides">
+<div>
+<p class="hd">Side A</p>
+<p class="ttl">One person builds a world</p>
+<div style="position:relative">
+<svg viewBox="0 0 340 280" style="display:block;width:100%;height:auto" aria-hidden="true">
+<line x1="10" y1="252" x2="330" y2="252" stroke="var(--border-strong)" stroke-width="1"/>
+<rect x="44" y="196" width="60" height="8" rx="3" fill="#5F5E5A"/>
+<rect x="40" y="118" width="9" height="84" rx="4" fill="#5F5E5A"/>
+<rect x="69" y="204" width="8" height="34" fill="#888780"/>
+<rect x="46" y="238" width="56" height="5" rx="2.5" fill="#888780"/>
+<rect x="118" y="178" width="7" height="74" fill="#8A6A4A"/>
+<rect x="282" y="178" width="7" height="74" fill="#8A6A4A"/>
+<rect x="110" y="170" width="188" height="9" rx="2" fill="#A47E58"/>
+<rect x="203" y="150" width="14" height="16" fill="#444441"/>
+<rect x="186" y="164" width="48" height="6" rx="2" fill="#444441"/>
+<rect x="138" y="58" width="144" height="94" rx="7" fill="#2C2C2A" stroke="#5F5E5A" stroke-width="1.5"/>
+<rect x="146" y="66" width="128" height="78" fill="#0F1320"/>
+<rect x="140" y="165" width="42" height="5" rx="2" fill="#D3D1C7"/>
+<rect x="256" y="156" width="13" height="14" rx="2" fill="#D85A30"/>
+<path d="M269 159 q6 4 0 8" stroke="#D85A30" stroke-width="2" fill="none"/>
+<path d="M84 192 L140 192 L140 245" stroke="#3B4252" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M140 247 L154 247" stroke="#2C2C2A" stroke-width="7" stroke-linecap="round"/>
+<path d="M72 122 Q76 110 92 110 Q106 112 106 124 L104 194 L76 194 Z" fill="#534AB7"/>
+<path d="M98 124 L124 152 L154 162" stroke="#534AB7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="157" cy="162" r="5" fill="#C68B59"/>
+<rect x="86" y="98" width="10" height="14" fill="#C68B59"/>
+<circle cx="92" cy="86" r="16" fill="#C68B59"/>
+<path d="M76 84 Q76 66 93 67 Q109 68 108 82 Q100 74 76 84 Z" fill="#2C2C2A"/>
+<circle cx="103" cy="86" r="1.6" fill="#2C2C2A"/>
+<g class="fly"><rect x="278" y="86" width="20" height="18" rx="2" fill="#FFFFFF" stroke="#B4B2A9" stroke-width=".8"/><rect x="281" y="89" width="14" height="10" fill="#6CC04A"/></g>
+<g class="fly" style="animation-delay:.6s"><rect x="278" y="104" width="20" height="18" rx="2" fill="#FFFFFF" stroke="#B4B2A9" stroke-width=".8"/><rect x="281" y="107" width="14" height="10" fill="#6CC04A"/></g>
+<g class="fly" style="animation-delay:1.2s"><rect x="278" y="70" width="20" height="18" rx="2" fill="#FFFFFF" stroke="#B4B2A9" stroke-width=".8"/><rect x="281" y="73" width="14" height="10" fill="#6CC04A"/></g>
+</svg>
+<canvas data-s="gpu" style="position:absolute;left:42.94%;top:23.57%;width:37.65%;height:27.86%"></canvas>
+</div>
+<p class="cap" style="text-align:left">The screen runs a three.js + WebGPU scene</p>
+</div>
+<div>
+<p class="hd">Side B</p>
+<p class="ttl">Everyone turns it into their story</p>
+<div class="remix" id="remix"></div>
+</div>
+</div>
+<script>
+// Its own block, so `top` here does not collide with window.top.
+{
+const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const F=[];let G=0;
+const face=(p,c,o)=>F.push({p,c:hex(c),o,g:G});
+const ring=(n,r,y,cx,cz,a0)=>Array.from({length:n},(_,i)=>{const t=a0+i*2*Math.PI/n;return[cx+r*Math.cos(t),y,cz+r*Math.sin(t)]});
+function cone(n,r,y0,y1,cx,cz,c){const b=ring(n,r,y0,cx,cz,.2),o=[cx,(y0+y1)/2,cz];for(let i=0;i<n;i++)face([b[i],b[(i+1)%n],[cx,y1,cz]],c,o);face(b,c,o)}
+function box(a,b,e,g,k,m,c){const o=[(a+g)/2,(b+k)/2,(e+m)/2],v=i=>[i&1?g:a,i&2?k:b,i&4?m:e];[[0,1,3,2],[4,5,7,6],[0,1,5,4],[0,2,6,4],[1,3,7,5]].forEach(q=>face(q.map(v),c,o))}
+const top=ring(7,2,0,0,0,.3),io=[0,-.5,0];face(top,'#6CC04A',io);for(let i=0;i<7;i++)face([top[i],top[(i+1)%7],[0,-1.6,0]],'#8A6A4A',io);
+G=1;
+box(-.95,0,.15,-.75,.5,.35,'#7A4E2D');cone(6,.6,.45,1.7,-.85,.25,'#2F8F4E');cone(5,.35,0,.9,-.1,1.15,'#3FA35F');box(.25,0,-.6,1.15,.7,.2,'#F2D6A2');
+{const o=[.7,.85,-.2],A=[.15,.7,-.68],B=[1.25,.7,-.68],C=[1.25,.7,.28],E=[.15,.7,.28],R1=[.15,1.2,-.2],R2=[1.25,1.2,-.2];face([A,B,R2,R1],'#D9534F',o);face([E,C,R2,R1],'#D9534F',o);face([A,E,R1],'#C44A45',o);face([B,C,R2],'#C44A45',o)}
+const L=(()=>{const v=[-.5,.8,-.4],m=Math.hypot(...v);return v.map(a=>a/m)})();
+const BG={gpu:'#0F1320',comic:'#FFF4D6',game:'#7EC8F2',lesson:'#24433A',film:'#CDB894',dream:'#1E1840',blue:'#1F4F8C'};
+const cl=v=>Math.max(0,Math.min(255,Math.round(v))),rgb=(r,g,b)=>`rgb(${cl(r)},${cl(g)},${cl(b)})`;
+function paint(st,[r,g,b],s){if(st==='film'){const y=.3*r+.59*g+.11*b;return rgb(y*1.05*s,y*.9*s,y*.7*s)}if(st==='dream')return rgb((r*.4+120)*s,(g*.35+97)*s,(b*.3+178)*s);if(st==='comic'){const k=s>.78?1.1:.8;return rgb(r*k+18,g*k+18,b*k+18)}return rgb(r*s,g*s,b*s)}
+function mesh(x,w,h,st,t,d,ox,k){const a=t*.45,bob=st==='dream'?Math.sin(t*1.4)*.15:0,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(.5),sn=Math.sin(.5);
+const V=p=>{const X=p[0],Y=p[1]+bob,Z=p[2],x1=X*ca-Z*sa,z1=X*sa+Z*ca;return[x1,Y*ct-z1*sn,Y*sn+z1*ct]};
+const P=q=>{const f=h*k/(q[2]+7);return[ox+q[0]*f,h*.5-q[1]*f]};const out=[];
+for(const f of F){const v=f.p.map(V),o=V(f.o),n=v.length,c=[0,0,0];v.forEach(p=>{c[0]+=p[0]/n;c[1]+=p[1]/n;c[2]+=p[2]/n});
+const u=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],q=[v[2][0]-v[0][0],v[2][1]-v[0][1],v[2][2]-v[0][2]];
+let N=[u[1]*q[2]-u[2]*q[1],u[2]*q[0]-u[0]*q[2],u[0]*q[1]-u[1]*q[0]];const m=Math.hypot(...N)||1;N=N.map(e=>e/m);
+if(N[0]*(c[0]-o[0])+N[1]*(c[1]-o[1])+N[2]*(c[2]-o[2])<0)N=N.map(e=>-e);
+if(N[0]*c[0]+N[1]*c[1]+N[2]*(c[2]+7)>=0)continue;
+out.push({q:v.map(P),z:c[2],g:f.g,s:.5+.5*Math.max(0,N[0]*L[0]+N[1]*L[1]+N[2]*L[2]),col:f.c})}
+out.sort((A,B)=>A.g-B.g||B.z-A.z);const line=st==='lesson'?'rgba(240,240,225,.9)':st==='blue'?'#D6E6FF':null;x.lineJoin='round';
+for(const f of out){x.beginPath();f.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();
+if(line){x.fillStyle=BG[st];x.fill();x.strokeStyle=line;x.lineWidth=1.2*d;x.stroke()}else{const c=paint(st,f.col,f.s);x.fillStyle=c;x.fill();x.strokeStyle=st==='comic'?'#1a1a1a':c;x.lineWidth=st==='comic'?1.6*d:.6;x.stroke()}}
+return{P,V}}
+const off=document.createElement('canvas'),rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
+function txt(x,s,d,col,al,str,X,Y){x.font=`${s*d}px sans-serif`;x.fillStyle=col;x.textAlign=al;x.fillText(str,X,Y)}
+function draw(c,st,t){const d=devicePixelRatio||1,r=c.getBoundingClientRect(),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));
+if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.textBaseline='alphabetic';
+if(st==='game'){const sw=Math.max(24,Math.round(r.width/4)),sh=Math.max(18,Math.round(sw*h/w));off.width=sw;off.height=sh;const o=off.getContext('2d');
+o.fillStyle=BG.game;o.fillRect(0,0,sw,sh);o.fillStyle='#FFFFFF';o.fillRect(Math.round((t*3)%(sw+8))-6,Math.round(sh*.12),6,2);mesh(o,sw,sh,'game',t,1,sw/2,1.7);
+x.imageSmoothingEnabled=false;x.drawImage(off,0,0,w,h);const p=4*d;x.fillStyle='#E24B4A';for(let i=0;i<3;i++)x.fillRect(6*d+i*p*2.2,6*d,p*1.6,p*1.6);
+x.fillStyle='#FAC775';x.beginPath();x.arc(w*.5,h*.2+Math.sin(t*3)*3*d,4*d,0,7);x.fill();x.strokeStyle='#854F0B';x.lineWidth=1.5*d;x.stroke();
+x.font=`${11*d}px monospace`;x.fillStyle='#fff';x.textAlign='right';x.fillText('score '+(120+Math.floor(t*10)%900),w-6*d,15*d);return}
+x.fillStyle=BG[st];x.fillRect(0,0,w,h);
+if(st==='gpu'){x.fillStyle='#161B2E';x.fillRect(0,0,w*.3,h);const cols=['#7F77DD','#5DCAA5','#EF9F27','#ED93B1','#85B7EB'],ind=[0,1,2,2,1,2,1,0],len=[.16,.12,.1,.13,.09,.11,.14,.06];
+for(let i=0;i<8;i++){x.fillStyle=cols[i%5];x.fillRect(w*.03+ind[i]*w*.025,h*(.1+i*.105),w*len[i],h*.05)}
+if(Math.floor(t*2)%2){const i=Math.floor(t/1.5)%8;x.fillStyle='#fff';x.fillRect(w*.03+ind[i]*w*.025+w*len[i]+w*.01,h*(.09+i*.105),w*.008,h*.07)}
+mesh(x,w,h,st,t,d,w*.65,1.5);return}
+if(st==='comic'){mesh(x,w,h,st,t,d,w/2,1.55);x.fillStyle='#fff';x.strokeStyle='#1a1a1a';x.lineWidth=1.5*d;
+x.beginPath();x.moveTo(w*.3,h*.28);x.lineTo(w*.36,h*.42);x.lineTo(w*.42,h*.28);x.fill();x.stroke();
+x.beginPath();x.ellipse(w*.36,h*.19,w*.34,h*.13,0,0,7);x.fill();x.stroke();
+x.textBaseline='middle';txt(x,11,d,'#1a1a1a','center','hello, world',w*.36,h*.19);x.textBaseline='alphabetic';x.lineWidth=3*d;x.strokeRect(1.5*d,1.5*d,w-3*d,h-3*d);return}
+if(st==='lesson'){const m=mesh(x,w,h,st,t,d,w/2,1.55),p=m.P(m.V([.7,.35,-.2])),e=p[1]+h*.3;x.strokeStyle='#FAC775';x.lineWidth=2*d;
+x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0],e);x.moveTo(p[0]-4*d,e-6*d);x.lineTo(p[0],e);x.lineTo(p[0]+4*d,e-6*d);x.stroke();
+txt(x,11,d,'#FAC775','left','mg',p[0]+5*d,p[1]+h*.22);txt(x,12,d,'rgba(240,240,225,.9)','left','F = ma',6*d,h-7*d);return}
+if(st==='film'){mesh(x,w,h,st,t,d,w/2,1.45);const b=h*.13,sx=w/7,of=(t*20*d)%sx;x.fillStyle='#1a1714';x.fillRect(0,0,w,b);x.fillRect(0,h-b,w,b);x.fillStyle='#CDB894';
+for(let i=-1;i<8;i++){const xx=i*sx+of;x.fillRect(xx,b*.3,sx*.4,b*.4);x.fillRect(xx,h-b*.7,sx*.4,b*.4)}
+const s2=(Math.sin(t*5.3)*.5+.5)*w;x.strokeStyle='rgba(40,30,20,.35)';x.lineWidth=d;x.beginPath();x.moveTo(s2,b);x.lineTo(s2,h-b);x.stroke();return}
+if(st==='dream'){for(let i=0;i<28;i++){x.fillStyle=`rgba(255,244,214,${.3+.7*Math.abs(Math.sin(t*1.7+i))})`;x.fillRect(rnd(i)*w,rnd(i+50)*h*.9,1.6*d,1.6*d)}
+x.fillStyle='#F5E6A8';x.beginPath();x.arc(w*.84,h*.18,7*d,0,7);x.fill();x.fillStyle=BG.dream;x.beginPath();x.arc(w*.84+3.5*d,h*.18-2*d,6*d,0,7);x.fill();mesh(x,w,h,st,t,d,w/2,1.5);return}
+if(st==='blue'){x.strokeStyle='rgba(214,230,255,.15)';x.lineWidth=1;const g=w/10;for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*g,0);x.lineTo(i*g,h);x.stroke()}for(let j=1;j*g<h;j++){x.beginPath();x.moveTo(0,j*g);x.lineTo(w,j*g);x.stroke()}
+mesh(x,w,h,st,t,d,w/2,1.45);const y=h*.9;x.strokeStyle='#D6E6FF';x.lineWidth=d;x.beginPath();x.moveTo(w*.2,y);x.lineTo(w*.8,y);x.moveTo(w*.2,y-4*d);x.lineTo(w*.2,y+4*d);x.moveTo(w*.8,y-4*d);x.lineTo(w*.8,y+4*d);x.stroke();
+txt(x,11,d,'#D6E6FF','center','4.0 m',w/2,y-4*d)}}
+const person=(sk,sh,ha)=>`<svg viewBox="0 0 120 40" style="display:block;width:100%;height:auto" aria-hidden="true"><path d="M47 31 L24 3 M73 31 L96 3" stroke="${sh}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="24" cy="4" r="4" fill="${sk}"/><circle cx="96" cy="4" r="4" fill="${sk}"/><path d="M40 40 Q40 27 60 27 Q80 27 80 40 Z" fill="${sh}"/><circle cx="60" cy="18" r="9" fill="${sk}"/><path d="M51 16 Q52 7 60 8 Q68 7 69 16 Q63 11 51 16 Z" fill="${ha}"/></svg>`;
+const R=[['comic','ti-brush','Comic artist','#E8B48F','#D4537E','#2C2C2A'],['game','ti-device-gamepad-2','Game dev','#8D5A3B','#378ADD','#1a1a1a'],['lesson','ti-school','Physics teacher','#F1C9A5','#1D9E75','#888780'],['film','ti-movie','Filmmaker','#C68B59','#D85A30','#412402'],['dream','ti-moon','Dreamer','#5C3A21','#7F77DD','#0b0b0b'],['blue','ti-ruler-2','Architect','#F5D0B5','#EF9F27','#993C1D']];
+const box2=document.getElementById('remix');R.forEach(([s,ic,lab,sk,sh,ha])=>box2.insertAdjacentHTML('beforeend',`<div><canvas data-s="${s}"></canvas>${person(sk,sh,ha)}<p class="cap"><i class="ti ${ic}" aria-hidden="true"></i> ${lab}</p></div>`));
+const cvs=[...document.querySelectorAll('canvas[data-s]')],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ms){const t=still?1.2:ms/1000;cvs.forEach(c=>draw(c,c.dataset.s,t));if(!still)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);if(still)addEventListener('resize',()=>frame(0));
+}
+</script>
+</main>
+<div id="prompt-note" role="status" aria-live="polite"></div>
+</body>
+</html>

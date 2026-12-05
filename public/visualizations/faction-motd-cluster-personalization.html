@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faction message of the day, personalized by circle</title>
+<meta name="description" content="Interactive diagram: a faction&#x27;s message of the day is personalized for clusters of members, with a locked core message, per-cluster hooks, and a slider for the number of clusters.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;
+--font-sans:"Anthropic Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-voice:Georgia,"Times New Roman",serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--surface-0:#f4f3ee;--surface-1:#fff;--surface-2:#fff;--surface-3:#fff;--surface-popover:#fff;--surface-panel:#fff;
+--bg-neutral:rgba(31,30,29,.06);--bg-accent:rgba(55,138,221,.14);--bg-success:rgba(99,153,34,.16);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.14);
+--text-primary:rgba(0,0,0,.9);--text-secondary:rgba(0,0,0,.6);--text-muted:rgba(0,0,0,.465);--text-disabled:rgba(0,0,0,.3);
+--text-accent:#185FA5;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;
+--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.18);--border-stronger:rgba(0,0,0,.4);
+--border-accent:#378ADD;--border-success:#639922;--border-warning:#BA7517;--border-danger:#E24B4A;
+--fill-accent:#378ADD;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.1);
+--radius:8px;--pad-sm:8px;--pad-md:12px;--pad-lg:16px;--pad-xl:24px;--gap-xs:4px;--gap-sm:8px;--gap-md:12px;--gap-lg:16px;--gap-xl:24px;
+--p:var(--text-primary);--s:rgba(0,0,0,.66);--t:var(--text-muted);--bg2:var(--bg-neutral);--b:var(--border)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#121212;--surface-1:#191919;--surface-2:#1f1f1f;--surface-3:#1f1f1f;--surface-popover:#303030;--surface-panel:#1f1f1f;
+--bg-neutral:rgba(255,255,255,.06);--bg-accent:rgba(55,138,221,.2);--bg-success:rgba(99,153,34,.2);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.2);
+--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.4);--text-disabled:rgba(255,255,255,.28);
+--text-accent:#85B7EB;--text-success:#97C459;--text-warning:#EF9F27;--text-danger:#F09595;
+--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.18);--border-stronger:rgba(255,255,255,.4);
+--fill-ghost-hover:rgba(255,255,255,.075);--fill-ghost-selected:rgba(255,255,255,.15);--s:rgba(255,255,255,.66)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+main{max-width:712px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-weight:500;color:var(--text-primary);margin:0 0 .5rem}h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;line-height:1.3;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--fill-ghost-hover)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.pill{border-radius:999px}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;height:36px}
+textarea{height:auto;padding:8px 10px}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--text-accent)}
+svg .t{font:400 14px var(--font-sans);fill:var(--text-primary)}
+svg .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}
+svg .th{font:500 14px var(--font-sans);fill:var(--text-primary)}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .node{cursor:pointer}svg .node:hover{opacity:.82}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--text-muted);stroke-width:.5;stroke-dasharray:3 3;fill:none}
+.painting-head{margin:0 0 1.25rem}.painting-head h1{font-size:20px;margin:0}
+.painting-head p{font-size:13px;color:var(--text-secondary);margin:2px 0 0}
+#prompt-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:var(--surface-popover);border:.5px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--text-primary);box-shadow:0 8px 24px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}
+#prompt-note.on{opacity:1}
+</style>
+<script>
+// In the chat these buttons put a prompt in the message box; here they show it instead.
+window.sendPrompt = function (text) {
+  var n = document.getElementById('prompt-note');
+  n.textContent = 'In the original chat, this button asks Claude: \u201c' + text + '\u201d';
+  n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove('on'); }, 6000);
+};
+window.openLink = function (url) { window.open(url, '_blank', 'noopener'); };
+</script>
+</head>
+<body>
+<main>
+<header class="painting-head"><h1>Faction message of the day, personalized by circle</h1><p>An interactive drawing from the Claude chat “Faction MOTD data model design”.</p></header>
+<h2 class="sr-only">Interactive diagram: a faction's message of the day is personalized for clusters of members, with a locked core message, per-cluster hooks, and a slider for the number of clusters.</h2>
+<style>
+.fx{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pill[aria-pressed="true"]{background:var(--bg-neutral);border-color:var(--border-stronger)}
+.stg{font-size:12px;padding:4px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text-secondary);cursor:pointer}
+.stg.on,.stg[aria-pressed="true"]{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.mt{background:var(--bg-neutral);border-radius:var(--radius);padding:10px 12px}
+.mt .l{font-size:12px;color:var(--text-secondary)}
+.mt .v{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--border-strong);border-radius:2px;margin-top:6px}
+.bar>i{display:block;height:4px;border-radius:2px;background:var(--text-secondary);width:0}
+.pt{font-size:12px;color:var(--text-muted);margin:12px 0 4px}
+@media (prefers-reduced-motion:no-preference){.dot{transition:cx .6s,cy .6s,opacity .2s}.bar>i{transition:width .3s}}
+</style>
+<div class="fx" style="justify-content:space-between;margin:0 0 12px;padding-top:0.5rem">
+<div class="fx" role="group" aria-label="Faction">
+<button class="pill" data-f="0" aria-pressed="true">The Lanterns</button>
+<button class="pill" data-f="1" aria-pressed="false">The Simulators</button>
+<button class="pill" data-f="2" aria-pressed="false">The Committers</button>
+</div>
+<div class="fx"><span id="daylbl" style="font-size:13px;color:var(--text-secondary)">Day 1</span><button id="next"><i class="ti ti-player-track-next" aria-hidden="true"></i> Next day</button></div>
+</div>
+<div class="fx" style="gap:6px">
+<button class="stg">Journals</button><i class="ti ti-arrow-right" aria-hidden="true" style="font-size:14px;color:var(--text-muted)"></i>
+<button class="stg">Embed</button><i class="ti ti-arrow-right" aria-hidden="true" style="font-size:14px;color:var(--text-muted)"></i>
+<button class="stg">Cluster</button><i class="ti ti-arrow-right" aria-hidden="true" style="font-size:14px;color:var(--text-muted)"></i>
+<button class="stg">Profile</button><i class="ti ti-arrow-right" aria-hidden="true" style="font-size:14px;color:var(--text-muted)"></i>
+<button class="stg">Compose</button><i class="ti ti-arrow-right" aria-hidden="true" style="font-size:14px;color:var(--text-muted)"></i>
+<button class="stg">Deliver</button>
+<span style="font-size:12px;color:var(--text-muted)">↻ nightly</span>
+</div>
+<p id="cap" style="font-size:13px;color:var(--text-secondary);margin:8px 0 12px;min-height:22px">Click a stage to see what it does. Next day runs the whole loop.</p>
+<div class="fx" style="font-size:12px;color:var(--text-secondary);gap:14px;margin:0 0 4px">
+<span class="fx" style="gap:6px"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" style="fill:var(--text-secondary)"/></svg>Thriving</span>
+<span class="fx" style="gap:6px"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" style="stroke:var(--text-secondary)" stroke-width="1.5"/></svg>Stressed</span>
+<span>Color is the circle (cluster). Click a person or a label.</span>
+</div>
+<div id="wrap" style="position:relative">
+<svg id="sc" width="100%" viewBox="0 0 680 300" role="img"><title>Members in journal-embedding space</title><desc>Each dot is a faction member placed by what their journals say; colors show the circles found by clustering.</desc><g id="dots"></g><g id="labs"></g></svg>
+<div id="tip" style="position:absolute;pointer-events:none;display:none;background:var(--surface-popover,var(--surface-2));border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:12px;max-width:220px;color:var(--text-primary)"></div>
+</div>
+<div class="fx" style="gap:12px;margin:8px 0 12px">
+<label for="k" style="font-size:14px;color:var(--text-secondary)">Circles per faction</label>
+<span style="font-size:12px;color:var(--text-muted)">Broadcast</span>
+<input type="range" id="k" min="1" max="8" step="1" value="6" style="flex:1">
+<span style="font-size:12px;color:var(--text-muted)">Personal</span>
+<span id="kout" style="font-size:14px;font-weight:500;min-width:16px">6</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+<div class="mt"><div class="l">Message fits the person</div><div class="v" id="mRel">–</div><div class="bar"><i id="bRel"></i></div></div>
+<div class="mt"><div class="l">Same wording, any 2 members</div><div class="v" id="mSh">–</div><div class="bar"><i id="bSh"></i></div></div>
+<div class="mt"><div class="l">Smallest circle</div><div class="v" id="mMin">–</div><div class="l" id="mMinN">Need 6+ to address</div></div>
+<div class="mt"><div class="l">Variants to review</div><div class="v" id="mRev">–</div><div class="l">Per faction, per day</div></div>
+</div>
+<p id="verdict" style="font-size:13px;color:var(--text-secondary);margin:10px 0 16px"></p>
+<div style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem" aria-live="polite">
+<div class="fx" style="justify-content:space-between">
+<div class="fx" style="gap:8px"><span id="sw" style="width:10px;height:10px;border-radius:2px;display:inline-block"></span><span id="cname" style="font-weight:500;font-size:15px"></span><span id="cmeta" style="font-size:12px;color:var(--text-secondary)"></span></div>
+<span id="badge" style="font-size:12px;padding:2px 8px;border-radius:var(--radius)"></span>
+</div>
+<div class="pt">Hook · this circle</div><div id="hook" style="font-size:15px"></div>
+<div class="pt"><i class="ti ti-lock" aria-hidden="true"></i> Core · identical for everyone in the faction</div>
+<div id="core" style="font-size:15px;background:var(--bg-neutral);border-radius:var(--radius);padding:8px 10px"></div>
+<div class="pt">Next step · this circle</div><div id="act" style="font-size:15px"></div>
+<div id="sign" style="font-size:13px;color:var(--text-secondary);margin-top:12px"></div>
+</div>
+<div class="fx" style="justify-content:space-between;margin:12px 0 0">
+<label class="fx" style="gap:6px;font-size:13px;color:var(--text-secondary);cursor:pointer"><input type="checkbox" id="all"> Show every circle's variant (open to all members)</label>
+<div class="fx"><button onclick="sendPrompt('Design the data model and nightly clustering job for per-circle faction messages of the day in HappyBearLandia')">Design the nightly job ↗</button><button onclick="sendPrompt('Write the composer prompt that turns a faction core message and a circle profile into a hook and next step, with a check that the core stays unchanged')">Write the composer prompt ↗</button></div>
+</div>
+<div id="allv" style="margin-top:8px"></div>
+<script>
+const NS='http://www.w3.org/2000/svg',MIN=6,$=id=>document.getElementById(id);
+const md=document.documentElement.dataset.mode,DK=md?md==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const HX=DK?['#3987e5','#d95926','#199e70','#c98500','#d55181','#0ca30c','#9085e9','#e66767']:['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'];
+const COL=j=>'var(--series-'+(j+1)+', '+HX[j]+')';
+const N6=['Housing','Health','Work','Belonging','Learning','Play'];
+const NM=[['Rent-stretched','Block fixers'],['Running on empty','Well-rested'],['Long shifts','On a roll'],['Feeling alone','Showing up'],['Stuck','Shipping'],['Need a break','High energy']];
+const HK=[["Rent is on a lot of minds in your circle this week.","Your circle has been fixing up the block."],["Many of you are running on empty, so this takes two minutes.","Your circle is on a good streak of sleep and long walks."],["Long shifts and tight money keep showing up in your circle's journals.","Lots of wins at work in your circle this week."],["Several of you wrote that you've felt alone lately. You're not.","Your circle keeps showing up for each other."],["A few of you are stuck on something. So are others here.","Your circle has been shipping."],["Need a break? Make this one a game.","High energy in your circle today."]];
+const AC=["Start with the housing view: what it means for rent on your block.","Start with the health view: sleep, stress, and care.","Start with the jobs view: hours, pay, and commute.","Do it with a neighbor tonight and compare notes.","Open the source, fork it, and suggest one improvement.","Turn it into a quest: the first ten in your circle earn a badge."];
+const JR=[["Rent went up again. Picking up extra shifts.","Painted the garden fence with neighbors."],["Slept four hours. Back hurts.","Walked five miles, slept great."],["Double shift, still short this month.","Got the promotion."],["Ate lunch alone again.","Hosted game night for the floor."],["Stuck on the same bug for three days.","Shipped my first open-source patch."],["Need a day off from everything.","Beat the raid boss with my guild."]];
+const GH="Good morning, everyone.",GA="Pick whichever part matters most to you.";
+const ST=["Members write short entries: needs, frustrations, and what's going well.","Each entry becomes a vector. The dots below are a 2-D projection of those vectors.","Nightly k-means groups people into circles, warm-started from yesterday so circles stay stable.","Each circle is summarized by its top need and mood, never by any one person.","The hook and next step adapt per circle. The core is locked, word for word, for everyone.","Every member can open every variant. Reactions become tomorrow's journal signals."];
+const FA=[{n:'The Lanterns',m:'make well-being visible',w:[16,22,12,22,10,14],s:[.7,.65,.6,.55,.4,.3],c:["Today's check-in: one line on what's going well, one on what's hard. It all rolls up into tonight's neighborhood map.","The weekly well-being map is live. Find your block and see what changed since last week.","Three blocks went from red to green this week. Tell us what helped so others can try it."]},{n:'The Simulators',m:'simulate before you legislate',w:[22,12,18,10,22,12],s:[.65,.6,.55,.5,.35,.3],c:["Patch 12 is in the simulator. Run it on your neighborhood before Friday's vote.","Yesterday's runs found a side effect: longer east-side commutes. Rerun it with the fix.","Today's vote: ship Patch 12 to the real world, or send it back for another week in the sim."]},{n:'The Committers',m:'laws as pull requests',w:[14,10,20,12,26,14],s:[.6,.6,.55,.5,.3,.25],c:["Three new proposals opened today. Review one before tomorrow's merge window.","Proposal 41 has two approvals and one change request. Read the diff and add your review.","Merge day: proposals with three approvals go live tonight. Last call for reviews."]}];
+const CT=[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return[340+235*Math.cos(a),150+76*Math.sin(a)]});
+const S={f:0,day:1,k:6,M:null,C:null,A:null,sel:null};
+function rng(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function gs(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+function place(p){if(p.out){p.x=p.ox+p.nx;p.y=p.oy+p.ny}else{p.x=CT[p.need][0]+p.nx;p.y=CT[p.need][1]+(p.mood?-15:15)+p.ny}}
+function gen(f){const r=rng(101+f*7919),M=[];let id=1;FA[f].w.forEach((cnt,ni)=>{for(let j=0;j<cnt;j++)M.push({id:id++,need:ni,mood:r()<FA[f].s[ni]?0:1,nx:gs(r)*10,ny:gs(r)*8})});for(let j=0;j<5;j++)M.push({id:id++,need:Math.floor(r()*6),mood:r()<.5?0:1,out:1,ox:305+r()*70,oy:130+r()*40,nx:0,ny:0});M.forEach(place);return M}
+function km(P,k,init){let C=init.map(c=>c.slice()),A=new Array(P.length).fill(-1),e=0;for(let it=0;it<60;it++){let ch=0;e=0;for(let i=0;i<P.length;i++){let b=0,bd=Infinity;for(let j=0;j<k;j++){const dx=P[i].x-C[j][0],dy=P[i].y-C[j][1],d=dx*dx+dy*dy;if(d<bd){bd=d;b=j}}e+=bd;if(A[i]!==b){A[i]=b;ch=1}}const T=C.map(()=>[0,0,0]);P.forEach((p,i)=>{const s=T[A[i]];s[0]+=p.x;s[1]+=p.y;s[2]++});C=C.map((c,j)=>T[j][2]?[T[j][0]/T[j][2],T[j][1]/T[j][2]]:c);if(!ch)break}return{C,A,e}}
+function pp(P,k,r){const C=[],f=P[Math.floor(r()*P.length)];C.push([f.x,f.y]);while(C.length<k){const d=P.map(p=>{let m=Infinity;C.forEach(c=>{const v=(p.x-c[0])**2+(p.y-c[1])**2;if(v<m)m=v});return m});const s=d.reduce((a,b)=>a+b,0);let t=r()*s,i=0;while(i<d.length-1&&t>d[i]){t-=d[i];i++}C.push([P[i].x,P[i].y])}return C}
+function cluster(fresh){if(fresh||!S.C||S.C.length!==S.k){let best=null;const r=rng(900+S.f*13+S.k*101);for(let t=0;t<12;t++){const res=km(S.M,S.k,pp(S.M,S.k,r));if(!best||res.e<best.e)best=res}const ord=best.C.map((c,j)=>[Math.atan2(c[1]-150,c[0]-340),j]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const inv=[];ord.forEach((j,ni)=>{inv[j]=ni});S.C=ord.map(j=>best.C[j]);S.A=best.A.map(a=>inv[a]);return 0}const prev=S.A.slice(),res=km(S.M,S.k,S.C);S.C=res.C;S.A=res.A;let moved=0;prev.forEach((a,i)=>{if(a!==S.A[i])moved++});return moved}
+function prof(){const P=S.C.map(()=>({n:0,nc:[0,0,0,0,0,0],st:0,ids:[]}));S.M.forEach((p,i)=>{const q=P[S.A[i]];q.n++;q.nc[p.need]++;if(!p.mood)q.st++;q.ids.push(i)});P.forEach(q=>{let tn=0;q.nc.forEach((v,ni)=>{if(v>q.nc[tn])tn=ni});q.top=tn;q.share=q.n?q.nc[tn]/q.n:0;q.mood=q.n&&q.st/q.n>=.5?0:1;q.small=q.n<MIN;q.gen=q.small||q.share<.45;q.key=q.gen?'G':tn+'-'+q.mood;q.name=S.k===1?'Everyone':q.small?'Small circle':q.gen?'Mixed circle':NM[tn][q.mood];q.hook=q.gen?GH:HK[tn][q.mood];q.act=q.gen?GA:AC[tn]});return P}
+function metrics(P){const N=S.M.length;let rel=0;S.M.forEach((p,i)=>{const q=P[S.A[i]];rel+=q.gen?.15:p.need===q.top?(p.mood===q.mood?1:.7):.15});const V={};P.forEach(q=>{if(q.n)V[q.key]=(V[q.key]||0)+q.n});let sh=0;Object.values(V).forEach(v=>{sh+=(v/N)**2});return{rel:rel/N*100,sh:sh*100,mn:Math.min(...P.filter(q=>q.n).map(q=>q.n)),nv:Object.keys(V).length}}
+function pickDefault(P){let b=0;P.forEach((q,j)=>{if(q.n>P[b].n)b=j});S.sel=S.M[P[b].ids[0]].id}
+function buildDots(){const g=$('dots');g.innerHTML='';S.M.forEach((p,i)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('class','dot');c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1));c.setAttribute('r','4.2');c.dataset.i=i;c.style.cursor='pointer';g.appendChild(c)})}
+function render(){const P=prof(),m=metrics(P);let si=S.M.findIndex(p=>p.id===S.sel);if(si<0)si=0;const sc=S.A[si],cs=$('dots').children;
+for(let i=0;i<cs.length;i++){const p=S.M[i],c=cs[i],col=COL(S.A[i]);c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1));c.setAttribute('r',i===si?'6':'4.2');if(p.mood){c.style.fill=col;c.style.stroke='var(--surface-1)';c.style.strokeWidth='0.8'}else{c.style.fill='transparent';c.style.stroke=col;c.style.strokeWidth='1.6'}c.style.opacity=S.A[i]===sc?'1':'0.28'}
+const lg=$('labs');lg.innerHTML='';const L=[];P.forEach((q,j)=>{if(!q.n)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;q.ids.forEach(i=>{const p=S.M[i];if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y});const t=q.name+' · '+q.n;L.push({j,t,w:t.length*6.3+14,x:(x0+x1)/2,y:y0-9,yb:y1+17,cy:S.C[j][1]})});
+L.sort((a,b)=>a.cy-b.cy);for(let a=0;a<L.length;a++){for(let b=0;b<a;b++){if(Math.abs(L[a].x-L[b].x)<(L[a].w+L[b].w)/2+4&&Math.abs(L[a].y-L[b].y)<15){L[a].y=L[a].yb;break}}}
+L.forEach(o=>{const x=Math.max(4,Math.min(676-o.w,o.x-o.w/2)),y=Math.max(14,Math.min(294,o.y)),g=document.createElementNS(NS,'g');g.style.cursor='pointer';const r=document.createElementNS(NS,'rect');r.setAttribute('x',x);r.setAttribute('y',y-8);r.setAttribute('width','8');r.setAttribute('height','8');r.setAttribute('rx','2');r.style.fill=COL(o.j);const t=document.createElementNS(NS,'text');t.setAttribute('x',x+12);t.setAttribute('y',y);t.textContent=o.t;t.style.fontSize='12px';t.style.fill=o.j===sc?'var(--text-primary)':'var(--text-secondary)';if(o.j===sc)t.style.fontWeight='500';g.appendChild(r);g.appendChild(t);g.addEventListener('click',()=>{S.sel=S.M[P[o.j].ids[0]].id;render()});lg.appendChild(g)});
+const q=P[sc],core=FA[S.f].c[(S.day-1)%3];$('sw').style.background=COL(sc);$('cname').textContent='Circle '+(sc+1)+' · '+q.name;$('cmeta').textContent=q.n+' people · '+N6[q.top]+' '+Math.round(q.share*100)+'% · '+(q.mood?'mostly thriving':'mostly stressed');
+const bd=$('badge');if(q.small){bd.innerHTML='<i class="ti ti-alert-triangle" aria-hidden="true"></i> Under '+MIN+', gets the broadcast';bd.style.background='var(--bg-warning)';bd.style.color='var(--text-warning)'}else{bd.innerHTML='<i class="ti ti-shield-check" aria-hidden="true"></i> '+MIN+'+ people, safe to address';bd.style.background='var(--bg-success)';bd.style.color='var(--text-success)'}
+$('hook').textContent=q.hook;$('core').textContent=core;$('act').textContent=q.act;$('sign').textContent='— '+FA[S.f].n+' · '+FA[S.f].m;
+$('mRel').textContent=Math.round(m.rel)+'%';$('bRel').style.width=Math.round(m.rel)+'%';$('mSh').textContent=Math.round(m.sh)+'%';$('bSh').style.width=Math.round(m.sh)+'%';$('mMin').textContent=m.mn;const mm=$('mMinN');mm.textContent=m.mn<MIN?'Below '+MIN+': broadcast fallback':'Need '+MIN+'+ to address';mm.style.color=m.mn<MIN?'var(--text-warning)':'var(--text-secondary)';$('mRev').textContent=m.nv;
+let v;if(S.k===1)v='Broadcast: one message for everyone. Easy to review, rarely feels personal.';else if(m.mn<MIN)v='Over-split: a circle is too small to address without singling people out, so it gets the broadcast.';else if(m.rel<50)v='Coarse: circles are still mixed, so several fall back to the generic hook.';else if(S.k>=7)v='Diminishing returns: fit barely improves while the review load grows.';else v='Sweet spot: each circle hears its own hook and next step, and the core stays word for word shared.';$('verdict').textContent=v;
+const av=$('allv');if($('all').checked){let h='<div style="font-size:13px;color:var(--text-secondary);margin:0 0 6px"><i class="ti ti-lock" aria-hidden="true"></i> Core in every variant: '+core+'</div>';P.forEach((q2,j)=>{if(!q2.n)return;h+='<div style="display:flex;gap:8px;padding:6px 0;border-top:0.5px solid var(--border);font-size:13px"><span style="width:10px;height:10px;border-radius:2px;margin-top:6px;flex:none;background:'+COL(j)+'"></span><div><span style="font-weight:500">'+q2.name+'</span> <span style="color:var(--text-secondary)">· '+q2.n+' people</span><div style="color:var(--text-secondary)">'+q2.hook+' … '+q2.act+'</div></div></div>'});av.innerHTML=h}else av.innerHTML=''}
+function drift(){const r=rng(5000+S.day*31+S.f*7);S.M.forEach(p=>{if(r()<.12)p.mood=1-p.mood;if(!p.out&&r()<.03)p.need=(p.need+1+Math.floor(r()*5))%6;p.nx=Math.max(-24,Math.min(24,p.nx+gs(r)*2.5));p.ny=Math.max(-18,Math.min(18,p.ny+gs(r)*2.5));place(p)})}
+function setF(f){S.f=f;S.M=gen(f);S.C=null;cluster(true);pickDefault(prof());buildDots();document.querySelectorAll('.pill').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===f)));$('daylbl').textContent='Day '+S.day;render()}
+document.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>setF(+b.dataset.f)));
+$('k').addEventListener('input',e=>{S.k=+e.target.value;$('kout').textContent=S.k;cluster(true);render()});
+$('all').addEventListener('change',render);
+const chips=[...document.querySelectorAll('.stg')];chips.forEach((c,i)=>c.addEventListener('click',()=>{chips.forEach(x=>x.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed','true');$('cap').textContent=ST[i]}));
+const dg=$('dots'),tip=$('tip');
+dg.addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){S.sel=S.M[+i].id;render()}});
+dg.addEventListener('mousemove',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null){tip.style.display='none';return}const p=S.M[+i],w=$('sc').getBoundingClientRect().width,sx=w/680;tip.innerHTML='<span style="font-weight:500">Member '+p.id+'</span> · '+N6[p.need]+' · '+(p.mood?'thriving':'stressed')+'<br><span style="color:var(--text-secondary)">“'+JR[p.need][p.mood]+'”</span>';tip.style.display='block';let x=p.x*sx+12;if(x>w-230)x=p.x*sx-232;tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,p.y*sx-12)+'px'});
+dg.addEventListener('mouseleave',()=>{tip.style.display='none'});
+let busy=0;$('next').addEventListener('click',()=>{if(busy)return;busy=1;chips.forEach((c,i)=>setTimeout(()=>{chips.forEach(x=>x.classList.remove('on'));c.classList.add('on')},i*170));setTimeout(()=>{S.day++;drift();const moved=cluster(false);chips.forEach(x=>x.classList.remove('on'));$('daylbl').textContent='Day '+S.day+' · '+moved+' changed circles overnight';busy=0;render()},chips.length*170+60)});
+setF(0);
+</script>
+</main>
+<div id="prompt-note" role="status" aria-live="polite"></div>
+</body>
+</html>
