@@ -24,6 +24,7 @@ const pages = [
   'five-blogs-one-constitutional-amendment.html',
   'subtext-ai-sitcom.html',
   'contraption-lab.html',
+  'temperance-quarter-pans.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -96,7 +97,7 @@ test('each HTML exhibit is titled, described, safe, and has valid inline JavaScr
     }
 
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-      if (/type=["']application\/json["']/.test(match[1])) continue;
+      if (/type=["'](?:application\/json|importmap)["']/.test(match[1])) continue;
       const source = /type=["']module["']/.test(match[1])
         ? match[2].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '')
         : match[2];

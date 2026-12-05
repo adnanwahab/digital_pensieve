@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Filling Temperance Quarter Pans</title>
+<meta name="description" content="An oddly satisfying three.js scene: a glass dropper fills a tin of twelve watercolor quarter pans one color at a time, with rippling paint, pigment swirls, mica shimmer and a swatch card that paints itself as each pan fills." />
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1917; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display: block; }
+  #ui {
+    position: fixed; top: 14px; left: 14px; right: 14px; pointer-events: none;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .panel {
+    pointer-events: auto; background: rgba(28, 25, 22, 0.62); backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); color: #f3ede4; border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 10px 14px;
+  }
+  .title { font-family: Georgia, "Times New Roman", serif; font-size: 17px; letter-spacing: .2px; }
+  .title em { color: #e6c98a; }
+  #now { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; color: #d8d0c4; }
+  #dot { width: 12px; height: 12px; border-radius: 50%; background: #888; box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+  #count { opacity: .6; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 13px; color: #f3ede4; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  button:hover { background: rgba(255,255,255,0.14); }
+  button.on { background: rgba(230, 201, 138, 0.22); border-color: rgba(230, 201, 138, 0.5); }
+  #hint { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; color: rgba(243,237,228,.55); font-size: 12px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div class="panel">
+    <div class="title">Filling <em>Temperance</em> quarter pans ✦</div>
+    <div id="now"><span id="dot"></span><span id="nowName">Getting ready…</span><span id="count">0 / 12</span></div>
+  </div>
+  <div class="panel btns">
+    <button id="restart">Restart</button>
+    <button id="follow" class="on">Follow cam</button>
+    <button id="speed">Speed 1×</button>
+    <button id="sound">Sound off</button>
+  </div>
+</div>
+<div id="hint">drag to orbit · scroll to zoom · right-drag to pan</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// ---------- Palette ("Temperance" — calm, restrained tones; a few with mica shimmer) ----------
+const COLORS = [
+  { name: 'Mist Rose',        hex: '#d39a9f' },
+  { name: 'Sage Calm',        hex: '#93a988' },
+  { name: 'Quiet Teal',       hex: '#2f8183' },
+  { name: 'Honey Restraint',  hex: '#d69c33' },
+  { name: 'Dusky Plum',       hex: '#6a4266' },
+  { name: 'Pale Gold',        hex: '#cdb067', shimmer: 1.0, sparkle: '#fff1c4' },
+  { name: 'Slate Blue',       hex: '#4f6893' },
+  { name: 'Terracotta Hush',  hex: '#b4583a' },
+  { name: 'Olive Grove',      hex: '#76762f' },
+  { name: 'Lavender Grey',    hex: '#9f93b6', shimmer: 0.7, sparkle: '#f4eaff' },
+  { name: 'Midnight Indigo',  hex: '#25285a', shimmer: 1.0, sparkle: '#c9d6ff' },
+  { name: 'Pearl Moon',       hex: '#e4ddd0', shimmer: 0.9, sparkle: '#ffffff' },
+];
+
+// ---------- Renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1b1917');
+scene.fog = new THREE.Fog('#1b1917', 28, 60);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.minDistance = 4;
+controls.maxDistance = 40;
+function frameCamera() {
+  const portrait = innerHeight > innerWidth;
+  camera.position.set(0.5, portrait ? 19 : 13, portrait ? 12 : 8.5);
+  controls.target.set(0, 0.6, 0.9);
+  controls.update();
+}
+frameCamera();
+
+// Lights
+scene.add(new THREE.HemisphereLight('#fff6ea', '#3a3026', 0.35));
+const key = new THREE.DirectionalLight('#fff3e2', 1.8);
+key.position.set(6, 14, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -12; key.shadow.camera.right = 12;
+key.shadow.camera.top = 12; key.shadow.camera.bottom = -12;
+key.shadow.radius = 6; key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new THREE.DirectionalLight('#cfe0ff', 0.5);
+rim.position.set(-8, 6, -6);
+scene.add(rim);
+
+// ---------- Helpers ----------
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+function frameGeometry(ow, oh, or, iw, ih, ir, height) {
+  const shape = roundedRect(ow, oh, or);
+  shape.holes.push(roundedRect(iw, ih, ir));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 10 });
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const clamp01 = t => Math.min(1, Math.max(0, t));
+
+// ---------- Desk (linen texture) ----------
+function linenTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#6e5f52'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512, v = Math.random();
+    g.fillStyle = v > 0.5 ? 'rgba(255,240,220,0.06)' : 'rgba(30,20,10,0.08)';
+    if (Math.random() > 0.5) g.fillRect(x, y, 6 + Math.random() * 18, 1); else g.fillRect(x, y, 1, 6 + Math.random() * 18);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const desk = new THREE.Mesh(new THREE.PlaneGeometry(120, 120),
+  new THREE.MeshStandardMaterial({ map: linenTexture(), roughness: 0.95 }));
+desk.rotation.x = -Math.PI / 2;
+desk.receiveShadow = true;
+scene.add(desk);
+
+// ---------- Tin ----------
+const PAN_W = 1.6, PAN_D = 1.1, PAN_H = 0.6, GAP = 0.3;
+const COLS = 4, ROWS = 3;
+const TIN_W = COLS * PAN_W + (COLS + 1) * GAP + 0.3;
+const TIN_D = ROWS * PAN_D + (ROWS + 1) * GAP + 0.3;
+const TIN_FLOOR = 0.4;
+
+const tinMat = new THREE.MeshStandardMaterial({ color: '#262422', metalness: 0.7, roughness: 0.38 });
+const tinBase = new THREE.Mesh(new RoundedBoxGeometry(TIN_W, TIN_FLOOR, TIN_D, 4, 0.14), tinMat);
+tinBase.position.y = TIN_FLOOR / 2;
+tinBase.castShadow = tinBase.receiveShadow = true;
+scene.add(tinBase);
+const tinRim = new THREE.Mesh(frameGeometry(TIN_W, TIN_D, 0.2, TIN_W - 0.3, TIN_D - 0.3, 0.12, 0.45), tinMat);
+tinRim.position.y = TIN_FLOOR - 0.02;
+tinRim.castShadow = tinRim.receiveShadow = true;
+scene.add(tinRim);
+
+// ---------- Liquid surface shader ----------
+const surfaceVert = /* glsl */`
+  varying vec2 vP;
+  void main() {
+    vP = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const surfaceFrag = /* glsl */`
+  uniform vec3 uColor; uniform vec3 uColor2; uniform vec3 uSparkle;
+  uniform float uTime, uPour, uDropT, uShimmer, uSwirlT, uSeed;
+  uniform vec2 uPourPos, uHalf;
+  uniform vec3 uCam;
+  varying vec2 vP;
+
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+  }
+  float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }
+  float sdRB(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+
+  void main() {
+    vec2 p = vP;
+    float t = uTime;
+    vec2 d2 = p - uPourPos; float d = length(d2) + 1e-4; vec2 dir = d2 / d;
+
+    // ripples from the pour stream
+    float k = 26.0;
+    float slope = uPour * 0.03 * k * cos(k * d - 15.0 * t) * exp(-2.4 * d);
+    // expanding ring from the last drop
+    float td = t - uDropT;
+    if (td > 0.0 && td < 3.0) {
+      float x = d - td * 1.4;
+      slope += exp(-td * 1.6) * 0.9 * sin(34.0 * x) * exp(-x * x * 26.0);
+    }
+    vec2 grad = dir * slope;
+    grad += (vec2(noise(p * 3.0 + t * 0.35), noise(p * 3.0 + 17.0 - t * 0.35)) - 0.5) * (0.05 + 0.25 * uPour);
+
+    // meniscus: surface curls up at the pan walls
+    float e = sdRB(p, uHalf, 0.06);
+    float edge = smoothstep(-0.09, 0.0, e);
+    vec2 eg = vec2(sdRB(p + vec2(0.002, 0.0), uHalf, 0.06) - e, sdRB(p + vec2(0.0, 0.002), uHalf, 0.06) - e);
+    eg = normalize(eg + 1e-6);
+    grad += eg * edge * 0.9;
+    vec3 n = normalize(vec3(-grad, 1.0));
+
+    // pigment swirl (stirred while pouring, settles afterwards)
+    vec2 q = p * 2.3 + uSeed;
+    float sw = fbm(q + 2.2 * vec2(fbm(q * 0.8 + uSwirlT), fbm(q * 0.8 - uSwirlT + 4.1)));
+    vec3 base = mix(uColor, uColor2, smoothstep(0.35, 0.8, sw) * 0.6);
+    base *= mix(1.0, 0.72, edge);           // pigment pools at the wall
+
+    // lighting (local space: z is up; world (x,y,z) -> local (x,-z,y))
+    vec3 L = normalize(vec3(0.42, -0.36, 1.0));
+    vec3 V = normalize(uCam - vec3(p, 0.0));
+    float diff = clamp(dot(n, L), 0.0, 1.0) * 0.55 + 0.45;
+    vec3 H = normalize(L + V);
+    float spec = pow(max(dot(n, H), 0.0), 220.0) * 2.2;
+    float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
+    vec3 R = reflect(-V, n);
+    vec3 Rw = vec3(R.x, R.z, -R.y);
+    vec3 env = mix(vec3(0.16, 0.14, 0.12), vec3(0.95, 0.92, 0.86), smoothstep(0.1, 0.95, Rw.y));
+    float box = smoothstep(0.32, 0.22, abs(Rw.x - 0.35)) * smoothstep(0.32, 0.22, abs(Rw.z - 0.3)) * step(0.0, Rw.y);
+    env += vec3(1.6, 1.55, 1.45) * box;
+
+    vec3 col = base * diff + env * fres * 0.55 + vec3(spec);
+
+    // mica shimmer
+    if (uShimmer > 0.0) {
+      vec2 g = p * 95.0; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
+      float h = hash(id);
+      vec2 off = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5;
+      float dd = length(f - off * 0.6);
+      float tw = sin(h * 40.0 + dot(V, vec3(13.0, 17.0, 5.0)) * 5.0 + t * 1.6) * 0.5 + 0.5;
+      float sp = smoothstep(0.2, 0.0, dd) * step(0.8, h) * pow(tw, 5.0);
+      col += uSparkle * sp * 2.4 * uShimmer;
+      col += mix(base, uSparkle, 0.5) * 0.22 * uShimmer * smoothstep(0.4, 0.9, fbm(p * 6.0 + vec2(uSwirlT)));
+    }
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+// ---------- Pans ----------
+const panWallGeo = frameGeometry(PAN_W, PAN_D, 0.13, PAN_W - 0.14, PAN_D - 0.14, 0.07, PAN_H);
+const panFloorGeo = new THREE.ShapeGeometry(roundedRect(PAN_W - 0.12, PAN_D - 0.12, 0.08), 8);
+panFloorGeo.rotateX(-Math.PI / 2);
+const surfGeo = new THREE.ShapeGeometry(roundedRect(PAN_W - 0.15, PAN_D - 0.15, 0.06), 10);
+const panMat = new THREE.MeshPhysicalMaterial({ color: '#f6f4f0', roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+
+const pans = [];
+COLORS.forEach((c, i) => {
+  const col = i % COLS, row = Math.floor(i / COLS);
+  const x = (col - (COLS - 1) / 2) * (PAN_W + GAP);
+  const z = (row - (ROWS - 1) / 2) * (PAN_D + GAP);
+  const group = new THREE.Group();
+  group.position.set(x, TIN_FLOOR, z);
+  scene.add(group);
+
+  const walls = new THREE.Mesh(panWallGeo, panMat);
+  walls.castShadow = walls.receiveShadow = true;
+  group.add(walls);
+  const floor = new THREE.Mesh(panFloorGeo, panMat);
+  floor.position.y = 0.06; floor.receiveShadow = true;
+  group.add(floor);
+
+  const c1 = new THREE.Color(c.hex);
+  const hsl = {}; c1.getHSL(hsl);
+  const c2 = new THREE.Color().setHSL((hsl.h + 0.03) % 1, Math.min(1, hsl.s * 1.15), hsl.l * 0.7);
+  const pourOffset = new THREE.Vector2((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.25);
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: surfaceVert, fragmentShader: surfaceFrag,
+    uniforms: {
+      uColor: { value: c1 }, uColor2: { value: c2 },
+      uSparkle: { value: new THREE.Color(c.sparkle || '#ffffff') },
+      uTime: { value: 0 }, uPour: { value: 0 }, uDropT: { value: -10 },
+      uShimmer: { value: c.shimmer || 0 }, uSwirlT: { value: 0 }, uSeed: { value: Math.random() * 50 },
+      uPourPos: { value: new THREE.Vector2(pourOffset.x, -pourOffset.y) },
+      uHalf: { value: new THREE.Vector2((PAN_W - 0.15) / 2, (PAN_D - 0.15) / 2) },
+      uCam: { value: new THREE.Vector3() },
+    },
+  });
+  const surface = new THREE.Mesh(surfGeo, mat);
+  surface.rotation.x = -Math.PI / 2;
+  surface.visible = false;
+  surface.receiveShadow = false;
+  group.add(surface);
+
+  pans.push({ ...c, group, surface, mat, fill: 0, pour: 0, swirlT: Math.random() * 10, offset: pourOffset });
+});
+const surfaceY = fill => 0.07 + fill * 0.47; // local to pan group
+
+// ---------- Dropper ----------
+const dropper = new THREE.Group();
+scene.add(dropper);
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: '#ffffff', roughness: 0.04, transmission: 1, thickness: 0.08, ior: 1.45,
+  transparent: true, opacity: 1, side: THREE.DoubleSide,
+});
+const paintMat = new THREE.MeshPhysicalMaterial({ color: COLORS[0].hex, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+const rubberMat = new THREE.MeshStandardMaterial({ color: '#2b2a2c', roughness: 0.55 });
+
+const tipGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.05, 0.6, 28, 1, true), glassMat);
+tipGlass.position.y = 0.3; dropper.add(tipGlass);
+const tubeGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.3, 28, 1, true), glassMat);
+tubeGlass.position.y = 0.6 + 1.15; dropper.add(tubeGlass);
+const tipPaint = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.035, 0.55, 20), paintMat);
+tipPaint.position.y = 0.3; dropper.add(tipPaint);
+const tubePaintGeo = new THREE.CylinderGeometry(0.14, 0.14, 1, 20); tubePaintGeo.translate(0, 0.5, 0);
+const tubePaint = new THREE.Mesh(tubePaintGeo, paintMat);
+tubePaint.position.y = 0.58; dropper.add(tubePaint);
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.28, 28), rubberMat);
+collar.position.y = 2.95; collar.castShadow = true; dropper.add(collar);
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 20), rubberMat);
+bulb.position.y = 3.45; bulb.scale.set(1, 1.7, 1); bulb.castShadow = true; dropper.add(bulb);
+dropper.rotation.z = 0.1;
+dropper.scale.setScalar(0.8);
+
+// pour stream + drop
+const streamGeo = new THREE.CylinderGeometry(0.03, 0.045, 1, 14, 1, true); streamGeo.translate(0, -0.5, 0);
+const stream = new THREE.Mesh(streamGeo, paintMat);
+stream.visible = false; scene.add(stream);
+const drop = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), paintMat);
+drop.scale.set(1, 1.35, 1); drop.visible = false; scene.add(drop);
+const dropState = { active: false, v: 0, pan: null };
+
+const tipWorld = () => { dropper.updateMatrixWorld(); return new THREE.Vector3(0, 0, 0).applyMatrix4(dropper.matrixWorld); };
+
+// ---------- Swatch card ----------
+const card = document.createElement('canvas'); card.width = 2048; card.height = 750;
+const cg = card.getContext('2d');
+const cardTex = new THREE.CanvasTexture(card);
+cardTex.colorSpace = THREE.SRGBColorSpace;
+cardTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(TIN_W, TIN_W * 750 / 2048),
+  new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.9, color: '#cfc8bd' }));
+cardMesh.rotation.x = -Math.PI / 2;
+cardMesh.rotation.z = 0.025;
+cardMesh.position.set(0.15, 0.015, TIN_D / 2 + 0.4 + TIN_W * 750 / 2048 / 2);
+cardMesh.receiveShadow = true;
+scene.add(cardMesh);
+
+const swatchPos = i => ({ x: 2048 * (0.1 + (i % 6) * 0.16), y: i < 6 ? 265 : 545 });
+function drawCardBase() {
+  cg.fillStyle = '#f7f2e9'; cg.fillRect(0, 0, 2048, 750);
+  for (let i = 0; i < 6000; i++) { // paper tooth
+    cg.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.25)' : 'rgba(120,100,80,0.05)';
+    cg.fillRect(Math.random() * 2048, Math.random() * 750, 2, 2);
+  }
+  cg.fillStyle = '#5a4c40';
+  cg.font = 'italic 70px Georgia, "Times New Roman", serif';
+  cg.textAlign = 'center';
+  cg.fillText('Temperance', 1024, 110);
+  cg.strokeStyle = 'rgba(90,76,64,0.35)'; cg.lineWidth = 2;
+  cg.beginPath(); cg.moveTo(820, 135); cg.lineTo(1228, 135); cg.stroke();
+  COLORS.forEach((c, i) => {
+    const { x, y } = swatchPos(i);
+    cg.setLineDash([6, 8]); cg.strokeStyle = 'rgba(90,76,64,0.45)'; cg.lineWidth = 3;
+    cg.beginPath(); cg.arc(x, y, 72, 0, Math.PI * 2); cg.stroke(); cg.setLineDash([]);
+    cg.fillStyle = 'rgba(70,58,48,0.95)'; cg.font = '32px ui-sans-serif, system-ui, sans-serif';
+    cg.fillText(c.name, x, y + 120);
+  });
+  cardTex.needsUpdate = true;
+}
+function blob(x, y, r, seed) {
+  cg.beginPath();
+  for (let a = 0; a <= 64; a++) {
+    const th = (a / 64) * Math.PI * 2;
+    const rr = r * (1 + 0.06 * Math.sin(th * 3 + seed) + 0.04 * Math.sin(th * 7 + seed * 2.3) + 0.02 * Math.sin(th * 13 + seed * 5));
+    const px = x + Math.cos(th) * rr, py = y + Math.sin(th) * rr;
+    a ? cg.lineTo(px, py) : cg.moveTo(px, py);
+  }
+  cg.closePath();
+}
+function paintSwatch(i) {
+  const c = COLORS[i]; const { x, y } = swatchPos(i);
+  const col = new THREE.Color(c.hex);
+  const [r, g, b] = [col.r, col.g, col.b].map(v => Math.round(Math.pow(v, 1 / 2.2) * 255));
+  const dark = `rgba(${r * 0.7 | 0},${g * 0.7 | 0},${b * 0.7 | 0},`;
+  cg.save();
+  cg.fillStyle = '#f7f2e9'; cg.beginPath(); cg.arc(x, y, 76, 0, Math.PI * 2); cg.fill();
+  for (let L = 0; L < 22; L++) {
+    blob(x + (Math.random() - 0.5) * 6, y + (Math.random() - 0.5) * 6, 66 + Math.random() * 6, i * 3 + L * 0.7);
+    cg.fillStyle = `rgba(${r},${g},${b},${0.12 + Math.random() * 0.05})`; cg.fill();
+  }
+  // granulation + bloom
+  for (let k = 0; k < 500; k++) {
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 64;
+    cg.fillStyle = dark + (0.06 + Math.random() * 0.1) + ')';
+    cg.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, 2, 2);
+  }
+  blob(x, y, 68, i * 3 + 1.3); cg.lineWidth = 3; cg.strokeStyle = dark + '0.45)'; cg.stroke();
+  if (c.shimmer) {
+    for (let k = 0; k < 160; k++) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 62;
+      cg.fillStyle = `rgba(255,248,225,${0.35 + Math.random() * 0.5})`;
+      cg.beginPath(); cg.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + Math.random() * 1.6, 0, Math.PI * 2); cg.fill();
+    }
+  }
+  cg.restore();
+  cardTex.needsUpdate = true;
+}
+
+// ---------- Sound (optional, WebAudio) ----------
+let audio = null;
+function initAudio() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 950; bp.Q.value = 1.4;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 9;
+  const lfoGain = ctx.createGain(); lfoGain.gain.value = 320;
+  lfo.connect(lfoGain).connect(bp.frequency);
+  const pourGain = ctx.createGain(); pourGain.gain.value = 0;
+  const master = ctx.createGain(); master.gain.value = 0.9;
+  src.connect(bp).connect(pourGain).connect(master).connect(ctx.destination);
+  src.start(); lfo.start();
+  return { ctx, pourGain, master };
+}
+function plink() {
+  if (!audio || !soundOn) return;
+  const { ctx, master } = audio; const t = ctx.currentTime;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(1400 + Math.random() * 300, t);
+  o.frequency.exponentialRampToValueAtTime(520, t + 0.11);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 0.25);
+}
+
+// ---------- UI ----------
+let follow = true, speed = 1, soundOn = false;
+const $ = id => document.getElementById(id);
+$('follow').onclick = e => { follow = !follow; e.target.classList.toggle('on', follow); };
+$('speed').onclick = e => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = `Speed ${speed}×`; };
+$('sound').onclick = e => {
+  if (!audio) audio = initAudio();
+  soundOn = !soundOn; audio.ctx.resume();
+  audio.master.gain.value = soundOn ? 0.9 : 0;
+  e.target.textContent = soundOn ? 'Sound on' : 'Sound off'; e.target.classList.toggle('on', soundOn);
+};
+$('restart').onclick = () => restart();
+controls.addEventListener('start', () => { if (follow) { follow = false; $('follow').classList.remove('on'); } });
+
+function setNow(i) {
+  if (i < 0) { $('nowName').textContent = 'All twelve filled ✦'; $('dot').style.background = 'conic-gradient(' + COLORS.map(c => c.hex).join(',') + ')'; }
+  else { $('nowName').textContent = COLORS[i].name + (COLORS[i].shimmer ? ' (shimmer)' : ''); $('dot').style.background = COLORS[i].hex; }
+}
+
+// ---------- Choreography ----------
+const MOVE = 1.4, POUR = 2.6, DRIP = 1.0, HOVER = 1.15;
+const PARK = new THREE.Vector3(TIN_W / 2 + 1.6, 2.6, -1.2);
+let st;
+function aboveTarget(i) {
+  const p = pans[i];
+  return new THREE.Vector3(p.group.position.x + p.offset.x, TIN_FLOOR + PAN_H + HOVER, p.group.position.z + p.offset.y);
+}
+function restart() {
+  pans.forEach(p => { p.fill = 0; p.pour = 0; p.surface.visible = false; p.mat.uniforms.uDropT.value = -10; });
+  drawCardBase();
+  stream.visible = false; drop.visible = false; dropState.active = false;
+  st = { i: 0, phase: 'move', t: 0, from: dropper.position.clone().lengthSq() ? dropper.position.clone() : PARK.clone(), to: aboveTarget(0), swapped: false };
+  $('count').textContent = `0 / 12`;
+  setNow(0);
+}
+dropper.position.copy(PARK);
+restart();
+
+let streamTop = 0, streamBottom = 0, streamOn = false;
+const clock = new THREE.Clock();
+let time = 0;
+const camDelta = new THREE.Vector3();
+const desiredTarget = new THREE.Vector3();
+
+function update(dt) {
+  time += dt;
+  const p = pans[Math.min(st.i, pans.length - 1)];
+  st.t += dt;
+  let squeeze = 0;
+
+  if (st.phase === 'move') {
+    const u = clamp01(st.t / MOVE), e = easeInOut(u);
+    dropper.position.lerpVectors(st.from, st.to, e);
+    dropper.position.y += Math.sin(Math.PI * u) * 1.8;
+    if (!st.swapped && u > 0.45) { paintMat.color.set(COLORS[st.i].hex); tubePaint.scale.y = 2.2; st.swapped = true; }
+    if (u >= 1) { st.phase = 'pour'; st.t = 0; p.surface.visible = true; streamOn = true; }
+  } else if (st.phase === 'pour') {
+    const u = clamp01(st.t / POUR);
+    p.fill = easeOut(u);
+    tubePaint.scale.y = 2.2 * (1 - 0.72 * u);
+    squeeze = Math.min(1, st.t * 4);
+    if (u >= 1) { st.phase = 'drip'; st.t = 0; paintSwatch(st.i); $('count').textContent = `${st.i + 1} / 12`; }
+  } else if (st.phase === 'drip') {
+    squeeze = Math.max(0, 1 - st.t * 3);
+    if (st.t > 0.45 && !dropState.active && !st.dropped) {
+      st.dropped = true; dropState.active = true; dropState.v = 0; dropState.pan = p;
+      drop.position.copy(tipWorld()).add(new THREE.Vector3(0, -0.05, 0)); drop.visible = true;
+    }
+    if (st.t >= DRIP) {
+      st.dropped = false;
+      if (st.i < pans.length - 1) { st.i++; st.phase = 'move'; st.t = 0; st.from = dropper.position.clone(); st.to = aboveTarget(st.i); st.swapped = false; setNow(st.i); }
+      else { st.phase = 'park'; st.t = 0; st.from = dropper.position.clone(); setNow(-1); }
+    }
+  } else if (st.phase === 'park') {
+    const u = clamp01(st.t / 1.6), e = easeInOut(u);
+    dropper.position.lerpVectors(st.from, PARK, e);
+    dropper.position.y += Math.sin(Math.PI * u) * 1.2;
+    if (st.t > 7) { st.phase = 'drain'; st.t = 0; }
+  } else if (st.phase === 'drain') {
+    const u = clamp01(st.t / 1.5);
+    pans.forEach(pp => pp.fill = 1 - easeInOut(u));
+    if (u >= 1) restart();
+  }
+
+  // bulb squeeze
+  bulb.scale.set(1 - 0.22 * squeeze, 1.7 + 0.15 * squeeze, 1 - 0.22 * squeeze);
+  dropper.rotation.z = 0.1 + Math.sin(time * 1.3) * 0.015;
+
+  // stream
+  const tip = tipWorld();
+  const surfY = TIN_FLOOR + surfaceY(p.fill);
+  const fallSpeed = 14;
+  if (st.phase === 'pour') {
+    streamTop = tip.y - 0.02;
+    streamBottom = Math.max(surfY, tip.y - st.t * fallSpeed);
+  } else if (streamOn && st.phase === 'drip') {
+    streamTop = Math.max(surfY, tip.y - st.t * fallSpeed);
+    streamBottom = surfY;
+    if (streamTop <= surfY + 0.01) streamOn = false;
+  } else streamOn = false;
+  const touching = streamOn && streamBottom <= surfY + 0.001;
+  if (streamOn && streamTop - streamBottom > 0.01) {
+    stream.visible = true;
+    stream.position.set(tip.x, streamTop, tip.z);
+    const wob = 1 + Math.sin(time * 40) * 0.08;
+    stream.scale.set(wob, streamTop - streamBottom, wob);
+  } else stream.visible = false;
+  if (audio && soundOn) audio.pourGain.gain.setTargetAtTime(touching ? 0.12 : 0, audio.ctx.currentTime, 0.06);
+
+  // falling drop
+  if (dropState.active) {
+    dropState.v += 55 * dt;
+    drop.position.y -= dropState.v * dt;
+    const dp = dropState.pan, sy = TIN_FLOOR + surfaceY(dp.fill);
+    if (drop.position.y <= sy) {
+      dropState.active = false; drop.visible = false;
+      dp.mat.uniforms.uDropT.value = time; plink();
+    }
+  }
+
+  // pans
+  camera.updateMatrixWorld();
+  pans.forEach(pp => {
+    const pouring = pp === p && touching;
+    pp.pour += ((pouring ? 1 : 0) - pp.pour) * Math.min(1, dt * (pouring ? 6 : 1.4));
+    pp.swirlT += dt * (0.03 + pp.pour * 0.55);
+    pp.surface.position.y = surfaceY(pp.fill);
+    if (pp.fill < 0.002 && st.phase !== 'pour') pp.surface.visible = false;
+    if (pp.surface.visible) {
+      pp.surface.updateMatrixWorld();
+      const u = pp.mat.uniforms;
+      u.uTime.value = time; u.uPour.value = pp.pour; u.uSwirlT.value = pp.swirlT;
+      u.uCam.value.copy(pp.surface.worldToLocal(camera.position.clone()));
+    }
+  });
+
+  // follow camera
+  if (follow) {
+    if (st.phase === 'park' || st.phase === 'drain') desiredTarget.set(0, 0.6, 0.9);
+    else desiredTarget.set(st.to.x * 0.55, 0.6, st.to.z * 0.55 + 0.6);
+    camDelta.copy(desiredTarget).sub(controls.target).multiplyScalar(Math.min(1, dt * 1.5));
+    controls.target.add(camDelta); camera.position.add(camDelta);
+  }
+}
+
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  update(dt * speed);
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
