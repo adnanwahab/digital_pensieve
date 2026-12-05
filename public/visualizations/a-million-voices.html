@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Million Voices</title>
+<meta name="description" content="One million citizens, one particle each: a WebGL2 field of a million points that change colour as yes, no and abstain votes arrive on a civic proposal.">
+<script>try { if (window.frameElement && window.frameElement.closest('.canvas-slot')) document.documentElement.classList.add('in-hall'); } catch (e) {}</script>
+<style>
+/* VOICE: a civic night sky, calm and exact. IDEA: an election-night map where every voter is a point of light.
+   PICTURE: 1,000,000 GPU particles, coloured by how each citizen voted, glowing as their vote lands.
+   COLOUR and TYPE: night ink ground, teal yes, coral no, gold abstain, dim slate for not yet; Hanken Grotesk (vendored).
+   LAYOUT: canvas fills the stage, control rail at right; stacks under 900px. */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:100 900;font-display:swap;src:url(../vendor/fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#080b12;--panel:#10151f;--line:#1f2736;--ink:#e9eef7;--dim:#8a96ab;--yes:#2ed1a8;--no:#ff5a5f;--ab:#f2c14e;--un:#3b4a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Hanken Grotesk",system-ui,sans-serif}
+.in-hall body{padding-bottom:66px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ab);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding:20px max(3vw,16px) 12px}
+.top h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:700;text-wrap:balance}
+.top p{margin:0;color:var(--dim);font-size:15px;max-width:60ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;border-top:1px solid var(--line)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:min(72vh,720px);background:radial-gradient(ellipse at 50% 45%,#121a2b 0,var(--bg) 70%)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;bottom:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);pointer-events:none}
+.hud b{color:var(--ink);font-weight:500}
+.lbls{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.lbls span{position:absolute;font:500 14px "Hanken Grotesk",sans-serif;transform:translate(-50%,0);white-space:nowrap}
+.split .lbls{opacity:1}
+.err{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--dim)}
+</style>
+<header class="top">
+  <h1 id="title">Free transit on weekends</h1>
+  <p>One million citizens, one particle each. Watch the map change colour as ballots come in.</p>
+</header>
+<main class="stage">
+  <div class="fig" id="fig">
+    <canvas id="c" aria-label="One million particles, coloured by vote"></canvas>
+    <div class="lbls" id="lbls">
+      <span style="left:22%;top:12%;color:var(--yes)">Yes</span>
+      <span style="left:78%;top:12%;color:var(--no)">No</span>
+      <span style="left:50%;top:6%;color:var(--ab)">Abstain</span>
+      <span style="left:50%;bottom:12%;color:var(--dim)">Not yet voted</span>
+    </div>
+    <div class="hud"><span><b id="fps">–</b> fps</span><span><b>1,000,000</b> particles</span><span><b id="turn">0%</b> turnout</span></div>
+    <div class="err" id="err">This demo needs WebGL2, which this browser didn’t provide. Try a recent Chrome, Edge, Firefox or Safari.</div>
+  </div>
+
+<style>
+.rail{background:var(--panel);border-left:1px solid var(--line);padding:18px 18px 22px;display:flex;flex-direction:column;gap:18px}
+@media(max-width:900px){.rail{border-left:0;border-top:1px solid var(--line)}}
+.rail h2{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--dim)}
+.props{display:grid;gap:6px}
+.props button{text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px}
+.props button[aria-pressed=true]{border-color:var(--ink);background:#182033}
+.props small{display:block;color:var(--dim);font-size:13px}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.t{border-left:3px solid var(--c);padding:2px 0 2px 10px}
+.t .num{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.t div:last-child{font-size:13px;color:var(--dim)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--un);margin-top:12px}
+.bar i{display:block;height:100%;transition:width .25s}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1 1 0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#141b29;padding:8px 10px;font-weight:500;font-size:15px}
+.btn.y{border-color:var(--yes);color:var(--yes)}.btn.n{border-color:var(--no);color:var(--no)}.btn.a{border-color:var(--ab);color:var(--ab)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--dim);margin:6px 0 0}
+label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+label output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ab);height:32px}
+</style>
+  <aside class="rail">
+    <section>
+      <h2>Proposal on the ballot</h2>
+      <div class="props" id="props"></div>
+      <p class="note">Sample proposals and simulated voters.</p>
+    </section>
+    <section>
+      <h2>Tally</h2>
+      <div class="tally">
+        <div class="t" style="--c:var(--yes)"><div class="num" id="nY">0</div><div id="pY">Yes</div></div>
+        <div class="t" style="--c:var(--no)"><div class="num" id="nN">0</div><div id="pN">No</div></div>
+        <div class="t" style="--c:var(--ab)"><div class="num" id="nA">0</div><div id="pA">Abstain</div></div>
+        <div class="t" style="--c:var(--un)"><div class="num" id="nU">0</div><div>Not yet voted</div></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="bY" style="background:var(--yes)"></i><i id="bA" style="background:var(--ab)"></i><i id="bN" style="background:var(--no)"></i></div>
+    </section>
+    <section>
+      <h2>Your ballot <span id="mine"></span></h2>
+      <div class="row">
+        <button class="btn y" data-v="Y">Yes</button><button class="btn n" data-v="N">No</button><button class="btn a" data-v="A">Abstain</button>
+      </div>
+      <h2 style="margin-top:14px">Drop a bloc of 50,000 votes</h2>
+      <div class="row">
+        <button class="btn y" data-b="Y">+ Yes</button><button class="btn n" data-b="N">+ No</button><button class="btn a" data-b="A">+ Abstain</button>
+      </div>
+    </section>
+    <section>
+      <label for="rate">Votes arriving per second <output id="rateO">20,000</output></label>
+      <input type="range" id="rate" min="0" max="100000" step="1000" value="20000">
+      <label for="mood">Mood swing toward yes <output id="moodO">0 pts</output></label>
+      <input type="range" id="mood" min="-25" max="25" step="1" value="0">
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="split" aria-pressed="false">Sort by vote</button>
+        <button class="btn" id="pause" aria-pressed="false">Pause</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+      <p class="note" id="keys">Keys: Y, N, A cast your ballot · S sorts · Space pauses.</p>
+    </section>
+  </aside>
+</main>
+
+<script>
+{
+const N=1000000;
+const PROPS=[
+  {t:"Free transit on weekends",p:.58},
+  {t:"Turn Fifth St. parking into a park",p:.47},
+  {t:"Library hours until midnight",p:.66},
+  {t:"Raise the downtown height cap",p:.41}
+];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pct=x=>(x*100).toFixed(1)+'%';
+let cur=0,paused=false,split=0,splitT=0,mood=0,rate=20000,acc=0;
+const fresh=()=>PROPS.map(()=>({Y:0,N:0,A:0,mine:null}));
+let S=fresh();
+
+/* ---------- population: positions, lean field, turnout order ---------- */
+const pos=new Float32Array(N*2),key=new Float32Array(N*2),lean=new Float32Array(N);
+const gauss=()=>{let u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)};
+const blobs=Array.from({length:11},()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.7;return{x:Math.cos(a)*r,y:Math.sin(a)*r,s:.04+Math.random()*.1,b:gauss()*.7}});
+for(let i=0;i<N;i++){
+  let x,y,b=0;
+  if(Math.random()<.62){const k=blobs[(Math.random()*blobs.length)|0];x=k.x+gauss()*k.s;y=k.y+gauss()*k.s;b=k.b}
+  else{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.95;x=Math.cos(a)*r;y=Math.sin(a)*r}
+  const d=Math.hypot(x,y);if(d>.97){x*=.97/d;y*=.97/d}
+  pos[i*2]=x;pos[i*2+1]=y;
+  lean[i]=.6*Math.sin(3*x+1)+.5*Math.cos(4*y-.5)+.35*Math.sin(5*(x+y))+b+gauss()*.3;
+  key[i*2+1]=Math.random();               // turnout order: who votes when
+}
+// rank lean into [0,1) with a counting sort so regions flip coherently
+{let lo=Infinity,hi=-Infinity;for(const v of lean){if(v<lo)lo=v;if(v>hi)hi=v}
+ const B=65536,cnt=new Uint32Array(B+1),bin=new Uint32Array(N);
+ for(let i=0;i<N;i++){const k=Math.min(B-1,((lean[i]-lo)/(hi-lo)*B)|0);bin[i]=k;cnt[k+1]++}
+ for(let k=1;k<=B;k++)cnt[k]+=cnt[k-1];
+ const fill=new Uint32Array(B);
+ for(let i=0;i<N;i++){const k=bin[i];key[i*2]=(cnt[k]+fill[k]++)/N}}
+
+/* ---------- WebGL2 ---------- */
+const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false});
+if(!gl){$('err').style.display='grid'}
+const VS=`#version 300 es
+in vec2 aP;in vec2 aK;
+uniform float uT,uTurn,uYes,uNo,uRec,uSplit,uSize,uA;uniform vec2 uS;
+out vec3 vC;
+const vec3 CY=vec3(.18,.82,.66),CN=vec3(1.,.35,.37),CA=vec3(.95,.76,.31),CU=vec3(.25,.31,.52);
+void main(){
+  float voted=step(aK.y,uTurn);
+  float cat=voted<.5?0.:(aK.x<uYes?1.:(aK.x>1.-uNo?2.:3.));
+  vec3 c=cat==0.?CU:cat==1.?CY:cat==2.?CN:CA;
+  float h=fract(sin(aK.y*91.7+aK.x*37.1)*43758.5);
+  vec2 p=aP+.007*vec2(sin(uT*.6+aP.y*7.+h*6.28),cos(uT*.5+aP.x*6.+h*5.));
+  vec2 off=cat==1.?vec2(-.6,-.02):cat==2.?vec2(.6,-.02):cat==3.?vec2(0.,.62):vec2(0.,-.66);
+  float sc=cat==3.?.16:cat==0.?.24:.4;
+  p=mix(p,p*sc+off,uSplit);
+  float age=(uTurn-aK.y)/max(uRec,1e-5);
+  float fr=voted*(1.-clamp(age,0.,1.));
+  c=mix(c,vec3(1.),fr*.75);
+  float a=(cat==0.?.45:1.)*uA*(1.+fr*3.);
+  gl_Position=vec4(p*uS*.94,0.,1.);
+  gl_PointSize=uSize*(1.+fr*1.2);
+  vC=c*a;
+}`;
+const FS=`#version 300 es
+precision mediump float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
+let U={},prog;
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  const buf=(data,name)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0)};
+  buf(pos,'aP');buf(key,'aK');
+  for(const n of['uT','uTurn','uYes','uNo','uRec','uSplit','uSize','uA','uS'])U[n]=gl.getUniformLocation(prog,n);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+}
+const resize=()=>{const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*d|0);cv.height=Math.max(1,h*d|0)};
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+/* ---------- UI ---------- */
+$('props').innerHTML=PROPS.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${p.t}<small id="ps${i}">Not opened yet</small></button>`).join('');
+$('props').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;
+  for(const x of $('props').children)x.setAttribute('aria-pressed',x===b);$('title').textContent=PROPS[cur].t;ui()});
+const cast=(v,n)=>{const s=S[cur],left=N-s.Y-s.N-s.A;n=Math.min(n,left);if(n<=0)return;s[v]+=n};
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>vote(b.dataset.v)));
+const vote=v=>{const s=S[cur];if(s.mine){s[s.mine]--}else if(s.Y+s.N+s.A>=N)return;s.mine=v;s[v]++;ui()};
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{cast(b.dataset.b,50000);ui()}));
+$('rate').addEventListener('input',e=>{rate=+e.target.value;$('rateO').textContent=fmt(rate)});
+$('mood').addEventListener('input',e=>{mood=+e.target.value;$('moodO').textContent=(mood>0?'+':'')+mood+' pts'});
+const togSplit=()=>{splitT=splitT?0:1;$('split').setAttribute('aria-pressed',!!splitT);$('fig').classList.toggle('split',!!splitT)};
+const togPause=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Resume':'Pause'};
+$('split').addEventListener('click',togSplit);$('pause').addEventListener('click',togPause);
+$('reset').addEventListener('click',()=>{S=fresh();ui()});
+const HALL=document.documentElement.classList.contains('in-hall');
+// In the museum hall the keys belong to walking, so shortcuts only work on the painting's own page.
+if(!HALL)addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key.toLowerCase();
+  if(k==='y')vote('Y');else if(k==='n')vote('N');else if(k==='a')vote('A');else if(k==='s')togSplit();else if(k===' '){e.preventDefault();togPause()}});
+
+function ui(){
+  const s=S[cur],c=s.Y+s.N+s.A,u=N-c,sh=x=>c?pct(x/c)+' of votes':'—';
+  $('nY').textContent=fmt(s.Y);$('nN').textContent=fmt(s.N);$('nA').textContent=fmt(s.A);$('nU').textContent=fmt(u);
+  $('pY').textContent='Yes · '+sh(s.Y);$('pN').textContent='No · '+sh(s.N);$('pA').textContent='Abstain · '+sh(s.A);
+  $('bY').style.width=pct(s.Y/N);$('bA').style.width=pct(s.A/N);$('bN').style.width=pct(s.N/N);
+  $('turn').textContent=pct(c/N);
+  $('mine').textContent=s.mine?'· you voted '+({Y:'yes',N:'no',A:'abstain'})[s.mine]:'';
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.mine));
+  S.forEach((x,i)=>{const t=x.Y+x.N+x.A;$('ps'+i).textContent=!t?'Not opened yet':t>=N?`Closed · yes ${pct(x.Y/t)}`:`${pct(t/N)} counted · yes ${pct(x.Y/t)}`});
+}
+
+/* ---------- loop ---------- */
+let D={turn:0,yes:0,no:0,rec:.003},last=performance.now(),fT=0,fN=0,uiT=0,t0=last;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  // simulated stream of ballots
+  if(!paused&&rate>0){acc+=rate*dt;const n=acc|0;acc-=n;const s=S[cur],left=N-s.Y-s.N-s.A,m=Math.min(n,left);
+    if(m>0){const pa=.06,py=Math.min(.97,Math.max(.03,PROPS[cur].p+mood/100))*(1-pa);
+      const y=Math.round(m*py+gauss()*Math.sqrt(m*py*(1-py))),a=Math.round(m*pa);
+      const yy=Math.max(0,Math.min(m,y)),aa=Math.max(0,Math.min(m-yy,a));s.Y+=yy;s.A+=aa;s.N+=m-yy-aa}}
+  const s=S[cur],c=s.Y+s.N+s.A,k=1-Math.exp(-dt*5);
+  const tTurn=c/N,tYes=c?s.Y/c:0,tNo=c?s.N/c:0,prev=D.turn;
+  D.turn+=(tTurn-D.turn)*k;D.yes+=(tYes-D.yes)*k;D.no+=(tNo-D.no)*k;
+  D.rec+=(Math.max(.004,Math.abs(D.turn-prev)/Math.max(dt,1e-3)*.9)-D.rec)*Math.min(1,dt*4);
+  split+=(splitT-split)*(1-Math.exp(-dt*3));
+  if(gl){
+    gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.031,.043,.07,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    const w=cv.width,h=cv.height,asp=w/h,sx=asp>1?1/asp:1,sy=asp>1?1:asp;
+    const discPx=Math.PI*(.47*Math.min(w,h))**2,over=N/discPx;
+    gl.uniform1f(U.uT,(now-t0)/1000);gl.uniform1f(U.uTurn,D.turn);gl.uniform1f(U.uYes,D.yes);gl.uniform1f(U.uNo,D.no);
+    gl.uniform1f(U.uRec,D.rec);gl.uniform1f(U.uSplit,split);gl.uniform1f(U.uSize,Math.max(1,(devicePixelRatio||1)*.9));
+    gl.uniform1f(U.uA,Math.min(.7,Math.max(.035,1.1/over)));gl.uniform2f(U.uS,sx,sy);
+    gl.drawArrays(gl.POINTS,0,N);
+  }
+  fN++;fT+=dt;if(fT>.5){$('fps').textContent=Math.round(fN/fT);fN=0;fT=0}
+  uiT+=dt;if(uiT>.1){uiT=0;ui()}
+  requestAnimationFrame(frame);
+}
+if(HALL)$('keys').hidden=true;
+ui();requestAnimationFrame(frame);
+}
+</script>
+</body>
