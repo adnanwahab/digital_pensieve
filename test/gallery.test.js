@@ -45,3 +45,11 @@ test('merge audit painting has editorial metadata and is searchable in Tools & c
  expect(items[0].category).toBe('Tools & craft');
  expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
 });
+
+test('Five Blogs mockup is titled and searchable in Society & democracy', () => {
+ const [item]=collection(['five-blogs-one-constitutional-amendment.html']);
+ expect(item.title).toBe('Five Blogs, One Amendment — Helios Drafting Room');
+ expect(item.category).toBe('Society & democracy');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'threads amendment','Society & democracy')).toHaveLength(1);
+});

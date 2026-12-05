@@ -23,6 +23,10 @@ const featuredMetadata = Object.freeze({
     title: 'Comlink Meridian — First-Person Simulator',
     description: 'Walk through a simulated city with a persistent augmented-reality comlink, Atlas dialogue that changes the scene, adjustable realism, and interactive pedestrians with branching conversations.'
   },
+  'five-blogs-one-constitutional-amendment.html': {
+    title: 'Five Blogs, One Amendment — Helios Drafting Room',
+    description: 'A self-playing mockup of the Helios reader: five blogs that rarely agree are read, and their ideas run as colored threads into one draft amendment for the U.S., Texas or the Helios constitution.'
+  },
   'comlink-meridian-concept.jpg': {
     title: 'Comlink Meridian — Concept Art',
     description: 'Cinematic first-person concept art of a simulated city promenade, with subtle digital artifacts and an always-visible top-right comlink HUD.'
