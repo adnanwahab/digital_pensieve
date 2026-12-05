@@ -129,6 +129,10 @@ const featuredMetadata = Object.freeze({
     title: 'The Six Factions — Six Tokens, One Ring',
     description: 'Mushrooms, weed, video games, yoga, bioreactors and README editors as six factions, each paying its own token for a different kind of work. A deed raises your standing with its faction and lowers it with the rival across the ring, and neighbors team up on ally quests. Concept: when every kind of contribution has a group that rewards it, everyone finds a home faction.'
   },
+  'point-cloud-walk.html': {
+    title: 'Point Cloud Walk — Cross Sections as You Walk',
+    description: 'Walk through a LiDAR-style point cloud of a small plaza, about 457,000 points, while a laser-red slice follows you and a drawing sheet draws it as a live 2D section: a floor plan at waist height, a cross section ahead of you, or a long section along your view. Climb the stairs and the floor plan turns into the upper floor. Concept: a cut shows what a surface hides.'
+  },
   'courtroom-clash.html': {
     title: 'Courtroom Clash — The Midnight Croissant',
     description: 'An anime courtroom drama in cel-shaded three.js. Cross-examine a nervous pastry chef: press him for details, present evidence from the case file and shout OBJECTION! when a statement breaks, with camera whip pans, speed lines and a witness breakdown. Wrong evidence costs the judge\'s patience. Original cast; free camera to tour the room.'
@@ -149,7 +153,7 @@ export const titleFor = path => {
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
   if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
-  if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
+  if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
   if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room|telepathy/i.test(path)) return 'Memory & mind';

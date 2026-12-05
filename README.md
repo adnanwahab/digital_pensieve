@@ -226,6 +226,16 @@ bun test            # end-to-end tests against the same stand-ins
 - In a hall frame, Space belongs to the hall, so talking is the mic button only. Opened full screen, holding Space also talks.
 - Speech recognition works in Chrome, Edge and Safari; elsewhere visitors type.
 
+## Point Cloud Walk
+
+`public/visualizations/point-cloud-walk.html` is a walkable point cloud from a Claude chat: about 457,000 points of a small plaza, generated in the page, with a two-story building and its stairs, a ring sculpture, a domed pavilion, a twisted tower, trees and parked cars. A laser-red slice follows you, and the white sheet beside the scene draws that slice as a 2D section: red for what is in the slice, gray for what lies below or beyond it.
+
+- Three cuts. Plan is horizontal, 1.2 m above your feet, so climbing the stairs turns it into the upper floor's plan. Cross is vertical, a set distance ahead of you. Long is vertical, along your view. The wheel or the slider moves the cut.
+- Raw WebGL 2 with no library. The sheet is a second WebGL context that draws the same points through an orthographic camera and keeps only the slab around the cut.
+- In a hall frame it takes its own tour until someone clicks, at about 30 fps, and stays still with reduced motion. It claims W A S D (`window.claimsMuseumKeys`) only after a click on the scene and hands them back when focus leaves the frame. Its controls sit above the Copy Link bar.
+- It redraws only when something moves, so an idle frame costs nothing.
+- Inter and Space Grotesk are vendored in `public/vendor/fonts/`, so the page loads nothing from outside the museum.
+
 ## Courtroom Clash
 
 `public/visualizations/courtroom-clash.html` is an anime courtroom drama in three.js, from the "anime courtroom in three.js" Claude chat. It is a short playable case, The Midnight Croissant: a pastry chef swears he saw the defendant steal a bake-off trophy, and the visitor cross-examines him.
