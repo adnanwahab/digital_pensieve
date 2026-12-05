@@ -13,6 +13,13 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+test('Area 51 telepathy lab is titled and searchable in Memory & mind', () => {
+ const [item]=collection(['area-51-telepathy.html']);
+ expect(item.title).toBe('Area 51 — The Night Telepathy Was Invented');
+ expect(item.category).toBe('Memory & mind');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'alien cow brainwaves','Memory & mind')).toHaveLength(1);
+});
 test('conversation magazines expose editorial titles, descriptions, and searchable metadata', () => {
  const items=collection([
   'llama-tools-magazine.html',
