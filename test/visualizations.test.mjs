@@ -14,6 +14,7 @@ const pages = [
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
   'pachinko.html',
+  'aqueduct-into-brains.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
