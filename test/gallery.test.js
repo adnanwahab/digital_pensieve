@@ -98,6 +98,14 @@ test('Same Deck, Different Planet is filed under Games & meaning, not science, d
  expect(filterCollection([item],'miscommunication audiences','Games & meaning')).toHaveLength(1);
 });
 
+test('Voice Dispatch is titled and searchable in Tools & craft', () => {
+ const [item]=collection(['voice-dispatch.html']);
+ expect(item.title).toBe('Voice Dispatch — Twenty Agents You Talk To');
+ expect(item.category).toBe('Tools & craft');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'agents api key','Tools & craft')).toHaveLength(1);
+});
+
 test('Contraption Lab is titled and searchable in Games & meaning', () => {
  const [item]=collection(['contraption-lab.html']);
  expect(item.title).toBe('Contraption Lab — Chain-Reaction Workshop');

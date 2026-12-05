@@ -12,3 +12,8 @@ Fredoka and Nunito (variable, latin subsets) as woff2 files, from the @fontsourc
 5.3.0 and @fontsource-variable/nunito 5.3.0 npm packages.
 SIL Open Font License 1.1: see Fredoka-OFL.txt and Nunito-OFL.txt.
 Vendored for the Same Deck, Different Planet exhibit, which also uses Patrick Hand.
+
+Hanken Grotesk (variable, latin subset) as a woff2 file, from the @fontsource-variable/hanken-grotesk
+5.3.0 npm package.
+SIL Open Font License 1.1: see HankenGrotesk-OFL.txt.
+Vendored so the Voice Dispatch exhibit loads no third-party fonts.

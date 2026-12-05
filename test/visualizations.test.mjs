@@ -32,6 +32,7 @@ const pages = [
   'feed-check.html',
   'same-deck-different-planet.html',
   'the-six-factions.html',
+  'voice-dispatch.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -311,6 +312,25 @@ test('The Six Factions embeds its fonts and loads nothing from outside the museu
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
   assert.match(html, /prefers-reduced-motion/);
+});
+
+test('Voice Dispatch runs on the visitor\'s own key, loads no outside fonts, and leaves Space to the hall when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/voice-dispatch.html', 'utf8');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /if \(framed \|\| e\.code !== 'Space'/, 'framed painting must leave Space to the hall');
+  assert.match(html, /'anthropic-dangerous-direct-browser-access': 'true'/, 'model calls go from the browser with the visitor\'s key');
+  assert.doesNotMatch(html, /fetch\(\s*['"`]\/api\//, 'model calls must not go through the museum server');
+  const hosts = new Set([...html.matchAll(/https:\/\/([a-z0-9.-]+)/gi)].map(match => match[1].toLowerCase()));
+  assert.deepEqual([...hosts], ['api.anthropic.com'], 'the only outside host is the Anthropic API');
+  assert.match(html, /\.\.\/vendor\/fonts\/hanken-grotesk-latin-wght-normal\.woff2/);
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  const font = '/vendor/fonts/hanken-grotesk-latin-wght-normal.woff2';
+  assert.ok(!catalog.includes(font.split('/').pop()), font + ' must not become a painting');
+  const asset = await fetch(base + font);
+  assert.equal(asset.status, 200, font);
+  assert.match(asset.headers.get('content-type') || '', /font\/woff2/, font);
+  assert.ok((await asset.arrayBuffer()).byteLength > 10000, font + ' was truncated');
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {

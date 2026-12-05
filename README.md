@@ -214,3 +214,14 @@ fly secrets set GITHUB_TOKEN=github_pat_… ANTHROPIC_API_KEY=sk-ant-… OPENAI_
 bun run dev:edits   # http://localhost:8080 with stand-in Claude, OpenAI and GitHub
 bun test            # end-to-end tests against the same stand-ins
 ```
+
+## Voice Dispatch
+
+`public/visualizations/voice-dispatch.html` is a voice agent in charge of twenty AI agents, from the "Voice Dispatch" Claude chat. Say an order and the dispatcher splits it into tasks on a strip board. Agents hand follow-up work to each other: with Autopilot on, up to a set number per order and two hand-offs deep; anything past that waits for an OK.
+
+- On claude.ai it uses Claude's own dictation, voice, model calls and per-account storage. On this site it uses the browser's speech recognition and voices, and runs the agents on the visitor's own Anthropic API key, sent straight from the browser to `api.anthropic.com`. The museum server never sees the key and spends nothing.
+- The key stays in memory unless the visitor ticks "Remember on this browser", which puts it in `localStorage`. Every page on this site shares that storage, so it is opt-in. Settings has Forget my API key.
+- The board is saved in the visitor's browser (`localStorage`, keys starting `voice-dispatch/`). Results over 40 KB are cut there to leave room for other exhibits.
+- Without a key it shows a sample board, so the hall frame never sits empty.
+- In a hall frame, Space belongs to the hall, so talking is the mic button only. Opened full screen, holding Space also talks.
+- Speech recognition works in Chrome, Edge and Safari; elsewhere visitors type.
