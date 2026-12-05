@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'dreamcaster.html',
   'mini-symphony-research-orchestra.html',
   'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
