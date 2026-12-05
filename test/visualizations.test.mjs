@@ -15,6 +15,7 @@ const pages = [
   'comlink-meridian.html',
   'pachinko.html',
   'aqueduct-into-brains.html',
+  'wives_hivemind_world_simulation.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
