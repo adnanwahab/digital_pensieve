@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'netherbrain-atlas.html': {
+    title: 'The Netherbrain Atlas',
+    description: 'Every Netherbrain and Rainbow Brain diagram from four repositories, together in one hall: the original vector Netherbrain, the Rainbow Brain Chronicles timeline from 2019 to 2033, the Rainbow Pensieve garden, the Prism of Many Minds and its constellation of ideas. A fictional Baldur’s Gate 3 fan parody.'
+  },
   'temperance-quarter-pans.html': {
     title: 'Filling Temperance Quarter Pans',
     description: 'An oddly satisfying watercolor ASMR scene in three.js: a glass dropper fills twelve quarter pans in a tin, one calm color at a time. Paint ripples where the stream lands, pigment swirls and settles, shimmer colors sparkle as you orbit, and a Temperance swatch card paints itself as each pan fills.'

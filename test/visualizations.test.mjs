@@ -25,6 +25,7 @@ const pages = [
   'subtext-ai-sitcom.html',
   'contraption-lab.html',
   'temperance-quarter-pans.html',
+  'netherbrain-atlas.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
