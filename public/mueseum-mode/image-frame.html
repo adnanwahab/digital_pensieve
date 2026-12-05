@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Still image</title>
+  <style>
+    html,body{margin:0;height:100%;background:#090b16}
+    img{display:block;width:100%;height:100%;object-fit:contain}
+    p{margin:0;padding:24px;color:#e6e0d4;font:500 16px/1.4 system-ui,sans-serif}
+  </style>
+</head>
+<body>
+  <script type="module">
+    import { isStillImage, paintingPath } from '/mueseum-mode/painting-links.js';
+    // Fits one still image from /visualizations/ inside a museum frame. Anything else shows a notice.
+    const file = new URLSearchParams(location.search).get('src') || '';
+    const safe = isStillImage(file) && !file.startsWith('/') && !file.includes('\\') &&
+      file.split('/').every(part => part && part !== '.' && part !== '..');
+    if (safe) {
+      const img = document.createElement('img');
+      img.src = paintingPath(file);
+      img.alt = file.split('/').pop().replace(/\.[^.]+$/, '');
+      document.title = img.alt;
+      document.body.append(img);
+    } else {
+      const note = document.createElement('p');
+      note.textContent = 'This frame only shows still images from the collection.';
+      document.body.append(note);
+    }
+  </script>
+</body>
+</html>

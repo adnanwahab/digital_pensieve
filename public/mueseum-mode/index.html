@@ -261,7 +261,7 @@
   <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
 
   <script type="module">
-    import { paintingPath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
+    import { paintingPath, framePath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
     const select = document.getElementById('ballotArtwork');
     const full = document.getElementById('painting-full');
     const status = document.getElementById('painting-link-status');
@@ -290,7 +290,7 @@
           const copy = document.createElement('button'); copy.textContent = 'Copy Link';
           const link = document.createElement('a'); link.textContent = 'Open Full Screen'; link.href = paintingPath(file); link.target = '_blank'; link.rel = 'noopener'; link.style.color = 'white';
           const message = document.createElement('span'); message.setAttribute('role', 'status'); copy.onclick = () => copyPaintingLink(file, message);
-          const frame = document.createElement('iframe'); frame.title = file; frame.src = paintingPath(file); frame.allow = 'fullscreen'; frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
+          const frame = document.createElement('iframe'); frame.title = file; frame.src = framePath(file); frame.allow = 'fullscreen'; frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
           dialog.append(close, ' ', copy, ' ', link, ' ', message, frame); document.body.append(dialog); dialog.showModal();
         }
       } catch { showLinkError('Could not load painting. Open the gallery to retry.'); }
@@ -298,7 +298,7 @@
   </script>
   <script type="module">
     import * as THREE from 'three';
-    import { paintingPath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
+    import { paintingPath, framePath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
     import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
     const T = THREE;
@@ -768,7 +768,8 @@
       let name = file;
       try { name = decodeURI(file); } catch {}
       const base = name.replace(/\/index\.html$/i, '').replace(/\.[^./]+$/, '').split('/').filter(Boolean).pop() || 'Untitled';
-      return base.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b([a-z])/g, (m, c) => c.toUpperCase());
+      // Capitalize each word, but not the letter after an apostrophe ("Eeyore's", not "Eeyore'S").
+      return base.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])([a-z])/g, (m, pre, c) => pre + c.toUpperCase());
     }
     const isImage = f => /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(f);
 
@@ -825,7 +826,7 @@
       slot.className = 'canvas-slot';
       slot.style.width = pxW + 'px'; slot.style.height = pxH + 'px';
       const iframe = document.createElement('iframe');
-      iframe.dataset.src = srcUrl || '/visualizations/' + artwork.split('/').map(encodeURIComponent).join('/');
+      iframe.dataset.src = srcUrl || framePath(artwork);
       iframe.dataset.active = '0';
       if (ballotArtwork) iframe.dataset.artwork = artwork;
       iframe.title = iframeTitle || `Mueseum painting ${index + 1}: ${artwork}`;

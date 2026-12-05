@@ -61,3 +61,24 @@ test('Five Blogs mockup is titled and searchable in Society & democracy', () => 
  expect(item.description.length).toBeGreaterThan(80);
  expect(filterCollection([item],'threads amendment','Society & democracy')).toHaveLength(1);
 });
+
+const civicComics=[['01 · The Offer.webp','The Offer'],['02 · A Thousand Little Lights.webp','A Thousand Little Lights'],['03 · Day 1.webp','Day 1'],['04 · The Glooms.webp','The Glooms'],['05 · The Ghost Bear Wants to Vote.webp','The Ghost Bear Wants to Vote'],['06 · The Reactor Pitch.webp','The Reactor Pitch'],['07 · King Echo Visits.webp','King Echo Visits'],['08 · Goldilocks, Data Scientist.webp','Goldilocks, Data Scientist'],["09 · Eeyore's Birthday.webp","Eeyore's Birthday"],["10 · Baloo's Civics Class.webp","Baloo's Civics Class"],['11 · Pleasantdale, 100% Happy.webp','Pleasantdale: 100% Happy'],['12 · New Here.webp','New Here'],['13 · The Statue Glitch.webp','The Statue Glitch'],['14 · The Audit.webp','The Audit']].map(([file,title])=>['happybearlandia-civic-comics/'+file,title]);
+test('HappyBearLandia civic comics are numbered, described by their concept, and searchable as society works', () => {
+ const items=collection(civicComics.map(([path])=>path));
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ civicComics.forEach(([path,title],i)=>{
+  const item=byPath.get(path);
+  expect(item.title).toBe(`${title} — HappyBearLandia Comics No. ${i+1}`);
+  expect(item.description).toContain('Concept:');
+  expect(item.category).toBe('Society & democracy');
+  expect(item.image).toBe(true);
+ });
+ const find=query=>filterCollection(items,query,'Society & democracy').map(item=>item.path);
+ expect(find("goodhart's law")).toEqual([civicComics[0][0]]);
+ expect(find('ethics board')).toEqual([civicComics[7][0]]);
+ expect(find('surveillance')).toEqual([civicComics[6][0]]);
+});
+test('titles keep the letter after an apostrophe lowercase', () => {
+ expect(collection(["notes/eeyore's_birthday.png"])[0].title).toBe("Eeyore's Birthday");
+ expect(collection(['giza in particles.html'])[0].title).toBe('Giza In Particles');
+});

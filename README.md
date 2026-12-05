@@ -95,6 +95,16 @@ Share a museum work with `/?painting=<encoded-filename>`, for example `/?paintin
 
 Add an HTML or image file anywhere under `public/visualizations/` to discover it automatically. JS, JSON and GLB support assets are excluded. The gallery refreshes on demand and every visible minute. Existing `/api/visualizations` clients retain the `{ files: string[] }` contract.
 
+Still images (PNG, JPG, GIF, WebP, AVIF, SVG) load into hall frames and the painting viewer through `/mueseum-mode/image-frame.html`, which fits the whole image inside the frame. Browsers show an image at full size inside an iframe, so a large image used to be cropped. Open Full Screen still goes to the file itself.
+
 The complete periodic table is at `/visualizations/periodic-table-3d.html`. It uses a locally bundled PubChem snapshot for all 118 elements, Three.js, D3 comparisons and illustrative electron shells. See [scientific provenance](public/periodic-table/SOURCES.md). Missing numeric values stay null and appear as Unavailable; zero remains zero.
 
 Run `bun test` for catalog integration, URL encoding, gallery filtering and scientific-data invariants. These tests start a local server on port 18097. Browser acceptance evidence is recorded in `docs/implementation-plan.md`.
+
+## HappyBearLandia civic comics
+
+Fourteen four-panel comics hang in the hall from `public/visualizations/happybearlandia-civic-comics/`, one concept each: Goodhart's law, consent, who gets a vote, listening versus surveillance, keeping history, and more. They are 2400×1800 WebP images, so the hall and gallery discover them like any other painting.
+
+- The two-digit prefix keeps them in reading order. "civic" in the folder name keeps all fourteen together in the hall with the society and law works, and files them under Society & democracy in the gallery. Keep both if you add more.
+- Gallery titles and descriptions live in `public/gallery/model.js`. Each description ends with the comic's concept, so search finds them by idea as well as by title.
+- Everyone in them is an original HappyBearLandia character except three public-domain guests: Goldilocks (the folk tale), Eeyore (A. A. Milne, 1926) and Baloo (Rudyard Kipling, 1894–95).
