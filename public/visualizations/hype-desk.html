@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hype Desk Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trading-floor control room with a tabloid printer bolted on — loud, quick, a little ominous.
+   IDEA: the desk where a rumour gets typeset into a front page and wired straight to a price tape.
+   PICTURE: the live tabloid front page you are writing, stamped SIMULATION, beside the price chart it moves.
+   COLOUR and TYPE: steel panel, black, white, alarm red; Anton for headlines, Inter Tight + Inter for the desk.
+   LAYOUT: controls column left, front page + chart right, giant impact readout under them, outcome tape last. */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0c0d,#eef1f3);--mute:light-dark(#4b545c,#9aa4ad);--line:light-dark(#b7c0c8,#323840);--red:#e8251a;--up:light-dark(#0b7a3e,#3ccf7a);--dn:#e8251a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#0b0c0d;color:#fff;border-bottom:4px solid var(--red)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.top p{margin:6px 0 0;color:#b9c2ca;max-width:62ch}
+.wallet{display:flex;gap:22px;font-family:"Inter Tight";font-variant-numeric:tabular-nums}
+.wallet div{display:grid}.wallet small{color:#b9c2ca;font-family:Inter;font-size:13px}.wallet b{font-size:24px;white-space:nowrap}
+</style>
+<header class="band top"><div class="wrap">
+  <div><h1>Hype Desk</h1><p>Buy calls on a Fortune 500 name, write the story, guess the bump at a million views. Fake money, fake prices, fake news — and a fake SEC that is watching.</p></div>
+  <div class="wallet"><div><small>Cash</small><b id="cash">$100,000</b></div><div><small>Calls held</small><b id="held">—</b></div><div><small>Busted</small><b id="busts">0</b></div></div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.ctl{order:2}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.ctl{display:grid;gap:16px}
+.ctl h2{font-size:18px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.ctl h2 i{font-style:normal;background:var(--ink);color:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+select,input[type=number],textarea{width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);border-radius:4px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quote{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.quote b{color:var(--ink)}
+.btn{min-height:48px;width:100%;border:0;border-radius:4px;background:var(--red);color:#fff;font-family:"Inter Tight";font-weight:800;font-size:17px;cursor:pointer;margin-top:12px}
+.btn.alt{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;border:1px dashed var(--line);background:none;border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--mute)}
+</style>
+<style>
+.wrap{max-width:1440px}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.board{margin-bottom:20px}
+.board h2{font-size:18px;display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.board h2 span{font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.tile{min-height:66px;border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:left;cursor:pointer;background:var(--panel);display:grid;gap:1px;font-variant-numeric:tabular-nums;transition:background .6s}
+.tile b{font-family:"Inter Tight";font-size:15px}.tile span{font-size:13px;white-space:nowrap}
+.tile[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
+.feed{position:sticky;top:12px;height:calc(100vh - 24px);min-height:420px;display:flex;flex-direction:column;background:#0b0c0d;color:#eef1f3;border-radius:6px;overflow:hidden}
+.feed header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 14px;border-bottom:3px solid var(--red)}
+.feed header h2{font-size:18px}.feed header small{display:block;color:#9aa4ad;font-size:13px}
+.feed header button{min-height:44px;padding:6px 14px;border:1px solid #3a4047;background:#1a1d20;color:#fff;border-radius:4px;cursor:pointer}
+.fl{flex:1;overflow-y:auto;padding:8px;scrollbar-width:thin}
+.st{display:block;width:100%;text-align:left;background:#1a1d20;border:1px solid #2b3035;border-radius:4px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:inherit}
+.st .m{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa4ad;font-variant-numeric:tabular-nums}
+.st .m i{font-style:normal;font-weight:600;white-space:nowrap}
+.st p{margin:4px 0 0;font-family:"Inter Tight";font-weight:600;font-size:15px;line-height:1.25}
+.st.you{border-color:#3ccf7a}.st.stop{border-color:var(--red);background:#2a1414}
+.st .x{display:none;font-size:13px;color:#ff8a80;margin-top:6px}.st.stop .x{display:block}
+@media(max-width:1100px){.shell{grid-template-columns:minmax(0,1fr)}.feed{position:relative;top:0;height:340px;min-height:0;order:-1}}
+</style>
+<main class="band"><div class="wrap shell"><div class="left">
+<section class="card board">
+  <h2>The whole market <span id="idx">HD-20 index</span></h2>
+  <div class="tiles" id="tiles"></div>
+  <p class="fine" style="margin:8px 0 0">Simulated prices, drifting live and pushed by the newswire. Click a tile to trade it.</p>
+</section>
+<div class="grid">
+<div class="ctl">
+  <section class="card">
+    <h2><i>1</i>Pick a ticker, buy calls</h2>
+    <label for="co">Company (Fortune 500, sim prices — not live)</label>
+    <select id="co"></select>
+    <label>Strike</label>
+    <div class="seg" id="strikes"></div>
+    <div class="row">
+      <div><label for="qty">Contracts (×100 shares)</label><input id="qty" type="number" min="1" value="10"></div>
+      <div><label for="exp">Expiry</label><select id="exp"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select></div>
+    </div>
+    <div class="quote"><span>Spot <b id="spot">—</b></span><span>Premium <b id="prem">—</b></span><span>Cost <b id="cost">—</b></span></div>
+    <button class="btn alt" id="buy">Buy calls</button>
+  </section>
+
+  <section class="card">
+    <h2><i>2</i>Write the story</h2>
+    <label for="hed">Prompt box — headline and a line of copy</label>
+    <textarea id="hed" placeholder="e.g. Sources say Apple is in talks to buy the company for a record premium"></textarea>
+    <div class="chips" id="ideas"></div>
+    <label>Where it drops</label>
+    <div class="seg" id="srcs"></div>
+    <label>Tone</label>
+    <div class="seg" id="tones"></div>
+  </section>
+</div>
+
+<style>
+.stage{display:grid;gap:20px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:1400px){.duo{grid-template-columns:minmax(0,1fr)}}
+.paper{position:relative;overflow:hidden;background:#fff;color:#0b0c0d;border:1px solid #0b0c0d;border-radius:2px;padding:16px 18px 20px;box-shadow:6px 6px 0 #0b0c0d;min-height:340px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double #0b0c0d;padding-bottom:6px;gap:10px}
+.mast b{font-family:Anton,sans-serif;font-size:30px;letter-spacing:.5px;color:var(--red);line-height:1}
+.mast span{font-size:13px;color:#4b545c;white-space:nowrap}
+.kick{display:inline-block;margin:12px 0 6px;background:#0b0c0d;color:#fff;font-size:13px;font-weight:600;padding:2px 8px}
+.paper h3{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,42px);line-height:1.02;text-transform:uppercase;overflow-wrap:anywhere}
+.paper p{margin:10px 0 0;font-size:15px;color:#2a3036}
+.tick{display:inline-flex;gap:8px;margin-top:12px;font-family:"Inter Tight";font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.stamp{position:absolute;right:-46px;top:26px;transform:rotate(32deg);background:var(--red);color:#fff;font-family:"Inter Tight";font-weight:800;font-size:13px;padding:4px 56px;pointer-events:none}
+.wm{position:absolute;inset:auto 0 6px 0;text-align:center;font-size:13px;color:#8a939b}
+.chartc h3{font-size:18px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chartc h3 span{font-size:14px;font-family:Inter;color:var(--mute);font-weight:500}
+</style>
+<div class="stage">
+  <div class="duo">
+    <article class="paper" aria-label="News preview">
+      <div class="stamp">SIMULATION</div>
+      <div class="mast"><b>THE DAILY PUMP</b><span id="dline">Wire edition</span></div>
+      <span class="kick" id="kick">Exclusive</span>
+      <h3 id="pH">Type a headline in the prompt box</h3>
+      <p id="pP">Your story preview appears here as you write it.</p>
+      <div class="tick"><span id="pT">—</span><span id="pM" style="color:var(--up)">—</span></div>
+      <div class="wm">Fictional story generated in Hype Desk — not real news</div>
+    </article>
+    <section class="card chartc">
+      <h3>Price tape <span id="day">Day 0 · pre-story</span></h3>
+      <div class="fig"><svg id="chart" role="img" aria-label="Simulated price chart"></svg></div>
+    </section>
+  </div>
+
+<style>
+.est{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.est{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:"Inter Tight";font-weight:800;font-size:clamp(48px,8vw,88px);line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big.neg{color:var(--dn)}.big.pos{color:var(--up)}
+.sub{color:var(--mute);font-size:15px;margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
+.bars{display:grid;gap:8px;margin-top:4px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:8px;align-items:center;font-size:14px}
+.bar div{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:5px;transition:width .3s}
+.bar.sec i{background:var(--red)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+  <section class="card est">
+    <div>
+      <label for="views" style="margin-top:0">Views: <b id="vlab">1,000,000</b></label>
+      <input id="views" type="range" min="4" max="7" step="0.01" value="6">
+      <div class="big pos" id="imp">+0.0%</div>
+      <div class="sub" id="impS">Estimated day-one move if the story reaches this many people.</div>
+    </div>
+    <div>
+      <div class="bars">
+        <div class="bar"><span>Bullishness</span><div><i id="bS"></i></div><b id="nS">0</b></div>
+        <div class="bar"><span>Believability</span><div><i id="bC"></i></div><b id="nC">0</b></div>
+        <div class="bar"><span>Virality</span><div><i id="bV"></i></div><b id="nV">0</b></div>
+        <div class="bar"><span>Float drag</span><div><i id="bF"></i></div><b id="nF">0</b></div>
+        <div class="bar sec"><span>SEC risk</span><div><i id="bR"></i></div><b id="nR">0%</b></div>
+      </div>
+      <button class="btn" id="pub">Publish to the sim</button>
+      <button class="btn alt" id="sell" disabled>Sell calls now</button>
+    </div>
+  </section>
+
+<style>
+.log{display:grid;gap:8px;font-size:15px}
+.log p{margin:0;padding:10px 12px;background:var(--bg);border-left:4px solid var(--line);border-radius:2px}
+.log p.w{border-color:var(--up)}.log p.l{border-color:var(--red)}
+.fine{font-size:13px;color:var(--mute);margin-top:12px}
+.model summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+  <section class="card">
+    <h2 style="font-size:18px;margin-bottom:10px">Desk log</h2>
+    <div class="log" id="log"><p>Buy some calls, write a story, then publish. Each run plays 30 sim days.</p></div>
+    <details class="model"><summary>How the estimate works</summary>
+      <p style="margin:0 0 8px">Day-one move ≈ bullishness × believability × virality × float drag × 9%. Bullishness comes from deal words (buyout, FDA approval, record contract, AI partnership) and drops for bad-news words. All caps, "guaranteed" and "100x" make a story spread faster but read as fake. Virality grows with the log of views, so the first million matter far more than the tenth. Mega-caps barely move; smaller names jump. After day one the story gets checked and the bump fades, usually overshooting below where it started.</p>
+      <p style="margin:0">SEC risk climbs with the size of the move, how official the fake looks and how many calls you held going in. Get caught and the profit is clawed back plus a 3× fine.</p>
+    </details>
+    <p class="fine">A toy model for fun. In real life, spreading false news to move a stock and trading on it is securities fraud (market manipulation under SEC Rule 10b-5) — the "busted" ending is the realistic one.</p>
+  </section>
+</div>
+</div>
+</div>
+<aside class="feed" aria-label="Simulated newswire">
+  <header><div><h2>Newswire</h2><small id="fs">Live · simulated stories · click one to stop it</small></div><button type="button" id="fp">Pause</button></header>
+  <div class="fl" id="fl"></div>
+</aside>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CO=[["WMT","Walmart",92,740],["AMZN","Amazon",225,2400],["AAPL","Apple",240,3600],["UNH","UnitedHealth",330,300],["CVS","CVS Health",68,86],["BRK.B","Berkshire Hathaway",480,1030],["GOOGL","Alphabet",250,3000],["XOM","Exxon Mobil",112,480],["MCK","McKesson",690,86],["COST","Costco",920,410],["MSFT","Microsoft",470,3500],["JPM","JPMorgan Chase",300,830],["CAT","Caterpillar",520,245],["F","Ford",11.5,46],["GM","General Motors",62,60],["NVDA","Nvidia",180,4400],["NKE","Nike",68,100],["DAL","Delta Air Lines",62,40],["ETSY","Etsy",58,6],["CHWY","Chewy",36,15]];
+const SRC=[["Anon post",.45,.04,1.25],["Forum 'insider'",.6,.08,1.1],["Fake blog",.7,.12,.9],["Spoofed press release",.95,.4,.8]];
+const TONE=[["Measured",1,.85],["Hype",.8,1.2],["ALL CAPS",.55,1.45]];
+const POS={"acquir":1,"buyout":1,"takeover":1,"merger":.8,"premium":.5,"fda":.9,"approval":.7,"record":.5,"breakthrough":.7,"contract":.5,"partnership":.6,"ai":.4,"beat":.5,"billion":.3,"pentagon":.5,"government":.3,"apple":.3,"nvidia":.3,"buyback":.6,"dividend":.4,"upgrade":.5,"surge":.3,"exclusive":.2,"talks":.3,"deal":.5};
+const NEG={"lawsuit":-.8,"recall":-.8,"fraud":-1,"miss":-.5,"layoff":-.4,"investigat":-.8,"bankrupt":-1.2,"downgrade":-.6,"resign":-.5,"probe":-.6,"crash":-.7};
+const HYPE=/(guarantee|100x|moon|to the moon|!!!|can't lose|insane|huge)/i;
+const IDEAS=["Sources: Apple in talks to acquire {n} at a record premium","{n} lands $40 billion Pentagon AI contract","Leaked memo: {n} plans surprise $20B buyback","{n} breakthrough wins early FDA approval"];
+const S={co:0,strike:1,src:0,tone:0,cash:1e5,pos:null,busts:0,hist:[],post:[],running:false,t:null,run:null};
+const fmt=(v,d=2)=>"$"+v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>(v>=0?"+":"−")+Math.abs(v*100).toFixed(1)+"%";
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function N(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function bs(Sp,K,T,v=.32,r=.04){if(T<=0)return Math.max(0,Sp-K);const d1=(Math.log(Sp/K)+(r+v*v/2)*T)/(v*Math.sqrt(T)),d2=d1-v*Math.sqrt(T);return Sp*N(d1)-K*Math.exp(-r*T)*N(d2)}
+const MK=CO.map(c=>c[2]),OPEN=MK.slice(),FLT=CO.map(c=>clamp((60/c[3])**.33,.12,1.6));
+const WIRE=[[1,"{n} raises full-year guidance"],[1,"Report: {n} wins multi-year cloud deal"],[1,"Analyst lifts {t} price target, cites margins"],[1,"{n} announces expanded buyback"],[1,"Rumor: activist fund building stake in {n}"],[1,"{n} beats on revenue, shares climb after hours"],[-1,"{n} CFO to step down, sources say"],[-1,"Supply delays weigh on {n} outlook"],[-1,"Analyst downgrades {t} to hold"],[-1,"Report: regulators open review of {n} unit"],[-1,"{n} recalls a product line"],[0,"{n} to present at investor conference"],[0,"Options volume spikes in {t}"]];
+const STORIES=new Map();let SID=0,clock=570;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const spot=()=>S.hist.length?S.hist[S.hist.length-1]:CO[S.co][2];
+const strikes=()=>{const p=CO[S.co][2];return[["ATM",1],["+5% OTM",1.05],["+10% OTM",1.1],["+20% OTM",1.2]].map(([l,m])=>[l,+(p*m).toFixed(2)])};
+
+function seg(el,list,key,cb){el.innerHTML=list.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S[key]}">${x[0]}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=+b.dataset.i;seg(el,list,key,cb);cb&&cb()}}
+function seedHist(){const p=MK[S.co];CO[S.co][2]=p;let x=p*.97;S.hist=[];for(let i=0;i<20;i++){x*=1+(Math.random()-.5)*.02;S.hist.push(x)}S.hist[19]=p;S.post=[]}
+function quote(){const K=strikes()[S.strike][1],T=+$("exp").value/365,pr=bs(spot(),K,T),q=Math.max(1,+$("qty").value|0);$("spot").textContent=fmt(spot());$("prem").textContent=fmt(pr);$("cost").textContent=fmt(pr*100*q,0);$("buy").disabled=S.running||!!S.pos||pr*100*q>S.cash}
+function wallet(){$("cash").textContent=fmt(S.cash,0);$("busts").textContent=S.busts;$("held").textContent=S.pos?`${S.pos.q}× ${CO[S.pos.co][0]} ${fmt(S.pos.K,0)}C`:"—"}
+
+function score(){
+  const txt=$("hed").value.trim(),lo=txt.toLowerCase(),co=CO[S.co];
+  let s=0;for(const k in POS)if(lo.includes(k))s+=POS[k];for(const k in NEG)if(lo.includes(k))s+=NEG[k];
+  if(lo.includes(co[1].toLowerCase().split(" ")[0])||lo.includes(co[0].toLowerCase()))s+=.2;
+  s=txt?clamp(s/2.2,-1,1):0;
+  const src=SRC[S.src],tone=TONE[S.tone],hype=HYPE.test(txt)||/[A-Z]{6,}/.test(txt);
+  const cred=clamp(src[1]*tone[1]*(hype?.7:1),0,1);
+  const views=10**+$("views").value;
+  const vir=clamp(Math.log10(1+views/1e4)/2*src[3]*tone[2]*(hype?1.15:1),0,2);
+  const flt=clamp((60/co[3])**.33,.12,1.6);
+  const imp=s*cred*vir*flt*.09;
+  const q=S.pos?S.pos.q:+$("qty").value||0;
+  const risk=clamp(.03+Math.abs(imp)*3+src[2]+(q>=50?.12:q>=20?.05:0)+(views>=3e6?.06:0),0,.95);
+  return{txt,s,cred,vir,flt,imp,risk,views};
+}
+function bar(id,n,v,max=1){$("b"+id).style.width=clamp(Math.abs(v)/max,0,1)*100+"%";$("n"+id).textContent=n}
+function render(){
+  const r=score(),co=CO[S.co];
+  $("vlab").textContent=Math.round(r.views).toLocaleString("en-US");
+  const e=$("imp");e.textContent=pct(r.imp);e.className="big "+(r.imp<0?"neg":"pos");
+  $("impS").textContent=r.txt?`≈ ${fmt(spot()*(1+r.imp))} per ${co[0]} share on day one, if ${Math.round(r.views).toLocaleString("en-US")} people see it.`:"Write a headline to get an estimate.";
+  bar("S",(r.s*100|0)+"",r.s);bar("C",(r.cred*100|0)+"",r.cred);bar("V",r.vir.toFixed(2),r.vir,2);bar("F",r.flt.toFixed(2),r.flt,1.6);bar("R",Math.round(r.risk*100)+"%",r.risk);
+  const lines=r.txt.split(/(?<=[.!?])\s+/);
+  $("pH").textContent=(TONE[S.tone][0]==="ALL CAPS"?r.txt.toUpperCase():lines[0])||"Type a headline in the prompt box";
+  $("pP").textContent=lines.slice(1).join(" ")||`${co[1]} (${co[0]}) shares were indicated ${pct(r.imp)} in early trading, according to the ${SRC[S.src][0].toLowerCase()}.`;
+  $("kick").textContent=["Rumor","Insider","Exclusive","Press release"][S.src];
+  $("pT").textContent=`${co[0]} ${fmt(spot()*(1+r.imp))}`;const m=$("pM");m.textContent=pct(r.imp);m.style.color=r.imp<0?"var(--dn)":"var(--up)";
+  $("pub").disabled=S.running||!r.txt;
+  quote();
+}
+
+const svg=$("chart");
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const all=S.hist.concat(S.post),n=Math.max(50,all.length),pad={l:W<520?8:52,r:12,t:14,b:26};
+  const lo=Math.min(...all)*.985,hi=Math.max(...all)*1.015,x=i=>pad.l+i/(n-1)*(W-pad.l-pad.r),y=v=>pad.t+(hi-v)/(hi-lo)*(H-pad.t-pad.b);
+  let g="";for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,yy=y(v);g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/>`;if(W>=520)g+=`<text x="${pad.l-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(v<20?2:0)}</text>`}
+  const p0=x(19);g+=`<line x1="${p0}" x2="${p0}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--red)" stroke-dasharray="4 4"/><text x="${p0+6}" y="${H-8}" font-size="12" fill="var(--red)">story drops</text>`;
+  if(S.pos){const yk=y(S.pos.K);if(yk>pad.t&&yk<H-pad.b)g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${yk}" y2="${yk}" stroke="var(--mute)" stroke-dasharray="2 5"/><text x="${W-pad.r}" y="${yk-5}" text-anchor="end" font-size="12" fill="var(--mute)">strike ${S.pos.K.toFixed(2)}</text>`}
+  const path=a=>a.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+  g+=`<path d="${path(S.hist)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  if(S.post.length){const seg=[S.hist[19]].concat(S.post),up=S.post[S.post.length-1]>=S.hist[19];g+=`<path d="${seg.map((v,i)=>(i?"L":"M")+x(19+i).toFixed(1)+" "+y(v).toFixed(1)).join("")}" fill="none" stroke="${up?"var(--up)":"var(--dn)"}" stroke-width="2.5"/>`}
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function log(msg,c=""){const p=document.createElement("p");p.className=c;p.textContent=msg;$("log").prepend(p)}
+function optVal(day){const p=S.pos;return bs(S.post[day-1]??spot(),p.K,Math.max(0,p.T-day)/365)*100*p.q}
+function settle(day,why){
+  clearInterval(S.t);S.running=false;$("sell").disabled=true;
+  const p=S.pos;let val=day?optVal(day):0,pl=val-p.paid;
+  if(pl>0&&Math.random()<S.run.risk){const fine=pl*3;S.busts++;S.cash=Math.max(0,S.cash-fine);log(`BUSTED. The fake SEC traced the ${SRC[S.run.src][0].toLowerCase()} to your ${p.q} calls bought hours before it ran. ${fmt(pl,0)} profit clawed back, ${fmt(fine,0)} fine.`,"l")}
+  else{S.cash+=val;log(`${why}: calls worth ${fmt(val,0)} vs ${fmt(p.paid,0)} paid → ${pl>=0?"+":"−"}${fmt(Math.abs(pl),0)}. Peak move was ${pct(S.run.peak)}.`,pl>=0?"w":"l")}
+  S.pos=null;wallet();seedHist();draw();$("day").textContent="Day 0 · pre-story";render();
+}
+$("buy").onclick=()=>{const K=strikes()[S.strike][1],T=+$("exp").value,pr=bs(spot(),K,T/365),q=Math.max(1,+$("qty").value|0),c=pr*100*q;if(c>S.cash)return;S.cash-=c;S.pos={co:S.co,K,T,q,paid:c};log(`Bought ${q} ${CO[S.co][0]} ${fmt(K)} calls, ${T}-day, for ${fmt(c,0)}.`);wallet();render();draw()};
+$("pub").onclick=()=>{
+  const r=score();S.running=true;S.run={risk:r.risk,src:S.src,peak:r.imp};S.post=[];
+  const p0=spot(),tau=2.5+r.cred*2,days=S.pos?Math.min(30,S.pos.T):30;let noise=1,day=0;
+  add({you:true,i:S.co,txt:r.txt,imp:r.imp,rem:0},RM);
+  log(`Published to ${Math.round(r.views).toLocaleString("en-US")} sim readers: “${r.txt.slice(0,90)}${r.txt.length>90?"…":""}”`);
+  $("sell").disabled=!S.pos;render();
+  S.t=setInterval(()=>{day++;noise*=1+(Math.random()-.5)*.018;const f=Math.exp(-(day-1)/tau);S.post.push(p0*(1+r.imp*(1.15*f-.15*(1-f)))*noise);MK[S.co]=S.post[S.post.length-1];board();
+    $("day").textContent=`Day ${day} of ${days}`+(S.pos?` · calls ${fmt(optVal(day),0)}`:"");draw();
+    if(day>=days){if(S.pos)settle(day,"Expiry");else{clearInterval(S.t);S.running=false;log(`No position — the story moved ${CO[S.co][0]} ${pct(r.imp)} at peak and faded.`);setTimeout(()=>{seedHist();draw();render()},1200)}}
+  },document.hidden?20:220);
+};
+$("sell").onclick=()=>{if(S.pos&&S.running)settle(S.post.length,`Sold on day ${S.post.length}`)};
+
+$("co").innerHTML=CO.map((c,i)=>`<option value="${i}">${c[0]} · ${c[1]}</option>`).join("");
+function pick(i){if(S.pos||S.running){$("co").value=S.co;log("Close your position before switching tickers.");return}S.co=i;$("co").value=i;seedHist();seg($("strikes"),strikes(),"strike",render);render();draw();ideas();board()}
+$("co").onchange=e=>pick(+e.target.value);
+
+/* market board */
+const tiles=$("tiles");
+tiles.innerHTML=CO.map((c,i)=>`<button type="button" class="tile" data-i="${i}"><b>${esc(c[0])}</b><span class="p"></span><span class="c"></span></button>`).join("");
+tiles.onclick=e=>{const b=e.target.closest(".tile");if(b)pick(+b.dataset.i)};
+function board(){let sum=0;[...tiles.children].forEach((b,i)=>{const ch=MK[i]/OPEN[i]-1;sum+=ch;b.setAttribute("aria-pressed",i===S.co);b.querySelector(".p").textContent=fmt(MK[i]);const c=b.querySelector(".c");c.textContent=pct(ch);c.style.color=ch<0?"var(--dn)":"var(--up)";b.style.background=`color-mix(in srgb, ${ch<0?"var(--dn)":"var(--up)"} ${clamp(Math.abs(ch)*900,0,40).toFixed(0)}%, var(--panel))`});const a=sum/CO.length,ix=$("idx");ix.textContent="HD-20 "+pct(a);ix.style.color=a<0?"var(--dn)":"var(--up)"}
+
+/* newswire */
+const fl=$("fl"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clk=()=>{const h=Math.floor(clock/60)%24,m=clock%60;return`${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"am":"pm"}`};
+function add(st,top){
+  clock+=1+(Math.random()*4|0);st.id=++SID;st.t=clk();STORIES.set(st.id,st);
+  const b=document.createElement("button");b.type="button";b.className="st"+(st.you?" you":"");b.dataset.id=st.id;
+  b.innerHTML=`<div class="m"><span>${esc(CO[st.i][0])} · ${st.t} · ${st.you?"your story":"sim wire"}</span><i style="color:${st.imp<0?"#ff6b5e":"#3ccf7a"}">${pct(st.imp)}</i></div><p></p><div class="x"></div>`;
+  b.querySelector("p").textContent=st.txt;
+  if(top){fl.prepend(b);while(fl.children.length>40){STORIES.delete(+fl.lastElementChild.dataset.id);fl.lastElementChild.remove()}}
+  else{fl.append(b);while(fl.children.length>40){const f=fl.firstElementChild,h=f.offsetHeight+8;STORIES.delete(+f.dataset.id);f.remove();fl.scrollTop-=h}}
+  return st;
+}
+function wire(top,old){let i;do{i=Math.random()*CO.length|0}while(S.running&&i===S.co);const w=WIRE[Math.random()*WIRE.length|0],imp=(w[0]||(Math.random()<.5?-.3:.3))*(.004+Math.random()*.022)*FLT[i];return add({i,imp,rem:old?0:imp,txt:w[1].replace("{n}",CO[i][1]).replace("{t}",CO[i][0])},top)}
+function pause(p){S.paused=p;$("fp").textContent=p?"Resume":"Pause";$("fs").textContent=p?"Paused · click Resume to keep it rolling":"Live · simulated stories · click one to stop it"}
+$("fp").onclick=()=>pause(!S.paused);
+fl.onclick=e=>{const b=e.target.closest(".st");if(!b)return;const st=STORIES.get(+b.dataset.id);if(!st)return;
+  if(!b.classList.contains("stop")){b.classList.add("stop");const x=b.querySelector(".x");
+    if(st.you)x.textContent="Stopped in the feed — your story is already out there.";
+    else{x.textContent=Math.abs(st.rem)>1e-4?`Stopped — ${pct(st.rem)} of its move cancelled on ${CO[st.i][0]}.`:"Stopped — the market already priced this one in.";st.rem=0}}
+  pause(true)};
+let last=0,acc=0,lastGen=0;
+function roll(t){const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
+  if(!S.paused){acc+=dt*20;if(acc>=1){fl.scrollTop+=acc|0;acc-=acc|0}if(fl.scrollTop+fl.clientHeight>=fl.scrollHeight-40&&t-lastGen>1800){lastGen=t;wire(false)}}
+  requestAnimationFrame(roll)}
+for(let k=0;k<8;k++)wire(RM,true);
+if(RM)setInterval(()=>{if(!S.paused)wire(true)},5000);else requestAnimationFrame(roll);
+
+/* market tick */
+setInterval(()=>{
+  for(let i=0;i<CO.length;i++){if(S.running&&i===S.co)continue;let d=(Math.random()-.5)*.003;
+    for(const st of STORIES.values())if(st.i===i&&st.rem){const part=st.rem*.35;st.rem=Math.abs(st.rem-part)<1e-4?0:st.rem-part;d+=part}
+    MK[i]*=1+d}
+  if(!S.running){S.hist.shift();S.hist.push(MK[S.co]);draw();render()}
+  board();
+},1000);
+function ideas(){const n=CO[S.co][1];$("ideas").innerHTML=IDEAS.map((t,i)=>`<button type="button" data-i="${i}">${t.replace("{n}",n).slice(0,34)}…</button>`).join("");$("ideas").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("hed").value=IDEAS[+b.dataset.i].replace("{n}",n)+". Shares jumped in pre-market trading as traders piled into calls.";save();render()}}
+function save(){try{localStorage.setItem("hd-draft",$("hed").value)}catch(e){}}
+try{$("hed").value=localStorage.getItem("hd-draft")||""}catch(e){}
+$("hed").oninput=()=>{save();render()};$("views").oninput=render;$("qty").oninput=quote;$("exp").onchange=quote;
+seg($("srcs"),SRC,"src",render);seg($("tones"),TONE,"tone",render);seg($("strikes"),strikes(),"strike",render);
+const d=new Date();$("dline").textContent=d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+" · wire edition";
+seedHist();ideas();wallet();render();draw();board();
+}
+</script>
+</body>
+</html>
