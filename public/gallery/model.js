@@ -108,6 +108,10 @@ const featuredMetadata = Object.freeze({
   'The Clip Museum.html': {
     title: 'The Clip Museum',
     description: 'A walkable gallery hall that visitors fill in. Paste a YouTube link at any of its thirteen empty screens and it goes up and starts playing, muted until you walk up close. What you hang stays in your browser. Concept: a commons is whatever its visitors put on the walls.'
+  },
+  'the-six-factions.html': {
+    title: 'The Six Factions — Six Tokens, One Ring',
+    description: 'Mushrooms, weed, video games, yoga, bioreactors and README editors as six factions, each paying its own token for a different kind of work. A deed raises your standing with its faction and lowers it with the rival across the ring, and neighbors team up on ally quests. Concept: when every kind of contribution has a group that rewards it, everyone finds a home faction.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
@@ -120,7 +124,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit/i.test(path)) return 'Tools & craft';
-  if (/play-why-|contraption-lab|same-deck-different-planet/i.test(path)) return 'Games & meaning';
+  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';

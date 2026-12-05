@@ -131,3 +131,14 @@ Fourteen four-panel comics hang in the hall from `public/visualizations/happybea
 - YouTube refuses embeds that send no referrer (Error 153). The server's `strict-origin-when-cross-origin` policy covers it; opening the file straight from disk doesn't.
 - In a hall frame it skips pointer lock, and once you click Enter it sets `window.claimsMuseumKeys`, which tells the hall to leave W A S D to the painting. Click outside the frame to walk the hall again. Any walkable painting can do the same.
 - Three.js r170 is vendored in `public/vendor/three-r170/` for it (see the README there).
+
+## The Six Factions
+
+`public/visualizations/the-six-factions.html` is a playable faction ring: mushrooms (the Mycelium), weed (the Green Room), yoga (Stillpoint), bioreactors (the Vat Guild), README editors (the Order of the README) and video games (the Arcade). Each faction pays its own token for its own deeds. A deed raises your standing with that faction and costs 3 standing with the rival directly across the ring. Neighbors share an ally quest that takes 3 of each of their tokens. Your standing is drawn as a shape inside the ring, from 0 at the center to 100 at the rim.
+
+- Until a visitor clicks, it plays itself, like an arcade attract screen. With reduced motion on, it shows a still sample instead.
+- A visitor's own game is kept in their browser (`localStorage`), so it survives walking away from the frame.
+- In the Long Hall, the frame's Copy Link bar covers the bottom 64px of every painting. This one notices it is hanging in a hall frame and stops above the bar.
+- Factions, deeds, rewards and quests live in the rules block at the top of the page's script. `test/visualizations.test.mjs` runs that block on its own, so keep DOM code out of it.
+- Ring neighbors' colors were checked for color-vision deficiency. If you reorder the factions or change a color, check them again.
+- The fonts (Grenze Gotisch, Atkinson Hyperlegible, IBM Plex Mono; SIL Open Font License) are embedded as Latin subsets, so the page needs no network.
