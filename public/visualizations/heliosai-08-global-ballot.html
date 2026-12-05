@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>8. Global Ballot</title><style>body{font-family:system-ui;background:#0a0a1a;color:#eee;padding:20px} .region{margin:6px;padding:8px;background:#222}</style></head><body><h1>Global Ballot</h1><p>Adjust regional support. Threshold: <input type="range" id="th" min="50" max="80" value="60" oninput="check()"> <span id="thv">60</span>%</p><div id="regions"></div><p id="status"></p><script>
+const regions = [{n:'North America',s:55},{n:'Europe',s:62},{n:'Asia',s:48},{n:'Africa',s:40},{n:'South America',s:51},{n:'Oceania',s:70}];
+function render(){
+  document.getElementById('regions').innerHTML = regions.map((r,i)=>`<div class="region">${r.n}: <input type="range" min="0" max="100" value="${r.s}" oninput="regions[${i}].s=+this.value;check()"> ${r.s}%</div>`).join('');
+  check();
+}
+function check(){
+  const th = +document.getElementById('th').value;
+  document.getElementById('thv').textContent = th;
+  const avg = regions.reduce((s,r)=>s+r.s,0)/regions.length;
+  document.getElementById('status').textContent = avg >= th ? 'Global threshold reached!' : `Average support: ${avg.toFixed(1)}%`;
+}
+function cast(){ regions.forEach(r=>r.s=Math.floor(Math.random()*40+40)); render(); }
+render();
+</script><button onclick="cast()">Randomize Regions</button></body></html>

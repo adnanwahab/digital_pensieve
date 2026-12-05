@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>2. 2036 Bubble Chart</title>
+<style>
+body { font-family: system-ui; background:#0d1117; color:#c9d1d9; padding:20px; }
+canvas { background:#161b22; border:1px solid #30363d; display:block; margin:10px auto; }
+button { background:#21262d; color:#c9d1d9; border:1px solid #30363d; padding:8px 16px; margin:4px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>2036 Bubble Chart</h1>
+<p>Drag bubbles to emphasize futures. Size reflects projected impact.</p>
+<canvas id="chart" width="700" height="500"></canvas>
+<button onclick="reset()">Reset</button>
+<script>
+const c = document.getElementById('chart');
+const ctx = c.getContext('2d');
+let bubbles = [
+  {x:150,y:150,r:40,label:'Climate',color:'#3fb950'},
+  {x:350,y:200,r:60,label:'AI Governance',color:'#58a6ff'},
+  {x:500,y:150,r:30,label:'Health',color:'#f78166'},
+  {x:250,y:350,r:50,label:'Education',color:'#d2a8ff'}
+];
+let drag = null;
+function draw() {
+  ctx.fillStyle = '#161b22';
+  ctx.fillRect(0,0,c.width,c.height);
+  bubbles.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+    ctx.fillStyle = b.color;
+    ctx.fill();
+    ctx.fillStyle = 'white';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.label, b.x, b.y);
+  });
+}
+function reset() { bubbles.forEach((b,i) => { b.x = 150 + i*120; b.y = 200; }); draw(); }
+c.onmousedown = e => {
+  const r = c.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  drag = bubbles.find(b => Math.hypot(b.x-x, b.y-y) < b.r);
+};
+c.onmousemove = e => {
+  if (!drag) return;
+  const r = c.getBoundingClientRect();
+  drag.x = e.clientX - r.left;
+  drag.y = e.clientY - r.top;
+  draw();
+};
+c.onmouseup = () => drag = null;
+draw();
+</script>
+</body>
+</html>

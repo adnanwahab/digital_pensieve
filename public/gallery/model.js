@@ -140,6 +140,46 @@ const featuredMetadata = Object.freeze({
   'idea-commons-nano-machine-lab.html': {
     title: 'Idea Commons & Nano Machine Lab',
     description: 'A three-panel interactive studio: write a civic idea or fictional nanomachine specification, compile local perspectives, and watch 720 particles respond to directives such as attract, orbit, pulse, assemble, flow, shield and disperse. The museum edition is self-contained and uses illustrative local logic, not live votes or real nanotechnology.'
+  },
+  'heliosai-01-agreement-attractor.html': {
+    title: 'HELIOSAI · Agreement Attractor',
+    description: 'Release ideas as particles. Click near a particle to attract it toward shared support; right-click to repel or mark dissent. Clusters that stabilize represent emerging shared goals.'
+  },
+  'heliosai-02-2036-bubble-chart.html': {
+    title: 'HELIOSAI · 2036 Bubble Chart',
+    description: 'Interactive bubble chart of projected 2036 futures. Resize and drag bubbles representing different civic scenarios and watch how emphasis shifts collective outcomes.'
+  },
+  'heliosai-03-quadratic-vote.html': {
+    title: 'HELIOSAI · Quadratic Vote',
+    description: 'Allocate a fixed budget of voice credits across proposals. Cost grows with the square of votes, so strong preferences cost more and reveal intensity of support.'
+  },
+  'heliosai-04-needs-first.html': {
+    title: 'HELIOSAI · Needs First',
+    description: 'Rank basic needs against wants. Drag items into priority tiers and see how the system reorders resources when survival and dignity come before luxury.'
+  },
+  'heliosai-05-ballot-builder.html': {
+    title: 'HELIOSAI · Ballot Builder',
+    description: 'Compose a multi-option ballot. Add choices, set voting rules, and preview how different systems (ranked, approval, quadratic) change the winner.'
+  },
+  'heliosai-06-consequence-cascade.html': {
+    title: 'HELIOSAI · Consequence Cascade',
+    description: 'Chain decisions forward. Each choice spawns downstream effects; click to expand or prune branches and observe second- and third-order civic impacts.'
+  },
+  'heliosai-07-think-together.html': {
+    title: 'HELIOSAI · Think Together',
+    description: 'A shared circle of ideas. Add thoughts that orbit a common center; click to strengthen links between related concepts until a consensus cluster forms.'
+  },
+  'heliosai-08-global-ballot.html': {
+    title: 'HELIOSAI · Global Ballot',
+    description: 'Simulate regional support across continents. Adjust thresholds and watch a world map light up as a proposal approaches global majority or supermajority.'
+  },
+  'heliosai-09-goal-seed.html': {
+    title: 'HELIOSAI · Goal Seed',
+    description: 'Plant a shared goal and watch it grow. Water it with agreement, prune dissent, and see how collective tending turns a seed into a flourishing objective.'
+  },
+  'heliosai-10-communal-lab.html': {
+    title: 'HELIOSAI · Communal Lab Station',
+    description: 'Four stations in a shared lab: propose, simulate, vote, and iterate. Move a civic idea through the stations and observe how collaboration refines it.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
@@ -154,7 +194,7 @@ export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
   if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
-  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
+  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
   if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room|telepathy/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';

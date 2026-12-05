@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>3. Quadratic Vote</title><style>body{font-family:system-ui;background:#111;color:#eee;padding:20px} .prop{margin:10px 0;padding:10px;background:#222;border-radius:8px} input[type=range]{width:200px}</style></head><body><h1>Quadratic Voting Demo</h1><p>You have 100 voice credits. Cost of votes = votes².</p><div id="props"></div><p>Remaining credits: <span id="credits">100</span></p><script>
+const proposals = ['Universal Basic Income', 'Carbon Tax', 'Public Transit Expansion', 'AI Safety Research'];
+let votes = [0,0,0,0];
+function render() {
+  const el = document.getElementById('props');
+  el.innerHTML = proposals.map((p,i) => `<div class="prop"><b>${p}</b><br>Votes: ${votes[i]} (cost ${votes[i]*votes[i]}) <input type="range" min="0" max="10" value="${votes[i]}" oninput="setVote(${i}, this.value)"></div>`).join('');
+  const spent = votes.reduce((s,v) => s + v*v, 0);
+  document.getElementById('credits').textContent = 100 - spent;
+}
+function setVote(i, val) {
+  votes[i] = +val;
+  const spent = votes.reduce((s,v) => s + v*v, 0);
+  if (spent > 100) votes[i] = Math.max(0, votes[i]-1);
+  render();
+}
+render();
+</script></body></html>
