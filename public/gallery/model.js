@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'pours/2026-12-05/helios-law-town.html': {
+    title: 'Helios Law Town',
+    description: 'Pick any of the 100 Helios laws on a ten-by-ten wall and watch one simulated town of about 2,300 residents change over ten years. Gold residents are better off with the law than the same people, with the same luck, without it; blue are worse off. A row puts a whole area of life into law at once.'
+  },
   'pours/2026-12-05/simulate-before-you-legislate.html': {
     title: 'Simulate Before You Legislate',
     description: 'Excerpts of the U.S. Constitution sort into parameters, rules, objectives, meta-rules and behavior, then run a simulated world. Real veto data (112 of 2,599 overridden) tunes its behavior, and Article V rewrites the text. Click to propose an amendment.'
