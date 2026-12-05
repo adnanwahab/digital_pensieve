@@ -44,7 +44,7 @@ body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-i
   <section class="panel scene-panel" aria-label="Three-dimensional civic network">
     <div class="scene-head"><div class="scene-title">01 / spatial governance model<b>People · policy · shared memory</b></div><div class="scene-coords">MODEL STATE<br><strong id="scene-state">NETWORK ACTIVE</strong></div></div>
     <div class="stage" id="stage"></div>
-    <div class="fallback" id="fallback"><div><strong>3D scene could not initialize.</strong><br><br>Check that WebGL is enabled and the Three.js CDN is reachable. The architecture diagram below remains available.</div></div>
+    <div class="fallback" id="fallback"><div><strong>3D scene could not initialize.</strong><br><br>WebGL is unavailable in this browser context. The diagram below still maps every service boundary.</div></div>
     <div class="scene-controls">
       <button class="btn" id="connections" aria-pressed="true">Connections</button>
       <button class="btn" id="flow" aria-pressed="true">Data flow</button>
@@ -107,12 +107,11 @@ body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-i
   <div class="block-head"><div><h2>03 / Feature route atlas</h2><p>Fifteen product surfaces, classified by where their work happens.</p></div><span class="tiny">HeliosHTML</span></div>
   <div class="route-grid" id="routes"></div>
 </section>
-<div class="foot"><strong>Model note:</strong> this is an interactive explanatory model, not a live production control plane. Population, worker, agreement, budget, and structural-index values are illustrative. A synthetic simulation is not a real ballot; AI research output is not an approved policy; shared actions require authentication, configured services, and human review. Three.js is loaded from a pinned public CDN; no private conversation text or credentials are embedded.</div>
+<div class="foot"><strong>Model note:</strong> this is an interactive explanatory model, not a live production control plane. Population, worker, agreement, budget, and structural-index values are illustrative. A synthetic simulation is not a real ballot; AI research output is not an approved policy; shared actions require authentication, configured services, and human review. Three.js r128 is loaded from the museum’s local vendor bundle; no third-party runtime request, private conversation text, or credentials are embedded.</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script>
+<script type="module">
+import * as THREE from '/vendor/three.module.js';
 (function(){
   'use strict';
   var routeItems=[
@@ -143,7 +142,7 @@ body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-i
   });
 
   var stage=document.getElementById('stage'), fallback=document.getElementById('fallback');
-  if(!window.THREE || !THREE.OrbitControls){fallback.style.display='grid';return;}
+  if(!window.WebGLRenderingContext){fallback.style.display='grid';return;}
   var scene=new THREE.Scene();scene.background=new THREE.Color(0x050b16);scene.fog=new THREE.FogExp2(0x050b16,0.018);
   var camera=new THREE.PerspectiveCamera(43,1,0.1,180);camera.position.set(18,18,27);
   var renderer;
@@ -152,7 +151,16 @@ body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-i
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.setSize(stage.clientWidth,stage.clientHeight);
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
   stage.appendChild(renderer.domElement);
-  var controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=12;controls.maxDistance=54;controls.maxPolarAngle=Math.PI*.48;controls.target.set(0,2.2,0);
+  var controls={target:new THREE.Vector3(0,2.2,0),update:function(){}};
+  var orbitTheta=0,orbitPhi=1.02,orbitRadius=37,orbitDragging=false,orbitLastX=0,orbitLastY=0;
+  function syncOrbitFromCamera(){var offset=camera.position.clone().sub(controls.target);var spherical=new THREE.Spherical().setFromVector3(offset);orbitTheta=spherical.theta;orbitPhi=Math.max(.18,Math.min(Math.PI*.48,spherical.phi));orbitRadius=Math.max(12,Math.min(54,spherical.radius));}
+  function updateOrbit(){orbitPhi=Math.max(.18,Math.min(Math.PI*.48,orbitPhi));orbitRadius=Math.max(12,Math.min(54,orbitRadius));camera.position.setFromSphericalCoords(orbitRadius,orbitPhi,orbitTheta).add(controls.target);camera.lookAt(controls.target);}
+  controls.update=updateOrbit;syncOrbitFromCamera();updateOrbit();
+  renderer.domElement.addEventListener('pointerdown',function(e){orbitDragging=true;orbitLastX=e.clientX;orbitLastY=e.clientY;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}});
+  renderer.domElement.addEventListener('pointermove',function(e){if(!orbitDragging)return;var dx=e.clientX-orbitLastX,dy=e.clientY-orbitLastY;orbitLastX=e.clientX;orbitLastY=e.clientY;orbitTheta-=dx*.006;orbitPhi+=dy*.006;updateOrbit();});
+  function stopOrbit(){orbitDragging=false;}
+  renderer.domElement.addEventListener('pointerup',stopOrbit);renderer.domElement.addEventListener('pointercancel',stopOrbit);
+  renderer.domElement.addEventListener('wheel',function(e){e.preventDefault();orbitRadius*=Math.exp(e.deltaY*.001);updateOrbit();},{passive:false});
   scene.add(new THREE.HemisphereLight(0x9dcfff,0x10172b,1.05));
   var key=new THREE.PointLight(0x4ecfff,2.2,50);key.position.set(0,10,2);scene.add(key);
   var goldLight=new THREE.PointLight(0xffc979,1.8,35);goldLight.position.set(-8,5,5);scene.add(goldLight);
@@ -279,13 +287,12 @@ body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-i
     document.getElementById('detail-title').textContent=info.name;
     document.getElementById('detail-copy').textContent=info.detail;
     document.getElementById('scene-state').textContent=info.type.toUpperCase()+' SELECTED';
-    if(selected){selected.scale.set(1,1,1);}
   }
   renderer.domElement.addEventListener('pointerdown',function(event){
     var rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
     raycaster.setFromCamera(pointer,camera);var hits=raycaster.intersectObjects(pickables,false);
     if(!hits.length)return;var root=hits[0].object.userData.nodeRoot;if(!root)return;
-    selected=root;root.scale.set(1.12,1.12,1);showNode(root.userData.nodeInfo);
+    if(selected)selected.scale.set(1,1,1);selected=root;root.scale.set(1.12,1.12,1);showNode(root.userData.nodeInfo);
   });
 
   var running=true,showConnections=true,showFlow=true,showGovernance=true,clock=new THREE.Clock();
@@ -293,7 +300,7 @@ body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-i
   document.getElementById('flow').addEventListener('click',function(){showFlow=!showFlow;flowObjects.forEach(function(o){o.mesh.visible=showFlow;});this.setAttribute('aria-pressed',String(showFlow));});
   document.getElementById('governance').addEventListener('click',function(){showGovernance=!showGovernance;governanceObjects.forEach(function(o){o.visible=showGovernance;});this.setAttribute('aria-pressed',String(showGovernance));});
   document.getElementById('pause').addEventListener('click',function(){running=!running;this.textContent=running?'Pause motion':'Resume motion';document.getElementById('scene-state').textContent=running?'NETWORK ACTIVE':'MOTION PAUSED';});
-  document.getElementById('reset').addEventListener('click',function(){camera.position.set(18,18,27);controls.target.set(0,2.2,0);controls.update();});
+  document.getElementById('reset').addEventListener('click',function(){camera.position.set(18,18,27);controls.target.set(0,2.2,0);syncOrbitFromCamera();controls.update();});
   document.querySelectorAll('[data-layer]').forEach(function(input){input.addEventListener('change',function(){
     var key=this.dataset.layer,visible=this.checked;
     nodes.forEach(function(n){var type=n.info.type.toLowerCase(),name=n.info.name.toLowerCase(),match=(key==='citizens'&&type==='participant')||(key==='review'&&(name.indexOf('review')>=0||name.indexOf('delegate')>=0||name.indexOf('contributor')>=0))||(key==='agents'&&(name.indexOf('worker')>=0||name.indexOf('ai')>=0))||(key==='records'&&(type==='shared data'||name.indexOf('keyframe')>=0));if(match)n.group.visible=visible;});
