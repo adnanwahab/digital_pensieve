@@ -3,6 +3,10 @@ export const isRenderable = path => typeof path === 'string' && !path.startsWith
 export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
 export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
 const featuredMetadata = Object.freeze({
+  'wives_hivemind_world_simulation.html': {
+    title: 'Wives Hivemind World Simulation',
+    description: 'Every household on the world map pulses to its own rhythm until the hivemind link pulls them into one, and the hivemind starts issuing directives to the whole planet. Give a region a husband’s opinion and time how fast it is absorbed.'
+  },
   'aqueduct-into-brains.html': {
     title: 'Aqueduct Into Brains',
     description: 'An aqueduct keeps one brain full while water runs between friends. Everyone has exactly four friends; send a few friendships across town and every brain fills sooner.'
