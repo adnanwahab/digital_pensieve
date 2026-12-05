@@ -15,3 +15,8 @@ minified with esbuild. It imports the same ./three.core.js as the WebGPU build a
 addons/webgl/OrbitControls.js and addons/webgl/RoomEnvironment.js are the same three@0.186.0 addons
 with their import line pointing at '../../three.module.min.js' instead of 'three'.
 Used by the World Conversation exhibit.
+
+addons/webgl/RoundedBoxGeometry.js and BufferGeometryUtils.js are the matching three@0.186.0 files from
+examples/jsm/geometries/ and examples/jsm/utils/, with the same one-line import change. Used, with
+OrbitControls and RoomEnvironment above, by the Room at 8:10 AM exhibit
+(visualizations/pours/2026-11-30/monday-morning-room.html).

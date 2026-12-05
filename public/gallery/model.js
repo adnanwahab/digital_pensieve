@@ -44,6 +44,10 @@ const featuredMetadata = Object.freeze({
     title: 'Helios Law Town',
     description: 'Pick any of the 100 Helios laws on a ten-by-ten wall and watch one simulated town of about 2,300 residents change over ten years. Gold residents are better off with the law than the same people, with the same luck, without it; blue are worse off. A row puts a whole area of life into law at once.'
   },
+  'pours/2026-11-30/monday-morning-room.html': {
+    title: 'Room at 8:10 AM',
+    description: 'A Monday-morning webcam selfie, rebuilt as a room you can walk around: cream paneled walls, a cherry bookshelf, a witch-hat lamp and a low-poly figure in a brown parka mid-sip. The light switch and the lamp work, the window skips to night, and the laptop shows a live webcam feed.'
+  },
   'pours/2026-12-05/simulate-before-you-legislate.html': {
     title: 'Simulate Before You Legislate',
     description: 'Excerpts of the U.S. Constitution sort into parameters, rules, objectives, meta-rules and behavior, then run a simulated world. Real veto data (112 of 2,599 overridden) tunes its behavior, and Article V rewrites the text. Click to propose an amendment.'
@@ -144,7 +148,7 @@ export function categoryFor(path) {
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
-  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions/i.test(path)) return 'Memory & mind';
+  if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';
   return 'Art & experiments';
 }
