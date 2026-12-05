@@ -29,6 +29,7 @@ const pages = [
   'temperance-quarter-pans.html',
   'netherbrain-atlas.html',
   'The Clip Museum.html',
+  'feed-check.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -234,5 +235,25 @@ test('The Clip Museum hangs YouTube clips muted first, on vendored Three.js r170
     assert.equal(asset.status, 200, file);
     assert.match(asset.headers.get('content-type') || '', /javascript/);
     assert.match(asset.headers.get('cache-control') || '', /immutable/);
+  }
+});
+
+test('Feed Check is self-contained and its server endpoint rejects bad input before calling Claude', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/feed-check.html', 'utf8');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must come from the museum vendor folder');
+  assert.match(html, /\/api\/feed-check/);
+  assert.match(html, /informed guesses, not proof/);
+  for (const name of ['@truth_now_8812', 'channel5news.com.co', 'Maple Street Bakery']) assert.ok(html.includes(name), name + ' missing from sample feed');
+  const post = body => fetch(base + '/api/feed-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  assert.equal((await post({})).status, 400);
+  assert.equal((await post({ image: 'data:text/html;base64,PGgxPg==' })).status, 400);
+  assert.equal((await post({ image: 'https://example.com/feed.png' })).status, 400);
+  const notJson = await fetch(base + '/api/feed-check', { method: 'POST', body: 'nope' });
+  assert.equal(notJson.status, 400);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    const unset = await post({ transcript: '1. @a: hello' });
+    assert.equal(unset.status, 503, 'without a key the endpoint says it is not set up');
+    assert.match((await unset.json()).error, /not set up/);
   }
 });

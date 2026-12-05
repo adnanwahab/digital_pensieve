@@ -359,6 +359,104 @@ async function listGeminiGenerateContentModels(apiKey: string): Promise<string[]
   }
 }
 
+// ---- Feed Check (public/visualizations/feed-check.html) ----
+const FEED_CHECK_MODEL = process.env.FEED_CHECK_MODEL ?? CLAUDE_MODEL;
+const FEED_CHECK_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const FEED_CHECK_MAX_TRANSCRIPT_CHARS = 6000;
+const FEED_CHECK_LABELS = ["organic", "coordinated", "fake_news", "designed_news", "unclear"] as const;
+const FEED_CHECK_OVERALL = [...FEED_CHECK_LABELS, "mixed"] as const;
+const FEED_CHECK_PROMPT = [
+  "You are a media-forensics assistant on a verification desk. You are given a recommendations feed (suggested posts, trending items, \"for you\" videos). Read every visible item and classify it as exactly one of:",
+  "- organic: ordinary posts by people acting on their own; varied wording and timing.",
+  "- coordinated: inauthentic amplification. Signs include near-identical wording across accounts, new or auto-named accounts (word_1234), posts at the same moment, hashtag flooding, and copy-paste replies.",
+  "- fake_news: false or fabricated claims presented as fact. Signs include lookalike or impostor sources (.com.co, typo handles), no checkable source, miracle or outrage claims, \"share before deleted\", and signs of doctored media.",
+  "- designed_news: real but staged or timed for coverage. Examples include PR stunts, sponsored or promoted posts, invented \"national days\", launches, photo-ops, and commissioned surveys.",
+  "- unclear: not enough to tell.",
+  "An item can look both coordinated and false; choose the label that best explains why it is in the feed, and mention the other in signals.",
+  "Do not identify real private people from faces or guess identities. Paraphrase items briefly; do not copy long text.",
+  "If the input is not a feed, set overall to \"unclear\" and say so in summary.",
+  "Return ONLY JSON in this shape:",
+  '{"overall":"organic|coordinated|fake_news|designed_news|mixed|unclear","confidence":0-100,"summary":"1-2 plain sentences","items":[{"text":"short paraphrase, max 90 chars","source":"account or outlet if visible, else empty","label":"organic|coordinated|fake_news|designed_news|unclear","confidence":0-100,"signals":["short reason"]}],"patterns":["cross-item pattern"],"caveats":"1-2 sentences on what can\'t be known from this alone"}',
+].join("\n");
+
+type FeedCheckItem = { text: string; source: string; label: string; confidence: number; signals: string[] };
+type FeedCheckResult = {
+  overall: string;
+  confidence: number;
+  summary: string;
+  items: FeedCheckItem[];
+  patterns: string[];
+  caveats: string;
+};
+
+function clampPercent(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
+}
+
+function shortText(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function stringList(value: unknown, maxItems: number, maxChars: number): string[] {
+  return Array.isArray(value) ? value.map(v => shortText(v, maxChars)).filter(Boolean).slice(0, maxItems) : [];
+}
+
+function sanitizeFeedCheck(raw: unknown): FeedCheckResult {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const overall = (FEED_CHECK_OVERALL as readonly string[]).includes(r.overall as string) ? (r.overall as string) : "unclear";
+  const items = Array.isArray(r.items) ? r.items.slice(0, 40) : [];
+  return {
+    overall,
+    confidence: clampPercent(r.confidence),
+    summary: shortText(r.summary, 600),
+    items: items.map(item => {
+      const it = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+      return {
+        text: shortText(it.text, 160),
+        source: shortText(it.source, 120),
+        label: (FEED_CHECK_LABELS as readonly string[]).includes(it.label as string) ? (it.label as string) : "unclear",
+        confidence: clampPercent(it.confidence),
+        signals: stringList(it.signals, 6, 160),
+      };
+    }),
+    patterns: stringList(r.patterns, 8, 240),
+    caveats: shortText(r.caveats, 600),
+  };
+}
+
+function parseFeedCheckImage(input: unknown): { mediaType: string; data: string } | null {
+  if (typeof input !== "string") return null;
+  const match = input.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) return null;
+  if (Math.floor((match[2].length * 3) / 4) > FEED_CHECK_MAX_IMAGE_BYTES) return null;
+  return { mediaType: match[1], data: match[2] };
+}
+
+async function runFeedCheck(content: unknown[]): Promise<FeedCheckResult | null> {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return null;
+  const res = await fetch(CLAUDE_API_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({
+      model: FEED_CHECK_MODEL,
+      max_tokens: 2000,
+      temperature: 0.2,
+      messages: [{ role: "user", content }],
+    }),
+  });
+  if (!res.ok) {
+    console.warn("[feed-check] Claude non-OK response", { status: res.status, body: (await res.text()).slice(0, 500) });
+    throw new Error("upstream");
+  }
+  const payload = (await res.json()) as { content?: Array<{ type?: string; text?: string }> };
+  const text = payload?.content?.filter(p => p?.type === "text").map(p => p.text ?? "").join("\n") ?? "";
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("unparseable");
+  return sanitizeFeedCheck(JSON.parse(text.slice(start, end + 1)));
+}
+
 async function generateGeminiLabels(entryText: string): Promise<string[]> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -707,6 +805,43 @@ const server = Bun.serve({
       } catch (err) {
         console.warn("[one-voice][server] Label generation failed across providers.", { err });
         return Response.json({ labels: [], provider: "error" }, { status: 502, headers: apiHeaders("no-store") });
+      }
+    }
+
+    if (pathname === "/api/feed-check" && req.method === "POST") {
+      const declared = Number(req.headers.get("content-length") ?? 0);
+      if (declared > FEED_CHECK_MAX_IMAGE_BYTES * 1.4 + 20000) {
+        return Response.json({ error: "That screenshot is too large. Keep it under 5 MB." }, { status: 413, headers: apiHeaders("no-store") });
+      }
+      let payload: unknown;
+      try {
+        payload = await req.json();
+      } catch {
+        return badRequest("Expected JSON body.");
+      }
+      const body = (payload ?? {}) as { image?: unknown; transcript?: unknown };
+      let content: unknown[];
+      if (body.image !== undefined) {
+        const image = parseFeedCheckImage(body.image);
+        if (!image) return badRequest("Send a PNG, JPEG, WebP or GIF screenshot under 5 MB.");
+        content = [
+          { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
+          { type: "text", text: FEED_CHECK_PROMPT + "\n\nThe feed is in the attached screenshot." },
+        ];
+      } else if (typeof body.transcript === "string" && body.transcript.trim()) {
+        content = [{ type: "text", text: FEED_CHECK_PROMPT + "\n\nFEED (text transcript):\n" + body.transcript.trim().slice(0, FEED_CHECK_MAX_TRANSCRIPT_CHARS) }];
+      } else {
+        return badRequest("Send an image or a transcript.");
+      }
+      try {
+        const result = await runFeedCheck(content);
+        if (!result) {
+          return Response.json({ error: "Feed checks are not set up on this server yet." }, { status: 503, headers: apiHeaders("no-store") });
+        }
+        return Response.json({ result }, { headers: apiHeaders("no-store") });
+      } catch (err) {
+        console.warn("[feed-check] failed", { err: String(err) });
+        return Response.json({ error: "Claude could not read this feed. Try again in a moment." }, { status: 502, headers: apiHeaders("no-store") });
       }
     }
 
