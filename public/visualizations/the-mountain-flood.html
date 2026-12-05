@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mountain Flood</title>
+<meta name="description" content="A cel-shaded valley under a snow-capped mountain storms and floods until only the summit is left as an island.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Nunito:wght@700;800&display=swap">
+<style>
+/* VOICE   occasion: a hushed storybook myth told by one moving picture
+   IDEA    a painted toy diorama: a valley that drowns until its mountain is an island
+   PICTURE the live cel-shaded 3D scene, full bleed; drag to look around, scrub the flood
+   COLOUR  toon-sea blue leads, foam white supports, sun yellow marks the timeline
+   TYPE    Fraunces for title and captions, Nunito for controls
+   LAYOUT  scene fills the screen; title in the top-left sky; caption over a bottom timeline bar; phone keeps that order */
+:root{color-scheme:dark;--ink:#fff;--sun:#ffd75e;--deep:#0e3c8c;--panel:rgba(7,28,70,.58)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#scene:active{cursor:grabbing}
+.title{position:fixed;top:max(16px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 3px rgba(0,30,80,.45)}
+.title h1{margin:0;font:600 clamp(28px,3.6vw,44px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.title p{margin:.4em 0 0;font-size:14px;font-weight:700;opacity:.92}
+#caption{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom) + var(--inset,0px));transform:translateX(-50%);width:min(780px,calc(100% - 32px));margin:0;text-align:center;font:italic 400 clamp(19px,2.3vw,27px)/1.3 Fraunces,Georgia,serif;text-wrap:balance;text-shadow:0 1px 3px rgba(0,18,55,.6),0 0 22px rgba(0,18,55,.45);transition:opacity .55s ease;pointer-events:none}
+.bar{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + var(--inset,0px));transform:translateX(-50%);width:min(660px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:999px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0d2f6e;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.bar button:hover{background:#ffeab0}
+.bar button:active{transform:scale(.94)}
+.bar button:focus-visible,#scrub:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar svg{width:22px;height:22px;fill:currentColor}
+.track{flex:1}
+#scrub{display:block;width:100%;height:26px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+#scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sun) var(--p,0%),rgba(255,255,255,.3) var(--p,0%))}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:#fff;border:4px solid var(--sun)}
+#scrub::-moz-range-track{height:8px;border-radius:4px;background:rgba(255,255,255,.3)}
+#scrub::-moz-range-progress{height:8px;border-radius:4px;background:var(--sun)}
+#scrub::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--sun)}
+.marks{position:relative;height:18px;margin:0 11px;font-size:13px;font-weight:800;letter-spacing:.01em;opacity:.92}
+.marks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.marks span:first-child{transform:translateX(-11px)}
+.marks span:last-child{transform:translateX(calc(-100% + 11px))}
+#scrimTop{position:fixed;top:0;left:0;width:min(620px,92vw);height:190px;pointer-events:none;background:radial-gradient(110% 100% at 0 0,rgba(5,26,64,.5),rgba(5,26,64,0) 72%)}
+#scrimBottom{position:fixed;left:0;right:0;bottom:0;height:calc(230px + var(--inset,0px));pointer-events:none;background:linear-gradient(to top,rgba(4,20,52,.6),rgba(4,20,52,.25) 55%,rgba(4,20,52,0))}
+#loading{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:italic 400 22px/1.4 Fraunces,Georgia,serif;background:var(--deep);transition:opacity .9s ease}
+#loading.done{opacity:0;pointer-events:none}
+@media (max-width:600px){
+  .title p{font-size:13px}
+  #caption{bottom:calc(92px + env(safe-area-inset-bottom) + var(--inset,0px));font-size:19px}
+  .bar{gap:8px;padding:8px 9px}
+  .marks span:nth-child(2){display:none}
+}
+@media (prefers-reduced-motion:reduce){#caption,#loading,.bar button{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="A cel-shaded mountain valley that floods until only the summit remains as an island"></canvas>
+<div id="scrimTop"></div><div id="scrimBottom"></div>
+<header class="title">
+  <h1>The Mountain Flood</h1>
+  <p>Drag to look around, scroll or pinch to zoom</p>
+</header>
+<p id="caption" aria-live="polite"></p>
+<div class="bar" role="group" aria-label="Flood timeline">
+  <button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+  <div class="track">
+    <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Flood progress">
+    <div class="marks" aria-hidden="true"><span style="left:0">Valley</span><span style="left:18%">Storm</span><span style="left:50%">Flood</span><span style="left:100%">Island</span></div>
+  </div>
+  <button id="replay" type="button" aria-label="Replay from the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+</div>
+<div id="loading">Shaping the valley…</div>
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+{
+const $ = id => document.getElementById(id);
+// Hung in the Long Hall, each frame has a strip of link buttons along its bottom edge: lift the controls above it.
+try {
+  const strip = window.frameElement?.parentElement?.querySelector('.painting-actions');
+  if (strip) document.documentElement.style.setProperty('--inset', (strip.offsetHeight || 64) + 'px');
+} catch {}
+const fail = msg => { const l = $('loading'); l.classList.remove('done'); l.textContent = msg; };
+
+const main = () => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const mixA = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+  const rng = seed => { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+
+  // ---------- 2D simplex noise (after Gustavson), seeded ----------
+  const noise2 = (() => {
+    const r = rng(20261130);
+    const p = new Uint8Array(256).map((_, i) => i);
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+    const perm = new Uint8Array(512);
+    for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+    const gx = [1, -1, 1, -1, 1, -1, 0, 0], gy = [1, 1, -1, -1, 0, 0, 1, -1];
+    const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+    return (x, y) => {
+      const s = (x + y) * F2, i = Math.floor(x + s), j = Math.floor(y + s), t = (i + j) * G2;
+      const x0 = x - i + t, y0 = y - j + t;
+      const i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+      const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+      const ii = i & 255, jj = j & 255;
+      let n = 0, q, g;
+      q = 0.5 - x0 * x0 - y0 * y0; if (q > 0) { g = perm[ii + perm[jj]] & 7; q *= q; n += q * q * (gx[g] * x0 + gy[g] * y0); }
+      q = 0.5 - x1 * x1 - y1 * y1; if (q > 0) { g = perm[ii + i1 + perm[jj + j1]] & 7; q *= q; n += q * q * (gx[g] * x1 + gy[g] * y1); }
+      q = 0.5 - x2 * x2 - y2 * y2; if (q > 0) { g = perm[ii + 1 + perm[jj + 1]] & 7; q *= q; n += q * q * (gx[g] * x2 + gy[g] * y2); }
+      return 70 * n;
+    };
+  })();
+  const fbm = (x, z, oct) => { let a = 1, f = 1, s = 0, w = 0; for (let o = 0; o < oct; o++) { s += a * noise2(x * f, z * f); w += a; a *= 0.5; f *= 2.03; } return s / w; };
+  const ridged = (x, z, oct) => { let a = 1, f = 1, s = 0, w = 0; for (let o = 0; o < oct; o++) { const v = 1 - Math.abs(noise2(x * f + 17.3 * o, z * f - 9.1 * o)); s += a * v * v; w += a; a *= 0.5; f *= 2.1; } return s / w; };
+  const smin = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return lerp(b, a, h) - k * h * (1 - h); };
+  const seg = (px, pz, a, b) => { const bx = b[0] - a[0], bz = b[1] - a[1]; const h = clamp(((px - a[0]) * bx + (pz - a[1]) * bz) / (bx * bx + bz * bz), 0, 1); return Math.hypot(px - a[0] - bx * h, pz - a[1] - bz * h); };
+
+  // ---------- the land ----------
+  const S = 600, N = 448, CELL = S / (N - 1), HALF = S / 2;
+  const H0 = -0.6, H1 = 33;                 // river level at the start, sea level at the end
+  const VIL = [6, 134];                     // village square
+  const ROADS = [[[-48, 126], [6, 134]], [[6, 134], [60, 146]], [[6, 134], [3, 72]]];
+  const SUN = new THREE.Vector3(-0.73, 0.52, 0.44).normalize();
+  const riverZ = x => 98 + 13 * Math.sin(x * 0.017 + 0.5) + 7 * Math.sin(x * 0.043 + 2.0);
+
+  const heightAt = (x, z) => {
+    const r = Math.hypot(x, z);
+    let h = 4.5 + fbm(x * 0.0065, z * 0.0065, 4) * 6 + fbm(x * 0.03 + 31, z * 0.03 - 17, 3) * 1.4;
+    if (r > 125) {                                     // a ring of low hills, then the old coast
+      const ring = sstep(135, 195, r) * (1 - sstep(238, 276, r));
+      if (ring > 0) h += ring * (11 + 9 * fbm(x * 0.011 + 5, z * 0.011 + 9, 4) + 7 * ridged(x * 0.018, z * 0.018, 3));
+      h = smin(h, 27, 5);
+      h -= sstep(248, 300, r) * 36;
+    }
+    if (r < 210) {                                     // the mountain, ribbed by ridges
+      const th = Math.atan2(z, x);
+      const prof = Math.pow(1 / (1 + (r / 38) * (r / 38)), 1.35);
+      const warp = fbm(x * 0.012 + 3, z * 0.012 - 7, 3) * 1.8;
+      const rib = Math.pow(1 - Math.abs(Math.sin(th * 3.5 + warp + r * 0.015)), 2);
+      let m = 61 * prof * (0.84 + 0.3 * rib * sstep(6, 34, r));
+      m += (ridged(x * 0.028, z * 0.028, 4) - 0.5) * 12 * prof;
+      m += 8 * Math.exp(-((x - 13) * (x - 13) + (z - 7) * (z - 7)) / 260);
+      h += m;
+    }
+    const a1 = Math.exp(-((x + 118) * (x + 118) + (z + 54) * (z + 54)) / 420);   // a lower peak: later an islet
+    if (a1 > 1e-4) h += a1 * (29 + 9 * ridged(x * 0.05 + 2, z * 0.05, 3));
+    const a2 = Math.exp(-((x - 128) * (x - 128) + (z + 22) * (z + 22)) / 70);     // a crag: later a sea stack
+    if (a2 > 1e-4) h += a2 * 27;
+    const tm = sstep(14, 22, h) * sstep(150, 60, r);  // terraces make cel-shaded cliffs
+    if (tm > 0) {
+      const st = 6.5, off = H1 + 1.4, k = (h - off) / st, f = Math.floor(k);
+      h = lerp(h, (f + sstep(0.2, 0.8, k - f)) * st + off, tm * 0.7);
+    }
+    const dz = z - riverZ(x);                          // the river
+    if (Math.abs(dz) < 40) {
+      const w = 6.5 + 2.5 * Math.sin(x * 0.05);
+      h = Math.min(h, lerp(h, -2.8, Math.exp(-(dz * dz) / (w * w))));
+    }
+    return h;
+  };
+
+  const H = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = heightAt(-HALF + i * CELL, -HALF + j * CELL);
+  const GUL = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = -HALF + i * CELL, z = -HALF + j * CELL, r = Math.hypot(x, z);
+    if (r < 100) GUL[j * N + i] = Math.abs(Math.sin(Math.atan2(z, x) * 3.5 + fbm(x * 0.012 + 3, z * 0.012 - 7, 3) * 1.8 + r * 0.015));
+  }
+  let HMAX = -1e9;
+  for (let k = 0; k < N * N; k++) HMAX = Math.max(HMAX, H[k]);
+  const NRM = new Float32Array(N * N * 3);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const l = H[j * N + Math.max(i - 1, 0)], r = H[j * N + Math.min(i + 1, N - 1)];
+    const d = H[Math.max(j - 1, 0) * N + i], u = H[Math.min(j + 1, N - 1) * N + i];
+    const nx = -(r - l) / (2 * CELL), nz = -(u - d) / (2 * CELL), k = 1 / Math.hypot(nx, 1, nz), o = (j * N + i) * 3;
+    NRM[o] = nx * k; NRM[o + 1] = k; NRM[o + 2] = nz * k;
+  }
+  const hAt = (x, z) => {
+    const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001);
+    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, o = j * N + i;
+    return lerp(lerp(H[o], H[o + 1], u), lerp(H[o + N], H[o + N + 1], u), v);
+  };
+  const slopeAt = (x, z) => {
+    const i = clamp(Math.round((x + HALF) / CELL), 0, N - 1), j = clamp(Math.round((z + HALF) / CELL), 0, N - 1);
+    return 1 - NRM[(j * N + i) * 3 + 1];
+  };
+  const roadDist = (x, z) => Math.min(...ROADS.map(([a, b]) => seg(x, z, a, b)));
+  const inFields = (x, z) => Math.hypot((x - VIL[0] - 4) * 0.8, z - VIL[1] - 16) < 64 && slopeAt(x, z) < 0.11;
+
+  // ---------- geometry builder for the little things ----------
+  class Builder {
+    constructor() { this.p = []; this.n = []; this.c = []; this.w = []; }
+    add(geo, m, col, swayTop = 0, seed = 0) {
+      const g = geo.index ? geo.toNonIndexed() : geo;
+      const P = g.attributes.position, NN = g.attributes.normal;
+      const nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(), n = new THREE.Vector3();
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i); const ly = v.y; v.applyMatrix4(m);
+        n.fromBufferAttribute(NN, i).applyMatrix3(nm).normalize();
+        this.p.push(v.x, v.y, v.z); this.n.push(n.x, n.y, n.z); this.c.push(col[0], col[1], col[2]);
+        this.w.push(swayTop ? clamp(ly / swayTop, 0, 1.2) : 0, seed);
+      }
+    }
+    tri(a, b, c, col, m) {
+      const A = new THREE.Vector3(...a).applyMatrix4(m), B = new THREE.Vector3(...b).applyMatrix4(m), C = new THREE.Vector3(...c).applyMatrix4(m);
+      const n = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(C, A)).normalize();
+      for (const v of [A, B, C]) { this.p.push(v.x, v.y, v.z); this.n.push(n.x, n.y, n.z); this.c.push(col[0], col[1], col[2]); this.w.push(0, 0); }
+    }
+    quad(a, b, c, d, col, m) { this.tri(a, b, c, col, m); this.tri(a, c, d, col, m); }
+    geometry() {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+      g.setAttribute('aCol', new THREE.Float32BufferAttribute(this.c, 3));
+      g.setAttribute('aSw', new THREE.Float32BufferAttribute(this.w, 2));
+      g.computeBoundingSphere();
+      return g;
+    }
+  }
+  const M = (x, y, z, rot = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(
+    new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(sx, sy, sz));
+
+  // canopy shapes: lumpy icosahedra
+  const canopies = [0, 1, 2].map(s => {
+    const g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); v.multiplyScalar(1 + 0.13 * noise2(v.x * 1.7 + s * 9, v.z * 1.7 + v.y * 1.3 - s * 4)); P.setXYZ(i, v.x, v.y, v.z); }
+    return g.scale(2.4, 2.05, 2.4).translate(0, 4.0, 0);
+  });
+  const trunk = new THREE.CylinderGeometry(0.28, 0.42, 2.8, 6, 1, true).translate(0, 1.4, 0);
+  const pineLo = new THREE.ConeGeometry(1.9, 3.6, 7, 1, true).translate(0, 3.1, 0);
+  const pineHi = new THREE.ConeGeometry(1.35, 2.8, 7, 1, true).translate(0, 4.9, 0);
+
+  const rnd = rng(4242);
+  const trees = [], houses = [];
+  const treeOK = (x, z, h) => h > 1.8 && slopeAt(x, z) < 0.42 && Math.abs(z - riverZ(x)) > 9 && roadDist(x, z) > 3.2 &&
+    Math.hypot(x - VIL[0], z - VIL[1]) > 26 && !inFields(x, z);
+  for (let t = 0; t < 26000 && trees.length < 720; t++) {
+    const x = (rnd() - 0.5) * 520, z = (rnd() - 0.5) * 520, h = hAt(x, z);
+    if (!treeOK(x, z, h)) continue;
+    const forest = noise2(x * 0.013 + 50, z * 0.013 - 20);
+    if (forest < -0.05 && rnd() > 0.1) continue;
+    trees.push({ x, z, y: h, s: 0.75 + rnd() * 0.6, pine: h > 24 || (h > 13 && rnd() < 0.55), rot: rnd() * 6.283, seed: rnd() });
+  }
+  for (let t = 0, n = 0; t < 900 && n < 26; t++) {          // a grove that will outlive the flood
+    const a = rnd() * 6.283, d = rnd() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d, h = hAt(x, z);
+    if (h < H1 + 2.4 || h > 52 || slopeAt(x, z) > 0.36) continue;
+    trees.push({ x, z, y: h, s: 0.7 + rnd() * 0.5, pine: h > 44 || rnd() < 0.4, rot: rnd() * 6.283, seed: rnd() }); n++;
+  }
+
+  // village: houses along the roads, a bell tower, a bridge, and one hut high on the mountain
+  for (const [a, b] of ROADS) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len;
+    for (let s = 5; s < len - 2; s += 7.2) for (const side of [-1, 1]) {
+      const x = a[0] + dx * s - dz * side * 5.4, z = a[1] + dz * s + dx * side * 5.4;
+      if (rnd() < 0.2 || Math.abs(z - riverZ(x)) < 12 || Math.hypot(x - VIL[0], z - VIL[1]) < 9 || slopeAt(x, z) > 0.24) continue;
+      if (houses.some(o => Math.hypot(o.x - x, o.z - z) < 5.2)) continue;
+      houses.push({ x, z, y: hAt(x, z), rot: Math.atan2(dz * side, -dx * side) + (rnd() - 0.5) * 0.25, roof: Math.floor(rnd() * 4) });
+    }
+  }
+  let hut = null;
+  for (let t = 0; t < 4000 && !hut; t++) {
+    const a = rnd() * 6.283, d = 6 + rnd() * 20, x = Math.cos(a) * d, z = Math.sin(a) * d, h = hAt(x, z);
+    if (h > H1 + 4 && h < H1 + 11 && slopeAt(x, z) < 0.1 && x * 0.4 + z * 0.9 > 0) hut = { x, z, y: h, rot: Math.atan2(x, z), roof: 0 };
+  }
+  if (hut) houses.push(hut);
+  const tower = { x: VIL[0] - 6, z: VIL[1] - 5, y: hAt(VIL[0] - 6, VIL[1] - 5) };
+
+  // ---------- sunlight: baked shadows for the land, plus blobs for trees and houses ----------
+  const SH = new Float32Array(N * N);
+  {
+    const st = CELL * 1.25, sx = SUN.x * st, sy = SUN.y * st, sz = SUN.z * st;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      let x = -HALF + i * CELL, z = -HALF + j * CELL, y = H[j * N + i] + 0.6, lit = 1;
+      while (y < HMAX) {
+        x += sx; y += sy; z += sz;
+        if (x < -HALF || x > HALF || z < -HALF || z > HALF) break;
+        if (hAt(x, z) > y) { lit = 0; break; }
+      }
+      SH[j * N + i] = lit;
+    }
+  }
+  const stamp = (x, z, hc, rad) => {
+    const k = 1 / SUN.y, ox = x - SUN.x * k * hc, oz = z - SUN.z * k * hc;
+    const sl = Math.hypot(SUN.x, SUN.z), ux = -SUN.x / sl, uz = -SUN.z / sl, along = rad / SUN.y;
+    const ci = (ox + HALF) / CELL, cj = (oz + HALF) / CELL, R = Math.ceil(along / CELL) + 1;
+    for (let j = Math.floor(cj - R); j <= cj + R; j++) for (let i = Math.floor(ci - R); i <= ci + R; i++) {
+      if (i < 0 || j < 0 || i >= N || j >= N) continue;
+      const px = (i - ci) * CELL, pz = (j - cj) * CELL, a = px * ux + pz * uz, c = px * -uz + pz * ux;
+      const d = Math.hypot(a / along, c / rad);
+      if (d < 1.15) SH[j * N + i] = Math.min(SH[j * N + i], sstep(0.8, 1.15, d));
+    }
+  };
+  for (const t of trees) stamp(t.x, t.z, (t.pine ? 3.4 : 4.0) * t.s, (t.pine ? 1.6 : 2.3) * t.s);
+  for (const h of houses) stamp(h.x, h.z, 2.2, 2.1);
+  stamp(tower.x, tower.z, 5, 1.8);
+  const blur = (src, R) => {
+    const tmp = new Float32Array(N * N), out = new Float32Array(N * N), w = 2 * R + 1, at = (a, i) => a[clamp(i, 0, N - 1)];
+    for (let j = 0; j < N; j++) {
+      const row = j * N; let acc = 0;
+      for (let i = -R; i <= R; i++) acc += src[row + clamp(i, 0, N - 1)];
+      for (let i = 0; i < N; i++) { tmp[row + i] = acc / w; acc += src[row + clamp(i + R + 1, 0, N - 1)] - src[row + clamp(i - R, 0, N - 1)]; }
+    }
+    for (let i = 0; i < N; i++) {
+      let acc = 0;
+      for (let j = -R; j <= R; j++) acc += tmp[clamp(j, 0, N - 1) * N + i];
+      for (let j = 0; j < N; j++) { out[j * N + i] = acc / w; acc += tmp[clamp(j + R + 1, 0, N - 1) * N + i] - tmp[clamp(j - R, 0, N - 1) * N + i]; }
+    }
+    return out;
+  };
+  const SHB = blur(SH, 1);
+  const HB = blur(blur(H, 5), 5);
+  const half = THREE.DataUtils.toHalfFloat, texData = new Uint16Array(N * N * 4);
+  for (let k = 0; k < N * N; k++) { texData[k * 4] = half(H[k]); texData[k * 4 + 1] = half(SHB[k]); texData[k * 4 + 2] = half(HB[k]); texData[k * 4 + 3] = half(GUL[k]); }
+  const hTex = new THREE.DataTexture(texData, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
+  hTex.minFilter = hTex.magFilter = THREE.LinearFilter; hTex.generateMipmaps = false; hTex.needsUpdate = true;
+
+  // ---------- renderer ----------
+  if (THREE.ColorManagement) THREE.ColorManagement.enabled = false;
+  const canvas = $('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 16000);
+  const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
+
+  const U = {
+    uTime: { value: 0 }, uWater: { value: H0 }, uStorm: { value: 0 }, uFlash: { value: 0 }, uSnow: { value: 40 },
+    uBeach: { value: 0 }, uMelt: { value: 0 }, uFinal: { value: H1 }, uFogNear: { value: 400 }, uFogFar: { value: 2600 },
+    uSun: { value: SUN }, uFog: { value: new THREE.Vector3() }, uZen: { value: new THREE.Vector3() },
+    uCloudLit: { value: new THREE.Vector3() }, uCloudSh: { value: new THREE.Vector3() }, uCover: { value: 0.3 },
+    uShallow: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uDeep: { value: new THREE.Vector3() }, uFoam: { value: new THREE.Vector3() },
+    uGrid: { value: new THREE.Vector2(S, N) }, uWind: { value: new THREE.Vector2(0.8, 0.6) }, uHeight: { value: hTex }
+  };
+
+  const COMMON = `
+    uniform float uTime, uWater, uStorm, uFlash, uSnow, uBeach, uMelt, uFinal, uFogNear, uFogFar, uCover;
+    uniform vec3 uSun, uFog, uZen, uCloudLit, uCloudSh, uShallow, uMid, uDeep, uFoam;
+    uniform vec2 uGrid, uWind;
+    uniform sampler2D uHeight;
+    vec2 hUV(vec2 xz) { return ((xz + 0.5 * uGrid.x) * (uGrid.y - 1.0) / uGrid.x + 0.5) / uGrid.y; }
+    vec4 terrainAt(vec2 xz) { return texture2D(uHeight, hUV(xz)); }
+    vec3 permute3(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+      vec2 i = floor(v + dot(v, C.yy));
+      vec2 x0 = v - i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz;
+      x12.xy -= i1;
+      i = mod(i, 289.0);
+      vec3 p = permute3(permute3(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+      vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+      m = m * m; m = m * m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+      vec3 g;
+      g.x = a0.x * x0.x + h.x * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+    float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    vec3 toon(vec3 base, vec3 n, vec3 wp) {
+      float lit = smoothstep(0.02, 0.10, dot(n, uSun)) * smoothstep(0.3, 0.7, terrainAt(wp.xz).g);
+      lit = mix(lit, 0.42, uStorm * 0.85);
+      vec3 c = mix(base * vec3(0.46, 0.53, 0.82), base * vec3(1.05, 1.02, 0.95), lit);
+      float l = dot(c, vec3(0.3, 0.59, 0.11));
+      c = mix(c, vec3(l) * vec3(0.82, 0.9, 1.0), uStorm * 0.45) * (1.0 - uStorm * 0.32);
+      return c + uFlash * vec3(0.28, 0.3, 0.4);
+    }
+    vec3 underwater(vec3 c, float y) {
+      float d = uWater - y;
+      return d > 0.0 ? mix(c, uShallow * 0.82, 0.3 + 0.6 * smoothstep(0.0, 7.0, d)) : c;
+    }
+    vec3 fogged(vec3 c, vec3 wp) { return mix(c, uFog, smoothstep(uFogNear, uFogFar, distance(wp, cameraPosition))); }
+  `;
+  const mat = (o) => new THREE.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U, o.extra || {}) }, o.props || {}, {
+    vertexShader: COMMON + o.vs, fragmentShader: COMMON + o.fs }));
+
+  // ---------- terrain ----------
+  const tGeo = new THREE.BufferGeometry();
+  {
+    const pos = new Float32Array(N * N * 3), idx = new Uint32Array((N - 1) * (N - 1) * 6);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 3; pos[k] = -HALF + i * CELL; pos[k + 1] = H[j * N + i]; pos[k + 2] = -HALF + j * CELL; }
+    let q = 0;
+    for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i, b = a + 1, c = a + N, d = c + 1; idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
+    tGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    tGeo.setAttribute('normal', new THREE.BufferAttribute(NRM, 3));
+    tGeo.setIndex(new THREE.BufferAttribute(idx, 1));
+  }
+  const roadGLSL = ROADS.map(([a, b]) => `seg(p, vec2(${a[0].toFixed(1)}, ${a[1].toFixed(1)}), vec2(${b[0].toFixed(1)}, ${b[1].toFixed(1)}))`);
+  const terrain = new THREE.Mesh(tGeo, mat({
+    vs: `varying vec3 vP; varying vec3 vN;
+      void main() { vP = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+    fs: `varying vec3 vP; varying vec3 vN;
+      float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
+      void main() {
+        vec3 n = normalize(vN);
+        float slope = 1.0 - n.y, h = vP.y;
+        vec2 p = vP.xz;
+        float n1 = snoise(p * 0.045), n2 = snoise(p * 0.011 + 7.3);
+        vec3 col = mix(vec3(0.46, 0.77, 0.29), vec3(0.32, 0.63, 0.23), smoothstep(-0.25, 0.35, n2));
+        // patchwork fields around the village
+        vec2 fp = p - vec2(${(VIL[0] + 4).toFixed(1)}, ${(VIL[1] + 16).toFixed(1)});
+        float zone = (1.0 - smoothstep(46.0, 68.0, length(fp * vec2(0.8, 1.0)))) * (1.0 - smoothstep(0.05, 0.11, slope));
+        vec2 fq = mat2(0.94, 0.34, -0.34, 0.94) * fp / vec2(15.0, 10.0);
+        vec2 fid = floor(fq), fuv = fract(fq);
+        float r1 = hash12(fid + 3.1);
+        float hedge = step(0.06, fuv.x) * step(fuv.x, 0.94) * step(0.08, fuv.y) * step(fuv.y, 0.92);
+        vec3 fc = r1 < 0.3 ? vec3(0.96, 0.81, 0.38) : r1 < 0.55 ? vec3(0.62, 0.81, 0.30) : r1 < 0.78 ? vec3(0.82, 0.86, 0.42) : col;
+        fc *= 0.93 + 0.07 * step(0.5, fract(fuv.x * 7.0));
+        col = mix(col, fc, zone * hedge);
+        // square and roads
+        float rd = min(min(${roadGLSL[0]}, ${roadGLSL[1]}), ${roadGLSL[2]}) - 1.2;
+        rd = min(rd, length(p - vec2(${VIL[0].toFixed(1)}, ${VIL[1].toFixed(1)})) - 6.5);
+        col = mix(col, vec3(0.87, 0.75, 0.53), 1.0 - smoothstep(-0.25, 0.25, rd));
+        // rock on steep ground, with strata
+        vec3 rc = mix(vec3(0.69, 0.58, 0.47), vec3(0.56, 0.47, 0.40), smoothstep(-0.3, 0.3, n1));
+        rc *= 1.0 - 0.16 * smoothstep(0.78, 0.84, fract(h * 0.33 + n1 * 0.25));
+        col = mix(col, rc, smoothstep(0.30, 0.40, slope + n1 * 0.06));
+        col = mix(col, vec3(0.88, 0.80, 0.56), 1.0 - smoothstep(-0.6, 1.0, h));
+        // snow that melts into the flood
+        float se = uSnow + n1 * 4.0 + n2 * 3.0;
+        col = mix(col, vec3(0.96, 0.97, 1.0), smoothstep(se, se + 0.8, h) * (1.0 - smoothstep(0.6, 0.72, slope)));
+        // meltwater running down the gullies into the flood
+        if (uMelt > 0.0) {
+          float r = length(p);
+          float gd = (r / 3.5) * sqrt(2.0 * max(1.0 - terrainAt(p).a, 0.0));
+          float stream = (1.0 - smoothstep(0.5, 0.95, gd)) * smoothstep(7.0, 13.0, r) * (1.0 - smoothstep(80.0, 96.0, r));
+          stream *= step(uWater + 0.2, h) * (1.0 - smoothstep(uSnow - 1.0, uSnow + 1.5, h));
+          float dash = 0.8 + 0.2 * step(0.0, sin(r * 0.9 - uTime * 7.0));
+          col = mix(col, vec3(0.82, 0.93, 1.0) * dash, stream * uMelt);
+        }
+        // the beach the new sea leaves behind
+        float bb = smoothstep(uFinal - 4.0, uFinal - 2.0, h) * (1.0 - smoothstep(uFinal + 1.4 + n1, uFinal + 2.2 + n1, h)) * (1.0 - smoothstep(0.42, 0.56, slope));
+        col = mix(col, vec3(0.98, 0.89, 0.63), bb * uBeach);
+        // wet ground just above the waterline
+        col *= 1.0 - 0.22 * (1.0 - smoothstep(uWater + 0.2, uWater + 1.6, h)) * step(uWater - 0.4, h);
+        vec3 c = toon(col, n, vP);
+        float d = uWater - h;
+        if (d > 0.0) {
+          c = underwater(c, h);
+          float ca = abs(snoise(p * 0.22 + vec2(uTime * 0.21, -uTime * 0.15)) + 0.6 * snoise(p * 0.29 - uTime * 0.17));
+          c += (1.0 - smoothstep(0.05, 0.1, ca)) * 0.16 * (1.0 - smoothstep(0.0, 5.0, d)) * (1.0 - uStorm);
+        }
+        gl_FragColor = vec4(fogged(c, vP), 1.0);
+      }`
+  }));
+  scene.add(terrain);
+
+  // ---------- trees, houses, the bridge ----------
+  const B = new Builder();
+  const CANOPY = [[0.36, 0.69, 0.25], [0.43, 0.75, 0.27], [0.30, 0.60, 0.22], [0.50, 0.77, 0.30]];
+  const PINE = [[0.16, 0.46, 0.31], [0.20, 0.52, 0.33], [0.13, 0.40, 0.29]];
+  const BARK = [0.52, 0.36, 0.23];
+  for (const t of trees) {
+    const m = M(t.x, t.y - 0.35, t.z, t.rot, t.s, t.s * (0.9 + t.seed * 0.25), t.s);
+    B.add(trunk, m, BARK, 6.2, t.seed);
+    if (t.pine) {
+      const c = PINE[Math.floor(t.seed * 3)];
+      B.add(pineLo, m, c, 6.2, t.seed); B.add(pineHi, m, c.map(v => v * 1.08), 6.2, t.seed);
+    } else B.add(canopies[Math.floor(t.seed * 3)], m, CANOPY[Math.floor(t.seed * 4)], 6.2, t.seed);
+  }
+  const WALL = [0.96, 0.93, 0.84], DOOR = [0.45, 0.29, 0.18], GLASS = [0.22, 0.30, 0.46];
+  const ROOF = [[0.86, 0.33, 0.24], [0.93, 0.56, 0.24], [0.30, 0.50, 0.79], [0.45, 0.66, 0.36]];
+  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  for (const o of houses) {
+    const m = M(o.x, o.y, o.z, o.rot), rc = ROOF[o.roof];
+    B.add(box(3.2, 3.3, 2.6, 0, 0.75, 0), m, WALL);
+    B.add(box(0.75, 1.35, 0.1, 0.45, 0.68, 1.31), m, DOOR);
+    B.add(box(0.55, 0.55, 0.1, -0.85, 1.45, 1.31), m, GLASS);
+    B.add(box(0.55, 0.55, 0.1, 0.5, 1.45, -1.31), m, GLASS);
+    B.add(box(0.45, 1.3, 0.45, 0.95, 3.5, -0.45), m, [0.70, 0.62, 0.56]);
+    const L = 1.95, W = 1.7, y0 = 1.94, y1 = 3.9;
+    B.quad([-L, y0, -W], [-L, y1, 0], [L, y1, 0], [L, y0, -W], rc, m);
+    B.quad([L, y0, W], [L, y1, 0], [-L, y1, 0], [-L, y0, W], rc, m);
+    B.tri([-1.6, 2.4, -1.3], [-1.6, 2.4, 1.3], [-1.6, 3.88, 0], WALL, m);
+    B.tri([1.6, 2.4, 1.3], [1.6, 2.4, -1.3], [1.6, 3.88, 0], WALL, m);
+  }
+  {
+    const m = M(tower.x, tower.y, tower.z, 0.3);
+    B.add(box(2.6, 9.4, 2.6, 0, 3.3, 0), m, WALL);
+    for (const r of [0, 1, 2, 3]) B.add(box(0.9, 1.1, 0.1, 0, 6.8, 1.31), M(tower.x, tower.y, tower.z, 0.3 + r * Math.PI / 2), GLASS);
+    B.add(new THREE.ConeGeometry(2.25, 3.6, 4, 1).rotateY(Math.PI / 4).translate(0, 9.8, 0), m, [0.24, 0.56, 0.62]);
+  }
+  {
+    const [a, b] = ROADS[2];
+    let bx = a[0], bz = a[1];
+    for (let s = 0; s <= 1; s += 0.002) { const x = lerp(a[0], b[0], s), z = lerp(a[1], b[1], s); if (z - riverZ(x) < 0) { bx = x; bz = z; break; } }
+    const rot = Math.atan2(b[0] - a[0], b[1] - a[1]), dx = Math.sin(rot) * 11, dz = Math.cos(rot) * 11;
+    const y = Math.max(hAt(bx - dx, bz - dz), hAt(bx + dx, bz + dz)) + 0.15, m = M(bx, y, bz, rot);
+    const WOOD = [0.62, 0.43, 0.27];
+    B.add(box(3.4, 0.45, 23, 0, 0, 0), m, WOOD);
+    B.add(box(0.22, 0.7, 23, -1.6, 0.55, 0), m, WOOD); B.add(box(0.22, 0.7, 23, 1.6, 0.55, 0), m, WOOD);
+    for (const z of [-5, 0, 5]) B.add(box(0.6, 6, 0.6, 0, -3.1, z), m, WOOD);
+  }
+  const propsMat = mat({
+    vs: `attribute vec3 aCol; attribute vec2 aSw;
+      varying vec3 vP; varying vec3 vN; varying vec3 vC;
+      void main() {
+        vec3 p = position;
+        float g = sin(uTime * (1.4 + 2.4 * uStorm) + aSw.y * 6.283) * (0.12 + 0.6 * uStorm) + 0.55 * uStorm;
+        p.xz += uWind * g * aSw.x * aSw.x;
+        vec4 wp = modelMatrix * vec4(p, 1.0);
+        vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal); vC = aCol;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fs: `varying vec3 vP; varying vec3 vN; varying vec3 vC;
+      void main() {
+        vec3 n = normalize(vN);
+        float sn = smoothstep(uSnow, uSnow + 1.0, vP.y + snoise(vP.xz * 0.08) * 4.0) * smoothstep(0.15, 0.45, n.y) * 0.6;
+        vec3 c = underwater(toon(mix(vC, vec3(0.95, 0.97, 1.0), sn), n, vP), vP.y);
+        gl_FragColor = vec4(fogged(c, vP), 1.0);
+      }`
+  });
+  scene.add(new THREE.Mesh(B.geometry(), propsMat));
+
+  // ---------- the boat that comes when it is over ----------
+  const boat = new THREE.Mesh((() => {
+    const b = new Builder(), I = new THREE.Matrix4();
+    const hull = new THREE.BoxGeometry(5, 1.1, 2, 6, 1, 1), P = hull.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      P.setXYZ(i, x, y + (x > 0 ? x * x * 0.06 : 0), z * (x > 1 ? lerp(1, 0.08, (x - 1) / 1.5) : 1) * (y < 0 ? 0.6 : 1));
+    }
+    hull.computeVertexNormals();
+    b.add(hull, I, [0.62, 0.30, 0.20]);
+    b.add(box(4.2, 0.12, 1.6, -0.2, 0.56, 0), I, [0.80, 0.62, 0.40]);
+    b.add(new THREE.CylinderGeometry(0.1, 0.13, 6, 6).translate(0.4, 3.4, 0), I, [0.50, 0.35, 0.22]);
+    const SAIL = [0.98, 0.96, 0.90];
+    b.tri([0.45, 6.1, 0], [0.45, 1.1, 0], [-2.1, 1.1, 0], SAIL, I);
+    b.tri([0.45, 6.1, 0], [-2.1, 1.1, 0], [0.45, 1.1, 0], SAIL, I);
+    b.tri([0.45, 6.4, 0], [0.45, 5.7, 0], [1.4, 6.05, 0], [0.90, 0.28, 0.22], I);
+    b.tri([0.45, 6.4, 0], [1.4, 6.05, 0], [0.45, 5.7, 0], [0.90, 0.28, 0.22], I);
+    return b.geometry();
+  })(), propsMat);
+  boat.scale.setScalar(1.7);
+  scene.add(boat);
+
+  // ---------- gulls ----------
+  const GULLS = 7, gullData = Array.from({ length: GULLS }, () => new THREE.Vector4());
+  const gullMat = mat({
+    extra: { uGull: { value: gullData }, uGullVis: { value: 1 } },
+    props: { side: THREE.DoubleSide },
+    vs: `attribute float aId; attribute float aWing; attribute vec3 aCol;
+      uniform vec4 uGull[${GULLS}]; uniform float uGullVis;
+      varying vec3 vC; varying vec3 vP;
+      void main() {
+        vec4 g = uGull[int(aId)];
+        vec3 p = position;
+        float flap = sin(uTime * 7.5 + aId * 1.7);
+        p.y += aWing * abs(p.z) * 0.5 * flap;
+        float c = cos(g.w), s = sin(g.w);
+        p.xz = vec2(c * p.x - s * p.z, s * p.x + c * p.z);
+        vP = g.xyz + p * 1.7 * uGullVis;
+        vC = aCol * (0.9 + 0.1 * flap * aWing);
+        gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
+      }`,
+    fs: `varying vec3 vC; varying vec3 vP;
+      void main() { gl_FragColor = vec4(fogged(vC * (1.0 - 0.35 * uStorm), vP), 1.0); }`
+  });
+  {
+    const P = [], A = [], W = [], C = [];
+    const push = (pts, id, wing, cols) => pts.forEach((p, k) => { P.push(...p); A.push(id); W.push(wing); C.push(...cols[k]); });
+    const w = [0.97, 0.97, 0.95], t = [0.32, 0.34, 0.38];
+    for (let g = 0; g < GULLS; g++) {
+      push([[1, 0, 0], [-0.9, 0.1, 0], [0.1, 0.16, 0.14]], g, 0, [w, w, w]);
+      push([[1, 0, 0], [0.1, 0.16, -0.14], [-0.9, 0.1, 0]], g, 0, [w, w, w]);
+      for (const s of [1, -1]) {
+        push([[0.35, 0, 0.12 * s], [-0.35, 0, 0.12 * s], [-0.25, 0, 1.3 * s], [0.35, 0, 0.12 * s], [-0.25, 0, 1.3 * s], [0.45, 0, 1.3 * s]], g, 1, [w, w, w, w, w, w]);
+        push([[0.45, 0, 1.3 * s], [-0.25, 0, 1.3 * s], [-0.75, 0, 2.6 * s]], g, 1, [w, w, t]);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('aId', new THREE.Float32BufferAttribute(A, 1));
+    g.setAttribute('aWing', new THREE.Float32BufferAttribute(W, 1));
+    g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3));
+    const gulls = new THREE.Mesh(g, gullMat);
+    gulls.frustumCulled = false;
+    scene.add(gulls);
+  }
+
+  // ---------- sky ----------
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 48, 24), mat({
+    props: { side: THREE.BackSide, depthWrite: false, depthTest: false },
+    vs: `varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * viewMatrix * (modelMatrix * vec4(position, 1.0)); }`,
+    fs: `varying vec3 vD;
+      float cl(vec2 q) { return snoise(q) * 0.6 + snoise(q * 2.1 + 9.2) * 0.28 + snoise(q * 4.3 - 3.1) * 0.12; }
+      void main() {
+        vec3 d = normalize(vD);
+        vec3 col = mix(uFog, uZen, smoothstep(0.0, 0.5, d.y));
+        float sd = dot(d, uSun), clear = 1.0 - uStorm;
+        col += vec3(1.0, 0.9, 0.65) * pow(max(sd, 0.0), 30.0) * 0.28 * clear;
+        float cloud = 0.0, shade = 0.0;
+        if (d.y > 0.0) {
+          vec2 q = d.xz / (d.y + 0.1) * 0.6 + vec2(uTime * 0.008, uTime * 0.003) * (1.0 + 5.0 * uStorm);
+          float c = cl(q), c2 = cl(q + normalize(uSun.xz) * 0.07);
+          cloud = smoothstep(uCover, uCover + 0.03, c) * smoothstep(0.0, 0.12, d.y);
+          shade = smoothstep(-0.01, 0.03, c2 - c);
+        }
+        col = mix(col, mix(uCloudLit, uCloudSh, shade), cloud);
+        float disc = smoothstep(0.99935, 0.9995, sd);
+        float ring = smoothstep(0.9968, 0.99705, sd) * (1.0 - smoothstep(0.99735, 0.9976, sd));
+        col = mix(col, vec3(1.0, 0.97, 0.82), (disc + ring * 0.55) * clear * (1.0 - cloud));
+        col += uFlash * vec3(0.55, 0.58, 0.72) * (0.35 + 0.65 * cloud);
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  }));
+  sky.renderOrder = -10;
+  sky.frustumCulled = false;
+  scene.add(sky);
+
+  // puffy horizon clouds with a spiral curl
+  const spriteMat = mat({
+    extra: { uOpacity: { value: 1 } },
+    props: { transparent: true, depthWrite: false },
+    vs: `attribute vec4 aDir; attribute vec2 aSize;
+      varying vec2 vUv; varying float vSeed;
+      void main() {
+        vUv = position.xy; vSeed = aDir.w;
+        float a = uTime * 0.0025 * (1.0 + 3.0 * uStorm);
+        vec3 d = normalize(vec3(cos(a) * aDir.x - sin(a) * aDir.z, aDir.y, sin(a) * aDir.x + cos(a) * aDir.z));
+        vec3 center = cameraPosition + d * 4200.0;
+        vec3 right = normalize(vec3(-d.z, 0.0, d.x));
+        vec3 wp = center + right * position.x * aSize.x * 0.5 + vec3(0.0, position.y * aSize.y * 0.5, 0.0);
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }`,
+    fs: `uniform float uOpacity;
+      varying vec2 vUv; varying float vSeed;
+      float circ(vec2 p, vec2 c, float r) { return length(p - c) - r; }
+      float sminf(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+      void main() {
+        vec2 q = vec2(vUv.x, vUv.y * 0.5);
+        if (fract(vSeed * 13.7) > 0.5) q.x = -q.x;
+        float j = vSeed * 6.283;
+        float d = circ(q, vec2(-0.56, -0.15 + 0.03 * sin(j)), 0.24);
+        d = sminf(d, circ(q, vec2(-0.22, 0.0 + 0.05 * cos(j * 1.3)), 0.34), 0.07);
+        d = sminf(d, circ(q, vec2(0.17, -0.03), 0.29 + 0.04 * sin(j * 2.1)), 0.07);
+        d = sminf(d, circ(q, vec2(0.52, -0.13), 0.21), 0.07);
+        d = max(d, -(q.y + 0.27));
+        float aa = fwidth(d);
+        float a = 1.0 - smoothstep(-aa, aa, d);
+        if (a < 0.01) discard;
+        float band = q.y + 0.12 + 0.035 * sin(q.x * 11.0 + j);
+        vec3 c = mix(uCloudSh, uCloudLit, smoothstep(-0.006, 0.006, band));
+        vec2 v = q - vec2(0.52, -0.13);
+        float r = length(v), b = 0.013;
+        float k = (r - b * (atan(v.y, v.x) + 3.14159)) / (6.28318 * b);
+        float sd = abs(fract(k + 0.5) - 0.5) * 6.28318 * b;
+        c = mix(c, uCloudSh * 0.9, (1.0 - smoothstep(0.007, 0.007 + aa * 1.5, sd)) * step(r, 0.165) * step(0.012, r));
+        c += uFlash * 0.25;
+        gl_FragColor = vec4(c, a * uOpacity);
+      }`
+  });
+  {
+    const g = new THREE.InstancedBufferGeometry(), r = rng(31), n = 9, dir = [], size = [];
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    for (let i = 0; i < n; i++) {
+      const az = (i / n) * 6.283 + (r() - 0.5) * 0.5, el = 0.06 + r() * 0.16, w = 900 + r() * 800;
+      dir.push(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az), r());
+      size.push(w, w * 0.5);
+    }
+    g.setAttribute('aDir', new THREE.InstancedBufferAttribute(new Float32Array(dir), 4));
+    g.setAttribute('aSize', new THREE.InstancedBufferAttribute(new Float32Array(size), 2));
+    g.instanceCount = n;
+    const sprites = new THREE.Mesh(g, spriteMat);
+    sprites.frustumCulled = false; sprites.renderOrder = 1;
+    scene.add(sprites);
+  }
+
+  // ---------- water ----------
+  const waterGeo = new THREE.BufferGeometry();
+  {
+    const radii = [];
+    for (let r = 0; r <= 300; r += 2) radii.push(r);
+    for (let r = 300 * 1.07; r < 7200; r *= 1.07) radii.push(r);
+    const segs = 240, pos = [0, 0, 0], idx = [];
+    for (let k = 1; k < radii.length; k++) for (let a = 0; a < segs; a++) { const t = a / segs * Math.PI * 2; pos.push(Math.cos(t) * radii[k], 0, Math.sin(t) * radii[k]); }
+    for (let a = 0; a < segs; a++) idx.push(0, 1 + (a + 1) % segs, 1 + a);
+    for (let k = 1; k < radii.length - 1; k++) for (let a = 0; a < segs; a++) {
+      const i0 = 1 + (k - 1) * segs + a, i1 = 1 + (k - 1) * segs + (a + 1) % segs, j0 = i0 + segs, j1 = i1 + segs;
+      idx.push(i0, i1, j0, i1, j1, j0);
+    }
+    waterGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    waterGeo.setIndex(idx);
+    waterGeo.computeBoundingSphere();
+  }
+  const waterMat = mat({
+    extra: { uWaveAmp: { value: 0.45 }, uBoat: { value: new THREE.Vector3() } },
+    props: { transparent: true, side: THREE.DoubleSide },
+    vs: `uniform float uWaveAmp;
+      varying vec3 vP; varying vec2 vG; varying float vH;
+      void main() {
+        vec3 p = position;
+        float amp = uWaveAmp * (1.0 - smoothstep(700.0, 2000.0, length(p.xz)));
+        amp *= mix(0.3, 1.0, smoothstep(0.0, 5.0, uWater - terrainAt(p.xz).r));
+        vec3 w = vec3(0.0); vec2 k; float a;
+        k = vec2(0.060, 0.021);  a = dot(k, p.xz) - 1.10 * uTime;       w += vec3(sin(a), cos(a) * k) * 0.55;
+        k = vec2(-0.034, 0.054); a = dot(k, p.xz) - 0.90 * uTime + 1.3; w += vec3(sin(a), cos(a) * k) * 0.40;
+        k = vec2(0.017, -0.081); a = dot(k, p.xz) - 1.45 * uTime + 2.1; w += vec3(sin(a), cos(a) * k) * 0.25;
+        k = vec2(0.109, 0.072);  a = dot(k, p.xz) - 2.05 * uTime + 0.7; w += vec3(sin(a), cos(a) * k) * 0.12;
+        p.y = uWater + w.x * amp;
+        vG = w.yz * amp; vH = w.x / 1.32; vP = p;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+      }`,
+    fs: `uniform vec3 uBoat;
+      varying vec3 vP; varying vec2 vG; varying float vH;
+      float seaN(vec2 p) {
+        vec2 q = p * 0.045 + vec2(uTime * 0.026, uTime * 0.011);
+        return snoise(q) + 0.45 * snoise(q * 2.3 + vec2(5.2, -1.3) - uTime * 0.03);
+      }
+      void main() {
+        vec2 p = vP.xz;
+        float dist = distance(vP, cameraPosition);
+        vec4 tr = terrainAt(p);
+        float depth = uWater - tr.r, depthB = uWater - tr.b;
+        float e = uGrid.x / (uGrid.y - 1.0);
+        vec4 tx1 = terrainAt(p + vec2(e, 0.0)), tx0 = terrainAt(p - vec2(e, 0.0)), tz1 = terrainAt(p + vec2(0.0, e)), tz0 = terrainAt(p - vec2(0.0, e));
+        float grad = length(vec2(tx1.r - tx0.r, tz1.r - tz0.r)) / (2.0 * e);
+        float gradB = length(vec2(tx1.b - tx0.b, tz1.b - tz0.b)) / (2.0 * e);
+        float dShore = depth / max(grad, 0.04), dShoreB = depthB / max(gradB, 0.04);   // ≈ distance to the waterline
+        vec3 col = mix(uShallow, uMid, smoothstep(1.6, 2.2, depth));
+        col = mix(col, uDeep, smoothstep(5.5, 7.5, depth));
+        col *= 1.0 + 0.07 * vH;
+        // drifting crest lines on open water
+        float crest = 0.0;
+        if (dist < 800.0) {
+          float n0 = seaN(p);
+          vec2 gr = vec2(seaN(p + vec2(0.6, 0.0)) - n0, seaN(p + vec2(0.0, 0.6)) - n0) / 0.6;
+          float dW = abs(n0 - 0.42) / max(length(gr), 0.002);
+          float aa = max(fwidth(dW), 0.02), lw = 0.2 + 0.1 * uStorm;
+          crest = 1.0 - smoothstep(lw - aa, lw + aa, dW);
+          crest *= smoothstep(0.1 - 0.45 * uStorm, 0.4 - 0.35 * uStorm, snoise(p * 0.009 + vec2(3.0, -uTime * 0.012)));
+          crest *= smoothstep(-0.35, 0.15, snoise(p * 0.06 + vec2(11.0, uTime * 0.05)));
+          crest *= (1.0 - smoothstep(320.0, 760.0, dist)) * smoothstep(3.0, 9.0, dShore);
+        }
+        // foam hugging every shore, and rings that travel out from it
+        float wob = snoise(p * 0.16 + vec2(uTime * 0.25, 0.0)) * 0.4 + snoise(p * 0.55 - uTime * 0.35) * 0.18;
+        float fw = 1.15 + wob * 1.6 + 0.35 * sin(uTime * 1.7) + uStorm * 1.3;
+        float fa = max(fwidth(dShore), 0.05);
+        float shore = (1.0 - smoothstep(fw - fa, fw + fa, dShore)) * (1.0 - smoothstep(2.5, 3.5, depth));
+        float rp = fract(dShoreB * 0.085 - uTime * 0.16);
+        float rw = max(fwidth(dShoreB * 0.085), 0.004);
+        float ring = (1.0 - smoothstep(0.035, 0.035 + rw * 1.5, abs(rp - 0.5))) * (1.0 - smoothstep(4.0, 26.0, dShoreB)) * step(fw + 1.0, dShore) * (1.0 - 0.75 * uStorm);
+        // raindrop rings
+        float rip = 0.0;
+        if (uStorm > 0.05 && dist < 200.0) {
+          vec2 cid = floor(p / 2.5), cf = fract(p / 2.5);
+          float hs = hash12(cid), ph = fract(uTime * 1.1 + hs * 7.0);
+          vec2 c0 = vec2(hash12(cid + 3.7), hash12(cid + 9.1)) * 0.2 + 0.4;
+          float rr = length(cf - c0) * 2.5;
+          rip = (1.0 - smoothstep(0.04, 0.1, abs(rr - ph * 0.8))) * (1.0 - ph) * step(hs, uStorm * 0.45) * (1.0 - smoothstep(60.0, 130.0, dist)) * 0.6;
+        }
+        // the boat's wake
+        float wake = 0.0;
+        if (uBoat.z > 0.0) {
+          float behind = mod(uBoat.x - atan(p.y, p.x), 6.2831853) * uBoat.y;
+          float side = length(p) - uBoat.y;
+          float arms = (1.0 - smoothstep(0.22, 0.5, abs(abs(side) - (0.8 + behind * 0.28)))) * smoothstep(1.0, 3.0, behind) * (1.0 - smoothstep(6.0, 34.0, behind));
+          float trail = (1.0 - smoothstep(0.5, 1.2, abs(side))) * (1.0 - smoothstep(0.5, 14.0, behind));
+          wake = max(arms, trail * 0.85) * uBoat.z;
+        }
+        // sun glints
+        vec3 n = normalize(vec3(-vG.x + 0.05 * snoise(p * 0.3 + uTime * 0.4), 1.0, -vG.y + 0.05 * snoise(p * 0.3 - uTime * 0.4)));
+        vec3 hv = normalize(uSun + normalize(cameraPosition - vP));
+        float glint = smoothstep(0.3, 0.5, pow(max(dot(n, hv), 0.0), 400.0)) * (1.0 - uStorm);
+        float lines = clamp(crest * 0.9 + ring * 0.8 + rip * 0.7, 0.0, 1.0);
+        vec3 c = mix(col, uFoam, lines);
+        c = mix(c, uFoam, clamp(shore + wake, 0.0, 1.0));
+        c = mix(c, vec3(1.0, 0.97, 0.86), glint);
+        c *= 1.0 - uStorm * 0.18;
+        c += uFlash * vec3(0.25, 0.28, 0.36);
+        float alpha = max(mix(0.5, 1.0, smoothstep(0.2, 5.0, depth)), max(shore, lines));
+        float f = smoothstep(uFogNear, uFogFar, dist);
+        gl_FragColor = vec4(mix(c, uFog, f), mix(alpha, 1.0, f));
+      }`
+  });
+  const water = new THREE.Mesh(waterGeo, waterMat);
+  water.renderOrder = 2;
+  scene.add(water);
+
+  // ---------- rain ----------
+  const rainMat = mat({
+    extra: { uCenter: { value: new THREE.Vector3() }, uAmount: { value: 0 } },
+    props: { transparent: true, depthWrite: false, side: THREE.DoubleSide },
+    vs: `uniform vec3 uCenter; uniform float uAmount;
+      attribute vec4 aOff; varying float vA;
+      void main() {
+        vec3 dir = normalize(vec3(uWind.x * 0.35, -1.0, uWind.y * 0.35));
+        float s = mod(aOff.y + uTime * (95.0 + 40.0 * aOff.w), 150.0);
+        vec3 pos = uCenter + vec3(aOff.x, 0.0, aOff.z) - dir * 75.0 + dir * s;
+        vec3 side = normalize(cross(dir, cameraPosition - pos));
+        pos += -dir * position.y * 3.4 + side * position.x * 0.17;
+        vA = step(aOff.w, uAmount) * smoothstep(0.0, 12.0, s) * (1.0 - smoothstep(138.0, 150.0, s)) * smoothstep(22.0, 45.0, distance(pos, cameraPosition));
+        gl_Position = projectionMatrix * viewMatrix * vec4(pos, 1.0);
+      }`,
+    fs: `varying float vA;
+      void main() { if (vA < 0.01) discard; gl_FragColor = vec4(vec3(0.86, 0.9, 0.97) + uFlash * 0.1, 0.42 * vA); }`
+  });
+  {
+    const g = new THREE.InstancedBufferGeometry(), r = rng(99), n = 2600, off = new Float32Array(n * 4);
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    for (let i = 0; i < n; i++) { off[i * 4] = (r() - 0.5) * 240; off[i * 4 + 1] = r() * 150; off[i * 4 + 2] = (r() - 0.5) * 240; off[i * 4 + 3] = r(); }
+    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
+    g.instanceCount = n;
+    const rain = new THREE.Mesh(g, rainMat);
+    rain.frustumCulled = false; rain.renderOrder = 3;
+    scene.add(rain);
+  }
+
+  // ---------- lightning ----------
+  const boltMat = new THREE.ShaderMaterial({
+    uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uA; void main() { gl_FragColor = vec4(0.97, 0.95, 1.0, uA); }'
+  });
+  const bolt = new THREE.Mesh(new THREE.BufferGeometry(), boltMat);
+  bolt.frustumCulled = false; bolt.renderOrder = 4;
+  scene.add(bolt);
+
+  // ---------- wind trails ----------
+  const ribGeo = new THREE.BufferGeometry();
+  {
+    const RS = 90, sa = [], sd = [], idx = [];
+    for (let i = 0; i <= RS; i++) for (const side of [-1, 1]) { sa.push(i / RS); sd.push(side); }
+    for (let i = 0; i < RS; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    ribGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((RS + 1) * 6), 3));
+    ribGeo.setAttribute('aS', new THREE.Float32BufferAttribute(sa, 1));
+    ribGeo.setAttribute('aSide', new THREE.Float32BufferAttribute(sd, 1));
+    ribGeo.setIndex(idx);
+  }
+  const ribbons = Array.from({ length: 5 }, (_, i) => {
+    const m = mat({
+      extra: { uStart: { value: new THREE.Vector3() }, uDir: { value: new THREE.Vector2(1, 0) }, uLen: { value: 80 }, uLoopAt: { value: 0.5 },
+        uR: { value: 5 }, uHead: { value: 2 }, uAmt: { value: 0 } },
+      props: { transparent: true, depthWrite: false, side: THREE.DoubleSide },
+      vs: `attribute float aS; attribute float aSide;
+        uniform vec3 uStart; uniform vec2 uDir; uniform float uLen, uLoopAt, uR, uHead, uAmt;
+        varying float vA;
+        vec3 path(float s) {
+          vec3 d = vec3(uDir.x, 0.0, uDir.y);
+          float l0 = uLen * uLoopAt, lc = 6.2831853 * uR;
+          if (s < l0) return uStart + d * s + vec3(0.0, sin(s * 0.08) * 1.5, 0.0);
+          if (s < l0 + lc) { float a = (s - l0) / uR; return uStart + d * (l0 + uR * sin(a)) + vec3(0.0, sin(l0 * 0.08) * 1.5 + uR * (1.0 - cos(a)), 0.0); }
+          float s2 = s - lc;
+          return uStart + d * s2 + vec3(0.0, sin(s2 * 0.08) * 1.5, 0.0);
+        }
+        void main() {
+          float total = uLen + 6.2831853 * uR, win = 0.36 * total;
+          float s = uHead * (total + win) - aS * win, sc = clamp(s, 0.0, total);
+          vec3 p = path(sc);
+          vec3 t = normalize(path(min(sc + 0.6, total)) - path(max(sc - 0.6, 0.0)) + vec3(1e-4));
+          float taper = pow(sin(3.14159 * aS), 0.7);
+          p += normalize(cross(t, cameraPosition - p)) * aSide * 0.36 * taper;
+          vA = uAmt * step(0.0, s) * step(s, total) * taper;
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }`,
+      fs: `varying float vA;
+        void main() { if (vA < 0.01) discard; gl_FragColor = vec4(1.0, 1.0, 1.0, vA * 0.92); }`
+    });
+    const mesh = new THREE.Mesh(ribGeo, m);
+    mesh.frustumCulled = false; mesh.renderOrder = 3;
+    scene.add(mesh);
+    return { m, head: 1.2 + i * 0.25, dur: 3 };
+  });
+  const gust = rng(555);
+  let windAmt = 0;
+  const animateWind = dt => {
+    for (const r of ribbons) {
+      const u = r.m.uniforms;
+      r.head += dt / r.dur;
+      if (r.head > 1 && windAmt > 0.05) {
+        const a = Math.atan2(0.6, 0.8) + (gust() - 0.5) * 0.7, L = 70 + gust() * 45;
+        u.uDir.value.set(Math.cos(a), Math.sin(a));
+        u.uLen.value = L; u.uR.value = 3.5 + gust() * 3.5; u.uLoopAt.value = 0.3 + gust() * 0.35;
+        const cx = lerp(target.x, camera.position.x, 0.42), cz = lerp(target.z, camera.position.z, 0.42);
+        u.uStart.value.set(cx + (gust() - 0.5) * 110 - Math.cos(a) * L * 0.5, Math.max(target.y + 6 + gust() * 22, U.uWater.value + 5),
+          cz + (gust() - 0.5) * 110 - Math.sin(a) * L * 0.5);
+        r.head = -gust() * 0.6; r.dur = 2.4 + gust() * 1.4;
+      }
+      u.uHead.value = r.head; u.uAmt.value = windAmt;
+    }
+  };
+
+  // ---------- timeline ----------
+  const DURATION = 48;
+  const PAL = {
+    calm: { zen: [0.13, 0.47, 0.93], hor: [0.80, 0.93, 0.99], cl: [1, 1, 1], cs: [0.72, 0.82, 0.96],
+      deep: [0.06, 0.27, 0.74], mid: [0.09, 0.47, 0.86], sh: [0.32, 0.80, 0.86], foam: [1, 1, 1] },
+    storm: { zen: [0.16, 0.19, 0.24], hor: [0.43, 0.47, 0.51], cl: [0.48, 0.51, 0.56], cs: [0.29, 0.32, 0.37],
+      deep: [0.14, 0.25, 0.31], mid: [0.19, 0.31, 0.35], sh: [0.40, 0.44, 0.38], foam: [0.80, 0.84, 0.86] }
+  };
+  const CAPTIONS = [
+    [0.00, 'Once, a valley lay beneath a snow-capped mountain.'],
+    [0.10, 'Then the sky closed over it.'],
+    [0.27, 'It rained until the river forgot its banks.'],
+    [0.45, 'The snow ran down from the peak to join the flood.'],
+    [0.62, 'Field by field and roof by roof, the water climbed.'],
+    [0.85, 'When the clouds broke, only the summit remained. The mountain had become an island.']
+  ];
+  const set3 = (u, a) => u.value.set(a[0], a[1], a[2]);
+  let gullVis = 1, boatOn = 0;
+  const applyPhase = t => {
+    const s = sstep(0.07, 0.24, t) * (1 - sstep(0.70, 0.86, t));
+    U.uWater.value = lerp(H0, H1, sstep(0.14, 0.80, t));
+    U.uStorm.value = s;
+    U.uSnow.value = lerp(40, HMAX + 6, sstep(0.12, 0.66, t));
+    U.uMelt.value = sstep(0.2, 0.3, t) * (1 - sstep(0.6, 0.7, t));
+    U.uBeach.value = sstep(0.80, 0.93, t);
+    U.uCover.value = lerp(0.32, -0.35, sstep(0.04, 0.22, t) * (1 - sstep(0.72, 0.9, t)));
+    U.uFogNear.value = lerp(320, 70, s); U.uFogFar.value = lerp(1900, 720, s);
+    const c = PAL.calm, st = PAL.storm;
+    set3(U.uFog, mixA(c.hor, st.hor, s)); set3(U.uZen, mixA(c.zen, st.zen, s));
+    set3(U.uCloudLit, mixA(c.cl, st.cl, s)); set3(U.uCloudSh, mixA(c.cs, st.cs, s));
+    set3(U.uDeep, mixA(c.deep, st.deep, s)); set3(U.uMid, mixA(c.mid, st.mid, s));
+    set3(U.uShallow, mixA(c.sh, st.sh, s)); set3(U.uFoam, mixA(c.foam, st.foam, s));
+    waterMat.uniforms.uWaveAmp.value = lerp(0.45, 2.1, s);
+    rainMat.uniforms.uAmount.value = sstep(0.13, 0.30, t) * (1 - sstep(0.64, 0.80, t));
+    spriteMat.uniforms.uOpacity.value = 1 - 0.9 * sstep(0.05, 0.2, t) * (1 - sstep(0.74, 0.9, t));
+    gullVis = 1 - sstep(0.1, 0.25, t) * (1 - sstep(0.84, 0.95, t));
+    boatOn = sstep(0.86, 0.95, t);
+    windAmt = reduced ? 0 : sstep(0.015, 0.06, t) * (1 - sstep(0.2, 0.27, t)) + 0.75 * sstep(0.9, 0.97, t);
+    return s;
+  };
+
+  // ---------- camera ----------
+  const view = { az: 0.42, el: 0.29, zoom: 1, lastInput: -99 };
+  const target = new THREE.Vector3();
+  const placeCamera = (dt, t) => {
+    if (!reduced && !dragging && clock - view.lastInput > 3) view.az += dt * 0.03;
+    const w = sstep(0.06, 0.95, t);
+    target.set(lerp(6, 0, w), lerp(13, H1 + 5, w), lerp(50, 0, w));
+    const fit = camera.aspect < 1 ? lerp(1, 1.75, clamp((1 - camera.aspect) / 0.5, 0, 1)) : 1;
+    const dist = lerp(200, 150, w) * view.zoom * fit, el = clamp(view.el + lerp(-0.07, 0, w), 0.04, 1.3);
+    camera.position.set(
+      target.x + Math.sin(view.az) * Math.cos(el) * dist,
+      target.y + Math.sin(el) * dist,
+      target.z + Math.cos(view.az) * Math.cos(el) * dist);
+    camera.position.y = Math.max(camera.position.y, U.uWater.value + 4);
+    camera.lookAt(target);
+  };
+
+  // ---------- lightning strikes ----------
+  let nextStrike = 2, strikeT = 99;
+  const strike = () => {
+    const ang = view.az + Math.PI + (Math.random() - 0.5) * 1.3, d = 230 + Math.random() * 160;
+    let x = target.x + Math.sin(ang) * d, z = target.z + Math.cos(ang) * d, y = 200;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), pts = [], out = [];
+    while (y > U.uWater.value) { pts.push([x, y, z]); y -= 9 + Math.random() * 9; x += (Math.random() - 0.5) * 16; z += (Math.random() - 0.5) * 16; }
+    pts.push([x, U.uWater.value, z]);
+    const ribbon = (list, w0, w1) => {
+      for (let i = 0; i < list.length - 1; i++) {
+        const a = list[i], b = list[i + 1], wa = lerp(w0, w1, i / (list.length - 1)), wb = lerp(w0, w1, (i + 1) / (list.length - 1));
+        const A0 = [a[0] - right.x * wa, a[1] - right.y * wa, a[2] - right.z * wa], A1 = [a[0] + right.x * wa, a[1] + right.y * wa, a[2] + right.z * wa];
+        const B0 = [b[0] - right.x * wb, b[1] - right.y * wb, b[2] - right.z * wb], B1 = [b[0] + right.x * wb, b[1] + right.y * wb, b[2] + right.z * wb];
+        out.push(...A0, ...A1, ...B1, ...A0, ...B1, ...B0);
+      }
+    };
+    ribbon(pts, 2.6, 1.0);
+    const k = Math.floor(pts.length * 0.35), br = [pts[k]];
+    let [bx, by, bz] = pts[k];
+    const sx = Math.random() < 0.5 ? -1 : 1;
+    for (let i = 0; i < 5; i++) { bx += right.x * sx * (7 + Math.random() * 6); by -= 8 + Math.random() * 6; bz += right.z * sx * (7 + Math.random() * 6); br.push([bx, by, bz]); }
+    ribbon(br, 1.4, 0.4);
+    bolt.geometry.dispose();
+    bolt.geometry = new THREE.BufferGeometry();
+    bolt.geometry.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  };
+  const lightning = (dt, s) => {
+    strikeT += dt;
+    if (!reduced && s > 0.6) { nextStrike -= dt; if (nextStrike <= 0) { strike(); strikeT = 0; nextStrike = 2.8 + Math.random() * 4.5; } }
+    const f = strikeT < 0.7 ? Math.exp(-strikeT * 10) + (strikeT > 0.14 ? 0.7 * Math.exp(-(strikeT - 0.14) * 12) : 0) : 0;
+    U.uFlash.value = Math.min(1, f) * 0.7;
+    boltMat.uniforms.uA.value = strikeT < 0.32 ? (strikeT < 0.08 || (strikeT > 0.14 && strikeT < 0.26) ? 1 : 0.3) : 0;
+  };
+
+  // ---------- gulls and boat ----------
+  const waveAt = (x, z, t) => 0.55 * Math.sin(0.060 * x + 0.021 * z - 1.10 * t) + 0.40 * Math.sin(-0.034 * x + 0.054 * z - 0.90 * t + 1.3)
+    + 0.25 * Math.sin(0.017 * x - 0.081 * z - 1.45 * t + 2.1) + 0.12 * Math.sin(0.109 * x + 0.072 * z - 2.05 * t + 0.7);
+  const animateLife = () => {
+    for (let g = 0; g < GULLS; g++) {
+      const a = clock * (0.16 + g * 0.017) + g * 1.9, rad = 34 + g * 5;
+      const alt = Math.max(U.uWater.value + 13, 26) + 4 * Math.sin(clock * 0.3 + g) + g * 1.5;
+      gullData[g].set(Math.cos(a) * rad, alt, Math.sin(a) * rad, a + Math.PI / 2);
+    }
+    gullMat.uniforms.uGullVis.value = gullVis;
+    boat.visible = boatOn > 0.001;
+    const ba = clock * 0.05 + 1.0, br = lerp(240, 54, boatOn), amp = waterMat.uniforms.uWaveAmp.value;
+    const bx = Math.cos(ba) * br, bz = Math.sin(ba) * br;
+    boat.position.set(bx, U.uWater.value + waveAt(bx, bz, clock) * amp + 0.25, bz);
+    boat.rotation.set(Math.sin(clock * 1.3) * 0.05, -(ba + Math.PI / 2), Math.sin(clock * 0.9 + 1) * 0.04);
+    waterMat.uniforms.uBoat.value.set(ba, br, boatOn);
+  };
+
+  // ---------- interface ----------
+  const scrub = $('scrub'), playBtn = $('play'), icon = $('playIcon'), cap = $('caption');
+  let progress = 0, playing = !reduced, scrubbing = false, dragging = false, clock = 0, frozen = false, capIdx = -1, capTimer = 0;
+  const setPlayIcon = () => { icon.setAttribute('d', playing ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z'); playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play'); };
+  const togglePlay = () => { if (!playing && progress >= 1) progress = 0; playing = !playing; setPlayIcon(); };
+  playBtn.addEventListener('click', togglePlay);
+  $('replay').addEventListener('click', () => { progress = 0; playing = true; setPlayIcon(); });
+  scrub.addEventListener('input', () => { scrubbing = true; progress = scrub.value / 1000; });
+  scrub.addEventListener('change', () => { scrubbing = false; });
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.target === scrub || e.target.tagName === 'BUTTON') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') progress = clamp(progress + (e.code === 'ArrowRight' ? 0.02 : -0.02), 0, 1);
+  });
+  const updateCaption = t => {
+    let i = 0;
+    while (i + 1 < CAPTIONS.length && t >= CAPTIONS[i + 1][0]) i++;
+    if (i === capIdx) return;
+    capIdx = i; cap.style.opacity = 0; clearTimeout(capTimer);
+    capTimer = setTimeout(() => { cap.textContent = CAPTIONS[i][1]; cap.style.opacity = 1; }, reduced ? 0 : 450);
+  };
+
+  const pointers = new Map();
+  canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId); dragging = true; view.lastInput = clock; });
+  canvas.addEventListener('pointermove', e => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { release(e); return; }
+    if (pointers.size === 1) {
+      view.az -= (e.clientX - p.x) * 0.005;
+      view.el = clamp(view.el + (e.clientY - p.y) * 0.004, 0.05, 1.25);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      p.x = e.clientX; p.y = e.clientY;
+      const [c, d] = [...pointers.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
+      if (d0 > 0 && d1 > 0) view.zoom = clamp(view.zoom * d0 / d1, 0.45, 2.2);
+    }
+    p.x = e.clientX; p.y = e.clientY; view.lastInput = clock;
+  });
+  const release = e => { pointers.delete(e.pointerId); dragging = pointers.size > 0; };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('lostpointercapture', release);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = clamp(view.zoom * Math.exp(e.deltaY * 0.001), 0.45, 2.2); view.lastInput = clock; }, { passive: false });
+
+  const resize = () => {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.0e6 / (w * h))));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  const sizer = new ResizeObserver(resize);
+  sizer.observe(canvas);
+  resize();
+
+  // ---------- loop ----------
+  let last = performance.now();
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!frozen) clock += dt;
+    if (playing && !scrubbing) { progress = Math.min(1, progress + dt / DURATION); if (progress >= 1) { playing = false; setPlayIcon(); } }
+    const s = applyPhase(progress);
+    U.uTime.value = clock;
+    placeCamera(dt, progress);
+    lightning(dt, s);
+    animateLife();
+    animateWind(dt);
+    sky.position.copy(camera.position);
+    rainMat.uniforms.uCenter.value.copy(target).lerp(camera.position, 0.45);
+    if (!scrubbing) scrub.value = Math.round(progress * 1000);
+    scrub.style.setProperty('--p', (progress * 100).toFixed(2) + '%');
+    updateCaption(progress);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  };
+  setPlayIcon();
+  requestAnimationFrame(frame);
+  $('loading').classList.add('done');
+  window.__flood = { set: t => { progress = clamp(t, 0, 1); playing = false; setPlayIcon(); }, freeze: t => { frozen = true; clock = t; }, view };
+};
+
+requestAnimationFrame(() => setTimeout(() => {
+  try { main(); } catch (e) { console.error(e); fail('This scene needs WebGL, which this browser could not start.'); }
+}, 30));
+}
+</script>
+</body>
+</html>

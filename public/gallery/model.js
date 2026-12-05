@@ -93,6 +93,10 @@ const featuredMetadata = Object.freeze({
     title: 'Five Blogs, One Amendment — Helios Drafting Room',
     description: 'A self-playing mockup of the Helios reader: five blogs that rarely agree are read, and their ideas run as colored threads into one draft amendment for the U.S., Texas or the Helios constitution.'
   },
+  'the-mountain-flood.html': {
+    title: 'The Mountain Flood',
+    description: 'A cel-shaded valley under a snow-capped mountain storms and floods: rain, lightning and snowmelt streams raise the water until only the summit is left, an island ringed in foam. Scrub the timeline or orbit the scene.'
+  },
   'comlink-meridian-concept.jpg': {
     title: 'Comlink Meridian — Concept Art',
     description: 'Cinematic first-person concept art of a simulated city promenade, with subtle digital artifacts and an always-visible top-right comlink HUD.'
@@ -117,7 +121,7 @@ export function categoryFor(path) {
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
   if (/memory|memories|pensieve|thought|dream|mind|conscious|journal/i.test(path)) return 'Memory & mind';
-  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree/i.test(path)) return 'Nature & life';
+  if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood|island/i.test(path)) return 'Nature & life';
   return 'Art & experiments';
 }
 export function collection(files) {

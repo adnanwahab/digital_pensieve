@@ -105,3 +105,11 @@ test('The Clip Museum is titled and found by what it does', () => {
  expect(item.description).toContain('YouTube');
  expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
 });
+
+test('The Mountain Flood has editorial metadata and is searchable in Nature & life', () => {
+ const items=collection(['the-mountain-flood.html']);
+ expect(items[0].title).toBe('The Mountain Flood');
+ expect(items[0].description).toContain('island');
+ expect(items[0].category).toBe('Nature & life');
+ expect(filterCollection(items,'snowmelt summit','Nature & life').map(item=>item.path)).toEqual(['the-mountain-flood.html']);
+});
