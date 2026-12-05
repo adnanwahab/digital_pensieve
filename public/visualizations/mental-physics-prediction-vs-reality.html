@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mental physics: prediction vs reality</title>
+<meta name="description" content="Interactive test of your mental physics simulator: a ball rolls off a ledge and vanishes behind a curtain, you tap where you think it lands, then the real trajectory is revealed and your error is tracked over six balls.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;
+--font-sans:"Anthropic Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-voice:Georgia,"Times New Roman",serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--surface-0:#f4f3ee;--surface-1:#fff;--surface-2:#fff;--surface-3:#fff;--surface-popover:#fff;--surface-panel:#fff;
+--bg-neutral:rgba(31,30,29,.06);--bg-accent:rgba(55,138,221,.14);--bg-success:rgba(99,153,34,.16);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.14);
+--text-primary:rgba(0,0,0,.9);--text-secondary:rgba(0,0,0,.6);--text-muted:rgba(0,0,0,.465);--text-disabled:rgba(0,0,0,.3);
+--text-accent:#185FA5;--text-success:#3B6D11;--text-warning:#854F0B;--text-danger:#A32D2D;
+--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.18);--border-stronger:rgba(0,0,0,.4);
+--border-accent:#378ADD;--border-success:#639922;--border-warning:#BA7517;--border-danger:#E24B4A;
+--fill-accent:#378ADD;--fill-ghost-hover:rgba(0,0,0,.05);--fill-ghost-selected:rgba(0,0,0,.1);
+--radius:8px;--pad-sm:8px;--pad-md:12px;--pad-lg:16px;--pad-xl:24px;--gap-xs:4px;--gap-sm:8px;--gap-md:12px;--gap-lg:16px;--gap-xl:24px;
+--p:var(--text-primary);--s:rgba(0,0,0,.66);--t:var(--text-muted);--bg2:var(--bg-neutral);--b:var(--border)}
+@media (prefers-color-scheme:dark){:root{
+--surface-0:#121212;--surface-1:#191919;--surface-2:#1f1f1f;--surface-3:#1f1f1f;--surface-popover:#303030;--surface-panel:#1f1f1f;
+--bg-neutral:rgba(255,255,255,.06);--bg-accent:rgba(55,138,221,.2);--bg-success:rgba(99,153,34,.2);--bg-warning:rgba(239,159,39,.2);--bg-danger:rgba(226,75,74,.2);
+--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.4);--text-disabled:rgba(255,255,255,.28);
+--text-accent:#85B7EB;--text-success:#97C459;--text-warning:#EF9F27;--text-danger:#F09595;
+--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.18);--border-stronger:rgba(255,255,255,.4);
+--fill-ghost-hover:rgba(255,255,255,.075);--fill-ghost-selected:rgba(255,255,255,.15);--s:rgba(255,255,255,.66)}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+main{max-width:712px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-weight:500;color:var(--text-primary);margin:0 0 .5rem}h1{font-size:22px}h2{font-size:18px}h3{font-size:16px}
+p{margin:0 0 1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button{font:inherit;font-size:14px;line-height:1.3;color:var(--text-primary);background:transparent;border:.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--fill-ghost-hover)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.pill{border-radius:999px}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;height:36px}
+textarea{height:auto;padding:8px 10px}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--text-accent)}
+svg .t{font:400 14px var(--font-sans);fill:var(--text-primary)}
+svg .ts{font:400 12px var(--font-sans);fill:var(--text-secondary)}
+svg .th{font:500 14px var(--font-sans);fill:var(--text-primary)}
+svg .box{fill:var(--surface-1);stroke:var(--border-strong)}
+svg .node{cursor:pointer}svg .node:hover{opacity:.82}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--text-muted);stroke-width:.5;stroke-dasharray:3 3;fill:none}
+.painting-head{margin:0 0 1.25rem}.painting-head h1{font-size:20px;margin:0}
+.painting-head p{font-size:13px;color:var(--text-secondary);margin:2px 0 0}
+#prompt-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:var(--surface-popover);border:.5px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;color:var(--text-primary);box-shadow:0 8px 24px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}
+#prompt-note.on{opacity:1}
+</style>
+<script>
+// In the chat these buttons put a prompt in the message box; here they show it instead.
+window.sendPrompt = function (text) {
+  var n = document.getElementById('prompt-note');
+  n.textContent = 'In the original chat, this button asks Claude: \u201c' + text + '\u201d';
+  n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove('on'); }, 6000);
+};
+window.openLink = function (url) { window.open(url, '_blank', 'noopener'); };
+</script>
+</head>
+<body>
+<main>
+<header class="painting-head"><h1>Mental physics: prediction vs reality</h1><p>An interactive drawing from the Claude chat “Mental visualization vs reality”.</p></header>
+<h2 class="sr-only">Interactive test of your mental physics simulator: a ball rolls off a ledge and vanishes behind a curtain, you tap where you think it lands, then the real trajectory is revealed and your error is tracked over six balls.</h2>
+<div style="padding:0.75rem 0 0;">
+<div style="width:100%;"><canvas id="cv" style="display:block;width:100%;height:300px;cursor:crosshair;touch-action:manipulation;"></canvas></div>
+<p id="msg" style="font-size:14px;line-height:1.6;color:var(--text-secondary);margin:10px 0 12px;min-height:46px;">Press launch and watch how fast the ball rolls. When it slips behind the curtain, tap the floor where you think it lands.</p>
+<div style="display:flex;align-items:center;gap:12px;">
+<button id="go">Launch ball</button>
+<span id="cnt" style="font-size:13px;color:var(--text-muted);margin-left:auto;">Ball 1 of 6</span>
+</div>
+<div style="display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin-top:1.25rem;">
+<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#7F77DD;margin-right:6px;vertical-align:-1px;"></span>Guess too short</span>
+<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#D85A30;margin-right:6px;vertical-align:-1px;"></span>Guess too long</span>
+</div>
+<div id="bars" style="display:flex;align-items:flex-end;gap:8px;height:70px;margin-top:8px;border-bottom:0.5px solid var(--border);"></div>
+<div id="lbls" style="display:flex;gap:8px;font-size:12px;color:var(--text-secondary);margin-top:4px;"></div>
+<div id="sum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:1rem;"></div>
+</div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),msg=document.getElementById('msg'),go=document.getElementById('go'),cnt=document.getElementById('cnt'),bars=document.getElementById('bars'),lbls=document.getElementById('lbls'),sum=document.getElementById('sum');
+var N=6,G=9.81,R=7,PU='#7F77DD',CO='#D85A30',TE='#1D9E75';
+var W=680,H=300,S=100,x0=230,fy=266,lw=0,st='idle',tr=null,t=0,rt=0,pred=null,hov=null,res=[],last=0;
+function cs(n,f){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f;}
+function F(c,f){ctx.fillStyle=f;ctx.fillStyle=c;}
+function K(c,f){ctx.strokeStyle=f;ctx.strokeStyle=c;}
+function nt(){var h=0.5+Math.random()*1.3,v=1+Math.random()*2.2,tf=Math.sqrt(2*h/G);return {h:h,v:v,tf:tf,d:v*tf};}
+function layout(){var w=cv.parentElement.clientWidth||680;if(w===lw)return;lw=w;W=w;H=Math.round(Math.min(330,Math.max(240,W*0.48)));var d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);fy=H-34;x0=Math.round(W*0.34);S=Math.min((W-x0-12)/2.8,(fy-40)/1.85);}
+function say(s,e){msg.textContent=s;msg.style.color=e?'var(--text-danger)':'var(--text-secondary)';}
+function m2(m){return m.toFixed(2)+' m';}
+function cm(e){return Math.round(Math.abs(e))+' cm '+(e<0?'short':'long');}
+function ball(x,y,a,c,b){ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);F(c,'#888');ctx.fill();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*R*0.8,y+Math.sin(a)*R*0.8);K(b,'#fff');ctx.lineWidth=1.5;ctx.stroke();}
+function draw(){
+var tp=cs('--text-primary','#222'),tm=cs('--text-muted','#888'),bd=cs('--border','#ddd'),bs=cs('--border-strong','#bbb'),bx=cs('--border-stronger','#999'),bn=cs('--bg-neutral','#eee'),bg=cs('--surface-1','#fff'),ff=cs('--font-sans','sans-serif');
+ctx.clearRect(0,0,W,H);
+var ly=fy-tr.h*S,i,x,y;
+F(bx,'#999');ctx.fillRect(0,ly,x0,fy-ly);
+ctx.lineWidth=1;K(bs,'#999');ctx.beginPath();ctx.moveTo(0,fy+0.5);ctx.lineTo(W,fy+0.5);ctx.stroke();
+ctx.font='12px '+ff;ctx.textAlign='center';ctx.textBaseline='top';
+for(var k=0;x0+k*0.5*S<=W-4;k++){x=Math.round(x0+k*0.5*S)+0.5;var full=k%2===0;K(full?bs:bd,'#999');ctx.beginPath();ctx.moveTo(x,fy);ctx.lineTo(x,fy+(full?7:4));ctx.stroke();if(full){F(tm,'#888');ctx.fillText(k===0?'0':(k/2)+' m',x,fy+10);}}
+if(st==='idle')ball(R+4,ly-R,0,tp,bg);
+if(st==='roll'){x=R+4+tr.v*t*S;ball(Math.min(x,x0),ly-R,(x-R-4)/R,tp,bg);}
+if((st==='rev'&&rt>0.25)||st==='done'){var tt=st==='done'?tr.tf:Math.min(rt-0.25,tr.tf);ctx.setLineDash([4,4]);K(tm,'#888');ctx.lineWidth=1.5;ctx.beginPath();for(i=0;i<=40;i++){var s=tt*i/40;x=x0+tr.v*s*S;y=ly-R+0.5*G*s*s*S;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();ctx.setLineDash([]);ball(x0+tr.v*tt*S,ly-R+0.5*G*tt*tt*S,(x0-R-4+tr.v*tt*S)/R,tp,bg);}
+var a=st==='rev'?Math.max(0,1-rt/0.25):(st==='done'?0:1);
+if(a>0){ctx.globalAlpha=a;F(bg,'#888');ctx.fillRect(x0,0,W-x0,fy);F(bn,'#eee');ctx.fillRect(x0,0,W-x0,fy);K(bd,'#ccc');ctx.lineWidth=1;for(x=x0+14;x<W;x+=18){ctx.beginPath();ctx.moveTo(x+0.5,0);ctx.lineTo(x+0.5,fy);ctx.stroke();}F(tm,'#888');ctx.font='22px '+ff;ctx.textBaseline='middle';ctx.fillText('?',x0+(W-x0)/2,fy/2);ctx.font='12px '+ff;ctx.globalAlpha=1;}
+if(st==='pred'&&hov!==null&&hov>=x0){ctx.setLineDash([3,4]);K(tm,'#888');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hov+0.5,fy-44);ctx.lineTo(hov+0.5,fy);ctx.stroke();ctx.setLineDash([]);}
+ctx.textBaseline='bottom';
+if(st==='done'){x=x0+tr.d*S;ctx.strokeStyle=TE;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,fy-38);ctx.lineTo(x,fy-2*R-4);ctx.stroke();ctx.fillStyle=TE;ctx.fillText('actual',x,fy-42);}
+if(pred!==null){x=x0+pred*S;ctx.fillStyle=CO;ctx.beginPath();ctx.moveTo(x-6,fy-13);ctx.lineTo(x+6,fy-13);ctx.lineTo(x,fy-1);ctx.closePath();ctx.fill();ctx.fillText('guess',x,fy-16);}
+}
+function rb(){var mx=40,i,b='',l='';for(i=0;i<res.length;i++)mx=Math.max(mx,Math.abs(res[i]));for(i=0;i<N;i++){var e=res[i];if(e===undefined){b+='<div style="flex:1;"></div>';l+='<div style="flex:1;text-align:center;color:var(--text-muted);">'+(i+1)+'</div>';}else{b+='<div style="flex:1;height:'+Math.max(3,Math.round(Math.abs(e)/mx*64))+'px;background:'+(e<0?PU:CO)+';border-radius:3px 3px 0 0;"></div>';l+='<div style="flex:1;text-align:center;">'+(e<0?'−':'+')+Math.round(Math.abs(e))+'</div>';}}bars.innerHTML=b;lbls.innerHTML=l;}
+function card(k,v){return '<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:1rem;"><div style="font-size:13px;color:var(--text-secondary);">'+k+'</div><div style="font-size:24px;font-weight:500;margin-top:4px;">'+v+'</div></div>';}
+function rs(){var a=res.map(Math.abs),sm=0,bi=0,i;for(i=0;i<N;i++){sm+=a[i];bi+=res[i];}sm/=N;bi/=N;var f=(a[0]+a[1]+a[2])/3,l=(a[3]+a[4]+a[5])/3;sum.innerHTML=card('Average miss',Math.round(sm)+' cm')+card('Your bias',Math.abs(bi)<3?'None':cm(bi))+card('First 3 vs last 3',Math.round(f)+' → '+Math.round(l)+' cm');cnt.textContent='Done';}
+function launch(){t=0;rt=0;pred=null;hov=null;st='roll';cnt.textContent='Ball '+(res.length+1)+' of '+N;say('Watch the speed and the height of the ledge.');go.textContent='Reveal';}
+function fin(){st='done';var e=(pred-tr.d)*100;res.push(e);rb();say('It landed '+m2(tr.d)+' out: '+tr.v.toFixed(1)+' m/s off a '+tr.h.toFixed(2)+' m ledge. Your guess was '+m2(pred)+', '+cm(e)+'.');if(res.length>=N){go.textContent='Start over';rs();}else go.textContent='Next ball';}
+function loop(ts){var dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;if(st==='roll'){t+=dt;if(R+4+tr.v*t*S>=x0){st='pred';say('Where does it land? Tap the floor.');}}else if(st==='rev'){rt+=dt;if(rt>=0.4+tr.tf)fin();}draw();requestAnimationFrame(loop);}
+go.addEventListener('click',function(){if(st==='idle')launch();else if(st==='roll')say('Wait until it slips behind the curtain, then tap the floor.',true);else if(st==='pred'){if(pred===null)say('Tap the floor where you think it lands first.',true);else{st='rev';rt=0;}}else if(st==='done'){if(res.length>=N){res=[];rb();sum.innerHTML='';}tr=nt();launch();}});
+function px(ev){var r=cv.getBoundingClientRect();return ev.clientX-r.left;}
+cv.addEventListener('pointermove',function(ev){hov=px(ev);});
+cv.addEventListener('pointerleave',function(){hov=null;});
+cv.addEventListener('pointerdown',function(ev){if(st==='pred'){pred=(Math.max(x0,px(ev))-x0)/S;say('Guess placed at '+m2(pred)+'. Tap again to move it, or press reveal.');}else if(st==='idle')launch();});
+tr=nt();layout();rb();
+if(window.ResizeObserver)new ResizeObserver(layout).observe(cv.parentElement);
+window.addEventListener('resize',layout);
+requestAnimationFrame(loop);
+})();
+</script>
+</main>
+<div id="prompt-note" role="status" aria-live="polite"></div>
+</body>
+</html>

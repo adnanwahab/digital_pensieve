@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Conversation</title>
+<meta name="description" content="The news the world is talking about today as a 3D structure: stories are atoms, shared threads are bonds, and open sites show where a new idea could connect what nobody is connecting. Refreshed every morning.">
+<style>
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400;font-display:swap;src:url(/vendor/fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:500;font-display:swap;src:url(/vendor/fonts/instrument-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:600;font-display:swap;src:url(/vendor/fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:500;font-display:swap;src:url(/vendor/fonts/newsreader-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:600;font-display:swap;src:url(/vendor/fonts/newsreader-latin-600-normal.woff2) format("woff2")}
+/* VOICE: a lab bench in a newsroom: curious, exact, a little playful.
+   IDEA: a ball-and-stick molecular model kit. Each morning the day's news is assembled into one molecule, and open valences show where a new atom (your idea) can bond.
+   PICTURE: the live 3D model, full width: glossy atoms in eight theme colours, two-tone bonds, dashed ghost sockets for open sites, ink atoms for your ideas.
+   COLOUR and TYPE: white bench by day, graphite at night; the eight validated categorical hues for themes and ink for what you add. Newsreader for the masthead, Instrument Sans for everything else.
+   LAYOUT: modest masthead and day rail, then the model with its legend and idea bar, then open sites, your ideas and every story as a list. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#666666,#9c9c9c);--line:light-dark(#e7e7e7,#303030);--soft:light-dark(#f4f4f4,#222222);--glow:light-dark(#ffffff,#24262a);
+ --c-politics:light-dark(#257de0,#338ced);--c-sports:light-dark(#f47230,#e76624);--c-science:light-dark(#00b894,#00a888);--c-economy:light-dark(#f2a600,#d28e05);--c-culture:light-dark(#ee7fac,#e24d8b);--c-planet:light-dark(#008a17,#0aac23);--c-law:light-dark(#6a4ce2,#9887ef);--c-conflict:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pad{padding-inline:max(4vw,16px)}
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;padding-block:clamp(18px,3vw,34px) 14px}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 Newsreader,Georgia,serif;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.dek{margin:10px 0 0;max-width:64ch;font-size:17px;text-wrap:pretty}
+.meta{margin:6px 0 0;color:var(--ink2);font-size:14px}
+.days{display:flex;align-items:center;gap:6px;max-width:100%}
+.rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;max-width:min(62vw,560px)}
+.rail button,.icon{flex:none;scroll-snap-align:end;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;font-weight:500;font-size:14px;white-space:nowrap}
+.rail button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.icon{min-width:44px;padding:8px 0;font-size:18px;line-height:1}
+.icon:disabled{opacity:.35;cursor:default}
+.wrap{position:relative}
+.stage{position:relative;height:clamp(420px,58vh,740px);border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,var(--glow) 0%,var(--bg) 62%,var(--soft) 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;line-height:1.2;font-weight:500;padding:3px 7px;border-radius:7px;background:color-mix(in srgb,var(--bg) 84%,transparent);opacity:0;transition:opacity .18s;will-change:transform}
+.lb.on{opacity:1}
+.lb.cl{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px;background:transparent;text-shadow:0 0 6px var(--bg),0 0 2px var(--bg)}
+.lb.cl i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.lb.site{border:1px dashed var(--ink2);color:var(--ink2);font-weight:600}
+.lb.idea{background:var(--ink);color:var(--bg);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.lb .nw{color:var(--ink2);font-weight:400}
+.lb.sel{font-weight:600;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.stats{position:absolute;left:16px;top:14px;margin:0;font-size:13px;color:var(--ink2);pointer-events:none}
+.notice{position:absolute;inset:auto 16px 16px 16px;margin:0;font-size:14px;color:var(--ink2)}
+.hud{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px;padding-block:14px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 420px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:14px;font-weight:500}
+.chip[aria-pressed=false]{opacity:.42}
+.chip[aria-pressed=false] .dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
+.chip small{color:var(--ink2);font-size:13px}
+form.idea{flex:1 1 380px;max-width:560px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.site-chip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 6px 6px 12px;border:1px dashed var(--ink2);border-radius:12px}
+.site-chip button{border:0;background:transparent;min-width:44px;min-height:36px;font-size:18px;color:var(--ink2)}
+input[type=text]{width:100%;min-height:48px;padding:10px 14px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+input[type=text]::placeholder{color:var(--ink2)}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:15px;white-space:nowrap}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:14px;font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.result{grid-column:1/-1;margin:2px 0 0;font-size:14.5px;min-height:1.5em;text-wrap:pretty}
+.result .hint{color:var(--ink2)}
+.result .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.card{position:relative;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px}
+.card[hidden]{display:none}
+.card h3{font:600 21px/1.2 Newsreader,Georgia,serif;margin:6px 34px 6px 0;text-wrap:balance}
+.card .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:transparent;font-size:20px;color:var(--ink2)}
+.kicker{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2);font-weight:500}
+.card p{margin:8px 0}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--ink2)}
+.bar{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;margin-left:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.threads{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.threads li{border-bottom:1px solid var(--line)}
+.threads button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 0;min-height:44px}
+.threads small{display:block;color:var(--ink2);font-size:13px}
+.src{font-size:13.5px;color:var(--ink2);margin-top:10px}
+.src a{color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-block:clamp(26px,4vw,48px) 8px}
+h2{font:600 26px/1.15 Newsreader,Georgia,serif;margin:0 0 4px}
+.sub{margin:0 0 14px;color:var(--ink2);font-size:15px;max-width:60ch}
+ol.sites,ul.mine{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sites li,.mine li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.num{width:36px;height:36px;border-radius:50%;border:1.5px dashed var(--ink2);display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--ink2)}
+.mine .num{border:0;background:var(--ink);color:var(--bg)}
+.sites b,.mine b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.sites p,.mine p{margin:4px 0 0;font-size:15px}
+.sites .k{font-size:13px;color:var(--ink2);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.empty{color:var(--ink2);font-size:15px;padding:14px 0;margin:0}
+details.all{padding-block:26px 0}
+details.all summary{cursor:pointer;font:600 22px/1.2 Newsreader,Georgia,serif;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+details.all summary::-webkit-details-marker{display:none}
+details.all summary::before{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:4px}
+details.all[open] summary::before{transform:rotate(45deg)}
+.grp{margin-top:22px}
+.grp h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 6px}
+.story{padding:10px 0;border-top:1px solid var(--line)}
+.story button{border:0;background:transparent;padding:0;text-align:left;font-weight:600;font-size:16px;min-height:32px}
+.story p{margin:2px 0;font-size:15px}
+.story small{color:var(--ink2);font-size:13px}
+.foot{padding-block:36px 56px;color:var(--ink2);font-size:14.5px;max-width:80ch}
+.foot p{margin:0 0 10px}
+@media(min-width:900px){
+ .card{position:absolute;top:14px;right:14px;width:340px;max-height:calc(100% - 28px);overflow:auto;margin:0;box-shadow:0 12px 32px rgba(0,0,0,.10)}
+ .stage-has-card .stats{right:370px}
+}
+@media(max-width:899px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .rail{max-width:calc(100vw - 140px)}
+ .stage{height:min(50vh,410px);border-radius:16px}
+ .legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .chip{flex:none}
+ form.idea{grid-template-columns:minmax(0,1fr)}
+ .lb{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.lb{transition:none}}
+</style>
+</head>
+<body>
+<header class="mast pad">
+ <div>
+  <h1>The world conversation</h1>
+  <p class="dek" id="dek">Loading today's structure…</p>
+  <p class="meta" id="meta"></p>
+ </div>
+ <nav class="days" aria-label="Choose a day">
+  <button class="icon" id="prev" aria-label="Previous day">‹</button>
+  <div class="rail" id="rail"></div>
+  <button class="icon" id="next" aria-label="Next day">›</button>
+ </nav>
+</header>
+
+<section class="pad" aria-label="The day's news as a 3D structure">
+ <div class="wrap" id="wrap">
+  <div class="stage" id="stage">
+   <canvas id="c" aria-label="3D model: stories are atoms, shared threads are bonds. Every story is also in the list below."></canvas>
+   <div class="labels" id="labels"></div>
+   <p class="stats" id="stats"></p>
+   <p class="notice" id="notice" hidden></p>
+  </div>
+  <div class="hud">
+   <div class="legend" id="legend" role="group" aria-label="Themes: tap to show or hide"></div>
+   <form class="idea" id="ideaForm" autocomplete="off">
+    <div class="site-chip" id="siteChip" hidden><span id="siteChipText"></span><button type="button" id="siteClear" aria-label="Don't use this open site">✕</button></div>
+    <label class="sr" for="ideaText">Your idea</label>
+    <input type="text" id="ideaText" maxlength="280" placeholder="Drop in an idea…">
+    <button class="btn primary" type="submit">Place it</button>
+    <div class="result" id="result" aria-live="polite"><span class="hint">It bonds to the stories it's about. Pick an open site first to bridge two themes on purpose.</span></div>
+   </form>
+  </div>
+  <aside class="card" id="card" hidden aria-live="polite"></aside>
+ </div>
+</section>
+
+<section class="pad cols">
+ <div>
+  <h2>Open sites</h2>
+  <p class="sub">Where nothing connects yet: Claude's prompts for the day, busy themes with no thread between them, and big stories standing alone. Plant an idea in one to bridge it.</p>
+  <ol class="sites" id="sites"></ol>
+ </div>
+ <div>
+  <h2>Your ideas</h2>
+  <p class="sub" id="storeNote">Ideas you place stay put and rebond to each new day's stories.</p>
+  <ul class="mine" id="mine"></ul>
+  <div class="row"><button class="btn small" id="copyIdeas" type="button" hidden>Copy my ideas</button></div>
+ </div>
+</section>
+
+<section class="pad">
+ <details class="all" id="all"><summary id="allSum">Every story as a list</summary><div id="allList"></div></details>
+</section>
+
+<footer class="pad foot">
+ <p><b>How it's made.</b> Each morning Claude reads the day's news briefs and wire reports, sorts the stories into eight themes, links the ones that share a thread, and estimates how widely each was covered (atom size). Open sites are worked out from the structure itself, and Claude adds a few prompts of its own.</p>
+ <p>Coverage is an estimate, not a count. Every story's sources are on its card. Ideas you place are saved in this browser.</p>
+ <p>Part of the <a href="/" target="_top">Digital Pensieve</a>.</p>
+</footer>
+
+<script type="application/json" id="snap">{"index": {"version": 1, "days": [{"date": "2026-11-28", "file": "days/2026-11-28.json", "made": "2026-11-29T21:45:00-06:00", "headline": "The Gulf blockade and a night of 1,246 drones over Russia lead, while US shoppers top $9.7B online on Black Friday.", "topics": 34, "links": 20}, {"date": "2026-11-29", "file": "days/2026-11-29.json", "made": "2026-11-29T21:45:00-06:00", "headline": "The Gulf blockade, Spain's housing election and a $9.7B Black Friday lead the day. Spain's vote is the biggest story with no thread to anything else on the map.", "topics": 42, "links": 26}, {"date": "2026-12-04", "file": "days/2026-12-04.json", "made": "2026-12-04T05:35:00-06:00", "headline": "Nvidia's Huang before the Senate, a tech-wide encryption alarm and deadly Russian strikes on Ukraine lead. A record El Niño, with November the first month past 2°C, is the biggest story with no thread to the rest.", "topics": 47, "links": 24}, {"date": "2026-12-05", "file": "days/2026-12-05.json", "made": "2026-12-05T05:33:56-06:00", "headline": "A US F-16 lost near Hormuz, Jensen Huang's Senate admissions and a deadly missile strike on Kyiv lead. Trump naming Mike Waltz press secretary is the biggest story with no thread to the rest.", "topics": 48, "links": 20}]}, "day": {"version": 1, "date": "2026-12-05", "made": "2026-12-05T05:33:56-06:00", "note": "Researched by Claude from news briefs and wire reports dated Dec 4 to 5, 2026. Coverage is an estimate of how widely each story was reported, not a measured count.", "headline": "A US F-16 lost near Hormuz, Jensen Huang's Senate admissions and a deadly missile strike on Kyiv lead. Trump naming Mike Waltz press secretary is the biggest story with no thread to the rest.", "topics": [{"id": "ukraine-drone-war", "label": "Russian missile attack on Kyiv kills two", "cluster": "conflict", "heat": 0.65, "region": "Kyiv, Ukraine", "summary": "A Russian missile attack on Kyiv killed two people and wounded at least 11, Al Jazeera reports.", "tags": ["ukraine", "russia", "kyiv", "missiles", "strikes", "war", "air raid"], "sources": [{"name": "Al Jazeera, Dec 5", "url": "https://www.aljazeera.com/news/2026/12/5/two-killed-and-at-least-11-wounded-in-russian-missile-attack-on-kyiv"}]}, {"id": "hormuz-f16-down", "label": "US F-16 crashes near Strait of Hormuz", "cluster": "conflict", "heat": 0.8, "region": "Strait of Hormuz", "summary": "A US F-16 crashed near the Strait of Hormuz and its pilot was rescued, reportedly with a naval drone. The cause is under investigation; the Washington Post says the Pentagon believes an Iranian missile hit the jet.", "tags": ["f-16", "fighter jet", "crash", "hormuz", "iran", "us military", "pilot rescue", "war"], "sources": [{"name": "Al Jazeera, Dec 5", "url": "https://www.aljazeera.com/news/2026/12/5/us-f-16-jet-crashes-near-strait-of-hormuz-trump-says-pilot-in-good-shape"}, {"name": "Times of Israel, liveblog Dec 5", "url": "https://www.timesofisrael.com/liveblog-december-05-2026/"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "houthi-missiles", "label": "Houthi strike kills Syria's navy chief", "cluster": "conflict", "heat": 0.55, "region": "Yemen and Saudi Arabia", "summary": "A Houthi strike on a Saudi military base killed Syria's navy commander and three other Syrian officers, officials told AP. The Saudi-led coalition says it destroyed a Houthi ballistic missile fired toward Riyadh.", "tags": ["houthi", "yemen", "saudi arabia", "syria", "missiles", "riyadh", "iran war"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}, {"name": "Times of Israel, liveblog Dec 5", "url": "https://www.timesofisrael.com/liveblog-december-05-2026/"}]}, {"id": "gaza-force", "label": "Gaza force could deploy by late January", "cluster": "conflict", "heat": 0.4, "region": "Gaza", "summary": "The US military says 500 international troops could deploy to Israeli-controlled areas of Gaza as early as late January. Maj. Gen. Jasper Jeffers III says he does not expect significant contact with residents.", "tags": ["gaza", "troops", "stabilization force", "peacekeeping", "israel", "us military", "security"], "sources": [{"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}]}, {"id": "lebanon-hezbollah-unrest", "label": "Clashes in Lebanon over disarming Hezbollah", "cluster": "conflict", "heat": 0.45, "region": "Lebanon", "summary": "Hezbollah supporters called a day of rage after three days of clashes with security forces in Beirut over plans to disarm the group. A grenade attack injured three Lebanese soldiers amid the protests.", "tags": ["lebanon", "hezbollah", "beirut", "protests", "clashes", "disarmament", "army"], "sources": [{"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}, {"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/grenade-attack-injures-lebanese-soldiers-amid-hezbollah-protests"}]}, {"id": "pakistan-mine-attack", "label": "Fighters take hostages at a Pakistan mine", "cluster": "conflict", "heat": 0.5, "region": "Pakistan", "summary": "Armed fighters took foreign hostages at a Barrick copper-gold mine in Pakistan, Al Jazeera reports. Euronews says an attack on a Canadian-operated mining project in Pakistan killed five.", "tags": ["pakistan", "mine", "mining", "barrick", "hostages", "attack", "militants"], "sources": [{"name": "Al Jazeera, Dec 5", "url": "https://www.aljazeera.com/news/2026/12/5/armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine"}, {"name": "Euronews, Dec 5", "url": "https://www.euronews.com/2026/12/05/attack-on-canadian-operated-mining-project-in-pakistan-kills-five"}]}, {"id": "papua-riots", "label": "Riots in Indonesia's Papua kill at least 62", "cluster": "conflict", "heat": 0.45, "region": "Papua, Indonesia", "summary": "At least 62 people have been killed in riots in Indonesia's Papua region this week, a police official said. Protests that began Tuesday turned violent after rumours spread; rights groups urge de-escalation.", "tags": ["indonesia", "papua", "riots", "unrest", "protests", "violence", "death toll"], "sources": [{"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "poland-air-defense-plea", "label": "Poland warns NATO is short of air defenses", "cluster": "conflict", "heat": 0.35, "region": "Poland", "summary": "Poland's military chief Wieslaw Kukula told NATO counterparts in a letter that the alliance lacks enough air defenses, appealing for help after three Russian cruise missiles entered Poland, Reuters reports.", "tags": ["poland", "nato", "air defense", "missiles", "russia", "military", "security"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "israel-coalition", "label": "Eisenkot hints at a government within days", "cluster": "politics", "heat": 0.55, "region": "Israel", "summary": "Gadi Eisenkot hints he is close to forming a government without Netanyahu and says he will have good news within days. His Yashar party insists Netanyahu must go, even as the prime minister offers concessions.", "tags": ["israel", "eisenkot", "netanyahu", "coalition", "government", "yashar", "knesset"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/eisenkots-party-insists-netanyahu-must-go-as-israeli-pm-offers-concessions"}]}, {"id": "fake-call-transcript", "label": "France summons Russian envoy over fake call", "cluster": "politics", "heat": 0.5, "region": "Russia, UK and France", "summary": "France summoned Russia's envoy over what it calls a crude forgery of a Macron-Burnham call. The Kremlin's version claimed the leaders planned to exit the Ukraine war and blockade Kaliningrad; Paris and London call it fake.", "tags": ["russia", "france", "uk", "macron", "burnham", "disinformation", "diplomacy", "kaliningrad"], "sources": [{"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/france-summons-russian-envoy-over-crude-forgery-of-macron-burnham-call"}, {"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "waltz-press-secretary", "label": "Trump names Waltz press secretary", "cluster": "politics", "heat": 0.65, "region": "Washington, US", "summary": "Trump named UN Ambassador Mike Waltz, a former national security adviser, as White House press secretary, announcing the pick in a late-Friday Truth Social post.", "tags": ["mike waltz", "white house", "press secretary", "trump", "un ambassador", "appointment"], "sources": [{"name": "Euronews, Dec 5", "url": "https://www.euronews.com/2026/12/05/trump-names-mike-waltz-as-new-white-house-press-secretary"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "house-majority-260", "label": "Democrats reach 260 House seats", "cluster": "politics", "heat": 0.45, "region": "United States", "summary": "Jake Johnson flipped Minnesota's 1st District after a recount, giving Democrats 260 House seats, their largest majority since 1990, AP says. Speaker-elect Hakeem Jeffries and Trump had their first talk since the midterms.", "tags": ["house", "democrats", "midterms", "minnesota", "majority", "jeffries", "congress"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "edmundo-gonzalez-return", "label": "Edmundo González returns to Venezuela", "cluster": "politics", "heat": 0.4, "region": "Venezuela", "summary": "Crowds welcomed Edmundo González home to Venezuela after two years in exile, Euronews reports.", "tags": ["venezuela", "edmundo gonzalez", "exile", "return", "homecoming", "politics"], "sources": [{"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/venezuela-crowds-welcome-edmundo-gonzalez-home-after-two-years-in-exile"}]}, {"id": "sara-duterte-trial", "label": "Sara Duterte testifies at impeachment trial", "cluster": "politics", "heat": 0.35, "region": "Philippines", "summary": "Philippine Vice President Sara Duterte testified in her impeachment trial on a charge of unexplained wealth.", "tags": ["philippines", "sara duterte", "impeachment", "trial", "vice president", "wealth"], "sources": [{"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "us-shutdown-iran-funding", "label": "Iran war money snags a shutdown deal", "cluster": "politics", "heat": 0.5, "region": "Washington, US", "summary": "With a government shutdown deadline looming, Congress is still struggling to settle a dispute over funding for the Iran war.", "tags": ["congress", "shutdown", "budget", "iran", "war", "funding", "spending"], "sources": [{"name": "Yahoo News, top stories Dec 4", "url": "https://www.yahoo.com/news/articles/today-top-stories-december-4-225703346.html"}]}, {"id": "shadow-fleet-clampdown", "label": "Allies vow crackdown on Russia's shadow fleet", "cluster": "politics", "heat": 0.45, "region": "Paris, France", "summary": "After a Paris meeting led by France and Britain, Ukraine's Western allies vowed stricter inspections, sanctions and interdictions of oil tankers in Russia's shadow fleet.", "tags": ["shadow fleet", "russia", "sanctions", "oil tankers", "france", "uk", "ukraine", "shipping"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/ukraines-western-allies-vow-tougher-clampdown-on-russias-shadow-fleet"}, {"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/russias-shadow-fleet-france-and-britain-rally-the-eu-and-allies-to-step-up-pressure-on-mos"}]}, {"id": "nvidia-probe-widens", "label": "Senate panel OKs conditional Lutnick subpoena", "cluster": "politics", "heat": 0.5, "region": "Washington, US", "summary": "The Senate Banking Committee authorized a subpoena for Commerce Secretary Howard Lutnick if he again skips public testimony. Nvidia says Huang and ex-sales chief Jay Puri face an independent probe begun last month.", "tags": ["nvidia", "lutnick", "subpoena", "senate", "investigation", "commerce", "chips"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "oecd-growth-forecast", "label": "OECD lifts 2026 global growth forecast to 3.2%", "cluster": "economy", "heat": 0.5, "region": "Global", "summary": "The OECD raised its 2026 global GDP growth forecast to 3.2% despite an energy shock, Euronews reports.", "tags": ["oecd", "gdp", "growth", "forecast", "global economy", "energy"], "sources": [{"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/oecd-raises-2026-global-gdp-growth-forecast-to-32-despite-energy-shock"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "lagarde-wef", "label": "Lagarde elected head of World Economic Forum", "cluster": "economy", "heat": 0.4, "region": "International", "summary": "Christine Lagarde has been elected head of the World Economic Forum, Euronews reports.", "tags": ["christine lagarde", "world economic forum", "wef", "leadership", "economics"], "sources": [{"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/christine-lagarde-elected-as-head-of-world-economic-forum"}]}, {"id": "tsmc-arizona", "label": "TSMC announces $100bn boost for Arizona", "cluster": "economy", "heat": 0.5, "region": "Arizona, US", "summary": "Trump joined a groundbreaking for TSMC's Arizona chip campus as the company announced a $100bn investment boost to expand there and meet surging AI-driven chip demand, Al Jazeera reports.", "tags": ["tsmc", "semiconductors", "chips", "arizona", "investment", "factory", "ai"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/economy/2026/12/4/trump-joins-tsmc-groundbreaking-for-arizona-chip-campus"}]}, {"id": "iran-economic-outcast", "label": "Bessent touts economic campaign on Iran", "cluster": "economy", "heat": 0.3, "region": "United States and Iran", "summary": "Treasury Secretary Scott Bessent hailed Operation Economic Outcast, claiming Iranian state salaries were cut 30% and Tehran has blackouts of up to two hours a day. Iran hosted Eurasian neighbors to show sanctions' limits.", "tags": ["iran", "sanctions", "treasury", "bessent", "economy", "blackouts", "pressure campaign"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "bitcoin-two-year-low", "label": "Bitcoin at a two-year low", "cluster": "economy", "heat": 0.45, "region": "Global markets", "summary": "Bitcoin fell to a two-year low as Washington and big tech sounded an alarm over encryption, Yahoo Finance reports.", "tags": ["bitcoin", "crypto", "cryptocurrency", "markets", "encryption", "prices"], "sources": [{"name": "Yahoo News, top stories Dec 4", "url": "https://www.yahoo.com/news/articles/today-top-stories-december-4-225703346.html"}]}, {"id": "permitting-bill", "label": "Trump signs permitting law, eyes Keystone XL", "cluster": "economy", "heat": 0.4, "region": "United States", "summary": "Trump signed the Bipartisan American Affordability and Jobs Act, which eases federal environmental rules to speed infrastructure approvals, and said it would help revive the Keystone XL pipeline, canceled in 2021.", "tags": ["permitting", "keystone xl", "pipeline", "infrastructure", "environment", "energy", "law"], "sources": [{"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}]}, {"id": "hasan-execution", "label": "Supreme Court lets Hasan execution proceed", "cluster": "law", "heat": 0.6, "region": "Texas, US", "summary": "The Supreme Court declined to halt the firing-squad execution of Nidal Hasan, set for Saturday at Fort Hood, where he killed 13 people in 2009. It would be the US military's first execution since 1961.", "tags": ["nidal hasan", "fort hood", "execution", "death penalty", "firing squad", "supreme court", "military"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/nidal-hasan-execution-to-proceed-after-us-supreme-court-denies-appeal"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "bolton-sentenced", "label": "Bolton sentenced to six months in prison", "cluster": "law", "heat": 0.6, "region": "United States", "summary": "John Bolton, national security adviser in Trump's first term, was sentenced to six months in prison. He pleaded guilty in June to mishandling classified information.", "tags": ["john bolton", "sentencing", "prison", "classified documents", "national security", "court"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/trump-ex-national-security-adviser-bolton-sentenced-to-six-months-in-prison"}, {"name": "Euronews, Dec 5", "url": "https://www.euronews.com/video/2026/12/05/former-us-security-adviser-bolton-sentenced-to-six-months-in-prison"}]}, {"id": "california-death-penalty", "label": "California AG won't defend death penalty", "cluster": "law", "heat": 0.4, "region": "California, US", "summary": "California Attorney General Rob Bonta says his office will not defend the state's death penalty against a legal challenge, arguing it is applied in an arbitrary, racially biased way that violates the state constitution.", "tags": ["california", "death penalty", "capital punishment", "bonta", "court", "racial bias"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}, {"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}]}, {"id": "kushner-book-lawsuit", "label": "Kushner sues author over Gulf-money book", "cluster": "law", "heat": 0.4, "region": "United States and the Gulf", "summary": "Special envoy Jared Kushner is suing author Matthew Cole and publisher Simon & Schuster, calling the book's corruption claims false. The book says Gulf leaders gave him access to at least $2bn, Al Jazeera reports.", "tags": ["jared kushner", "lawsuit", "book", "publisher", "author", "gulf", "saudi", "emirati"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/why-is-jared-kushner-suing-over-a-book-about-his-middle-east-dealings"}, {"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "ice-shooting-texas", "label": "ICE officer shoots a man in Texas", "cluster": "law", "heat": 0.35, "region": "Texas, US", "summary": "A man is in hospital after being shot by an Immigration and Customs Enforcement officer in Texas, Al Jazeera reports.", "tags": ["ice", "immigration", "shooting", "texas", "law enforcement", "police"], "sources": [{"name": "Al Jazeera, Dec 5", "url": "https://www.aljazeera.com/news/2026/12/5/man-in-hospital-after-being-shot-by-ice-officer-in-texas"}]}, {"id": "raleigh-mosque-threats", "label": "Threats shut Raleigh mosques after arsons", "cluster": "law", "heat": 0.3, "region": "North Carolina and Texas, US", "summary": "The Islamic Association of Raleigh closed its schools and mosques after an emailed threat to bomb mosques statewide. It followed apparent arson attacks that heavily damaged two Texas mosques; no arrests have been made.", "tags": ["mosques", "islam", "muslims", "bomb threat", "arson", "north carolina", "texas"], "sources": [{"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}]}, {"id": "china-tunnel-fire", "label": "Tunnel fire kills 26 in eastern China", "cluster": "planet", "heat": 0.55, "region": "Eastern China", "summary": "A fire in the Jikeng tunnel on an expressway in eastern China killed 26 people after a heavy semi-trailer truck caught fire and trapped vehicles and people inside, state media say.", "tags": ["china", "tunnel", "fire", "expressway", "truck", "accident", "fujian"], "sources": [{"name": "Al Jazeera, Dec 5", "url": "https://www.aljazeera.com/news/2026/12/5/fire-breaks-out-in-chinese-traffic-tunnel-kills-26"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "russia-nuclear-fire", "label": "Blast and fire kill five at Sarov nuclear site", "cluster": "planet", "heat": 0.55, "region": "Sarov, Russia", "summary": "Officials say five staff died in a fire at Russia's Federal Nuclear Center in Sarov after a powder charge self-detonated in an area without nuclear material. They say radiation is normal and rule out a drone attack.", "tags": ["russia", "sarov", "nuclear", "explosion", "fire", "accident", "weapons research"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}, {"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/five-dead-in-russian-nuclear-centre-incident-with-casualties-among-staff"}, {"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "tunisia-migrant-boat", "label": "23 migrants die as boat sinks off Tunisia", "cluster": "planet", "heat": 0.4, "region": "Tunisia", "summary": "Twenty-three migrants, four of them children, were found dead after their boat sank off Tunisia, the latest deadly incident on the Mediterranean crossing, Al Jazeera reports.", "tags": ["migrants", "shipwreck", "tunisia", "mediterranean", "boat", "migration", "refugees"], "sources": [{"name": "Al Jazeera, Dec 4", "url": "https://www.aljazeera.com/news/2026/12/4/four-children-among-23-migrants-found-dead-after-boat-sinks-off-tunisia"}]}, {"id": "imo-shipping-carbon", "label": "No deal on a carbon price for shipping", "cluster": "planet", "heat": 0.3, "region": "Global", "summary": "Talks at the UN's International Maritime Organization ended without a deal on a carbon price for shipping, extending a deadlock that began under US pressure last year. Any scheme is now pushed to 2029 at the earliest.", "tags": ["shipping", "imo", "carbon price", "emissions", "climate", "maritime"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "carney-climate-plan", "label": "Carney's climate plan, with a new pipeline", "cluster": "planet", "heat": 0.35, "region": "Canada", "summary": "Canadian Prime Minister Mark Carney unveiled an emissions plan that relies on incentives to speed clean-energy spending, while backing a new crude-oil pipeline from Alberta to the Pacific coast, the WSJ reports.", "tags": ["canada", "carney", "climate", "emissions", "clean energy", "pipeline", "oil"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "nvidia-export-curbs", "label": "Huang admits affair, denies leaking secrets", "cluster": "science", "heat": 0.85, "region": "United States and China", "summary": "Jensen Huang told senators he had an affair with alleged Chinese spy Alice Huang but denied giving her sensitive information, saying lawyers told him he need not report it. Trump says he does not want to lose him.", "tags": ["nvidia", "jensen huang", "chips", "china", "senate", "smuggling", "espionage", "ai"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}, {"name": "Yahoo News, top stories Dec 4", "url": "https://www.yahoo.com/news/articles/today-top-stories-december-4-225703346.html"}, {"name": "Euronews, Dec 4", "url": "https://www.euronews.com/video/2026/12/04/trump-says-he-does-not-want-to-lose-nvidia-ceo-jensen-huang"}]}, {"id": "china-chip-curbs", "label": "Congress nears tougher China chip curbs", "cluster": "science", "heat": 0.4, "region": "United States and China", "summary": "Congress moved closer to tougher China AI chip curbs covering Nvidia processors and ASML equipment, Bloomberg reports. Tencent, Alibaba and ByteDance reportedly shifted some 2027 AI spending to domestic suppliers.", "tags": ["export controls", "chips", "china", "congress", "nvidia", "asml", "semiconductors", "ai"], "sources": [{"name": "The Neuron, AI digest Dec 4", "url": "https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-4-2026/"}]}, {"id": "post-quantum-warning", "label": "NSA urges caution on AI cryptography research", "cluster": "science", "heat": 0.45, "region": "United States", "summary": "The NSA urged AI labs to be cautious in cryptographic research after discoveries by OpenAI and Anthropic raised concerns about how soon encryption could be threatened, The Neuron reports.", "tags": ["nsa", "encryption", "cryptography", "quantum", "post-quantum", "ai", "cybersecurity"], "sources": [{"name": "The Neuron, AI digest Dec 4", "url": "https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-4-2026/"}]}, {"id": "doordash-ai-breach", "label": "DoorDash reports an AI-assisted data breach", "cluster": "science", "heat": 0.35, "region": "US, Canada, Australia and New Zealand", "summary": "DoorDash disclosed a data breach in which attackers used AI, exposing customer addresses and contact information in the US, Canada, Australia and New Zealand, Bloomberg reports.", "tags": ["doordash", "data breach", "hack", "cybersecurity", "ai", "privacy"], "sources": [{"name": "The Neuron, AI digest Dec 4", "url": "https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-4-2026/"}]}, {"id": "medgemma-2", "label": "Google releases MedGemma 2 health AI", "cluster": "science", "heat": 0.25, "region": "Global", "summary": "Google released MedGemma 2, an open healthcare AI model built on Gemma 4 that can run on servers or offline devices. Sundar Pichai says it can pull from authorized medical records and answer from clinical guidelines.", "tags": ["google", "medgemma", "health", "healthcare", "medicine", "ai", "open model"], "sources": [{"name": "The Neuron, AI digest Dec 4", "url": "https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-4-2026/"}]}, {"id": "handala-jail-hack", "label": "Iran-linked hackers sent jail bomb threats", "cluster": "science", "heat": 0.3, "region": "United States and Iran", "summary": "Iran-linked hackers Handala Team told Reuters they stole data on US inmates and used inmates' tablets to send bomb threats to several jails. Jail officials and the stolen data back the claims, Reuters says.", "tags": ["hackers", "cyberattack", "iran", "jails", "inmates", "bomb threats", "cybersecurity"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "gaza-hospitals-fuel", "label": "Gaza hospitals short of fuel and oxygen", "cluster": "science", "heat": 0.4, "region": "Gaza", "summary": "Doctors say Gaza's hospitals may keep only minimal services for 5 to 6 more days amid Israeli fuel import limits. The WHO reportedly stopped fuel deliveries over funding shortfalls, also halting Gaza's main oxygen site.", "tags": ["gaza", "hospitals", "fuel", "oxygen", "health", "who", "humanitarian"], "sources": [{"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}]}, {"id": "tiktok-migration-content", "label": "TikTok pulls posts promoting boat crossings", "cluster": "culture", "heat": 0.3, "region": "Senegal", "summary": "TikTok says it has begun removing migration posts that broke its rules after Senegalese police said the app promoted deadly boat crossings. Hundreds bound for the Canary Islands were reported dead or missing in recent weeks.", "tags": ["tiktok", "social media", "migration", "senegal", "canary islands", "content moderation", "boats"], "sources": [{"name": "Just Security, Early Edition Dec 4", "url": "https://www.justsecurity.org/166927/early-edition-december-4-2026/"}]}, {"id": "lyon-festival-of-lights", "label": "Lyon's Festival of Lights draws crowds", "cluster": "culture", "heat": 0.3, "region": "Lyon, France", "summary": "Crowds attended night light shows in Lyon on Friday, with millions expected over the city's four-day Festival of Lights.", "tags": ["lyon", "festival of lights", "france", "festival", "light show", "tourism"], "sources": [{"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}, {"id": "malm-arrest", "label": "Paris police detain scholar Andreas Malm", "cluster": "culture", "heat": 0.3, "region": "Paris, France", "summary": "French police detained Swedish climate scholar and Palestinian rights advocate Andreas Malm in Paris, a day before he was due to speak at Panthéon-Sorbonne University. He remains in custody, Democracy Now reports.", "tags": ["andreas malm", "arrest", "france", "paris", "university", "academia", "sorbonne"], "sources": [{"name": "Democracy Now, Headlines Dec 4", "url": "https://www.democracynow.org/2026/12/4/headlines"}]}, {"id": "youtube-tv-price", "label": "YouTube TV raises its base price to $89.99", "cluster": "culture", "heat": 0.25, "region": "United States", "summary": "YouTube TV, with more than 10 million subscribers, is raising its base plan by $7 a month to $89.99, citing rising content costs; its cheaper genre plans stay the same, The Hollywood Reporter says.", "tags": ["youtube tv", "streaming", "prices", "television", "subscriptions", "media"], "sources": [{"name": "Further & Better, media roundup Dec 4", "url": "https://furtherandbetter.substack.com/p/global-tv-film-and-media-industry-e04"}]}, {"id": "abu-dhabi-gp-finale", "label": "Verstappen, Norris split Abu Dhabi practice", "cluster": "sports", "heat": 0.5, "region": "Abu Dhabi, UAE", "summary": "At the Abu Dhabi Grand Prix, Max Verstappen topped first practice and Lando Norris struck back in the second. Red Bull and McLaren are tied for third in the constructors' standings, with millions of euros at stake.", "tags": ["formula 1", "f1", "abu dhabi", "verstappen", "norris", "grand prix", "racing"], "sources": [{"name": "Yahoo Sports, F1 analysis Dec 5", "url": "https://sports.yahoo.com/f1/articles/f1-analysis-looks-best-abu-010039858.html"}]}, {"id": "chiefs-beat-rams", "label": "Chiefs edge Rams 17-10 on Thursday night", "cluster": "sports", "heat": 0.4, "region": "United States", "summary": "The Chiefs beat the Rams 17-10 on the road on Thursday Night Football despite two Patrick Mahomes interceptions, Sports Illustrated reports; defensive tackle Chris Jones had one of his better games in a while.", "tags": ["nfl", "chiefs", "rams", "football", "mahomes", "thursday night football"], "sources": [{"name": "15 Minute News, sports Dec 4 (Sports Illustrated)", "url": "https://www.15minutenews.com/sports/2026/12/04"}]}, {"id": "boise-state-pac12", "label": "Boise State wins the Pac-12 title game", "cluster": "sports", "heat": 0.3, "region": "Boise, Idaho, US", "summary": "No. 23 Boise State beat San Diego State in the Pac-12 title game, boosting its playoff resume.", "tags": ["college football", "boise state", "san diego state", "pac-12", "championship", "playoff"], "sources": [{"name": "Newslocker/WN, Daily World Briefing Dec 5", "url": "https://www.newslocker.com/en-uk/news/world_news/daily-world-briefing-dec-5/"}]}], "links": [{"a": "hormuz-f16-down", "b": "houthi-missiles", "why": "Two fronts of the Iran war, in the Gulf and over Saudi Arabia"}, {"a": "hormuz-f16-down", "b": "us-shutdown-iran-funding", "why": "Congress is fighting over money for this war"}, {"a": "iran-economic-outcast", "b": "hormuz-f16-down", "why": "Military and economic fronts of the US–Iran conflict"}, {"a": "iran-economic-outcast", "b": "us-shutdown-iran-funding", "why": "The Iran war's budget fight and its economic campaign"}, {"a": "handala-jail-hack", "b": "iran-economic-outcast", "why": "Cyber and economic fronts of the US–Iran conflict"}, {"a": "ukraine-drone-war", "b": "poland-air-defense-plea", "why": "Russian missiles, over Kyiv and inside Poland"}, {"a": "ukraine-drone-war", "b": "shadow-fleet-clampdown", "why": "Ukraine's allies step up pressure on Russia over the war"}, {"a": "fake-call-transcript", "b": "shadow-fleet-clampdown", "why": "France and the UK at the center of both"}, {"a": "fake-call-transcript", "b": "ukraine-drone-war", "why": "The disputed call claimed London and Paris planned to exit the Ukraine war"}, {"a": "israel-coalition", "b": "gaza-force", "why": "Israel's next government and Gaza's security"}, {"a": "gaza-force", "b": "gaza-hospitals-fuel", "why": "Same place: Gaza's hospitals and its security plan"}, {"a": "nvidia-export-curbs", "b": "nvidia-probe-widens", "why": "The same Nvidia scandal, from the hearing to the follow-up"}, {"a": "nvidia-export-curbs", "b": "china-chip-curbs", "why": "Both turn on Nvidia chips reaching China"}, {"a": "nvidia-probe-widens", "b": "china-chip-curbs", "why": "Congress acting on Nvidia and chip sales to China"}, {"a": "china-chip-curbs", "b": "tsmc-arizona", "why": "Where advanced chips are made and who may buy them"}, {"a": "post-quantum-warning", "b": "bitcoin-two-year-low", "why": "Bitcoin fell as the encryption alarm sounded"}, {"a": "doordash-ai-breach", "b": "post-quantum-warning", "why": "Both show AI changing cyber risk"}, {"a": "hasan-execution", "b": "california-death-penalty", "why": "Both about the death penalty this week"}, {"a": "permitting-bill", "b": "carney-climate-plan", "why": "New oil pipelines on the agenda in the US and Canada"}, {"a": "tunisia-migrant-boat", "b": "tiktok-migration-content", "why": "Deadly migrant sea crossings, and efforts to curb them"}], "openings": [{"a": "china-tunnel-fire", "b": "medgemma-2", "prompt": "A truck fire in a Chinese tunnel killed 26 as Google released a medical AI that can run offline. Could AI that works without a connection help rescuers triage victims in places like tunnels?"}, {"a": "imo-shipping-carbon", "b": "shadow-fleet-clampdown", "prompt": "Allies vowed stricter tanker inspections the same week IMO talks failed to put a carbon price on shipping. Could one inspection system track both sanctions evasion and ship emissions?"}, {"a": "papua-riots", "b": "tiktok-migration-content", "prompt": "Riots in Papua turned deadly after rumours spread, as TikTok pulls posts said to promote deadly boat crossings. What early warnings could help communities catch harmful rumours before they turn violent?"}, {"a": "house-majority-260", "b": "doordash-ai-breach", "prompt": "Democrats won their largest House majority since 1990 as DoorDash reported a breach in which attackers used AI. What could lawmakers of both parties agree on to protect people's data?"}]}}</script>
+<script type="module">
+{
+const CL=[
+ {id:'politics',name:'Politics & diplomacy',short:'Politics',light:'#257de0',dark:'#338ced'},
+ {id:'sports',name:'Sports',short:'Sports',light:'#f47230',dark:'#e76624'},
+ {id:'science',name:'Tech, science & health',short:'Tech & health',light:'#00b894',dark:'#00a888'},
+ {id:'economy',name:'Business & economy',short:'Economy',light:'#f2a600',dark:'#d28e05'},
+ {id:'culture',name:'Culture & society',short:'Culture',light:'#ee7fac',dark:'#e24d8b'},
+ {id:'planet',name:'Disasters & environment',short:'Disasters & planet',light:'#008a17',dark:'#0aac23'},
+ {id:'law',name:'Law & rights',short:'Law & rights',light:'#6a4ce2',dark:'#9887ef'},
+ {id:'conflict',name:'Conflict & security',short:'Conflict',light:'#ec4647',dark:'#eb6263'}];
+const CI=Object.fromEntries(CL.map((c,i)=>[c.id,i]));
+const LEX={conflict:['war','army','militar','missile','drone','bomb','attack','airstrike','peace','ceasefire','weapon','navy','troop','soldier','defen','security','blockade','terror','invasion','hostage','refugee'],
+ politics:['elect','vote','ballot','parliament','government','president','minister','party','coalition','democra','diplomac','summit','policy','campaign','senate','congress','referendum','citizen','civic','politic','eu'],
+ economy:['market','stock','bank','money','price','cost','wage','job','worker','labor','labour','strike','shop','retail','trade','tariff','tax','budget','business','compan','startup','econom','inflation','rent','housing','spend','supply','shipping','consumer','salary','debt','fund'],
+ law:['law','legal','court','judge','ruling','tribunal','right','justice','police','crime','regulat','rule','ban','lawsuit','constitution','privacy','censor','surveil','un'],
+ planet:['climat','carbon','weather','storm','flood','quake','earthquake','fire','heat','cold','ocean','sea','pollut','water','energy','oil','solar','wind','forest','recycl','disaster','nature','wildlife','emission','earth','planet','green','explosi'],
+ science:['ai','robot','chip','software','data','comput','tech','internet','vaccine','health','medic','disease','hospital','doctor','science','research','space','physic','biolog','gene','drug','simulat','model','algorithm','satellite','sensor','laser'],
+ culture:['film','movie','music','art','book','comic','story','culture','tv','television','show','celebrit','museum','school','education','teach','religio','family','food','fashion','media','social','women','game','festival','artist','poem','novel'],
+ sports:['sport','team','league','football','soccer','basketball','race','racing','olymp','athlete','match','stadium','fan','coach','player','tournament','cup','championship']};
+const STOP=new Set('the and for with that this from into about what would could should have has had are was were will make makes more less their they them then than when where which while your you our how why who all any can not but its also just like people idea ideas new one two use using way ways help helps let lets get gets give gives each every some such very much many most over under between through across around after before there these those here being been onto upon via per own same other others thing things something anyone everyone world today day daily'.split(' '));
+const SHORT=new Set(['ai','eu','un','uk','tv']);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u))?String(u):null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const radius=h=>0.42+0.68*h;
+const fmtDay=(d,o={weekday:'short',month:'short',day:'numeric'})=>new Date(d+'T12:00:00').toLocaleDateString('en-US',o);
+const cover=h=>h>=0.75?'High':h>=0.5?'Medium':'Low';
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>{let s=seed||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%1e6)/1e6}};
+const V={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],len:a=>Math.hypot(a[0],a[1],a[2]),mid:(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]};
+V.norm=a=>{const l=V.len(a);return l>1e-6?V.mul(a,1/l):[0,1,0]};
+const S={index:null,cache:new Map(),day:null,prev:null,byId:new Map(),pos:new Map(),sites:[],ideas:[],site:null,sel:null,hover:null,hidden:new Set(),store:'browser',col:null,sample:null,g:null,snap:false,busy:false};
+let SNAP=null;try{SNAP=JSON.parse($('#snap').textContent)}catch(e){}
+
+/* ---------- words ---------- */
+const stem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>5&&w.endsWith('ing')?w.slice(0,-3):w.length>4&&w.endsWith('ed')?w.slice(0,-2):w.length>4&&w.endsWith('es')?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+const words=s=>(String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>(w.length>2||SHORT.has(w))&&!STOP.has(w)).map(stem);
+function indexDay(d){
+ const df=new Map();
+ for(const t of d.topics){t._tok=new Set(words([t.label,t.summary,t.region,...t.tags].join(' ')));for(const w of t._tok)df.set(w,(df.get(w)||0)+1)}
+ d._idf=new Map([...df].map(([w,n])=>[w,Math.log(1+d.topics.length/n)]));
+}
+function match(text){
+ const d=S.day,toks=[...new Set(words(text))],votes={};
+ for(const w of toks)for(const c in LEX)if(LEX[c].some(x=>w===x||(x.length>=4&&w.startsWith(x))))votes[c]=(votes[c]||0)+1;
+ const sc=d.topics.map(t=>{let s=0;for(const w of toks){if(t._tok.has(w))s+=d._idf.get(w)||1;else if(w.length>=4)for(const u of t._tok)if(u.length>=4&&(u.startsWith(w)||w.startsWith(u))){s+=.5*(d._idf.get(u)||1);break}}
+  return{t,s:s+.35*(votes[t.cluster]||0)*t.heat}}).sort((a,b)=>b.s-a.s);
+ const best=sc[0]?.s||0;
+ return{picks:sc.filter(x=>x.s>=Math.max(.6,best*.45)).slice(0,3).map(x=>x.t.id),votes};
+}
+const hottest=c=>S.day.topics.filter(t=>t.cluster===c).sort((a,b)=>b.heat-a.heat)[0];
+
+/* ---------- layout ---------- */
+function layout(d,prev){
+ const T=d.topics,n=T.length,R0=4.6+n*.05,A=CL.map((c,k)=>{const a=k/CL.length*Math.PI*2;return[Math.cos(a)*R0,(k%2?-1:1)*1.4,Math.sin(a)*R0]});
+ const P=new Float64Array(n*3),Vv=new Float64Array(n*3),F=new Float64Array(n*3),R=T.map(t=>radius(t.heat)),ix=new Map(T.map((t,i)=>[t.id,i]));
+ T.forEach((t,i)=>{const p=prev?.get(t.id),r=rng(hash(d.date+t.id)),a=A[CI[t.cluster]];for(let k=0;k<3;k++)P[i*3+k]=p?p[k]:a[k]+(r()-.5)*3.2});
+ const L=d.links.map(l=>[ix.get(l.a),ix.get(l.b)]).filter(x=>x[0]!=null&&x[1]!=null).map(([i,j])=>[i,j,T[i].cluster!==T[j].cluster]);
+ const it=prev?280:460;
+ for(let s=0;s<it;s++){
+  const cool=1-.65*s/it;F.fill(0);
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+   let dx=P[i*3]-P[j*3],dy=P[i*3+1]-P[j*3+1],dz=P[i*3+2]-P[j*3+2];const d2=dx*dx+dy*dy+dz*dz+1e-4,dd=Math.sqrt(d2),q=R[i]+R[j];
+   let f=.5*(q+.6)*(q+.6)/d2;const mn=q+.6;if(dd<mn)f+=(mn-dd)*1.8;f/=dd;dx*=f;dy*=f;dz*=f;
+   F[i*3]+=dx;F[i*3+1]+=dy;F[i*3+2]+=dz;F[j*3]-=dx;F[j*3+1]-=dy;F[j*3+2]-=dz}
+  for(const[i,j,x]of L){const dx=P[j*3]-P[i*3],dy=P[j*3+1]-P[i*3+1],dz=P[j*3+2]-P[i*3+2],dd=Math.hypot(dx,dy,dz)+1e-6,f=.06*(dd-(R[i]+R[j]+(x?2.4:1.2)))/dd;
+   F[i*3]+=dx*f;F[i*3+1]+=dy*f;F[i*3+2]+=dz*f;F[j*3]-=dx*f;F[j*3+1]-=dy*f;F[j*3+2]-=dz*f}
+  for(let i=0;i<n;i++){const a=A[CI[T[i].cluster]];for(let k=0;k<3;k++){const m=i*3+k;F[m]+=.085*(a[k]-P[m])-.004*P[m];Vv[m]=(Vv[m]+F[m])*.8*cool;Vv[m]=Math.max(-.6,Math.min(.6,Vv[m]));P[m]+=Vv[m]}}
+ }
+ const c=[0,0,0];for(let i=0;i<n;i++)for(let k=0;k<3;k++)c[k]+=P[i*3+k]/n;
+ return new Map(T.map((t,i)=>[t.id,[P[i*3]-c[0],P[i*3+1]-c[1],P[i*3+2]-c[2]]]));
+}
+function freeSpot(p,skip){
+ p=[...p];
+ for(let k=0;k<30;k++){let moved=false;
+  for(const t of S.day.topics){if(t.id===skip)continue;const q=S.pos.get(t.id),r=radius(t.heat)+1.05,dv=V.sub(p,q),dd=V.len(dv);if(dd<r){p=V.add(q,V.mul(dd>1e-3?V.mul(dv,1/dd):[0,1,0],r));moved=true}}
+  if(!moved)break}
+ return p;
+}
+
+/* ---------- open sites ---------- */
+const pkey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function bondsOf(idea){
+ const have=(idea.bonds||[]).filter(id=>S.byId.has(id));
+ if(have.length)return have;
+ if(!idea._plan||idea._plan.date!==S.day.date){const m=match(idea.text);let b=m.picks;if(!b.length){const vs=Object.entries(m.votes).sort((x,y)=>y[1]-x[1]).slice(0,2);b=vs.map(([c])=>hottest(c)?.id).filter(Boolean)}idea._plan={date:S.day.date,b}}
+ return idea._plan.b;
+}
+function computeSites(){
+ const d=S.day,T=d.topics,deg=new Map(T.map(t=>[t.id,0])),pl={},H={},ideaPairs=new Set();
+ const bump=(x,y)=>{if(x!==y){const k=pkey(x,y);pl[k]=(pl[k]||0)+1}};
+ for(const l of d.links){deg.set(l.a,deg.get(l.a)+1);deg.set(l.b,deg.get(l.b)+1);bump(S.byId.get(l.a).cluster,S.byId.get(l.b).cluster)}
+ for(const idea of S.ideas){const b=bondsOf(idea);b.forEach(id=>deg.set(id,deg.get(id)+1));for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){ideaPairs.add(pkey(b[i],b[j]));bump(S.byId.get(b[i]).cluster,S.byId.get(b[j]).cluster)}}
+ for(const t of T)H[t.cluster]=(H[t.cluster]||0)+t.heat;
+ const out=[];
+ for(const o of d.openings||[]){const A=S.byId.get(o.a),B=S.byId.get(o.b);if(A&&B&&!ideaPairs.has(pkey(o.a,o.b)))out.push({kind:'prompt',key:'p-'+pkey(o.a,o.b),a:o.a,b:o.b,clusters:[A.cluster,B.cluster],prompt:o.prompt})}
+ const used=new Set(out.map(s=>pkey(...s.clusters))),pairs=[];
+ const present=CL.map(c=>c.id).filter(c=>H[c]);
+ for(let i=0;i<present.length;i++)for(let j=i+1;j<present.length;j++){const x=present[i],y=present[j],l=pl[pkey(x,y)]||0;pairs.push({x,y,l,s:Math.sqrt(H[x]*H[y])/((1+l)**2)})}
+ pairs.sort((p,q)=>q.s-p.s);
+ let g=0;for(const p of pairs){if(g>=2)break;if(p.l||used.has(pkey(p.x,p.y)))continue;const a=hottest(p.x),b=hottest(p.y);out.push({kind:'gap',key:'g-'+pkey(p.x,p.y),a:a.id,b:b.id,clusters:[p.x,p.y]});used.add(pkey(p.x,p.y));g++}
+ const lone=T.filter(t=>deg.get(t.id)===0&&t.heat>=.5&&!out.some(s=>s.a===t.id||s.b===t.id)).sort((a,b)=>b.heat-a.heat).slice(0,1);
+ for(const t of lone)out.push({kind:'lone',key:'l-'+t.id,a:t.id,clusters:[t.cluster]});
+ S.sites=[];
+ for(const s of out){
+  let p;if(s.kind==='lone'){const q=S.pos.get(s.a);p=V.add(q,V.mul(V.norm(V.add(q,[0,.6,0])),radius(S.byId.get(s.a).heat)+1.6))}else p=V.mid(S.pos.get(s.a),S.pos.get(s.b));
+  s.home=p;s.pos=freeSpot(p,s.kind==='lone'?s.a:null);S.sites.push(s)}
+ for(let it=0;it<80;it++)for(const s of S.sites){let f=V.mul(V.sub(s.home,s.pos),.04);
+  for(const o of S.sites)if(o!==s){const dv=V.sub(s.pos,o.pos),dd=V.len(dv)+1e-6;if(dd<2.6)f=V.add(f,V.mul(dv,(2.6-dd)/dd*.25))}
+  for(const t of S.day.topics){const q=S.pos.get(t.id),dv=V.sub(s.pos,q),dd=V.len(dv)+1e-6,m=radius(t.heat)+1.05;if(dd<m)f=V.add(f,V.mul(dv,(m-dd)/dd*.5))}
+  s.pos=V.add(s.pos,f)}
+ S.sites.forEach((s,i)=>s.n=i+1);
+}
+const siteTitle=s=>s.kind==='gap'?CL[CI[s.clusters[0]]].name+' × '+CL[CI[s.clusters[1]]].name:s.kind==='lone'?S.byId.get(s.a).label:S.byId.get(s.a).label+' ↔ '+S.byId.get(s.b).label;
+const siteBody=s=>s.kind==='prompt'?s.prompt:s.kind==='gap'?`Two busy themes with no thread between them today. An idea here bonds to “${S.byId.get(s.a).label}” and “${S.byId.get(s.b).label}”.`:'A big story with no thread to anything else on the map today.';
+const siteKind=s=>s.kind==='prompt'?"Claude's prompt":s.kind==='gap'?'Unlinked themes':'Standing alone';
+
+/* ---------- idea placement ---------- */
+function ideaPos(idea,others){
+ const b=bondsOf(idea).map(id=>S.pos.get(id)).filter(Boolean);
+ let c=b.length?V.mul(b.reduce((s,p)=>V.add(s,p),[0,0,0]),1/b.length):[0,4,0];
+ const r=rng(hash(idea.id));
+ let p=V.add(c,V.add(V.mul(V.norm(V.add(c,[0,.8,0])),b.length>1?1.1:1.9),[(r()-.5)*.8,(r()-.5)*.8,(r()-.5)*.8]));
+ for(let k=0;k<90;k++){let f=[0,0,0];
+  for(const t of S.day.topics){const q=S.pos.get(t.id),dv=V.sub(p,q),dd=V.len(dv)+1e-6,m=radius(t.heat)+.95;if(dd<m)f=V.add(f,V.mul(dv,(m-dd)/dd*.5))}
+  for(const o of others){const dv=V.sub(p,o),dd=V.len(dv)+1e-6;if(dd<1.4)f=V.add(f,V.mul(dv,(1.4-dd)/dd*.5))}
+  for(const q of b){const dv=V.sub(q,p),dd=V.len(dv)+1e-6;if(dd>2.6)f=V.add(f,V.mul(dv,(dd-2.6)/dd*.08))}
+  if(V.len(f)<1e-4)break;p=V.add(p,f)}
+ return p;
+}
+function placeIdeas(){const done=[];for(const i of S.ideas){i._pos=ideaPos(i,done);done.push(i._pos)}}
+function plan(text,site){
+ const m=match(text);let bonds=[],fell=null;
+ if(site){bonds=[site.a,site.b].filter(Boolean);for(const p of m.picks)if(bonds.length<3&&!bonds.includes(p))bonds.push(p)}
+ else if(m.picks.length)bonds=m.picks;
+ else{const vs=Object.entries(m.votes).sort((x,y)=>y[1]-x[1]).slice(0,2);bonds=vs.map(([c])=>hottest(c)?.id).filter(Boolean);if(!bonds.length&&S.sites[0]){fell=S.sites[0];bonds=[fell.a,fell.b].filter(Boolean)}}
+ return{bonds:[...new Set(bonds)],fell};
+}
+function explain(idea,before,fell){
+ const b=bondsOf(idea).map(id=>S.byId.get(id));
+ const cs=[...new Set(b.map(t=>t.cluster))].map(c=>CL[CI[c]].name);
+ let msg=`Bonded to ${b.map(t=>'“'+t.label+'”').join(', ')}. `;
+ msg+=cs.length>1?`It bridges ${cs.slice(0,-1).join(', ')} and ${cs.at(-1)}. `:`It sits inside ${cs[0]}; plant it in an open site to bridge themes. `;
+ const gone=before.filter(s=>!S.sites.some(x=>x.key===s.key));
+ if(gone.length)msg+=`That fills open site ${gone.map(s=>s.n).join(' and ')} (${gone.map(siteTitle).join('; ')}).`;
+ else if(fell)msg+=`No clear match, so it went into open site ${fell.n}.`;
+ if(idea.why)msg=`${idea.why} `+msg;
+ return msg.trim();
+}
+
+/* ---------- store ---------- */
+const LS='world-conversation.ideas.v1';
+function localLoad(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+function localSave(){try{localStorage.setItem(LS,JSON.stringify(S.ideas.map(clean)))}catch(e){}}
+const clean=i=>({id:i.id,text:i.text,created:i.created,day:i.day,bonds:i.bonds,site:i.site||'',why:i.why||'',claude:!!i.claude});
+async function initStore(){
+ if(!window.claude||typeof window.claude.use!=='function'){noteStore();return}
+ try{
+  const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  const uid=user?await user.id():null;
+  if(db&&uid){
+   S.col=db.doc('data/users/'+uid+'/garden').collection('ideas');
+   const snap=await Promise.race([S.col.get(),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),10000))]);
+   const remote=snap.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()}));
+   const ids=new Set(remote.map(x=>x.id));
+   for(const l of S.ideas)if(!ids.has(l.id)){remote.push(l);try{await S.col.doc(l.id).set(clean(l))}catch(e){}}
+   S.ideas=remote.sort((a,b)=>String(a.created).localeCompare(String(b.created)));S.store='account';
+  }
+ }catch(e){S.col=null}
+ try{S.sample=await window.claude.use('sample')}catch(e){S.sample=null}
+ noteStore();refreshIdeas();
+}
+async function persist(idea,del){
+ localSave();
+ if(!S.col)return;
+ try{del?await S.col.doc(idea.id).delete():await S.col.doc(idea.id).set(clean(idea))}catch(e){if(e&&e.code==='quota_exceeded')say('Your idea list is full. Remove a few to add more.')}
+}
+function noteStore(){$('#storeNote').textContent=S.store==='account'?'Saved to your Claude account. Ideas stay put and rebond to each new day\'s stories.':'Saved in this browser. Ideas stay put and rebond to each new day\'s stories.'}
+
+/* ---------- UI ---------- */
+function say(html){$('#result').innerHTML=html}
+function renderRail(){
+ const days=S.index.days.map(d=>d.date);
+ $('#rail').innerHTML=days.map(d=>`<button type="button" data-day="${esc(d)}" aria-current="${d===S.day?.date}">${esc(fmtDay(d))}</button>`).join('');
+ const i=days.indexOf(S.day?.date);$('#prev').disabled=i<=0;$('#next').disabled=i<0||i>=days.length-1;
+ $('#rail [aria-current=true]')?.scrollIntoView({block:'nearest',inline:'end'});
+}
+function renderLegend(){
+ const cnt={};for(const t of S.day.topics)cnt[t.cluster]=(cnt[t.cluster]||0)+1;
+ $('#legend').innerHTML=CL.filter(c=>cnt[c.id]).map(c=>`<button type="button" class="chip" data-cl="${c.id}" aria-pressed="${!S.hidden.has(c.id)}" style="--c:var(--c-${c.id})"><span class="dot"></span>${esc(c.short)} <small>${cnt[c.id]}</small></button>`).join('');
+}
+function renderSites(){
+ $('#sites').innerHTML=S.sites.length?S.sites.map(s=>`<li><span class="num">${s.n}</span><div><p class="k">${esc(siteKind(s))} · ${s.clusters.map(c=>esc(CL[CI[c]].name)).join(' × ')}</p><b>${esc(siteTitle(s))}</b><p>${esc(siteBody(s))}</p><div class="row"><button class="btn small" data-plant="${esc(s.key)}">Plant an idea here</button><button class="btn small" data-show="${esc(s.key)}">Show in model</button></div></div></li>`).join(''):'<li><span></span><p class="empty">Every busy theme is connected today. Ideas still bond to whatever they match.</p></li>';
+}
+function refreshIdeas(){
+ if(!S.day)return;
+ computeSites();placeIdeas();
+ renderSites();renderMine();renderStats();S.g?.sync();
+}
+function renderMine(){
+ $('#mine').innerHTML=S.ideas.length?S.ideas.map((i,k)=>{const b=bondsOf(i).map(id=>S.byId.get(id)?.label).filter(Boolean);return`<li><span class="num">${k+1}</span><div><b>${esc(i.text)}</b><p class="k" style="margin:2px 0 0;font-size:13px;color:var(--ink2)">Planted ${esc(fmtDay(i.day,{month:'short',day:'numeric'}))}${i.claude?' · placed by Claude':''}</p><p>${b.length?'Bonds today: '+b.map(esc).join(', '):'No bonds today.'}</p>${i.why?`<p style="color:var(--ink2)">${esc(i.why)}</p>`:''}<div class="row"><button class="btn small" data-ishow="${esc(i.id)}">Show</button>${S.sample?`<button class="btn small" data-ask="${esc(i.id)}">Ask Claude where it fits</button>`:''}<button class="btn small" data-del="${esc(i.id)}">Remove</button></div></div></li>`}).join(''):'<li><span></span><p class="empty">Nothing planted yet. Type an idea in the bar under the model, or pick an open site.</p></li>';
+ $('#copyIdeas').hidden=!S.ideas.length;
+}
+function renderStats(){
+ const d=S.day;$('#stats').textContent=`${d.topics.length} stories · ${d.links.length} threads · ${S.sites.length} open sites${S.ideas.length?` · ${S.ideas.length} of your ideas`:''}`;
+}
+function renderAll(){
+ const d=S.day;$('#allSum').textContent=`Every story as a list (${d.topics.length})`;
+ $('#allList').innerHTML=CL.map(c=>{const ts=d.topics.filter(t=>t.cluster===c.id).sort((a,b)=>b.heat-a.heat);if(!ts.length)return'';
+  return`<div class="grp"><h3 style="--c:var(--c-${c.id})"><span class="dot"></span>${esc(c.name)}</h3>${ts.map(t=>`<div class="story"><button data-pick="${esc(t.id)}">${esc(t.label)}</button><p>${esc(t.summary)}</p><small>${esc(t.region)} · ${cover(t.heat)} coverage · ${t.sources.map(s=>safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)).join(' · ')}</small></div>`).join('')}</div>`}).join('');
+}
+function delta(t){
+ if(!S.prev)return'';const p=S.prev.topics.find(x=>x.id===t.id);
+ if(!p)return'New today';const dh=t.heat-p.heat;return dh>.04?'More coverage than yesterday':dh<-.04?'Less coverage than yesterday':'Steady since yesterday';
+}
+function showCard(html){const c=$('#card');c.innerHTML=html+'<button class="x" data-close aria-label="Close">✕</button>';c.hidden=false;$('#wrap').classList.add('stage-has-card')}
+function hideCard(){$('#card').hidden=true;$('#wrap').classList.remove('stage-has-card')}
+function select(sel){
+ S.sel=sel;S.g?.focus(sel);
+ if(!sel){hideCard();return}
+ if(sel.kind==='topic'){
+  const t=S.byId.get(sel.id),c=CL[CI[t.cluster]],th=S.day.links.filter(l=>l.a===t.id||l.b===t.id),dl=delta(t);
+  const ideas=S.ideas.filter(i=>bondsOf(i).includes(t.id));
+  showCard(`<div class="kicker" style="--c:var(--c-${c.id})"><span class="dot"></span>${esc(c.name)}</div><h3>${esc(t.label)}</h3>
+  <div class="facts"><span>${esc(t.region)}</span><span>${cover(t.heat)} coverage<span class="bar"><i style="width:${Math.round(t.heat*100)}%"></i></span></span>${dl?`<span>${esc(dl)}</span>`:''}</div>
+  <p>${esc(t.summary)}</p>
+  ${th.length||ideas.length?`<ul class="threads">${th.map(l=>{const o=S.byId.get(l.a===t.id?l.b:l.a);return`<li><button data-pick="${esc(o.id)}">${esc(o.label)}<small>${esc(l.why)}</small></button></li>`}).join('')}${ideas.map(i=>`<li><button data-ishow="${esc(i.id)}">Your idea: ${esc(i.text)}<small>Planted ${esc(fmtDay(i.day,{month:'short',day:'numeric'}))}</small></button></li>`).join('')}</ul>`:'<p style="color:var(--ink2)">No threads to other stories yet.</p>'}
+  <div class="src">Sources: ${t.sources.map(s=>safeUrl(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)).join(' · ')}</div>
+  <div class="row"><button class="btn small" data-near="${esc(t.id)}">Plant an idea next to this</button></div>`);
+ }else if(sel.kind==='site'){
+  const s=S.sites.find(x=>x.key===sel.id);if(!s)return hideCard();
+  showCard(`<div class="kicker"><span class="num" style="width:26px;height:26px;font-size:12px">${s.n}</span>${esc(siteKind(s))}</div><h3>${esc(siteTitle(s))}</h3><p>${esc(siteBody(s))}</p><div class="row"><button class="btn small primary" data-plant="${esc(s.key)}">Plant an idea here</button></div>`);
+ }else if(sel.kind==='idea'){
+  const i=S.ideas.find(x=>x.id===sel.id);if(!i)return hideCard();const b=bondsOf(i);
+  showCard(`<div class="kicker">Your idea · planted ${esc(fmtDay(i.day,{month:'short',day:'numeric'}))}</div><h3>${esc(i.text)}</h3>${i.why?`<p>${esc(i.why)}</p>`:''}<ul class="threads">${b.map(id=>{const t=S.byId.get(id);return`<li><button data-pick="${esc(id)}">${esc(t.label)}<small>${esc(CL[CI[t.cluster]].name)}</small></button></li>`}).join('')}</ul><div class="row">${S.sample?`<button class="btn small" data-ask="${esc(i.id)}">Ask Claude where it fits</button>`:''}<button class="btn small" data-del="${esc(i.id)}">Remove</button></div>`);
+ }
+}
+function chooseSite(key){
+ const s=S.sites.find(x=>x.key===key)||(key.startsWith('a-')&&S.byId.has(key.slice(2))?{key,kind:'atom',a:key.slice(2),clusters:[S.byId.get(key.slice(2)).cluster]}:null);
+ S.site=s;$('#siteChip').hidden=!s;
+ if(s)$('#siteChipText').textContent=s.kind==='atom'?`Next to “${S.byId.get(s.a).label}”`:`Open site ${s.n}: ${siteTitle(s)}`;
+ $('#ideaText').focus({preventScroll:true});
+ $('#wrap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+}
+async function plant(text){
+ const before=S.sites.map(s=>({...s}));
+ const {bonds,fell}=plan(text,S.site);
+ if(!bonds.length){say('That idea needs a few more words to find its place.');return}
+ const idea={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,created:new Date().toISOString(),day:S.day.date,bonds,site:S.site?.key||'',why:'',claude:false};
+ S.ideas.push(idea);S.site=null;$('#siteChip').hidden=true;$('#ideaText').value='';
+ refreshIdeas();
+ say(esc(explain(idea,before,fell))+`<div class="acts"><button class="btn small" data-ishow="${esc(idea.id)}">Show it</button>${S.sample?`<button class="btn small" data-ask="${esc(idea.id)}">Ask Claude for a better spot</button>`:''}<button class="btn small" data-del="${esc(idea.id)}">Undo</button></div>`);
+ S.g?.arrive(idea.id);
+ await persist(idea);
+}
+async function ask(id){
+ const i=S.ideas.find(x=>x.id===id);if(!i||!S.sample||S.busy)return;
+ S.busy=true;say('Asking Claude where it fits. The first answer can take a little while…');
+ const before=S.sites.map(s=>({...s}));
+ const list=S.day.topics.map(t=>`${t.id} | ${CL[CI[t.cluster]].name} | ${t.label} | ${t.summary.slice(0,150)}`).join('\n');
+ const sites=S.sites.map(s=>`${s.key} | ${s.clusters.map(c=>CL[CI[c]].name).join(' × ')}${s.prompt?' | '+s.prompt:''}`).join('\n');
+ const prompt=`You place a person's new idea into a map of what the world's news was talking about on ${S.day.date}. Each line is one story: id | theme | title | summary.\n\n${list}\n\nOpen sites, where nothing connects yet: key | themes | prompt\n${sites||'(none)'}\n\nThe idea:\n"""${i.text.slice(0,600)}"""\n\nChoose the 1 to 3 stories this idea most directly connects to. Prefer stories from different themes only when the idea genuinely bridges them. Reply with only JSON like {"bonds":["id-a","id-b"],"why":"one plain sentence under 25 words on how the idea connects them"}. Use only ids from the list.`;
+ try{
+  const r=await S.sample.json(prompt);
+  const b=(Array.isArray(r?.bonds)?r.bonds:[]).map(String).filter(x=>S.byId.has(x)).slice(0,3);
+  if(!b.length)throw{code:'no_bonds'};
+  i.bonds=[...new Set(b)];i.day=S.day.date;i.why=String(r.why||'').slice(0,220);i.claude=true;delete i._plan;
+  refreshIdeas();say(esc(explain(i,before,null))+`<div class="acts"><button class="btn small" data-ishow="${esc(i.id)}">Show it</button></div>`);S.g?.arrive(i.id);
+  await persist(i);
+ }catch(e){
+  const c=e&&e.code;
+  if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){S.sample=null;renderMine();say('Asking Claude is off for this page, so placement stays with the word match.')}
+  else if(c==='rate_limited')say('Claude is busy for you right now. Try again in a bit.');
+  else if(c==='invalid_json'||c==='no_bonds')say("Claude's answer didn't name stories from today's map. Try again.");
+  else if(c!=='cancelled')say("Couldn't reach Claude just now. Try again.");
+ }finally{S.busy=false}
+}
+async function removeIdea(id){
+ const i=S.ideas.find(x=>x.id===id);if(!i)return;
+ S.ideas=S.ideas.filter(x=>x.id!==id);if(S.sel?.kind==='idea'&&S.sel.id===id)select(null);
+ refreshIdeas();say('Removed.');await persist(i,true);
+}
+
+/* ---------- days ---------- */
+async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(String(r.status));return r.json()}
+const BASES=['/api/world-conversation/','/visualizations/world-conversation/data/'];
+async function getIndex(){for(const b of BASES){try{const x=await getJSON(b+'index.json');if(x?.days?.length){S.base=b;return x}}catch(e){}}return null}
+async function loadDay(date){
+ if(S.cache.has(date))return S.cache.get(date);
+ const e=S.index.days.find(x=>x.date===date);if(!e)return null;
+ let d=null;for(const b of[S.base,...BASES.filter(x=>x!==S.base)]){if(!b)continue;try{d=await getJSON(b+e.file);break}catch(err){}}
+ if(!d&&SNAP?.day?.date===date){d=SNAP.day;S.snap=true}
+ if(d){indexDay(d);S.cache.set(date,d)}
+ return d;
+}
+async function showDay(date){
+ const d=await loadDay(date);if(!d)return;
+ const days=S.index.days.map(x=>x.date),i=days.indexOf(date);
+ S.prev=i>0?await loadDay(days[i-1]):null;
+ const prevPos=S.pos.size?S.pos:null;
+ S.day=d;S.byId=new Map(d.topics.map(t=>[t.id,t]));
+ S.pos=layout(d,prevPos);S.sel=null;S.site=null;$('#siteChip').hidden=true;hideCard();
+ for(const id of S.hidden)if(!d.topics.some(t=>t.cluster===id))S.hidden.delete(id);
+ $('#dek').textContent=d.headline;
+ const made=d.made?new Date(d.made):null;
+ $('#meta').textContent=`${fmtDay(d.date,{weekday:'long',month:'long',day:'numeric'})} · researched by Claude${made&&!isNaN(made)?' '+made.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}${/^Rebuilt/.test(d.note||'')?' · rebuilt from that day\'s briefs':''}${S.snap?' · showing the copy saved in this page':''}`;
+ if(location.hash.slice(1)!==date)try{history.replaceState(null,'','#'+date)}catch(e){}
+ renderRail();renderLegend();renderAll();refreshIdeas();if(!$('#result .hint'))say('');
+ S.g?.build();
+}
+function step(k){const days=S.index.days.map(x=>x.date),i=days.indexOf(S.day.date)+k;if(i>=0&&i<days.length)showDay(days[i])}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-pick]');if(!b)return;const ds=b.dataset;
+ if(ds.day)showDay(ds.day);
+ else if(ds.cl){S.hidden.has(ds.cl)?S.hidden.delete(ds.cl):S.hidden.add(ds.cl);b.setAttribute('aria-pressed',!S.hidden.has(ds.cl));S.g?.sync()}
+ else if(ds.plant)chooseSite(ds.plant);
+ else if(ds.near)chooseSite('a-'+ds.near);
+ else if(ds.show){select({kind:'site',id:ds.show});S.g?.look(ds.show);$('#wrap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+ else if(ds.pick){select({kind:'topic',id:ds.pick});S.g?.look(ds.pick);if(b.closest('#allList'))$('#wrap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+ else if(ds.ishow){select({kind:'idea',id:ds.ishow});S.g?.look(ds.ishow);if(!b.closest('#wrap'))$('#wrap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+ else if(ds.ask)ask(ds.ask);
+ else if(ds.del)removeIdea(ds.del);
+ else if('close' in ds)select(null);
+});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#siteClear').onclick=()=>{S.site=null;$('#siteChip').hidden=true};
+$('#ideaForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#ideaText').value.trim();if(t.length<3){$('#ideaText').focus();say('Type an idea first.');return}plant(t)});
+$('#copyIdeas').onclick=async()=>{const txt=S.ideas.map((i,k)=>`${k+1}. ${i.text} (planted ${i.day}; bonds on ${S.day.date}: ${bondsOf(i).map(id=>S.byId.get(id)?.label).filter(Boolean).join(', ')})`).join('\n');try{await navigator.clipboard.writeText(txt);say('Copied your ideas.')}catch(e){say('Copying was blocked here. Select the list and copy it instead.')}};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='Escape')select(null)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.index?.days.some(d=>d.date===h)&&h!==S.day?.date)showDay(h)});
+
+/* ---------- 3D ---------- */
+async function initGL(){
+ let THREE,OrbitControls,RoomEnvironment;
+ const fail=m=>{const n=$('#notice');n.hidden=false;n.textContent=m};
+ try{THREE=await import('/vendor/three-r186/three.module.min.js');({OrbitControls}=await import('/vendor/three-r186/addons/webgl/OrbitControls.js'));({RoomEnvironment}=await import('/vendor/three-r186/addons/webgl/RoomEnvironment.js'))}
+ catch(e){return fail('The 3D model could not load here. Every story is in the lists below.')}
+ const stage=$('#stage'),canvas=$('#c'),labels=$('#labels');
+ let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){return fail('This browser could not start 3D graphics. Every story is in the lists below.')}
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ renderer.toneMapping=THREE.NeutralToneMapping??THREE.NoToneMapping;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,400);
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+ const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-6,12,8);scene.add(key,new THREE.HemisphereLight(0xffffff,0x888888,.35));
+ const ctl=new OrbitControls(camera,canvas);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.rotateSpeed=.7;ctl.zoomSpeed=.8;ctl.minDistance=5;ctl.maxDistance=80;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.45;
+ let idle;ctl.addEventListener('start',()=>{ctl.autoRotate=false;clearTimeout(idle)});ctl.addEventListener('end',()=>{clearTimeout(idle);idle=setTimeout(()=>{ctl.autoRotate=!reduce&&!S.sel},7000)});
+ const sph=new THREE.SphereGeometry(1,40,28),cyl=new THREE.CylinderGeometry(1,1,1,14),tor=new THREE.TorusGeometry(1,.03,8,64);
+ const col=c=>new THREE.Color(isDark()?CL[CI[c]].dark:CL[CI[c]].light);
+ const ink=()=>new THREE.Color(isDark()?'#efefef':'#191919'),ink2=()=>new THREE.Color(isDark()?'#9c9c9c':'#666666');
+  const halo=new THREE.Mesh(tor,new THREE.MeshBasicMaterial({color:ink()}));halo.visible=false;scene.add(halo);
+ const atoms=new Map(),bonds=[],ideas=new Map(),sites=new Map(),lbl=new Map();
+ let anim=null,first=true,fitR=10,want=null;
+ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),tmp=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+ const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.32,metalness:0,envMapIntensity:.9,transparent:true,...o});
+ function stick(m,a,b,r){tmp.subVectors(b,a);const L=tmp.length();m.position.copy(a).addScaledVector(tmp,.5);m.scale.set(r,Math.max(L,1e-3),r);m.quaternion.setFromUnitVectors(up,tmp.normalize())}
+ function label(k,cls,html){let el=lbl.get(k);if(!el){el=document.createElement('div');el.className='lb';labels.appendChild(el);lbl.set(k,el)}
+  if(el._c!==cls){if(el._c)el.classList.remove(el._c);if(cls)el.classList.add(cls);el._c=cls;el._w=0}
+  if(el._h!==html){el.innerHTML=html;el._h=html;el._w=0}
+  el._live=true;return el}
+ function build(){
+  const d=S.day,from=new Map();for(const[id,a]of atoms)from.set(id,a.p.clone());
+  const keep=new Set(d.topics.map(t=>t.id)),vanish=[];
+  for(const[id,a]of atoms)if(!keep.has(id)){vanish.push(a);atoms.delete(id)}
+  for(const t of d.topics){let a=atoms.get(t.id);
+   if(!a){const m=new THREE.Mesh(sph,mat(col(t.cluster)));m.userData={kind:'topic',id:t.id};scene.add(m);a={m,p:new THREE.Vector3(...(first?[0,0,0]:S.pos.get(t.id))),s0:0};atoms.set(t.id,a)}else a.s0=1;
+   a.t=t;a.r=radius(t.heat);a.to=new THREE.Vector3(...S.pos.get(t.id));a.from=from.get(t.id)||a.p.clone();a.m.material.color.copy(col(t.cluster));a.isNew=!!S.prev&&!S.prev.topics.some(x=>x.id===t.id)}
+  for(const b of bonds){scene.remove(b.h1,b.h2);b.h1.material.dispose();b.h2.material.dispose()}bonds.length=0;
+  for(const l of d.links){const A=atoms.get(l.a),B=atoms.get(l.b);if(!A||!B)continue;const c1=col(A.t.cluster).lerp(new THREE.Color('#fff'),.25),c2=col(B.t.cluster).lerp(new THREE.Color('#fff'),.25);
+   const h1=new THREE.Mesh(cyl,mat(c1,{roughness:.5})),h2=new THREE.Mesh(cyl,mat(c2,{roughness:.5}));scene.add(h1,h2);bonds.push({A,B,h1,h2,l})}
+  let R=0;for(const t of d.topics)R=Math.max(R,V.len(S.pos.get(t.id))+radius(t.heat));fitR=R+1.2;
+  anim={t0:performance.now(),dur:reduce?1:(first?1500:1100),vanish};
+  if(first)fit();else want=new THREE.Vector3();first=false;sync();
+ }
+ function sync(){
+  const now=new Set(S.ideas.map(i=>i.id));
+  for(const[id,o]of ideas)if(!now.has(id)){scene.remove(o.m,...o.sticks);o.m.material.dispose();ideas.delete(id)}
+  for(const i of S.ideas){if(!i._pos)continue;let o=ideas.get(i.id);if(!o){o={m:new THREE.Mesh(sph,mat(ink(),{roughness:.22,metalness:.1})),p:new THREE.Vector3(...i._pos),sticks:[]};o.m.userData={kind:'idea',id:i.id};scene.add(o.m);ideas.set(i.id,o)}
+   o.to=new THREE.Vector3(...i._pos);o.i=i;const b=bondsOf(i);
+   while(o.sticks.length>b.length){const s=o.sticks.pop();scene.remove(s);s.material.dispose()}
+   while(o.sticks.length<b.length){const s=new THREE.Mesh(cyl,mat(ink(),{roughness:.4}));scene.add(s);o.sticks.push(s)}
+   o.b=b}
+  const keys=new Set(S.sites.map(s=>s.key));
+  for(const[k,o]of sites)if(!keys.has(k)){scene.remove(o.g);sites.delete(k)}
+  for(const s of S.sites){let o=sites.get(s.key);
+   if(!o){const g=new THREE.Group(),ghost=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({color:ink2(),transparent:true,opacity:.09,depthWrite:false})),ring=new THREE.Mesh(tor,new THREE.MeshBasicMaterial({color:ink2(),transparent:true,opacity:.85}));
+    ghost.scale.setScalar(.42);ring.scale.setScalar(.48);ghost.userData={kind:'site',id:s.key};g.add(ghost,ring);
+    const lm=new THREE.LineDashedMaterial({color:ink2(),dashSize:.16,gapSize:.13,transparent:true,opacity:.8}),lines=[s.a,s.b].filter(Boolean).map(()=>{const L=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),lm);scene.add(L);return L});
+    scene.add(g);o={g,ghost,ring,lines};sites.set(s.key,o)}
+   o.s=s;o.g.position.set(...s.pos)}
+  focus(S.sel);
+ }
+ function theme(){for(const a of atoms.values())a.m.material.color.copy(col(a.t.cluster));for(const b of bonds){b.h1.material.color.copy(col(b.A.t.cluster).lerp(new THREE.Color('#fff'),.25));b.h2.material.color.copy(col(b.B.t.cluster).lerp(new THREE.Color('#fff'),.25))}
+  for(const o of ideas.values()){o.m.material.color.copy(ink());o.sticks.forEach(s=>s.material.color.copy(ink()))}for(const o of sites.values()){o.ghost.material.color.copy(ink2());o.ring.material.color.copy(ink2());o.lines.forEach(l=>l.material.color.copy(ink2()))}
+  halo.material.color.copy(ink())}
+ new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+ let focusSet=null;
+ function focus(sel){
+  focusSet=null;
+  if(sel?.kind==='topic'){focusSet=new Set([sel.id]);for(const l of S.day.links){if(l.a===sel.id)focusSet.add(l.b);if(l.b===sel.id)focusSet.add(l.a)}for(const i of S.ideas)if(bondsOf(i).includes(sel.id))focusSet.add('i:'+i.id)}
+  else if(sel?.kind==='idea'){const i=S.ideas.find(x=>x.id===sel.id);if(i)focusSet=new Set(['i:'+i.id,...bondsOf(i)])}
+  else if(sel?.kind==='site'){const s=S.sites.find(x=>x.key===sel.id);if(s)focusSet=new Set(['s:'+s.key,s.a,s.b].filter(Boolean))}
+  if(sel)ctl.autoRotate=false;
+ }
+ function look(id){const a=atoms.get(id)?.to||ideas.get(id)?.to||(sites.get(id)&&new THREE.Vector3(...sites.get(id).s.pos));if(a)want=a.clone()}
+ function fit(){
+  if(!S.day)return;const w=stage.clientWidth,h=stage.clientHeight,tv=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2),pts=S.day.topics.map(t=>[new THREE.Vector3(...S.pos.get(t.id)),radius(t.heat)]);
+  const az=Math.atan2(camera.position.x,camera.position.z)||.65,dir=new THREE.Vector3(Math.sin(az)*.86,.5,Math.cos(az)*.86).normalize();
+  let dist=fitR*3;ctl.target.set(0,0,0);
+  for(let k=0;k<4;k++){camera.position.copy(dir).multiplyScalar(dist);camera.lookAt(0,0,0);camera.updateMatrixWorld();let mx=0,my=0;
+   for(const[p,r]of pts){const v=p.clone().project(camera),dz=camera.position.distanceTo(p),rr=r/(dz*tv);mx=Math.max(mx,Math.abs(v.x)+rr*h/w);my=Math.max(my,Math.abs(v.y)+rr)}
+   dist*=Math.max(mx/(w<600?.9:.8),my/.78)}
+  dist=Math.min(Math.max(dist,ctl.minDistance+1),ctl.maxDistance-1);camera.position.copy(dir).multiplyScalar(dist);ctl.update()}
+ let lw=0,lh=0;function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(Math.abs(w-lw)>2||Math.abs(h-lh)>h*.15)fit();lw=w;lh=h}
+ new ResizeObserver(resize).observe(stage);resize();
+ function pick(x,y){const r=canvas.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  const objs=[...[...atoms.values()].filter(a=>a.m.visible).map(a=>a.m),...[...ideas.values()].map(o=>o.m),...[...sites.values()].filter(o=>o.g.visible).map(o=>o.ghost)];
+  const h=ray.intersectObjects(objs,false)[0];return h?h.object.userData:null}
+ let down=null,px=null;
+ canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+ canvas.addEventListener('pointermove',e=>{px={x:e.clientX,y:e.clientY}});
+ canvas.addEventListener('pointerleave',()=>{px=null;S.hover=null});
+ canvas.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(m>6||dt>600)return;const h=pick(e.clientX,e.clientY);
+  if(!h){select(null);return}if(h.kind==='site')select({kind:'site',id:h.id});else select(h);});
+ const ease=k=>1-Math.pow(1-k,3);
+ function tick(now){
+  requestAnimationFrame(tick);
+  let e=1;if(anim){const k=Math.min(1,(now-anim.t0)/anim.dur);e=ease(k);for(const v of anim.vanish)v.m.scale.setScalar(v.r*(1-e));if(k>=1){for(const v of anim.vanish){scene.remove(v.m);v.m.material.dispose()}anim=null}}
+  const dim=id=>focusSet&&!focusSet.has(id);
+  for(const[id,a]of atoms){a.p.lerpVectors(a.from,a.to,e);const hid=S.hidden.has(a.t.cluster);a.m.visible=!hid;a.m.position.copy(a.p);
+   const s=a.s0+(1-a.s0)*e;a.m.scale.setScalar(a.r*s*(S.hover?.id===id?1.08:1));a.m.material.opacity=dim(id)?.14:1;a.m.material.depthWrite=!dim(id)}
+  for(const b of bonds){const vis=b.A.m.visible&&b.B.m.visible;b.h1.visible=b.h2.visible=vis;if(!vis)continue;const mid=tmp.clone().addVectors(b.A.p,b.B.p).multiplyScalar(.5);const r=.085;stick(b.h1,b.A.p,mid,r);stick(b.h2,mid,b.B.p,r);
+   const o=focusSet&&!(focusSet.has(b.l.a)&&focusSet.has(b.l.b))?.08:1;b.h1.material.opacity=b.h2.material.opacity=o}
+  for(const[id,o]of ideas){o.p.lerp(o.to,reduce?1:.12);o.m.position.copy(o.p);o.m.scale.setScalar(.5*(S.hover?.id===id?1.1:1));o.m.material.opacity=dim('i:'+id)?.18:1;
+   o.b.forEach((bid,k)=>{const a=atoms.get(bid),s=o.sticks[k];if(!a||!s)return;s.visible=a.m.visible;stick(s,o.p,a.p,.05);s.material.opacity=dim('i:'+id)?.1:1})}
+  for(const o of sites.values()){o.ring.quaternion.copy(camera.quaternion);const p=1+.07*Math.sin(now/520+o.s.n);o.ring.scale.setScalar(.48*p*(S.hover?.id===o.s.key?1.25:1));o.g.visible=!focusSet||focusSet.has('s:'+o.s.key);
+   const full=focusSet?.has('s:'+o.s.key)||S.hover?.id===o.s.key;
+   [o.s.a,o.s.b].filter(Boolean).forEach((id,k)=>{const a=atoms.get(id),L=o.lines[k];if(!a||!L)return;const d=tmp.subVectors(a.p,o.g.position),len=d.length(),reach=full?len-a.m.scale.x:Math.min(1.5,len*.38),end=o.g.position.clone().addScaledVector(d.normalize(),Math.max(reach,.1));
+    const pos=L.geometry.attributes.position;pos.setXYZ(0,o.g.position.x,o.g.position.y,o.g.position.z);pos.setXYZ(1,end.x,end.y,end.z);pos.needsUpdate=true;L.computeLineDistances();L.visible=o.g.visible&&a.m.visible})}
+  const sel=S.sel&&(S.sel.kind==='topic'?atoms.get(S.sel.id):S.sel.kind==='idea'?ideas.get(S.sel.id):null);
+  halo.visible=!!sel;if(sel){halo.position.copy(sel.m.position);halo.quaternion.copy(camera.quaternion);halo.scale.setScalar(sel.m.scale.x*1.28)}
+  if(want){ctl.target.lerp(want,.08);if(ctl.target.distanceTo(want)<.02)want=null}
+  ctl.update();renderer.render(scene,camera);
+  if(px&&!down){const h=pick(px.x,px.y);const hk=h?h.id:null;if(hk!==S.hover?.id)S.hover=h;canvas.style.cursor=h?'pointer':'grab'}
+  drawLabels();
+ }
+ const placed=[];
+ function drawLabels(){
+  const W=stage.clientWidth,H=stage.clientHeight,items=[],tanf=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
+  for(const el of lbl.values())el._live=false;
+  const rank=[...S.day.topics].sort((a,b)=>b.heat-a.heat).slice(0,W<600?6:11).map(t=>t.id);
+  for(const[id,a]of atoms){if(!a.m.visible)continue;const isSel=S.sel?.kind==='topic'&&S.sel.id===id,hov=S.hover?.id===id,inF=focusSet?.has(id);
+   let pr=isSel?120:hov?110:focusSet?(inF?80:-1):rank.includes(id)?45+a.t.heat*20:-1;if(pr<0)continue;
+   items.push({k:'t:'+id,cls:isSel?'sel':'',html:esc(a.t.label)+(a.isNew?' <span class="nw">· new</span>':''),p:a.m.position,r:a.m.scale.x,pr})}
+  if(!focusSet)for(const c of CL){if(S.hidden.has(c.id))continue;const ts=[...atoms.values()].filter(a=>a.t.cluster===c.id);if(!ts.length)continue;let best=null,bn=-1;for(const a of ts){const n=ts.filter(b=>b.p.distanceTo(a.p)<3.4).length+a.t.heat*.5;if(n>bn){bn=n;best=a}}
+   const core=ts.filter(b=>b.p.distanceTo(best.p)<3.4),m=new THREE.Vector3();core.forEach(a=>m.add(a.p));m.multiplyScalar(1/core.length);m.y=Math.max(...core.map(a=>a.p.y+a.r))+.55;
+   items.push({k:'c:'+c.id,cls:'cl',html:`<i style="--c:var(--c-${c.id})"></i>${esc(c.short)}`,p:m,r:0,pr:52})}
+  for(const o of sites.values())if(o.g.visible)items.push({k:'s:'+o.s.key,cls:'site',html:(S.hover?.id===o.s.key||S.sel?.id===o.s.key)?`+${o.s.n} ${esc(siteKind(o.s))}`:`+${o.s.n}`,p:o.g.position,r:.6,pr:S.hover?.id===o.s.key?105:50});
+  for(const[id,o]of ideas)if(!focusSet||focusSet.has('i:'+id))items.push({k:'i:'+id,cls:'idea',html:esc(o.i.text.length>38?o.i.text.slice(0,36)+'…':o.i.text),p:o.m.position,r:.5,pr:S.hover?.id===id||S.sel?.id===id?115:70});
+  for(const it of items){const el=lbl.get(it.k);if(el?._was)it.pr+=8}
+  items.sort((a,b)=>b.pr-a.pr);placed.length=0;
+  const card=$('#card'),cardOn=!card.hidden&&innerWidth>=900,maxX=cardOn?W-340-28:W;
+  for(const it of items){tmp.copy(it.p).project(camera);if(tmp.z>1||tmp.z<-1)continue;const x=(tmp.x+1)/2*W,y=(1-tmp.y)/2*H,dist=camera.position.distanceTo(it.p),pr=it.r*H/(2*tanf*dist);
+   const el=label(it.k,it.cls,it.html);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}const w=el._w,h=el._h,lx=Math.round(Math.min(Math.max(x-w/2,4),maxX-w-4)),ly=Math.round(y-pr-h-4);el._pos=[lx,ly];
+   const hit=rc=>placed.some(q=>rc[0]<q[2]&&rc[2]>q[0]&&rc[1]<q[3]&&rc[3]>q[1]);let ok=null;
+   for(const yy of[ly,Math.round(y+pr+4)]){if(yy<2||yy>H-h-2)continue;const rc=[lx-3,yy-2,lx+w+3,yy+h+2];if(it.pr>=105||!hit(rc)){ok=[rc,yy];break}}
+   if(!ok){if(el.classList.contains('on'))el.style.transform=`translate(${lx}px,${ly}px)`;continue}placed.push(ok[0]);el.style.transform=`translate(${lx}px,${ok[1]}px)`;el._show=true}
+  for(const el of lbl.values()){const on=!!(el._live&&el._show);el.classList.toggle('on',on);el._was=on;el._show=false}
+ }
+ S.g={build,sync,focus,look,arrive:id=>{const o=ideas.get(id);if(o&&!reduce)o.p.copy(camera.position).lerp(o.to,.35);look(id)}};
+ if(S.day)build();
+ requestAnimationFrame(tick);
+ if(['localhost','127.0.0.1'].includes(location.hostname))window.__wc={S,camera,atoms,ideas,sites,pick,project:(id)=>{const o=atoms.get(id)||ideas.get(id);const v=(o?o.m.position:new THREE.Vector3(...S.sites.find(s=>s.key===id).pos)).clone().project(camera);const r=canvas.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}}};
+}
+
+/* ---------- boot ---------- */
+(async()=>{
+ S.index=await getIndex();if(!S.index&&SNAP?.index){S.index=SNAP.index;S.snap=true}
+ if(!S.index?.days?.length){$('#dek').textContent="Today's data didn't load. Try again in a moment.";return}
+ const want=location.hash.slice(1),dates=S.index.days.map(d=>d.date);
+ S.ideas=localLoad();
+ await showDay(dates.includes(want)?want:dates.at(-1));
+ initGL();initStore();
+})();
+}
+</script>
+</body>
+</html>

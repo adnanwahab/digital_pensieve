@@ -81,11 +81,16 @@
   </main>
 
   <script type="module">
+    import { framePath, isStillImage } from '/mueseum-mode/painting-links.js';
     const SANDBOX = 'allow-scripts allow-pointer-lock allow-forms allow-modals allow-popups';
     const DONE = new Set(['ready', 'failed', 'declined']);
     const $ = id => document.getElementById(id);
     const id = (location.pathname.match(/^\/edits\/([a-z0-9-]+)\/compare\/?$/) || [])[1];
     const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+
+    // Still forks are fitted to the frame like their originals; live forks run sandboxed.
+    const isStillFork = e => e.kind === 'image' || isStillImage(e.artwork);
+    const forkSrc = e => isStillFork(e) ? `/mueseum-mode/image-frame.html?edit=${encodeURIComponent(e.id)}` : e.links.file;
 
     function frame(container, src, sandboxed, title){
       const iframe = document.createElement('iframe');
@@ -116,16 +121,16 @@
       if (!shownReady) {
         if (parent) {
           $('beforeLabel').textContent = `Fork: “${parent.instruction.length > 60 ? parent.instruction.slice(0, 59) + '…' : parent.instruction}”`;
-          frame($('beforeFrame'), parent.links.file, parent.kind !== 'image', 'Before: the fork this one branches from');
+          frame($('beforeFrame'), forkSrc(parent), !isStillFork(parent), 'Before: the fork this one branches from');
         } else {
-          frame($('beforeFrame'), encodeURI(`/visualizations/${edit.artwork}`), false, 'Before: the original painting');
+          frame($('beforeFrame'), framePath(edit.artwork), false, 'Before: the original painting');
         }
       }
 
       const status = $('status');
       if (edit.status === 'ready') {
         status.hidden = true;
-        if (!shownReady) frame($('afterFrame'), edit.links.file, edit.kind !== 'image', 'After: this fork');
+        if (!shownReady) frame($('afterFrame'), forkSrc(edit), !isStillFork(edit), 'After: this fork');
         shownReady = true;
       } else {
         status.hidden = false;

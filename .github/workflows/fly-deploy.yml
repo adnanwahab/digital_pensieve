@@ -1,0 +1,97 @@
+name: Deploy museum to Fly.io
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'server.ts'
+      - 'Dockerfile'
+      - 'fly.toml'
+      - '.dockerignore'
+      - '.github/workflows/fly-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: digital-pensieve-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require app-scoped Fly deployment token
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::Set repository Actions secret FLY_API_TOKEN using a deploy token scoped to digital-pensieve."
+            exit 1
+          fi
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy existing production app
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only --app digital-pensieve --config fly.toml
+      - name: Verify production health, museum gallery and periodic table
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://digital-pensieve.fly.dev
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 20 "$base/healthz" | grep -qx ok &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/thought-labyrinth.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/thought-labyrinth.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/clarity-breakout.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/clarity-breakout.html &&
+               curl --fail --silent --show-error --compressed --max-time 20 "$base/api/visualizations" -o "$tmp" &&
+               grep -Fq '"clarity-breakout.html"' "$tmp" &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/mueseum-mode/?painting=clarity-breakout.html" -o "$tmp" &&
+               cmp -s "$tmp" public/mueseum-mode/index.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/gallery.html" -o "$tmp" &&
+               cmp -s "$tmp" public/gallery.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/periodic-table-3d.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/periodic-table-3d.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/periodic-table/elements.json" -o "$tmp" &&
+               cmp -s "$tmp" public/periodic-table/elements.json &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/llama-tools-magazine.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/llama-tools-magazine.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/play-why-games-magazine.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/play-why-games-magazine.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/play-why-hologram-webgpu.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/play-why-hologram-webgpu.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/hue-shift-studio.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/hue-shift-studio.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/visualizations/the-invention-of-magic.html" -o "$tmp" &&
+               cmp -s "$tmp" public/visualizations/the-invention-of-magic.html &&
+               curl --fail --silent --show-error --compressed --max-time 20 "$base/api/visualizations" -o "$tmp" &&
+               grep -Fq '"llama-tools-magazine.html"' "$tmp" &&
+               grep -Fq '"play-why-games-magazine.html"' "$tmp" &&
+               grep -Fq '"play-why-hologram-webgpu.html"' "$tmp" &&
+               grep -Fq '"hue-shift-studio.html"' "$tmp" &&
+               grep -Fq '"the-invention-of-magic.html"' "$tmp" &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/mueseum-mode/?painting=llama-tools-magazine.html" -o "$tmp" &&
+               cmp -s "$tmp" public/mueseum-mode/index.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/mueseum-mode/?painting=play-why-games-magazine.html" -o "$tmp" &&
+               cmp -s "$tmp" public/mueseum-mode/index.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/mueseum-mode/?painting=play-why-hologram-webgpu.html" -o "$tmp" &&
+               cmp -s "$tmp" public/mueseum-mode/index.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/mueseum-mode/?painting=hue-shift-studio.html" -o "$tmp" &&
+               cmp -s "$tmp" public/mueseum-mode/index.html &&
+               curl --fail --silent --show-error --compressed --max-time 30 "$base/mueseum-mode/?painting=the-invention-of-magic.html" -o "$tmp" &&
+               cmp -s "$tmp" public/mueseum-mode/index.html; then
+              echo "Production health, gallery, existing exhibits, conversation magazines, API discovery, direct pages and museum deep links verified against deployed source."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production health or exhibit content did not match the deployed source."
+          exit 1

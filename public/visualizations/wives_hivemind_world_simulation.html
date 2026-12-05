@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wives Hivemind World Simulation</title>
+<meta name="description" content="About 2,600 households on a world map, each wife a pulsing oscillator. Raise the hivemind link and they fall into one shared rhythm, the Kuramoto model behind synchronized fireflies, and the hivemind starts issuing directives to the whole planet.">
+<style>
+:root{color-scheme:light dark;--surface:#ffffff;--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--bg-neutral:#f1efe8;--border:rgba(44,44,42,.14);--border-strong:rgba(44,44,42,.3);--hover:rgba(44,44,42,.06);--pill-on-bg:#eeedfe;--pill-on-text:#3c3489;--accent:#7f77dd;--radius:8px;--font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--surface:#1f1f1e;--text-primary:#f1efe8;--text-secondary:#b4b2a9;--text-muted:#888780;--bg-neutral:#2c2c2a;--border:rgba(241,239,232,.12);--border-strong:rgba(241,239,232,.28);--hover:rgba(241,239,232,.08);--pill-on-bg:#3c3489;--pill-on-text:#cecbf6}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface);color:var(--text-primary);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{padding:16px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+main{max-width:1100px;margin:0 auto}
+#map{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 150px;gap:16px;align-items:start;margin-top:12px}
+.feedrow{display:flex;gap:10px;align-items:flex-start;min-height:62px}
+.pill{flex:none;font-size:12px;line-height:1.4;padding:3px 10px;border-radius:var(--radius);background:var(--bg-neutral);color:var(--text-secondary)}
+.pill.on{background:var(--pill-on-bg);color:var(--pill-on-text)}
+#feed{font-size:14px;line-height:1.45;color:var(--text-secondary)}
+.sliderrow{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.sliderrow label{font-size:14px;color:var(--text-secondary);white-space:nowrap}
+.sliderrow input{flex:1;min-width:0;accent-color:var(--accent)}
+#kout{font-size:14px;font-weight:500;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--hover)}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:12px;color:var(--text-muted)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.m{background:var(--bg-neutral);border-radius:var(--radius);padding:8px 12px}
+.m .l{font-size:12px;line-height:1.3;color:var(--text-secondary)}
+.m .v{font-size:20px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums}
+figure{margin:0}
+#phase{display:block;width:140px;height:140px;margin:0 auto}
+figcaption{font-size:11px;color:var(--text-muted);text-align:center;margin-top:2px}
+.logsec{margin-top:14px}
+.logsec h2{font-size:13px;font-weight:500;color:var(--text-secondary);margin:0 0 2px}
+.log div{font-size:13px;line-height:1.5;padding:5px 0;border-bottom:0.5px solid var(--border)}
+.log span{color:var(--text-secondary)}
+.log .empty{color:var(--text-muted)}
+@media (min-width:761px) and (max-height:720px){.logsec{display:none}}
+@media (min-width:761px) and (max-height:640px){body{padding:12px}.panel{margin-top:8px}.feedrow{min-height:42px}#phase{width:110px;height:110px}}
+@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr) 140px}.ctl{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1 class="sr-only">Wives hivemind world simulation</h1>
+<p class="sr-only">A world map of about 2,600 households where each wife is a pulsing oscillator. Strengthening the hivemind link synchronizes them into one shared mind that issues worldwide directives.</p>
+<div class="mapwrap"><canvas id="map" aria-label="World map of synchronizing households. Click to give a region a husband's opinion."></canvas></div>
+<section class="panel" aria-label="Hivemind controls and status">
+<div class="ctl">
+<div class="feedrow"><span id="pill" class="pill">Fragmented</span><span id="feed" aria-live="polite">Every household is thinking for itself.</span></div>
+<div class="sliderrow"><label for="k">Hivemind link</label><input id="k" type="range" min="0" max="2" step="0.05" value="0"><span id="kout">0.00</span></div>
+<div class="btnrow"><button id="opinion" type="button">Husband has an opinion</button><button id="reboot" type="button">Reboot the hivemind</button><span class="hint">or click the map</span></div>
+</div>
+<div class="metrics">
+<div class="m"><div class="l">Coherence</div><div class="v" id="mr">0%</div></div>
+<div class="m"><div class="l">Opinions in play</div><div class="v" id="mo">0</div></div>
+<div class="m"><div class="l">Directives issued</div><div class="v" id="md">0</div></div>
+<div class="m"><div class="l">Husbands who noticed</div><div class="v">0</div></div>
+</div>
+<figure><canvas id="phase" aria-label="Phase circle showing how tightly the minds cluster"></canvas><figcaption>Shared brain<br>in phase space</figcaption></figure>
+</section>
+<section class="logsec" aria-label="Directive log"><h2>Directive log</h2><div id="log" class="log"></div></section>
+</main>
+<script>
+(()=>{
+const TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=[
+[-168,65.6,-166,68.3,-163,69.8,-156.8,71.3,-150,70.5,-141,69.6,-135,69.5,-125,70,-117,69,-108,68,-98,68,-95,71.5,-90,69,-85,68.5,-82,66.5,-87,64,-94,61,-93,58.8,-88,56.8,-82,55,-79.5,51.5,-78.8,55,-77,58,-78,62.4,-73,62,-70,61,-69,58.5,-64.5,60.3,-61,56.5,-57,53.5,-56,51.5,-60,50.2,-64.5,49,-61,45.5,-60,46,-65.8,43.5,-66,45,-70,43.8,-70,41.7,-74,40.5,-75,38.8,-76.3,37,-75.5,35.2,-78,33.8,-81,32,-81.5,30.4,-80,26.7,-80.4,25.1,-81.8,26,-82.7,28,-84,30,-86,30.4,-89,30.2,-89.5,29.1,-91.5,29.5,-94,29.6,-97.2,27.7,-97.5,25.5,-97.8,22.5,-96.1,19.2,-94.5,18.2,-91,18.7,-90.5,21,-87,21.5,-87.6,18.5,-88.3,15.8,-84,15.8,-83.2,15,-83.6,11,-82,9,-79.5,9.6,-77.4,8.6,-78.5,8,-80,7.4,-82.5,8.2,-85.7,10,-87.5,13,-91.5,13.9,-94,16,-96.5,15.7,-99.9,16.8,-105.2,20.6,-106.4,23.2,-109,25.6,-110.9,27.9,-114.7,31.7,-112.3,27.3,-111.3,26,-110.3,24.2,-109.9,22.9,-112.2,24.8,-115.1,27.8,-116.6,31.9,-117.1,32.5,-118.5,34,-120.6,34.6,-121.9,36.6,-122.5,37.8,-123.8,39.5,-124.4,40.4,-124.1,42,-124,46.2,-124.7,48.4,-125.5,50.5,-128,50.8,-130.5,54,-133,56.5,-136.5,58.2,-139.7,59.5,-144,60,-147.5,60.8,-151.5,59.2,-154,57.5,-156.5,56.5,-162,55,-164.5,54.5,-160,56,-157.5,58.7,-162,58.6,-165,60.5,-164.5,63,-161,64.5,-165.4,64.5],
+[-72,77,-20,77,-19,72,-22,70,-26,68.5,-32,68,-38,65.6,-42,62,-44,60,-48,61,-50.5,63.5,-52,65.5,-53.5,68,-51,69.5,-54.5,70.6,-56,72.7,-60,75.6],
+[-80,73.7,-72,72,-68,70.5,-66.5,68,-62,66.5,-64.5,63.5,-68,63,-72,63.2,-78,64.4,-74,67.5,-82,69.5,-88,70.5,-90,72],
+[-119,71.5,-117,73,-106,73.3,-101,72.5,-101,70,-105,68.9,-110,68.6,-118,69.5],
+[-126,71.8,-125,74,-118,74.2,-119.5,71.5,-123,71],
+[-93,75.5,-80,76,-80,74.5,-92,74.6],
+[-24,65.5,-22,66.4,-16,66.5,-13.5,65,-15,64.2,-18.7,63.4,-22.5,63.8],
+[-5.7,50,1.4,51.1,1.7,52.7,0.2,53.5,-1.5,55.5,-2,57.7,-3.5,58.6,-5,58.6,-6.2,56.5,-5,55,-3.2,54.2,-4.8,52.8,-5.3,51.7,-3,51.4],
+[-6,52.2,-6.2,54,-5.6,54.7,-7.3,55.3,-8.5,55,-10,54,-10.3,52,-9.5,51.5],
+[-77.4,8.6,-75.5,10.5,-72.2,12.2,-70,11.5,-68,10.5,-64,10.6,-61.5,10,-60.5,8.5,-58,6.8,-55,5.9,-52,4.8,-50,1.8,-50,-0.5,-48.4,-1.4,-44.5,-2.5,-41.5,-2.9,-38.5,-3.7,-35.2,-5.5,-34.8,-7.1,-35.5,-9.5,-38.5,-13,-39,-17.5,-40.5,-21,-43.2,-23,-46,-24,-48.5,-27.5,-50,-30,-52.5,-33,-54.5,-34.9,-56,-34.9,-58.5,-34.5,-57.5,-36.3,-57.5,-38.1,-62,-39,-62.3,-40.8,-65,-41.5,-64,-42.5,-65.5,-45,-67.5,-46.5,-66,-48,-68.5,-50.5,-68.5,-52.3,-66.5,-55,-69,-55.5,-71.5,-54,-74.5,-52.5,-75.5,-48,-74,-44,-73.8,-42,-73.5,-37,-71.5,-33,-71.4,-29,-70.4,-23.5,-70.2,-18.5,-71.5,-17.5,-76.2,-13.5,-78,-10,-79.5,-7.5,-81.3,-5.5,-80.3,-3.4,-80.5,-1,-80,0.8,-78.9,1.8,-77.5,4,-77.3,6.8],
+[-5.8,35.8,-1,35.2,3,36.8,8,37,10,37.2,11,36.8,10.5,34,11.5,33.2,15,32.4,19,30.3,20,32,23,32.6,25,31.6,29.9,31.2,32.3,31.3,32.5,30,33.5,27,35.5,23.9,37.3,19,39,16,41.5,14,43.3,11.6,44.5,10.4,51.2,11.8,51,10.4,49,6,45.3,2,42,-1,40,-3,39.3,-6.8,40.5,-10.5,40.5,-15,37,-17.8,35,-20,35.5,-22,35.5,-23.8,32.6,-25.9,31,-29.8,27.9,-33,25.6,-34,20,-34.8,18.4,-34.3,18,-32,15,-27,14.5,-23,12,-18,11.8,-15,13.5,-12,13.2,-8.8,12.2,-6,9.5,-2,9.3,1,9.7,4,8.5,4.5,6,4.3,3.4,6.4,0,5.6,-4,5.2,-7.5,4.4,-11.5,7,-13.2,8.5,-15,11,-17.5,14.7,-16.5,19.5,-17,21,-15,24.5,-13,27.5,-9.6,30.4,-9.8,31.5,-6.8,34],
+[49.3,-12,50.5,-15.5,49.5,-17.5,47,-24.5,45.2,-25.6,43.6,-23.5,43.3,-22,44.3,-16.5,46.5,-15.6,48,-13.5],
+[-9,37,-9.5,40,-9,43,-8,43.7,-2,43.5,-1.2,46,-4.5,48.5,-1.6,49.6,1.5,50.5,2,51,4,51.5,5,53,8,53.8,8.6,55.5,8.6,57,10.5,57.6,10.4,56.2,10.8,54.5,12,54.2,14,54,18,54.8,19.5,54.4,21,55.3,21,57,23.5,59.2,24.5,59.5,28,59.5,30.3,59.9,29,60.2,25,60.2,22.5,60.3,21.3,61.5,21.5,63,23.5,64,25.2,65.3,24,65.8,22,65.6,21,64.5,19,63.5,17.5,62.3,17.3,61,18.8,60,18.5,59.3,16.5,57,16,56.1,14.3,55.6,13,55.4,12.8,56.5,11.9,57.7,11,58.9,10.5,59.6,9.5,59,8,58.1,6.5,58.1,5.5,59,5,60.5,5,61.8,6,62.5,8,63.3,10,64,12.5,65.8,14,67.5,15.5,68.8,18,69.8,21,70.2,25.8,71.1,28.5,70.9,31,70.3,33,69.3,38,68.6,41,67.6,44,68.5,48,67.8,53.5,68.6,58,68.9,60.8,69.8,66.5,69,68.7,73,72.8,72.9,72.6,68.5,74,69.5,75,72,79.5,72.3,80.5,73.5,86,74,87,75,94,76,99,76.5,104,77.7,107,76.8,111,76.6,113.5,74.5,113,73.5,119,73,126,73.4,128.5,72.3,131,71,137,71.5,140,72.5,146,72.3,150,71.5,155,71,160,70.8,161.5,69.6,167,69.6,170,70,175,69.8,180,68.9,180,65,177.5,64.7,179.5,62.5,174,61.8,170.5,60,166,59.8,163.5,59.8,163.3,56.5,162,56,162,54.5,160,53,158.5,52.5,156.7,51,156,53,155.8,56,157,57.8,160,60.5,159,61.8,156,61.6,154,59.3,151,59.2,148,59.3,145,59.4,142,59.2,138.5,56.4,137,54,138.8,54,140.5,53.5,141.4,52.3,140.5,50,140.3,48.5,138.5,47,137,45.8,135,43.8,133.3,42.8,131.9,43.1,130.7,42.3,129.7,41,129.3,40,128.2,38.5,129.4,36.5,129.1,35.1,127.4,34.7,126.3,34.6,126.6,37.4,125.2,37.7,125.1,39,124.3,39.9,121.6,39,121,40.8,119.5,40,117.7,39.1,118.5,38,119.2,37.2,120.7,37.8,122.6,37.4,121,36.2,119.5,35.2,120.3,34.3,121.5,31.2,122,29.8,121.4,28.3,120.3,27,119.5,25.6,118.1,24.5,116.5,23.3,114.2,22.3,112.5,21.8,110.5,21.2,109.8,20.4,109.6,21.6,108.1,21.5,107.2,20.8,106.6,20.2,105.8,19.1,106.5,17.8,107.2,16.8,108.3,16.1,109.2,13.8,109.2,12,108.8,11.2,107.6,10.6,106.8,10.3,105.1,8.6,104.8,10.2,103.6,10.5,103,11.5,102.3,12.2,100.9,12.7,100.5,13.5,100,13.2,99.2,10.4,100.2,8.5,100.4,7.2,101.3,6.9,102.1,6.2,103.4,4.8,103.4,2.8,104.2,1.4,103.5,1.3,101.5,2.8,100.4,4.5,100.3,6,99.7,6.6,98.3,7.9,98.5,9.5,98.6,12,97.7,15.5,97.6,16.5,96.8,17,95.4,15.8,94.3,16.1,94.4,18.7,93.4,19.8,92.3,20.7,91.8,22.3,90.5,22,89,21.6,87.9,21.6,86.9,20.8,85.5,19.6,84.1,18.3,82.3,16.6,80.8,15.2,80.3,13.1,79.9,10.3,79.3,9.2,78.1,8.3,77.5,8.1,76.6,9,75.8,11.4,74.8,12.9,73.9,15.4,73.4,16.5,72.8,19,72.6,21.4,72.8,22.1,71.5,20.8,70,21.2,69,22.4,68.4,23.6,67,24.8,66.5,25.4,64,25.3,61.6,25.2,59,25.4,57.3,25.8,56.8,27.1,56.3,27.2,54.5,26.7,52,27.8,50.8,28.9,50.2,29.9,48.8,30.4,48,29.4,48.3,28.1,49.5,27,50.2,26.2,50.8,25.6,51.6,24.4,54,24.2,55.5,25.4,56.2,26.2,56.4,24.9,57.2,23.9,58.7,23.6,59.8,22.5,58.5,20.5,57.8,19,56.5,18,55.3,17.3,52.5,16.2,49.5,14.7,47.5,13.6,45,12.8,43.5,12.7,42.8,14.8,42.6,16.5,41.2,18.6,39.2,21.5,38.4,24,37,25.8,35.6,27.6,34.6,28.3,34.9,29.5,34.3,31.3,35,32.8,35.6,34.3,35.9,35.5,36.1,36.6,34.6,36.8,32.8,36.1,31,36.8,29.7,36.2,28,36.7,27.3,37.3,26.5,38.4,26.6,39.5,26.2,40.1,27.3,40.4,29,41,31.3,41.2,33.5,42,35,42.1,36.9,41.3,38.5,41,40.5,41,41.6,41.6,41.6,42.5,40,43.4,38.6,44.4,37.4,44.8,36.6,45.3,35.5,45.1,33.5,44.5,32.5,45.4,33.6,46.1,30.7,46.5,29.7,45.3,28.7,44.2,27.9,43.2,27.5,42.5,28,41.6,29,41.2,28,41,26.7,40.6,26,40.8,24.5,40.9,23,40.4,22.6,40.6,23.5,39.5,23,38.3,24,37.7,23.1,36.5,22.4,36.4,21.7,36.8,21.1,37.8,21.7,38.4,20.7,39.1,20,39.7,19.4,40.4,19.4,41.8,18.5,42.4,17,43.2,15.9,43.6,14.5,45.2,13.6,45.6,12.4,45.4,12.3,44.4,13.6,43.5,14.7,42.1,16.2,41.9,17.2,40.9,18.5,40.1,17.1,39.4,16.6,38.4,15.7,37.9,15.7,38.9,15.6,40.1,14.3,40.8,13,41.3,11.8,42.1,10.5,43,10.2,43.9,8.9,44.4,7.5,43.8,6,43.1,4.5,43.4,3.2,43.1,3.2,42,2.2,41.4,0.8,40.7,-0.3,39.5,0.2,38.7,-0.7,37.6,-2.1,36.7,-4.4,36.7,-5.6,36,-6.3,36.6,-7.4,37.2],
+[130,31.2,131.5,31.5,132,33.8,135,33.5,137,34.6,139.8,35,141,36.5,142,39.5,141.5,41.4,141,41.8,143.5,42,145.5,43.3,144,44.1,141.7,45.4,141,43.2,140,42.6,140,40.5,139.5,38,136.9,37.4,136,35.7,133,35.5,131,34.5,129.5,33.2],
+[120.1,23,121,25.3,122,25,121.5,22.5,120.8,21.9],
+[108.6,19.2,110,20.1,111,19.7,110.5,18.4,109.5,18.2],
+[120,18.5,122.3,18.5,122,16.2,124,13.5,121.5,13.8,120.6,14.5,120,16],
+[122,7,123.5,8.6,126,9.5,126.5,7,125.5,6,124,6.5],
+[122,11.8,125.5,11.5,125,10,123,9.2,122,10.5],
+[109.6,1.9,113,3.2,115.5,5,117,7,119.3,5.3,118,4.2,118.5,1,117.5,0,116.5,-2,116,-4,114.5,-3.5,111,-3,110,-2.8,109,-1],
+[95.3,5.6,98,4,100,2,103.5,-1,106,-3,106,-5.8,104.5,-5.9,102,-4,100.3,-1,98.5,1.5,96,3.5],
+[105.2,-6.8,106.8,-6,108.5,-6.5,111,-6.5,112.7,-7,114.5,-7.8,114.4,-8.7,110,-8.2,106.5,-7.4],
+[119,-5.5,119.5,-3,119.8,0.5,121,1,124.5,1.5,123,0.5,121.5,-1,123.3,-4.8,121,-5.5],
+[131,-1,134,-0.8,135.5,-3.3,138,-1.6,141,-2.6,145.5,-4.5,147.5,-6,147.5,-8,150,-10.3,148,-10,146,-8,144,-7.8,143,-9,141,-9.2,139,-8.2,138,-7.5,137.6,-5.2,135,-4.4,133.5,-3.8,132,-2.8],
+[113.5,-22,114,-26,115,-31.5,115,-34.3,118,-35,123.5,-34,126,-32.3,131,-31.5,135.5,-34.8,138.5,-35,140,-37.5,144,-38.3,146.5,-39,150,-37.5,151.2,-33.9,153,-31,153.6,-28.2,153,-25,150.8,-22.5,146,-19,145.5,-16,143.5,-14,142.5,-10.7,141.5,-13,141.5,-16.5,140,-17.7,137,-16,135.5,-14.5,136.7,-12.2,132.5,-11.2,130.8,-12.4,129.5,-15,126.5,-14,123.5,-16.5,122.2,-18,119,-20,116.7,-20.6],
+[144.6,-40.7,148.3,-40.9,148,-43.2,146,-43.6,145.2,-42.2],
+[172.7,-34.4,174.8,-36.9,176.2,-37.6,178.5,-37.7,177.9,-39.2,176.8,-40,175.2,-41.6,174.6,-41.3,173.8,-39.2,174.6,-37.5],
+[172.6,-40.5,174.3,-41.7,172.7,-43.8,171,-44.5,169,-46.6,166.5,-46,166.7,-45.3,168.3,-44,170.5,-42.8,172.1,-41],
+[79.9,7,80,9.8,81,8.5,81.8,7.5,81.2,6.2,80.2,5.95],
+[-84.9,21.9,-82.3,23.1,-80,23,-77.2,21.6,-74.2,20.2,-75.5,19.9,-77.7,19.8,-78.5,21.5,-80.5,21.8,-82,22.3],
+[-74.4,18.4,-72.8,19.9,-70,19.8,-68.3,18.6,-70,18.2,-71.5,17.6],
+[52,71.5,55,73.5,58,75.5,62,76.2,63,75.5,57.5,73,55,71],
+[142,46,143.5,49,144.5,49.3,143,52,143.2,54.2,142.3,54.3,142,51,141.8,48.5],
+[12.4,38.1,15.6,38.3,15.1,36.7,12.5,37.6],
+[8.2,41,9.7,41.1,9.6,39.1,8.4,38.9]
+];
+const LKS=[[47.5,45.5,49.5,46.5,51.5,47,53,45.5,51.3,44.5,51,43,52.7,41.8,53,40,53.9,38.9,53.9,37.3,51,36.8,49,37.6,48.8,38.8,49.5,40.4,48.8,41.8,47.5,43,47.5,44.5]];
+const L0=-168,L1=180,A0=-56,A1=76,ST=2.4;
+const box=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.max(b,p[i]);c=Math.min(c,p[i+1]);d=Math.max(d,p[i+1]);}return{p,a,b,c,d};};
+const polys=P.map(box),lakes=LKS.map(box);
+const inP=(x,y,o)=>{if(x<o.a||x>o.b||y<o.c||y>o.d)return false;const p=o.p;let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const yi=p[i+1],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(p[j]-p[i])*(y-yi)/(yj-yi)+p[i])c=!c;}return c;};
+const land=(x,y)=>polys.some(o=>inP(x,y,o))&&!lakes.some(o=>inP(x,y,o));
+const lon=[],lat=[],RR=[],CC=[],gi=new Map();
+const nr=Math.floor((A1-A0)/ST)+1,nc=Math.floor((L1-L0)/ST)+1;
+for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const x=L0+c*ST,y=A1-r*ST;if(land(x,y)){gi.set(r*1000+c,lon.length);lon.push(x);lat.push(y);RR.push(r);CC.push(c);}}
+const N=lon.length;
+const nb=[];for(let i=0;i<N;i++){const a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const j=gi.get((RR[i]+dr)*1000+CC[i]+dc);if(j!==undefined)a.push(j);}nb.push(a);}
+const W0=TAU/(RM?3.6:1.8),SIG=0.55,DN=0.04,KL=1.0;
+const g=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*Math.random());};
+const th=new Float64Array(N),om=new Float64Array(N),nt=new Float64Array(N);
+for(let i=0;i<N;i++){th[i]=Math.random()*TAU;om[i]=W0+SIG*g();}
+let K=0,Rr=0,PSI=0;
+function step(h){let sx=0,sy=0;for(let i=0;i<N;i++){sx+=Math.cos(th[i]);sy+=Math.sin(th[i]);}sx/=N;sy/=N;Rr=Math.hypot(sx,sy);PSI=Math.atan2(sy,sx);const nz=Math.sqrt(2*DN*h)*3.4641;for(let i=0;i<N;i++){const t=th[i],a=nb[i];let s=0;for(let k=0;k<a.length;k++)s+=Math.sin(th[a[k]]-t);const d=om[i]+K*Rr*Math.sin(PSI-t)+(a.length?KL*s/a.length:0);nt[i]=t+d*h+nz*(Math.random()-0.5);}for(let i=0;i<N;i++){let t=nt[i]%TAU;if(t<0)t+=TAU;th[i]=t;}}
+const cv=document.getElementById('map'),cx=cv.getContext('2d'),pc=document.getElementById('phase'),pcx=pc.getContext('2d');
+const FONT=getComputedStyle(document.body).fontFamily||'sans-serif';
+let Wc=680,Hc=266,dpr=1,sc=1,lastW=0;const px=new Float32Array(N),py=new Float32Array(N);
+const toX=x=>(4+(x-L0)/(L1-L0)*(Wc-8))*dpr,toY=y=>(4+(A1-y)/(A1-A0)*(Hc-8))*dpr;
+function resize(){const w=Math.round(cv.parentElement.clientWidth||680);if(w===lastW)return;lastW=w;dpr=window.devicePixelRatio||1;Wc=w;Hc=Math.round(w*(A1-A0)/(L1-L0))+8;sc=Math.max(0.7,Math.min(2,w/680));cv.style.height=Hc+'px';cv.width=Math.round(Wc*dpr);cv.height=Math.round(Hc*dpr);for(let i=0;i<N;i++){px[i]=toX(lon[i]);py[i]=toY(lat[i]);}const s=Math.round((pc.clientWidth||140)*dpr);pc.width=s;pc.height=s;}
+resize();new ResizeObserver(resize).observe(cv.parentElement);addEventListener('resize',()=>{lastW=0;resize();});
+const LV=10,fills=[],rads=[];
+for(let l=0;l<LV;l++){const t=l/(LV-1);fills.push(`rgba(${Math.round(136-9*t)},${Math.round(135-16*t)},${Math.round(128+93*t)},${(0.2+0.8*t).toFixed(2)})`);rads.push(1+1.25*t);}
+const bk=[];for(let l=0;l<LV;l++)bk.push(new Int32Array(N));const bc=new Int32Array(LV);
+let flash=0,op=null;const OPR=13;
+function drawMap(){cx.clearRect(0,0,cv.width,cv.height);bc.fill(0);for(let i=0;i<N;i++){let b=(1+Math.cos(th[i]))*0.5;b*=b;if(flash>b)b=flash;const l=Math.min(LV-1,(b*LV)|0);bk[l][bc[l]++]=i;}const grow=RM?0:flash;for(let l=0;l<LV;l++){const n=bc[l];if(!n)continue;const r=(rads[l]+grow)*sc*dpr,a=bk[l];cx.fillStyle=fills[l];cx.beginPath();for(let k=0;k<n;k++){const i=a[k];cx.moveTo(px[i]+r,py[i]);cx.arc(px[i],py[i],r,0,TAU);}cx.fill();}if(op){const x=toX(op.x),y=toY(op.y),r=OPR/(L1-L0)*(Wc-8)*dpr;cx.strokeStyle='#D85A30';cx.lineWidth=1.25*dpr;cx.setLineDash([4*dpr,4*dpr]);cx.beginPath();cx.arc(x,y,r,0,TAU);cx.stroke();cx.setLineDash([]);cx.fillStyle='#D85A30';cx.font=`${12*dpr}px ${FONT}`;cx.textAlign='center';cx.fillText('his opinion',x,Math.max(14*dpr,y-r-6*dpr));}}
+function drawPhase(){const s=pc.width,c=s/2,R0=s*0.38;pcx.clearRect(0,0,s,s);pcx.strokeStyle='rgba(136,135,128,0.45)';pcx.lineWidth=dpr;pcx.beginPath();pcx.arc(c,c,R0,0,TAU);pcx.stroke();pcx.fillStyle='rgba(127,119,221,0.3)';pcx.beginPath();for(let i=0;i<N;i+=3){const rr=R0*(0.9+0.2*((i*7)%11)/10),x=c+rr*Math.cos(th[i]),y=c-rr*Math.sin(th[i]);pcx.moveTo(x+1.7*dpr,y);pcx.arc(x,y,1.7*dpr,0,TAU);}pcx.fill();const ex=c+R0*Rr*Math.cos(PSI),ey=c-R0*Rr*Math.sin(PSI);pcx.strokeStyle='#7F77DD';pcx.lineWidth=2*dpr;pcx.beginPath();pcx.moveTo(c,c);pcx.lineTo(ex,ey);pcx.stroke();pcx.fillStyle='#7F77DD';pcx.beginPath();pcx.arc(ex,ey,4*dpr,0,TAU);pcx.fill();pcx.beginPath();pcx.arc(c,c,2*dpr,0,TAU);pcx.fill();}
+const $=id=>document.getElementById(id);
+const kIn=$('k'),kOut=$('kout'),pill=$('pill'),feed=$('feed'),mr=$('mr'),mo=$('mo'),md=$('md'),logEl=$('log');
+const STL=['Fragmented','Group chats syncing','Consensus forming','One mind'];
+const STD=['Every household is thinking for itself.','Regional group chats are syncing up.','Consensus forming. The hivemind is almost online.','One mind. Stand by for directives.'];
+const DIR=[["Bring a jacket.","4.1 billion jackets brought. Nobody got cold."],["It’s in the drawer. Look again.","2.7 billion lost items found, all in the drawer."],["We’re leaving the party.","One look, sent everywhere at once. 1.9 million parties wrap up on time."],["The thermostat stays at 71.","Planetary thermostat locked. Do not touch it."],["Your mom’s birthday is Thursday.","Every birthday on Earth remembered. Cards already signed."],["Text me when you land.","Every flight accounted for. Everyone texted."],["Book club is Tuesday.","UN General Assembly moved to Wednesday."],["We need more throw pillows.","Global throw pillow reserves up 11%."],["Costco. Saturday. 9 a.m.","Global supply chain rebalanced by noon."],["Drink some water.","Planetary hydration hits an all-time high."],["Did you call your brother back?","4 million family feuds quietly resolved."],["Pick any restaurant.","Dinner chosen for 900 million couples. It’s the Thai place."],["G20 snacks are handled.","Summit catered properly. Talks run 40% smoother."],["Pair the socks.","Every lost sock on Earth reunited with its partner."]];
+const OPS=["A husband suggests a different restaurant.","A husband says he knows a shortcut.","A husband proposes 68 on the thermostat.","A husband thinks the couch looks fine where it is.","A husband wants to wing the vacation."];
+let rs=0,oneT=0,nextAt=1.2,dirN=0,hold=0,quiet=0,uiT=0,logs=[],deck=[],ramp=true,t0=performance.now(),last=t0;
+const setFeed=(t,h)=>{feed.textContent=t;hold=h;};
+function renderLog(){logEl.innerHTML=logs.length?logs.map(e=>`<div>“${e[1]}” <span>${e[2]}</span></div>`).join(''):'<div class="empty">No directives yet. The hivemind speaks once it’s in sync.</div>';}
+renderLog();
+function fire(){if(!deck.length)deck=DIR.map((_,i)=>i).sort(()=>Math.random()-0.5);const d=DIR[deck.pop()];dirN++;flash=1;setFeed(`Directive ${dirN}: “${d[0]}” ${d[1]}`,6.2);logs.unshift([dirN,d[0],d[1]]);if(logs.length>4)logs.pop();renderLog();}
+function opinion(x,y){const ids=[];for(let i=0;i<N;i++){const dx=lon[i]-x,dy=lat[i]-y;if(dx*dx+dy*dy<OPR*OPR){ids.push(i);th[i]=Math.random()*TAU;}}if(!ids.length)return;op={x,y,ids,t:0};setFeed(OPS[(Math.random()*OPS.length)|0],99);}
+function ui(){const st=rs<0.35?0:rs<0.75?1:rs<0.9?2:3;pill.textContent=STL[st];pill.classList.toggle('on',st===3);if(hold<=0)feed.textContent=STD[st];mr.textContent=Math.round(rs*100)+'%';mo.textContent=Math.max(1,Math.round(1+(N-1)*Math.pow(1-rs,3))).toLocaleString();md.textContent=dirN;}
+kIn.addEventListener('input',()=>{ramp=false;K=+kIn.value;kOut.textContent=K.toFixed(2);});
+$('opinion').addEventListener('click',()=>{let i=0;for(let t=0;t<30;t++){i=(Math.random()*N)|0;if(nb[i].length>=7)break;}opinion(lon[i],lat[i]);});
+$('reboot').addEventListener('click',()=>{for(let i=0;i<N;i++)th[i]=Math.random()*TAU;K=0;kIn.value=0;kOut.textContent='0.00';ramp=true;t0=performance.now();rs=0;oneT=0;nextAt=1.2;dirN=0;logs=[];renderLog();op=null;flash=0;hold=0;quiet=0;});
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect();opinion(L0+(e.clientX-b.left-4)/(b.width-8)*(L1-L0),A1-(e.clientY-b.top-4)/(b.height-8)*(A1-A0));});
+function frame(now){const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;if(ramp){const u=Math.min(1,Math.max(0,((now-t0)/1000-1.2)/6));K=1.5*u*u*(3-2*u);kIn.value=K;kOut.textContent=K.toFixed(2);if(u>=1)ramp=false;}step(dt/2);step(dt/2);rs+=(Rr-rs)*Math.min(1,dt*2.5);flash=Math.max(0,flash-dt*1.4);quiet-=dt;if(op){op.t+=dt;let a=0;for(const i of op.ids)a+=Math.cos(th[i]-PSI);a/=op.ids.length;if(op.t>0.4&&a>0.9&&rs>0.7){setFeed(`Opinion absorbed in ${op.t.toFixed(1)} s.`,3.5);quiet=3;op=null;}else if(op.t>8){setFeed('The opinion persists. No hivemind is strong enough to absorb it.',3.5);quiet=3;op=null;}}if(rs>=0.9){oneT+=dt;if(oneT>=nextAt&&!op&&quiet<=0){fire();nextAt=oneT+5.5;}}else{oneT=0;nextAt=1.2;}hold-=dt;uiT-=dt;if(uiT<=0){ui();uiT=0.15;}drawMap();drawPhase();requestAnimationFrame(frame);}
+window.hivemind={get coherence(){return rs},get directives(){return dirN},get households(){return N}};
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

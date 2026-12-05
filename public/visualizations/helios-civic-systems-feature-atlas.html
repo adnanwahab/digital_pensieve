@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b16">
+<meta name="description" content="An interactive Three.js observatory of the Helios civic operating system: citizens, governance, shared memory, research agents, and infrastructure.">
+<title>Helios — Civic Systems Observatory</title>
+<style>
+:root{color-scheme:dark;--bg:#050914;--panel:#0b1222;--panel2:#101a2d;--line:rgba(142,183,222,.17);--ink:#eef6ff;--muted:#8da3bb;--cyan:#65dfff;--blue:#5c9dff;--gold:#ffd58a;--violet:#b69cff;--green:#82efc1;--pink:#ff9bcf}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 48% -18%,#172d4b 0,transparent 54%),var(--bg);color:var(--ink);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding:18px}.app{max-width:1600px;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 14px;padding:2px 3px}.brand{display:flex;align-items:center;gap:12px}.mark{width:34px;height:34px;border:1px solid #477a9b;border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-size:19px;box-shadow:0 0 24px #3abde333,inset 0 0 15px #3abde322}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}h1{font-size:clamp(21px,3vw,32px);letter-spacing:-.04em;line-height:1.08;margin:2px 0 0}.topmeta{display:flex;align-items:center;gap:10px;color:var(--muted);font:10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);display:inline-block}
+.dashboard{display:grid;grid-template-columns:220px minmax(0,1fr) 278px;gap:12px;align-items:stretch}.panel{border:1px solid var(--line);border-radius:15px;background:linear-gradient(160deg,rgba(17,28,48,.95),rgba(7,13,25,.96));box-shadow:0 12px 40px #0004;min-width:0}.rail{padding:15px}.section-title{font:10px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#b8cbe0;margin:0 0 13px}.metric{padding:11px 0;border-top:1px solid var(--line)}.metric:first-of-type{border-top:0;padding-top:0}.metric-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.metric strong{font-size:23px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.metric small{color:var(--muted);font-size:10px}.metric .delta{color:var(--green);font:10px ui-monospace,monospace}.spark{width:100%;height:27px;margin-top:6px;display:block}.spark path{fill:none;stroke:var(--cyan);stroke-width:1.7;filter:drop-shadow(0 0 4px #65dfff88)}.spark .fill{fill:url(#sparkFill);stroke:none}.signal{display:flex;align-items:center;justify-content:space-between;margin:10px 0;color:var(--muted);font-size:11px}.signal b{color:#dcecff;font:11px ui-monospace,monospace}
+.scene-panel{overflow:hidden;position:relative;min-height:610px;background:radial-gradient(ellipse at 50% 55%,#122b45 0,#071322 52%,#050a14 100%)}.scene-head{position:absolute;z-index:2;left:17px;right:17px;top:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.scene-title{font:10px ui-monospace,monospace;letter-spacing:.17em;color:#a9c7df;text-transform:uppercase}.scene-title b{display:block;font:19px system-ui,sans-serif;letter-spacing:-.03em;color:#f2f8ff;margin-top:4px}.scene-coords{font:10px ui-monospace,monospace;color:#7892ac;text-align:right}.scene-coords strong{color:var(--green);font-weight:500}.stage{position:absolute;inset:0}.stage canvas{display:block;width:100%;height:100%;touch-action:none}.scene-controls{position:absolute;z-index:3;bottom:14px;left:14px;right:14px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}.btn{border:1px solid rgba(130,195,235,.25);background:rgba(8,20,36,.78);backdrop-filter:blur(10px);color:#dcecff;border-radius:8px;padding:8px 11px;font:10px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.btn:hover,.btn[aria-pressed=true]{border-color:var(--cyan);color:#fff;background:rgba(20,56,78,.85)}.btn.primary{border-color:#5cbbd6;color:#eafaff;background:#103348}.hint{margin-left:auto;color:#7892ac;font:10px ui-monospace,monospace}.fallback{display:none;position:absolute;inset:62px 14px 62px;place-items:center;text-align:left;color:var(--muted);border:1px solid rgba(101,223,255,.14);border-radius:14px;padding:12px;background:radial-gradient(ellipse at 50% 52%,rgba(20,58,83,.38),rgba(5,12,23,.28) 72%)}.fallback-inner{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px}.fallback-copy{font:10px ui-monospace,monospace;letter-spacing:.06em;color:#91a9bf}.fallback-copy strong{color:#dcecff;font:600 12px system-ui,sans-serif;letter-spacing:0}.fallback-svg{width:100%;height:auto;max-height:410px;display:block;overflow:visible}.fallback-svg .wire{fill:none;stroke:#65dfff;stroke-width:1.5;stroke-dasharray:5 7;opacity:.65;animation:dash 13s linear infinite}.fallback-svg .wire.gold{stroke:#ffd58a}.fallback-svg .wire.pink{stroke:#ff9bcf}.fallback-svg .node-label{font:10px ui-monospace,monospace;fill:#cfe7f8;letter-spacing:.06em}.fallback-svg .halo{fill:none;stroke:#65dfff;stroke-width:1.5;opacity:.75}.fallback-svg .person{fill:#bde9ff;stroke:#65dfff;stroke-width:1.2}.fallback-svg .db{fill:#c99651;stroke:#ffe0a5;stroke-width:1.2}
+.right-rail{padding:15px}.control-group{border-top:1px solid var(--line);padding:12px 0}.control-group:first-of-type{border-top:0;padding-top:0}.control-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.control-head strong{font-size:12px;font-weight:600}.tiny{font:9px ui-monospace,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;color:#b7c8da;font-size:11px}.switch{appearance:none;width:29px;height:16px;border:1px solid #49627a;border-radius:99px;background:#1b293b;position:relative;cursor:pointer}.switch:checked{background:#1b7289;border-color:#61d9ef}.switch:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;left:2px;top:2px;background:#8fa6bb;transition:transform .18s}.switch:checked:after{transform:translateX(13px);background:#e8fdff}.range-line{display:flex;justify-content:space-between;gap:8px;color:#b8c9db;font-size:11px;margin:9px 0 5px}.range-line output{color:var(--gold);font:11px ui-monospace,monospace}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}.barrow{display:grid;grid-template-columns:70px 1fr 28px;gap:7px;align-items:center;margin:10px 0;color:#9fb2c6;font-size:10px}.bartrack{height:5px;border-radius:9px;background:#1a2a3d;overflow:hidden}.bartrack i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4b9ee8,#7fe6e9);box-shadow:0 0 10px #59c9e955}.barrow b{font:10px ui-monospace,monospace;color:#d9e9f7;text-align:right}.node-detail{margin-top:12px;padding:10px;border:1px solid rgba(101,223,255,.22);border-radius:10px;background:rgba(18,49,68,.25)}.node-detail b{display:block;color:var(--cyan);font-size:11px;margin-bottom:4px}.node-detail p{margin:0;color:#9db2c8;font-size:10px;line-height:1.45}
+.block{margin-top:14px;padding:16px}.block-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:12px}.block h2{font-size:17px;letter-spacing:-.025em;margin:0}.block-head p{margin:3px 0 0;color:var(--muted);font-size:11px}.diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:linear-gradient(120deg,#081321,#0c1729);padding:10px}.architecture{width:100%;min-width:680px;height:auto;display:block}.architecture .boxnode rect{fill:#101e32;stroke:#4d7392;stroke-width:1.4}.architecture .boxnode text{fill:#e8f5ff;font-size:13px}.architecture .boxnode .sub{fill:#89a4be;font-size:9px}.architecture .flowline{stroke:#65dfff;stroke-width:1.6;fill:none;stroke-dasharray:5 6;animation:dash 16s linear infinite}.architecture .goldline{stroke:#ffd58a}.architecture .pinkline{stroke:#ff9bcf}@keyframes dash{to{stroke-dashoffset:-180}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 2px 0;color:var(--muted);font-size:10px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.route-card{padding:11px;border:1px solid var(--line);border-radius:10px;background:rgba(11,20,35,.7)}.route-card h3{font-size:11px;margin:0 0 5px}.route-card p{font-size:10px;color:var(--muted);margin:0 0 7px;min-height:28px}.route-card code{font:10px ui-monospace,monospace;color:var(--cyan);overflow-wrap:anywhere}.tag{font:8px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}
+.foot{padding:14px 3px 5px;color:#72869d;font-size:10px;line-height:1.5}.foot strong{color:#c5d6e6}
+@media(max-width:1120px){.dashboard{grid-template-columns:190px minmax(0,1fr)}.right-rail{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.right-rail>.section-title{grid-column:1/-1;margin-bottom:0}.right-rail .control-group{border-top:1px solid var(--line)}}
+@media(max-width:760px){body{padding:10px}.topbar{align-items:flex-start}.topmeta{display:none}.dashboard{grid-template-columns:1fr}.left-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.left-rail .section-title{grid-column:1/-1}.scene-panel{min-height:530px}.right-rail{grid-column:auto;display:block}.right-rail>.section-title{margin-bottom:13px}.block{padding:12px}.hint{display:none}}
+@media(max-width:430px){.left-rail{grid-template-columns:1fr 1fr}.scene-panel{min-height:470px}.metric strong{font-size:19px}.scene-title b{font-size:16px}.scene-coords{font-size:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="mark">⌘</div><div><div class="eyebrow">Helios · Digital Pensieve exhibit</div><h1>Civic Systems Observatory</h1></div></div>
+  <div class="topmeta"><span class="live"></span> Interactive 3D model <span>·</span> <span>Drag to orbit / scroll to zoom</span></div>
+</header>
+
+<section class="dashboard" aria-label="Interactive governance dashboard">
+  <aside class="panel rail left-rail">
+    <h2 class="section-title">Network telemetry</h2>
+    <div class="metric"><div class="metric-head"><strong id="citizen-count">8.2B</strong><small>synthetic reach</small></div><div class="delta">MODEL SCALE · ILLUSTRATIVE</div><svg class="spark" viewBox="0 0 180 28" aria-hidden="true"><path d="M0 22 C15 20 16 7 31 11 S48 24 62 16 82 3 96 10 117 22 132 12 160 6 180 2"/></svg></div>
+    <div class="metric"><div class="metric-head"><strong id="proposal-count">100</strong><small>law catalog</small></div><div class="delta">VERSIONED PROPOSALS</div><svg class="spark" viewBox="0 0 180 28" aria-hidden="true"><path d="M0 20 C18 19 20 17 34 17 S50 8 66 12 84 19 101 9 127 12 142 5 166 9 180 3"/></svg></div>
+    <div class="metric"><div class="metric-head"><strong id="agent-count">20</strong><small>worker slots</small></div><div class="delta">CONFIGURABLE CAPACITY</div><svg class="spark" viewBox="0 0 180 28" aria-hidden="true"><path d="M0 24 L18 20 35 22 52 9 70 13 88 7 106 16 124 5 142 10 160 3 180 7"/></svg></div>
+    <div class="metric"><div class="metric-head"><strong id="consensus-count">72%</strong><small>scenario agreement</small></div><div class="delta">SYNTHETIC DEMO VALUE</div><svg class="spark" viewBox="0 0 180 28" aria-hidden="true"><path d="M0 19 C15 23 24 9 39 13 S63 7 78 14 98 20 115 10 139 12 153 6 169 9 180 2"/></svg></div>
+    <div class="signal"><span>Network integrity</span><b>Nominal</b></div>
+    <div class="signal"><span>Data provenance</span><b>Traceable</b></div>
+    <div class="signal"><span>Human review</span><b>Required</b></div>
+  </aside>
+
+  <section class="panel scene-panel" aria-label="Three-dimensional civic network">
+    <div class="scene-head"><div class="scene-title">01 / spatial governance model<b>People · policy · shared memory</b></div><div class="scene-coords">MODEL STATE<br><strong id="scene-state">NETWORK ACTIVE</strong></div></div>
+    <div class="stage" id="stage"></div>
+    <div class="fallback" id="fallback">
+      <div class="fallback-inner">
+        <div class="fallback-copy"><strong>Spatial governance network</strong> · WebGL is unavailable in this browser session; showing the network diagram fallback.</div>
+        <svg class="fallback-svg" viewBox="0 0 760 360" role="img" aria-label="Isometric network diagram showing citizens, databases, governance core, and civic service connections">
+          <defs>
+            <linearGradient id="fallbackFloor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12344d" stop-opacity=".6"/><stop offset="1" stop-color="#071323" stop-opacity=".2"/></linearGradient>
+            <filter id="fallbackGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M24 236 380 82 736 236 380 340Z" fill="url(#fallbackFloor)" stroke="#315b78" stroke-opacity=".7"/>
+          <g stroke="#23445f" stroke-width="1" opacity=".62">
+            <path d="M80 212 380 300 680 212M130 190 380 266 630 190M180 168 380 232 580 168M230 146 380 198 530 146"/>
+            <path d="M130 190 130 267M205 157 205 292M280 124 280 314M380 82 380 340M480 124 480 314M555 157 555 292M630 190 630 267"/>
+          </g>
+          <g filter="url(#fallbackGlow)">
+            <path class="wire" d="M380 115 160 226M380 115 290 263M380 115 470 263M380 115 600 226M380 115 250 158M380 115 510 158"/>
+            <path class="wire gold" d="M160 226 290 263 470 263 600 226M250 158 380 205 510 158"/>
+            <path class="wire pink" d="M250 158 160 226M510 158 600 226"/>
+          </g>
+          <g transform="translate(380 110)" filter="url(#fallbackGlow)">
+            <circle r="42" class="halo" opacity=".25"/><circle r="29" class="halo"/><circle r="16" fill="#164b68" stroke="#8deaff" stroke-width="2"/>
+            <path d="M-10 0H10M0-10V10" stroke="#d7f8ff" stroke-width="2"/>
+            <text class="node-label" text-anchor="middle" y="-53">HELIOS CORE</text>
+          </g>
+          <g transform="translate(250 158)" filter="url(#fallbackGlow)">
+            <ellipse class="db" cx="0" cy="-13" rx="17" ry="7"/><path class="db" d="M-17-13V12Q0 24 17 12V-13Q0-1-17-13Z"/><ellipse class="db" cx="0" cy="12" rx="17" ry="7"/>
+            <text class="node-label" text-anchor="middle" y="39">NETLIFY API</text>
+          </g>
+          <g transform="translate(510 158)" filter="url(#fallbackGlow)">
+            <ellipse class="db" cx="0" cy="-13" rx="17" ry="7"/><path class="db" d="M-17-13V12Q0 24 17 12V-13Q0-1-17-13Z"/><ellipse class="db" cx="0" cy="12" rx="17" ry="7"/>
+            <text class="node-label" text-anchor="middle" y="39">FLY WORKERS</text>
+          </g>
+          <g transform="translate(380 205)" filter="url(#fallbackGlow)">
+            <ellipse class="db" cx="0" cy="-13" rx="20" ry="8"/><path class="db" d="M-20-13V13Q0 26 20 13V-13Q0 1-20-13Z"/><ellipse class="db" cx="0" cy="13" rx="20" ry="8"/>
+            <text class="node-label" text-anchor="middle" y="43">SUPABASE</text>
+          </g>
+          <g transform="translate(160 226)" filter="url(#fallbackGlow)">
+            <circle class="halo" r="22"/><circle class="person" cx="0" cy="-23" r="7"/><path class="person" d="M-8-12Q0-18 8-12L11 5 6 8 8 22H2L0 10-2 22H-8L-6 8-11 5Z"/>
+            <text class="node-label" text-anchor="middle" y="48">CITIZENS</text>
+          </g>
+          <g transform="translate(290 263)" filter="url(#fallbackGlow)">
+            <circle class="halo" r="22" style="stroke:#ffd58a"/><circle class="person" cx="0" cy="-23" r="7" style="stroke:#ffd58a"/><path class="person" d="M-8-12Q0-18 8-12L11 5 6 8 8 22H2L0 10-2 22H-8L-6 8-11 5Z" style="stroke:#ffd58a"/>
+            <text class="node-label" text-anchor="middle" y="48">DELEGATES</text>
+          </g>
+          <g transform="translate(470 263)" filter="url(#fallbackGlow)">
+            <circle class="halo" r="22" style="stroke:#82efc1"/><circle class="person" cx="0" cy="-23" r="7" style="stroke:#82efc1"/><path class="person" d="M-8-12Q0-18 8-12L11 5 6 8 8 22H2L0 10-2 22H-8L-6 8-11 5Z" style="stroke:#82efc1"/>
+            <text class="node-label" text-anchor="middle" y="48">REVIEWERS</text>
+          </g>
+          <g transform="translate(600 226)" filter="url(#fallbackGlow)">
+            <circle class="halo" r="22" style="stroke:#ff9bcf"/><circle class="person" cx="0" cy="-23" r="7" style="stroke:#ff9bcf"/><path class="person" d="M-8-12Q0-18 8-12L11 5 6 8 8 22H2L0 10-2 22H-8L-6 8-11 5Z" style="stroke:#ff9bcf"/>
+            <text class="node-label" text-anchor="middle" y="48">CONTRIBUTORS</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="scene-controls">
+      <button class="btn" id="connections" aria-pressed="true">Connections</button>
+      <button class="btn" id="flow" aria-pressed="true">Data flow</button>
+      <button class="btn" id="governance" aria-pressed="true">Governance rings</button>
+      <button class="btn" id="pause">Pause motion</button>
+      <button class="btn" id="reset">Reset camera</button>
+      <span class="hint">Select a node to inspect</span>
+    </div>
+  </section>
+
+  <aside class="panel right-rail">
+    <h2 class="section-title">Governance layers</h2>
+    <div class="control-group">
+      <div class="control-head"><strong>Policy access controls</strong><span class="tiny">Permissions</span></div>
+      <label class="toggle-row">Public participation<input class="switch" type="checkbox" checked data-layer="citizens"></label>
+      <label class="toggle-row">Delegated review<input class="switch" type="checkbox" checked data-layer="review"></label>
+      <label class="toggle-row">Research agents<input class="switch" type="checkbox" checked data-layer="agents"></label>
+      <label class="toggle-row">Shared records<input class="switch" type="checkbox" checked data-layer="records"></label>
+    </div>
+    <div class="control-group">
+      <div class="control-head"><strong>Budget allocation</strong><span class="tiny">Demo model</span></div>
+      <div class="range-line"><label for="budget">Research capacity</label><output id="budget-out">42%</output></div>
+      <input id="budget" type="range" min="0" max="100" value="42">
+      <div class="range-line"><label for="review-share">Human review</label><output id="review-out">35%</output></div>
+      <input id="review-share" type="range" min="0" max="100" value="35">
+      <div class="range-line"><label for="public-share">Public services</label><output id="public-out">68%</output></div>
+      <input id="public-share" type="range" min="0" max="100" value="68">
+    </div>
+    <div class="control-group">
+      <div class="control-head"><strong>Structural model</strong><span class="tiny">Relative index</span></div>
+      <div class="barrow"><span>Evidence</span><div class="bartrack"><i style="width:86%"></i></div><b>86</b></div>
+      <div class="barrow"><span>Review</span><div class="bartrack"><i style="width:72%;background:linear-gradient(90deg,#967bdf,#c1a9ff)"></i></div><b>72</b></div>
+      <div class="barrow"><span>Access</span><div class="bartrack"><i style="width:64%;background:linear-gradient(90deg,#d49a53,#ffe0a3)"></i></div><b>64</b></div>
+      <div class="barrow"><span>Audit</span><div class="bartrack"><i style="width:94%;background:linear-gradient(90deg,#51b58b,#a0f1c9)"></i></div><b>94</b></div>
+    </div>
+    <div class="node-detail" id="node-detail"><b id="detail-title">Select a network node</b><p id="detail-copy">Click a citizen, database, or service in the 3D scene to inspect its role in the Helios system.</p></div>
+  </aside>
+</section>
+
+<section class="panel block">
+  <div class="block-head"><div><h2>02 / System architecture diagram</h2><p>Explicit service boundaries and the review loop behind the spatial model.</p></div><span class="tiny">Conceptual flow · not live telemetry</span></div>
+  <div class="diagram-wrap">
+  <svg class="architecture" viewBox="0 0 1080 230" role="img" aria-label="People submit ideas to Netlify, Fly runs long-running research, Supabase stores shared records, humans review, and GitHub records approved changes">
+    <defs><marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#65dfff"/></marker><marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#ffd58a"/></marker></defs>
+    <path class="flowline" marker-end="url(#arrowCyan)" d="M166 90H205M356 90H395M546 90H585M736 90H775M926 90H965"/>
+    <path class="flowline goldline" marker-end="url(#arrowGold)" d="M660 128V176H470V128"/>
+    <g class="boxnode"><rect x="12" y="48" width="154" height="80" rx="11"/><text x="89" y="78" text-anchor="middle">People</text><text class="sub" x="89" y="99" text-anchor="middle">ideas · votes · review</text></g>
+    <g class="boxnode"><rect x="205" y="48" width="151" height="80" rx="11" style="stroke:#65dfff"/><text x="280" y="78" text-anchor="middle">Netlify</text><text class="sub" x="280" y="99" text-anchor="middle">web · API gateway</text></g>
+    <g class="boxnode"><rect x="395" y="48" width="151" height="80" rx="11" style="stroke:#b69cff"/><text x="470" y="78" text-anchor="middle">Fly.io</text><text class="sub" x="470" y="99" text-anchor="middle">workers · orchestration</text></g>
+    <g class="boxnode"><rect x="585" y="48" width="151" height="80" rx="11" style="stroke:#ffd58a"/><text x="660" y="78" text-anchor="middle">Supabase</text><text class="sub" x="660" y="99" text-anchor="middle">shared records · votes</text></g>
+    <g class="boxnode"><rect x="775" y="48" width="151" height="80" rx="11" style="stroke:#82efc1"/><text x="850" y="78" text-anchor="middle">Human review</text><text class="sub" x="850" y="99" text-anchor="middle">approve · revise · reject</text></g>
+    <g class="boxnode"><rect x="965" y="48" width="103" height="80" rx="11" style="stroke:#ff9bcf"/><text x="1016" y="78" text-anchor="middle">GitHub</text><text class="sub" x="1016" y="99" text-anchor="middle">version history</text></g>
+    <text x="565" y="198" text-anchor="middle" fill="#ffd58a" font-size="10" letter-spacing="1.2">RESEARCH RESULTS RETURN TO THE SHARED REVIEW LOOP</text>
+  </svg>
+  </div>
+  <div class="legend"><span><i style="background:var(--cyan)"></i>request / interaction</span><span><i style="background:var(--violet)"></i>long-running compute</span><span><i style="background:var(--gold)"></i>durable shared state</span><span><i style="background:var(--green)"></i>human decision</span></div>
+</section>
+
+<section class="panel block">
+  <div class="block-head"><div><h2>03 / Feature route atlas</h2><p>Fifteen product surfaces, classified by where their work happens.</p></div><span class="tiny">HeliosHTML</span></div>
+  <div class="route-grid" id="routes"></div>
+</section>
+<div class="foot"><strong>Model note:</strong> this is an interactive explanatory model, not a live production control plane. Population, worker, agreement, budget, and structural-index values are illustrative. A synthetic simulation is not a real ballot; AI research output is not an approved policy; shared actions require authentication, configured services, and human review. Three.js r128 is loaded from the museum’s local vendor bundle; no third-party runtime request, private conversation text, or credentials are embedded.</div>
+</div>
+
+<script type="module">
+import * as THREE from '/vendor/three.module.js';
+(function(){
+  'use strict';
+  var routeItems=[
+    ['Landing page','/','Browser-local','Entry point and navigation.'],
+    ['Three.js / WebGPU experiences','/experiences','Browser-local','Graphics and simulations run on the device.'],
+    ['World suitability map','/world-map','Browser-local','Spatial exploration and local map layers.'],
+    ['Synthetic population simulations','/simulate','Browser-local','Scenario experiments, distinct from real ballots.'],
+    ['Original 100 laws','/laws','Browser-local','Read the bundled law catalog.'],
+    ['Private local journal','/journal','Browser-local','Private browser storage with export and delete.'],
+    ['Advisory votes','/votes','Shared backend','Authenticated ballots and durable vote records.'],
+    ['Shared law proposals','/proposals','Shared backend','Proposals, amendments, and revision history.'],
+    ['Accounts and preferences','/account','Shared backend','Authentication and account-owned settings.'],
+    ['GitHub pull requests','/pull-requests','Hybrid','Reviewable draft PRs after explicit consent.'],
+    ['AI law drafting','/draft','Hybrid','Protected model API with human review.'],
+    ['Email notifications','/notifications','Hybrid','Opt-in delivery and unsubscribe handling.'],
+    ['Mini Symphony agents','/agents','Hybrid','Queued research, worker leases, and evidence.'],
+    ['Shared research rooms','/research','Shared backend','Persistent dashboards and room history.'],
+    ['Collaborative keyframes','/keyframes','Shared backend','Shared scenario frames and revisions.']
+  ];
+  var routes=document.getElementById('routes');
+  routeItems.forEach(function(item){
+    var card=document.createElement('article');card.className='route-card';
+    var tag=document.createElement('div');tag.className='tag';tag.textContent=item[2];
+    var title=document.createElement('h3');title.textContent=item[0];
+    var desc=document.createElement('p');desc.textContent=item[3];
+    var code=document.createElement('code');code.textContent=item[1];
+    card.appendChild(tag);card.appendChild(title);card.appendChild(desc);card.appendChild(code);routes.appendChild(card);
+  });
+
+  var stage=document.getElementById('stage'), fallback=document.getElementById('fallback');
+  if(!window.WebGLRenderingContext){fallback.style.display='grid';return;}
+  var scene=new THREE.Scene();scene.background=new THREE.Color(0x050b16);scene.fog=new THREE.FogExp2(0x050b16,0.018);
+  var camera=new THREE.PerspectiveCamera(43,1,0.1,180);camera.position.set(18,18,27);
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
+  catch(e){fallback.style.display='grid';return;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.setSize(stage.clientWidth,stage.clientHeight);
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  stage.appendChild(renderer.domElement);
+  var controls={target:new THREE.Vector3(0,2.2,0),update:function(){}};
+  var orbitTheta=0,orbitPhi=1.02,orbitRadius=37,orbitDragging=false,orbitLastX=0,orbitLastY=0;
+  function syncOrbitFromCamera(){var offset=camera.position.clone().sub(controls.target);var spherical=new THREE.Spherical().setFromVector3(offset);orbitTheta=spherical.theta;orbitPhi=Math.max(.18,Math.min(Math.PI*.48,spherical.phi));orbitRadius=Math.max(12,Math.min(54,spherical.radius));}
+  function updateOrbit(){orbitPhi=Math.max(.18,Math.min(Math.PI*.48,orbitPhi));orbitRadius=Math.max(12,Math.min(54,orbitRadius));camera.position.setFromSphericalCoords(orbitRadius,orbitPhi,orbitTheta).add(controls.target);camera.lookAt(controls.target);}
+  controls.update=updateOrbit;syncOrbitFromCamera();updateOrbit();
+  renderer.domElement.addEventListener('pointerdown',function(e){orbitDragging=true;orbitLastX=e.clientX;orbitLastY=e.clientY;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}});
+  renderer.domElement.addEventListener('pointermove',function(e){if(!orbitDragging)return;var dx=e.clientX-orbitLastX,dy=e.clientY-orbitLastY;orbitLastX=e.clientX;orbitLastY=e.clientY;orbitTheta-=dx*.006;orbitPhi+=dy*.006;updateOrbit();});
+  function stopOrbit(){orbitDragging=false;}
+  renderer.domElement.addEventListener('pointerup',stopOrbit);renderer.domElement.addEventListener('pointercancel',stopOrbit);
+  renderer.domElement.addEventListener('wheel',function(e){e.preventDefault();orbitRadius*=Math.exp(e.deltaY*.001);updateOrbit();},{passive:false});
+  scene.add(new THREE.HemisphereLight(0x9dcfff,0x10172b,1.05));
+  var key=new THREE.PointLight(0x4ecfff,2.2,50);key.position.set(0,10,2);scene.add(key);
+  var goldLight=new THREE.PointLight(0xffc979,1.8,35);goldLight.position.set(-8,5,5);scene.add(goldLight);
+  var violetLight=new THREE.PointLight(0x9779ff,1.6,32);violetLight.position.set(8,6,-7);scene.add(violetLight);
+
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshStandardMaterial({color:0x071323,metalness:.65,roughness:.65}));floor.rotation.x=-Math.PI/2;floor.position.y=-.24;scene.add(floor);
+  var grid=new THREE.GridHelper(62,42,0x245273,0x142b42);grid.position.y=-.2;grid.material.transparent=true;grid.material.opacity=.42;scene.add(grid);
+  var groundRing=new THREE.Mesh(new THREE.RingGeometry(10.5,10.58,128),new THREE.MeshBasicMaterial({color:0x3f9cc3,transparent:true,opacity:.28,side:THREE.DoubleSide}));groundRing.rotation.x=-Math.PI/2;groundRing.position.y=-.16;scene.add(groundRing);
+
+  var nodes=[], connectionObjects=[], flowObjects=[], governanceObjects=[];
+  var pickables=[];
+  var cyanMat=new THREE.MeshStandardMaterial({color:0x1b9bc1,emissive:0x126b94,emissiveIntensity:1.6,metalness:.65,roughness:.26});
+  var goldMat=new THREE.MeshStandardMaterial({color:0xd5a65e,emissive:0x9a6729,emissiveIntensity:1.15,metalness:.72,roughness:.25});
+  var violetMat=new THREE.MeshStandardMaterial({color:0x9173d5,emissive:0x543c9c,emissiveIntensity:1.35,metalness:.6,roughness:.25});
+  var greenMat=new THREE.MeshStandardMaterial({color:0x51bd98,emissive:0x1e785c,emissiveIntensity:1.15,metalness:.5,roughness:.3});
+  var whiteMat=new THREE.MeshStandardMaterial({color:0xc6e9ff,emissive:0x3c8bb4,emissiveIntensity:.65,metalness:.3,roughness:.35});
+  var hubMat=new THREE.MeshPhysicalMaterial({color:0x123c5b,emissive:0x0c638b,emissiveIntensity:1.8,metalness:.75,roughness:.18,clearcoat:1});
+  var goldGlow=new THREE.MeshBasicMaterial({color:0xffd58a,transparent:true,opacity:.72});
+  var cyanGlow=new THREE.MeshBasicMaterial({color:0x62ddff,transparent:true,opacity:.68});
+  var violetGlow=new THREE.MeshBasicMaterial({color:0xb69cff,transparent:true,opacity:.7});
+
+  function labelSprite(text,color){
+    var canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
+    var ctx=canvas.getContext('2d');ctx.fillStyle='rgba(5,13,25,.82)';ctx.strokeStyle=color;ctx.lineWidth=3;
+    var radius=22;ctx.beginPath();ctx.moveTo(radius,4);ctx.lineTo(512-radius,4);ctx.quadraticCurveTo(508,4,508,26);ctx.lineTo(508,86);ctx.quadraticCurveTo(508,108,486,108);ctx.lineTo(26,108);ctx.quadraticCurveTo(4,108,4,86);ctx.lineTo(4,26);ctx.quadraticCurveTo(4,4,26,4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#eef7ff';ctx.font='600 35px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,57);
+    var tex=new THREE.CanvasTexture(canvas);tex.minFilter=THREE.LinearFilter;
+    var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(4.8,1.05,1);return sprite;
+  }
+  function ringAt(parent,radius,color,y){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.035,8,96),new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.8}));
+    ring.rotation.x=Math.PI/2;ring.position.y=y;parent.add(ring);governanceObjects.push(ring);return ring;
+  }
+  function registerNode(group,info,accent){
+    group.userData.nodeInfo=info;nodes.push({group:group,info:info,accent:accent});group.traverse(function(o){if(o.isMesh||o.isSprite){o.userData.nodeRoot=group;pickables.push(o);}});
+    return group;
+  }
+  function addAvatar(name,detail,pos,accent){
+    var g=new THREE.Group();g.position.set(pos[0],0,pos[2]);
+    var platform=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.2,.14,48),new THREE.MeshStandardMaterial({color:0x112b40,metalness:.8,roughness:.25,emissive:0x0c344c,emissiveIntensity:.7}));platform.position.y=.04;g.add(platform);
+    var baseRing=new THREE.Mesh(new THREE.TorusGeometry(1.02,.045,8,64),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.9}));baseRing.rotation.x=Math.PI/2;baseRing.position.y=.16;g.add(baseRing);governanceObjects.push(baseRing);
+    var head=new THREE.Mesh(new THREE.SphereGeometry(.28,24,18),whiteMat);head.position.y=1.8;g.add(head);
+    var torso=new THREE.Mesh(new THREE.CylinderGeometry(.32,.4,.92,16),accent===0xffd58a?goldMat:cyanMat);torso.position.y=1.12;g.add(torso);
+    var armGeo=new THREE.CylinderGeometry(.085,.105,.52,10);
+    [-1,1].forEach(function(side){var arm=new THREE.Mesh(armGeo,whiteMat);arm.position.set(side*.37,1.18,0);arm.rotation.z=side*.24;g.add(arm);var leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.52,10),whiteMat);leg.position.set(side*.14,.42,0);g.add(leg);});
+    var sprite=labelSprite(name,'#'+accent.toString(16).padStart(6,'0'));sprite.position.set(0,2.65,0);g.add(sprite);
+    ringAt(g,1.28,accent,.12);
+    scene.add(g);return registerNode(g,{name:name,detail:detail,type:'Participant'},accent);
+  }
+  function addDatabase(name,detail,pos,accent){
+    var g=new THREE.Group();g.position.set(pos[0],0,pos[2]);
+    for(var i=0;i<3;i++){var disk=new THREE.Mesh(new THREE.CylinderGeometry(.82,.82,.38,40),i===1?goldMat:(accent===0xb69cff?violetMat:goldMat));disk.position.y=.25+i*.39;g.add(disk);var edge=new THREE.Mesh(new THREE.TorusGeometry(.8,.035,8,48),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.85}));edge.rotation.x=Math.PI/2;edge.position.y=.45+i*.39;g.add(edge);}
+    var base=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.3,.12,48),new THREE.MeshStandardMaterial({color:0x14273a,metalness:.8,roughness:.25}));base.position.y=.04;g.add(base);
+    var sprite=labelSprite(name,'#'+accent.toString(16).padStart(6,'0'));sprite.position.y=2.35;g.add(sprite);ringAt(g,1.28,accent,.13);scene.add(g);
+    return registerNode(g,{name:name,detail:detail,type:'Shared data'},accent);
+  }
+  function addService(name,detail,pos,accent,shape){
+    var g=new THREE.Group();g.position.set(pos[0],0,pos[2]);
+    var base=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.05,.13,48),new THREE.MeshStandardMaterial({color:0x12253a,metalness:.75,roughness:.3}));base.position.y=.03;g.add(base);
+    var core;
+    if(shape==='sphere')core=new THREE.Mesh(new THREE.IcosahedronGeometry(.72,1),accent===0x82efc1?greenMat:(accent===0xb69cff?violetMat:cyanMat));
+    else if(shape==='cylinder')core=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.95,6),accent===0xffd58a?goldMat:cyanMat);
+    else core=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,1.05),accent===0xff9bcf?goldMat:(accent===0xb69cff?violetMat:cyanMat));
+    core.position.y=1;g.add(core);
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(1.15,.035,8,64),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.7}));halo.rotation.x=Math.PI/2;halo.position.y=.13;g.add(halo);governanceObjects.push(halo);
+    var sprite=labelSprite(name,'#'+accent.toString(16).padStart(6,'0'));sprite.position.y=2.15;g.add(sprite);
+    scene.add(g);return registerNode(g,{name:name,detail:detail,type:'Service'},accent);
+  }
+  var hub=new THREE.Group();hub.position.set(0,.2,0);
+  var hubCore=new THREE.Mesh(new THREE.SphereGeometry(1.15,40,28),hubMat);hub.add(hubCore);
+  var hubBase=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.1,.22,64),new THREE.MeshStandardMaterial({color:0x102a40,metalness:.9,roughness:.22,emissive:0x0c3a54,emissiveIntensity:.8}));hubBase.position.y=-.7;hub.add(hubBase);
+  var hubHalo=new THREE.Mesh(new THREE.TorusGeometry(2.05,.07,10,100),cyanGlow);hubHalo.rotation.x=Math.PI/2;hubHalo.position.y=-.54;hub.add(hubHalo);
+  var hubHalo2=new THREE.Mesh(new THREE.TorusGeometry(1.48,.035,8,100),goldGlow);hubHalo2.rotation.x=Math.PI/2;hubHalo2.position.y=.1;hub.add(hubHalo2);
+  var hubLabel=labelSprite('HELIOS CORE','#65dfff');hubLabel.position.y=2.1;hub.add(hubLabel);scene.add(hub);
+  registerNode(hub,{name:'Helios governance core',detail:'Coordinates proposals, deliberation, review, and the boundary between synthetic simulation and real civic decisions.',type:'Core'},0x65dfff);
+
+  addAvatar('Citizens','People contribute ideas, review proposals, and cast advisory votes. A simulation node is not an authenticated person.',[-10,0,4],0x65dfff);
+  addAvatar('Delegates','Delegated review organizes proposals and objections before a human decision.',[10,0,5],0xffd58a);
+  addAvatar('Review panel','Human reviewers inspect evidence and approve, revise, or reject proposed changes.',[0,0,-12],0x82efc1);
+  addAvatar('Contributors','Contributors maintain the public catalog, documentation, and policy drafts.',[-12,0,-8],0xb69cff);
+  addAvatar('Public forum','Comments and objections provide a visible record of disagreement and shared ground.',[12,0,-9],0xff9bcf);
+
+  addDatabase('Supabase','Durable shared storage for accounts, preferences, proposals, votes, research rooms, and revisions.',[-6,0,8],0xffd58a);
+  addDatabase('Shared memory','Versioned laws, evidence, citations, and collaborative future keyframes.',[7,0,10],0xb69cff);
+  addDatabase('Vote ledger','Advisory votes and ballot provenance, separate from synthetic scenario output.',[0,0,13],0xffd58a);
+
+  addService('Netlify API','Frontend delivery and serverless API gateway. Validates requests and forwards protected work.',[-7,0,-1],0x65dfff,'box');
+  addService('Fly workers','Persistent research orchestration, job leases, retries, and long-running computation.',[7,0,-2],0xb69cff,'sphere');
+  addService('AI drafting','Protected model calls produce draft language for people to review.',[-15,0,2],0xffd58a,'cylinder');
+  addService('GitHub','Human-reviewed draft pull requests preserve code and policy change history.',[15,0,1],0xff9bcf,'box');
+  addService('Email service','Opt-in notifications, delivery status, and unsubscribe controls.',[-15,0,-9],0x82efc1,'cylinder');
+  addService('Keyframes','Shared scenario snapshots with revision history and participant collaboration.',[15,0,10],0x65dfff,'sphere');
+
+  var curveList=[];
+  nodes.forEach(function(n,index){
+    if(n.group===hub)return;
+    var from=new THREE.Vector3(0,1.05,0);
+    var to=n.group.position.clone().add(new THREE.Vector3(0,1.2,0));
+    var mid=from.clone().lerp(to,.5);mid.y+=2.5+((index%3)*.55);
+    var curve=new THREE.QuadraticBezierCurve3(from,mid,to);curveList.push(curve);
+    var points=curve.getPoints(36);var geo=new THREE.BufferGeometry().setFromPoints(points);
+    var mat=new THREE.LineBasicMaterial({color:n.accent,transparent:true,opacity:.32});
+    var line=new THREE.Line(geo,mat);scene.add(line);connectionObjects.push(line);
+    var bead=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshBasicMaterial({color:n.accent}));
+    scene.add(bead);flowObjects.push({mesh:bead,curve:curve,offset:index*.071});
+  });
+  // Secondary cross-links make the governance fabric visible, not just a hub-and-spoke.
+  for(var i=1;i<nodes.length-1;i+=2){
+    var a=nodes[i].group.position.clone().add(new THREE.Vector3(0,1.1,0));
+    var b=nodes[i+1].group.position.clone().add(new THREE.Vector3(0,1.1,0));
+    var geo2=new THREE.BufferGeometry().setFromPoints([a,b]);
+    var line2=new THREE.Line(geo2,new THREE.LineBasicMaterial({color:0x4a9bbf,transparent:true,opacity:.16}));
+    scene.add(line2);connectionObjects.push(line2);
+  }
+
+  // Ambient network dust and tiny distant stars.
+  var dustGeo=new THREE.BufferGeometry(),dustCount=420, dustPos=new Float32Array(dustCount*3);
+  for(var d=0;d<dustCount;d++){dustPos[d*3]=(Math.random()-.5)*46;dustPos[d*3+1]=Math.random()*12;dustPos[d*3+2]=(Math.random()-.5)*46;}
+  dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+  var dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x6aaed1,size:.045,transparent:true,opacity:.5}));scene.add(dust);
+
+  var raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),selected=null;
+  function showNode(info){
+    document.getElementById('detail-title').textContent=info.name;
+    document.getElementById('detail-copy').textContent=info.detail;
+    document.getElementById('scene-state').textContent=info.type.toUpperCase()+' SELECTED';
+  }
+  renderer.domElement.addEventListener('pointerdown',function(event){
+    var rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(pointer,camera);var hits=raycaster.intersectObjects(pickables,false);
+    if(!hits.length)return;var root=hits[0].object.userData.nodeRoot;if(!root)return;
+    if(selected)selected.scale.set(1,1,1);selected=root;root.scale.set(1.12,1.12,1);showNode(root.userData.nodeInfo);
+  });
+
+  var running=true,showConnections=true,showFlow=true,showGovernance=true,clock=new THREE.Clock();
+  document.getElementById('connections').addEventListener('click',function(){showConnections=!showConnections;connectionObjects.forEach(function(o){o.visible=showConnections;});this.setAttribute('aria-pressed',String(showConnections));});
+  document.getElementById('flow').addEventListener('click',function(){showFlow=!showFlow;flowObjects.forEach(function(o){o.mesh.visible=showFlow;});this.setAttribute('aria-pressed',String(showFlow));});
+  document.getElementById('governance').addEventListener('click',function(){showGovernance=!showGovernance;governanceObjects.forEach(function(o){o.visible=showGovernance;});this.setAttribute('aria-pressed',String(showGovernance));});
+  document.getElementById('pause').addEventListener('click',function(){running=!running;this.textContent=running?'Pause motion':'Resume motion';document.getElementById('scene-state').textContent=running?'NETWORK ACTIVE':'MOTION PAUSED';});
+  document.getElementById('reset').addEventListener('click',function(){camera.position.set(18,18,27);controls.target.set(0,2.2,0);syncOrbitFromCamera();controls.update();});
+  document.querySelectorAll('[data-layer]').forEach(function(input){input.addEventListener('change',function(){
+    var key=this.dataset.layer,visible=this.checked;
+    nodes.forEach(function(n){var type=n.info.type.toLowerCase(),name=n.info.name.toLowerCase(),match=(key==='citizens'&&type==='participant')||(key==='review'&&(name.indexOf('review')>=0||name.indexOf('delegate')>=0||name.indexOf('contributor')>=0))||(key==='agents'&&(name.indexOf('worker')>=0||name.indexOf('ai')>=0))||(key==='records'&&(type==='shared data'||name.indexOf('keyframe')>=0));if(match)n.group.visible=visible;});
+  });});
+  [['budget','budget-out'],['review-share','review-out'],['public-share','public-out']].forEach(function(pair){var input=document.getElementById(pair[0]),out=document.getElementById(pair[1]);input.addEventListener('input',function(){out.textContent=input.value+'%';});});
+
+  function resize(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+  window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+  function animate(){
+    requestAnimationFrame(animate);var dt=Math.min(clock.getDelta(),.05);if(running){
+      var t=clock.elapsedTime;
+      hub.rotation.y+=dt*.12;hubCore.rotation.y-=dt*.18;hubHalo.rotation.z+=dt*.24;hubHalo2.rotation.z-=dt*.16;
+      nodes.forEach(function(n,i){if(n.group!==hub){n.group.position.y=.035+Math.sin(t*1.15+i*.8)*.07;}});
+      flowObjects.forEach(function(f){var u=(t*.12+f.offset)%1;var p=f.curve.getPoint(u);f.mesh.position.copy(p);f.mesh.scale.setScalar(.7+.3*Math.sin(t*5+f.offset*10));});
+      dust.rotation.y+=dt*.006;key.intensity=2.0+Math.sin(t*1.6)*.25;
+    }
+    controls.update();renderer.render(scene,camera);
+  }
+  resize();animate();
+})();
+</script>
+</body>
+</html>

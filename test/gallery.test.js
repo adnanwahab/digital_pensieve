@@ -1,0 +1,107 @@
+import {test, expect} from 'bun:test';
+import {collection,filterCollection,artworkUrl,museumUrl} from '../public/gallery/model.js';
+test('collection discovers renderable nested works, deduplicates, excludes support and unsafe paths', () => {
+ const items=collection(['a.html','a.html','new/future #?.html','image.PNG','data.json','script.js','mesh.glb','../bad.html','/bad.html']);
+ expect(items.map(x=>x.path).sort()).toEqual(['a.html','image.PNG','new/future #?.html'].sort());
+ expect(new URL(museumUrl('new/future #?.html'),'https://museum.example').searchParams.get('painting')).toBe('new/future #?.html');
+ expect(artworkUrl('new/future #?.html')).toBe('/visualizations/new/future%20%23%3F.html');
+});
+test('search combines terms and category and handles no matches', () => {
+ const items=collection(['periodic-table-3d.html','ocean_jump.html','voting.html']);
+ expect(filterCollection(items,'periodic science','Science & discovery').length).toBe(1);
+ expect(filterCollection(items,'periodic','Nature & life').length).toBe(0);
+ expect(filterCollection(items,'','').length).toBe(3);
+ expect(filterCollection(items,'no match','').length).toBe(0);
+});
+test('conversation magazines expose editorial titles, descriptions, and searchable metadata', () => {
+ const items=collection([
+  'llama-tools-magazine.html',
+  'play-why-games-magazine.html',
+  'play-why-hologram-webgpu.html'
+ ]);
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ expect(byPath.get('llama-tools-magazine.html').title).toBe('Llama Tools — The Workshop Issue');
+ expect(byPath.get('play-why-games-magazine.html').title).toBe('PLAY / WHY — Games of the Year');
+ expect(byPath.get('play-why-hologram-webgpu.html').title).toBe('PLAY / WHY — Holographic Edition');
+ for(const item of items) expect(item.description.length).toBeGreaterThan(40);
+ expect(filterCollection(items,'shader projection','Games & meaning').map(item=>item.path)).toEqual(['play-why-hologram-webgpu.html']);
+ expect(filterCollection(items,'tool-belted llama','Tools & craft').map(item=>item.path)).toEqual(['llama-tools-magazine.html']);
+});
+test('Comlink Meridian simulator and concept art have searchable museum metadata', () => {
+ const items=collection(['comlink-meridian.html','comlink-meridian-concept.jpg']);
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ expect(byPath.get('comlink-meridian.html').title).toBe('Comlink Meridian — First-Person Simulator');
+ expect(byPath.get('comlink-meridian.html').description.length).toBeGreaterThan(80);
+ expect(byPath.get('comlink-meridian.html').category).toBe('Worlds & simulation');
+ expect(byPath.get('comlink-meridian-concept.jpg').image).toBe(true);
+ expect(filterCollection(items,'Atlas pedestrians','Worlds & simulation').map(item=>item.path)).toEqual(['comlink-meridian.html']);
+});
+
+test('merge audit painting has editorial metadata and is searchable in Tools & craft', () => {
+ const items=collection(['github-pr-merge-audit.html']);
+ expect(items[0].title).toBe('Merge Queue Atlas — GitHub PR Audit');
+ expect(items[0].description).toContain('six verified GitHub pull-request merges');
+ expect(items[0].description).toContain('85 repositories');
+ expect(items[0].category).toBe('Tools & craft');
+ expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
+});
+
+test('Subtext sitcom is titled and searchable in Art & experiments', () => {
+ const [item]=collection(['subtext-ai-sitcom.html']);
+ expect(item.title).toBe('Subtext — An AI Sitcom With the Implications Shown');
+ expect(item.category).toBe('Art & experiments');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'youtube transcript','Art & experiments')).toHaveLength(1);
+});
+
+test('Five Blogs mockup is titled and searchable in Society & democracy', () => {
+ const [item]=collection(['five-blogs-one-constitutional-amendment.html']);
+ expect(item.title).toBe('Five Blogs, One Amendment — Helios Drafting Room');
+ expect(item.category).toBe('Society & democracy');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'threads amendment','Society & democracy')).toHaveLength(1);
+});
+
+const civicComics=[['01 · The Offer.webp','The Offer'],['02 · A Thousand Little Lights.webp','A Thousand Little Lights'],['03 · Day 1.webp','Day 1'],['04 · The Glooms.webp','The Glooms'],['05 · The Ghost Bear Wants to Vote.webp','The Ghost Bear Wants to Vote'],['06 · The Reactor Pitch.webp','The Reactor Pitch'],['07 · King Echo Visits.webp','King Echo Visits'],['08 · Goldilocks, Data Scientist.webp','Goldilocks, Data Scientist'],["09 · Eeyore's Birthday.webp","Eeyore's Birthday"],["10 · Baloo's Civics Class.webp","Baloo's Civics Class"],['11 · Pleasantdale, 100% Happy.webp','Pleasantdale: 100% Happy'],['12 · New Here.webp','New Here'],['13 · The Statue Glitch.webp','The Statue Glitch'],['14 · The Audit.webp','The Audit']].map(([file,title])=>['happybearlandia-civic-comics/'+file,title]);
+test('HappyBearLandia civic comics are numbered, described by their concept, and searchable as society works', () => {
+ const items=collection(civicComics.map(([path])=>path));
+ const byPath=new Map(items.map(item=>[item.path,item]));
+ civicComics.forEach(([path,title],i)=>{
+  const item=byPath.get(path);
+  expect(item.title).toBe(`${title} — HappyBearLandia Comics No. ${i+1}`);
+  expect(item.description).toContain('Concept:');
+  expect(item.category).toBe('Society & democracy');
+  expect(item.image).toBe(true);
+ });
+ const find=query=>filterCollection(items,query,'Society & democracy').map(item=>item.path);
+ expect(find("goodhart's law")).toEqual([civicComics[0][0]]);
+ expect(find('ethics board')).toEqual([civicComics[7][0]]);
+ expect(find('surveillance')).toEqual([civicComics[6][0]]);
+});
+test('titles keep the letter after an apostrophe lowercase', () => {
+ expect(collection(["notes/eeyore's_birthday.png"])[0].title).toBe("Eeyore's Birthday");
+ expect(collection(['giza in particles.html'])[0].title).toBe('Giza In Particles');
+});
+
+test('Same Deck, Different Planet is filed under Games & meaning, not science, despite "planet"', () => {
+ const [item]=collection(['same-deck-different-planet.html']);
+ expect(item.title).toBe('Same Deck, Different Planet');
+ expect(item.category).toBe('Games & meaning');
+ expect(filterCollection([item],'miscommunication audiences','Games & meaning')).toHaveLength(1);
+});
+
+test('Contraption Lab is titled and searchable in Games & meaning', () => {
+ const [item]=collection(['contraption-lab.html']);
+ expect(item.title).toBe('Contraption Lab — Chain-Reaction Workshop');
+ expect(item.category).toBe('Games & meaning');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'rube goldberg dominoes','Games & meaning')).toHaveLength(1);
+});
+
+test('The Clip Museum is titled and found by what it does', () => {
+ const [item]=collection(['The Clip Museum.html']);
+ expect(item.title).toBe('The Clip Museum');
+ expect(item.category).toBe('Art & experiments');
+ expect(item.description).toContain('YouTube');
+ expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
+});

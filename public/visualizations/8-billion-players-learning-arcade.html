@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A voluntary planetary learning arcade: play strategy games, create structured examples, and train a small attention model locally.">
+<meta name="theme-color" content="#080d19">
+<title>8 Billion Players — Planetary Learning Arcade</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#101929;--line:#263650;--muted:#98a9c1;--ink:#edf3ff;--cyan:#42d9ee;--violet:#b58cff;--green:#5ce0ad;--pink:#f48bc7;--gold:#f6c66a}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1a2b48 0,transparent 55%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(1180px,100% - 32px);margin:auto;padding:28px 0 50px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.kicker{font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.2em;color:#a9a0ff;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.055em;line-height:1.02;margin:8px 0}
+.lede{color:var(--muted);max-width:660px;margin:0}
+.tag{border:1px solid #35506b;border-radius:99px;padding:7px 11px;color:#b9d9e9;font-size:11px;white-space:nowrap}
+.hero{margin:20px 0 12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at center,#142641,#0a1220 70%);position:relative}
+#network{display:block;width:100%;height:170px}
+.hero-labels{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-around;gap:6px;font-size:10px;color:#b6c6da;letter-spacing:.08em;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0 22px}
+.stat,.panel{background:linear-gradient(150deg,#121e31,#0e1726);border:1px solid var(--line);border-radius:13px}
+.stat{padding:13px}.stat strong{display:block;font-size:clamp(19px,3vw,27px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 9px}.section-title h2{font-size:15px;margin:0}.section-title p{font-size:11px;color:var(--muted);margin:0}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.tabs button,.btn{border:1px solid #354661;background:#17243a;color:var(--ink);border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer}.tabs button[aria-pressed=true],.btn.primary{background:#5846a9;border-color:#8875e8}.tabs button:hover,.btn:hover{border-color:#9e91f2}
+.workspace{display:grid;grid-template-columns:1.1fr .9fr;gap:10px}.panel{padding:16px;min-width:0}.eyebrow{font:700 10px ui-monospace,monospace;letter-spacing:.13em;color:#a9a0ff;text-transform:uppercase}
+.panel h2{font-size:15px;margin:3px 0 9px}.prompt{font-size:16px;line-height:1.45;margin:10px 0}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.chip{background:#1c2b42;color:#cbd8e8;border-radius:6px;padding:5px 8px;font-size:11px}
+.choices{display:grid;gap:7px}.choice{text-align:left;width:100%;background:#17243a;border:1px solid #354661;color:var(--ink);border-radius:9px;padding:11px;cursor:pointer}.choice:disabled{opacity:.55;cursor:default}.choice:hover:not(:disabled){border-color:var(--cyan)}
+.feedback{min-height:38px;color:#8ce4bd;font-size:12px;margin-top:10px}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+.bar-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#d6e0f0;margin-top:10px}.bar{height:7px;background:#26364c;border-radius:8px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#39cfe5,#b18aff);border-radius:8px}
+.sub{font-size:11px;color:var(--muted)}.model-log{max-height:115px;overflow:auto;margin-top:12px;font:10px/1.8 ui-monospace,monospace;color:#a9c5e5}.model-log div{border-bottom:1px solid #22314a}
+.record{margin-top:10px}.record pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;background:#080f1d;border:1px solid #263650;border-radius:8px;padding:11px;color:#9fe5c5;font:11px/1.5 ui-monospace,monospace}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{border-left:3px solid var(--gold);padding:9px 12px;color:#c2ccda;background:#171c28;border-radius:0 8px 8px 0;font-size:11px;margin-top:14px}
+footer{color:#71849f;font-size:10px;margin-top:20px}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}#network{height:145px}.hero-labels{font-size:8px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="kicker">The world learning game</div><h1>🌍 8 Billion Players</h1><p class="lede">A planetary learning arcade. Human choices, synthetic simulations and creative projects become structured examples for a shared AI — only when people choose to contribute.</p></div><div class="tag">● Local experiment · no account</div></header>
+<div class="hero"><canvas id="network" aria-label="Animated illustration of players sending examples to an AI model"></canvas><div class="hero-labels"><span>PLAYERS</span><span>EXPERIENCES → EXAMPLES</span><span>SHARED AI</span></div></div>
+<div class="stats">
+<div class="stat"><strong>8B</strong><span>Illustrative global ambition</span></div>
+<div class="stat"><strong id="human-count">0</strong><span>Human choices in this session</span></div>
+<div class="stat"><strong id="synthetic-count">0</strong><span>Synthetic examples</span></div>
+<div class="stat"><strong id="accuracy">—</strong><span>Held-out toy benchmark</span></div>
+</div>
+<div class="section-title"><h2>Choose a mini-game</h2><p>Each choice creates one local example.</p></div>
+<div class="tabs" id="tabs" role="group" aria-label="Mini-games"></div>
+<div class="workspace">
+<section class="panel" aria-labelledby="game-title">
+<div class="eyebrow" id="game-name">Future City</div><h2 id="game-title">Make a decision</h2><div class="prompt" id="prompt"></div><div class="chips" id="features"></div>
+<div class="choices" id="choices"></div><div class="feedback" id="feedback" aria-live="polite">Choose an answer to add a human preference example.</div>
+<div class="row"><span class="sub" id="played">0 games played</span><span class="spacer"></span><button class="btn" id="next">Next scenario ↗</button></div>
+</section>
+<section class="panel" aria-labelledby="model-title">
+<div class="eyebrow">Small attention model</div><h2 id="model-title">🧠 What the AI predicts</h2><p class="sub">A tiny trainable attention classifier. It is a teaching model, not a production transformer.</p><div id="predictions"></div>
+<div class="row" style="margin-top:14px"><button class="btn primary" id="train">Train AI</button><button class="btn" id="simulate">+120 synthetic plays</button></div>
+<p class="sub" id="training-status" aria-live="polite">Play a game or add synthetic examples to begin.</p><div class="model-log" id="log" aria-live="polite">Waiting for gameplay…</div>
+</section>
+</div>
+<section class="panel record">
+<div class="section-title"><h2>Live training record</h2><p id="record-count">0 records</p></div>
+<p class="sub">Human choices are preferences, not correctness labels. Synthetic records are clearly marked and use toy simulator rules. Nothing is uploaded.</p>
+<pre id="record">// Play a game to create the first example.</pre>
+<div class="row"><button class="btn" id="export">Download JSONL</button><button class="btn" id="reset">Reset session</button><span class="spacer"></span><span class="sub" id="export-status">Session-only data</span></div>
+</section>
+<div class="note"><strong>Important:</strong> the held-out score measures recovery of the toy simulator's rules on unseen synthetic scenarios. It does not measure general intelligence, real-world forecasting, human agreement or social benefit. Human and synthetic examples remain distinguishable.</div>
+<footer>8 Billion Players · standalone museum painting · no external libraries · no network requests · no personal data collection</footer>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const games=[
+ {icon:'🏙️',name:'Future City',features:['Demand','Water reserves','Weather'],values:[['low','medium','high'],['low','medium','high'],['rain','normal','dry']],options:['Conserve water','Maintain supply','Release surplus'],prompt:'You manage a city water system. Given demand, reserves and weather, what should the city do?',rule:(a,b,c)=>a-b+c-1>=2?0:a-b+c-1<=-2?2:1},
+ {icon:'🔮',name:'Predict',features:['Current trend','External shock','Signal confidence'],values:[['falling','flat','rising'],['negative','neutral','positive'],['low','medium','high']],options:['Decrease','Stay steady','Increase'],prompt:'Forecast the next movement of a fictional system. The reference answer is a toy rule, not a real forecast.',rule:(a,b,c)=>{const s=(a-1)*(c+1)+2*(b-1);return s<0?0:s>0?2:1}},
+ {icon:'🔍',name:'Truth Lab',features:['Independent sources','Evidence','Source integrity'],values:[['none','one','multiple'],['contradicts','inconclusive','supports'],['weak','unknown','strong']],options:['Investigate further','Provisionally support','Provisionally reject'],prompt:'A claim appears in an information feed. Decide whether the evidence is strong enough to act on.',rule:(a,b,c)=>a>0&&b===0&&c>0?2:a>0&&b===2&&c>0?1:0},
+ {icon:'🤝',name:'Cooperate',features:['Your surplus','Partner need','Partner reliability'],values:[['low','medium','high'],['low','medium','high'],['low','medium','high']],options:['Keep resources','Split resources','Share more'],prompt:'You and a fictional teammate have different needs. Choose a resource-sharing strategy.',rule:(a,b,c)=>a+b+c<2?0:a+b+c>3?2:1}
+];
+const D=12,root=Math.sqrt(D);let seed=14237;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+function vector(){return Array.from({length:D},()=> (random()-.5)*.6);}
+function dot(a,b){return a.reduce((v,x,i)=>v+x*b[i],0);}
+function softmax(a){const m=Math.max.apply(null,a),e=a.map(x=>Math.exp(x-m)),s=e.reduce((x,y)=>x+y,0);return e.map(x=>x/s);}
+let E,Q,W,B,data,plays,steps,logs,task,current,answered,testRows,trainRows;
+function reset(){
+ seed=14237;E=Array.from({length:36},vector);Q=games.map(vector);W=games.map(()=>[vector(),vector(),vector()]);B=games.map(()=>[0,0,0]);data=[];plays=0;steps=0;logs=[];task=0;answered=false;testRows=[];trainRows=[];
+ games.forEach((g,t)=>{for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){const r={t,vals:[a,b,c],tokens:[t*9+a,t*9+3+b,t*9+6+c],y:g.rule(a,b,c)};if(((a*9+b*3+c)*7+t*3)%5===0)testRows.push(r);else trainRows.push(r);}});
+ next();update();$('accuracy').textContent='—';$('training-status').textContent='Untrained model. Add examples to begin.';$('export-status').textContent='Session-only data';
+}
+function forward(r){const es=r.tokens.map(k=>E[k]),q=Q[r.t],att=softmax(es.map(e=>dot(e,q)/root)),z=Array.from({length:D},(_,j)=>es.reduce((v,e,i)=>v+att[i]*e[j],0)),p=softmax(W[r.t].map((w,i)=>dot(w,z)+B[r.t][i]));return{es,q,att,z,p};}
+function learn(r,y){const f=forward(r),g=f.p.map((v,i)=>v-(i===y?1:0)),lr=.065,gz=Array.from({length:D},(_,j)=>g.reduce((v,x,i)=>v+x*W[r.t][i][j],0)),ds=f.es.map((e,i)=>f.att[i]*dot(gz,e.map((v,j)=>v-f.z[j]))),dq=Array.from({length:D},(_,j)=>f.es.reduce((v,e,i)=>v+ds[i]*e[j]/root,0));f.es.forEach((e,i)=>{for(let j=0;j<D;j++)e[j]-=lr*(f.att[i]*gz[j]+ds[i]*f.q[j]/root);});for(let j=0;j<D;j++)f.q[j]-=lr*dq[j];for(let i=0;i<3;i++){B[r.t][i]-=lr*g[i];for(let j=0;j<D;j++)W[r.t][i][j]-=lr*g[i]*f.z[j];}steps++;return -Math.log(Math.max(1e-9,f.p[y]));}
+function addExample(r,label,source){const g=games[r.t],features={};g.features.forEach((k,i)=>features[k]=g.values[i][r.vals[i]]);const record={schema:'arcade.v1',source:source,game:g.name,features:features,chosen_action:g.options[label],label:label,simulator_reference:g.options[r.y],label_semantics:source==='human'?'player preference':'synthetic toy-rule output'};data.push({row:r,label:label,record:record});}
+function addLog(s){logs.unshift(s);logs=logs.slice(0,10);}
+function next(){let pool=trainRows.filter(r=>r.t===task);let old=current;do{current=pool[Math.floor(random()*pool.length)];}while(current===old&&pool.length>1);answered=false;renderGame();}
+function renderTabs(){$('tabs').innerHTML=games.map((g,i)=>'<button type="button" data-task="'+i+'" aria-pressed="'+(i===task)+'">'+g.icon+' '+g.name+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{task=Number(b.dataset.task);next();}));}
+function renderGame(){renderTabs();const g=games[task];$('game-name').textContent=g.icon+' '+g.name.toUpperCase();$('game-title').textContent='Scenario '+(current.vals[0]*9+current.vals[1]*3+current.vals[2]+1);$('prompt').textContent=g.prompt;$('features').innerHTML=g.features.map((k,i)=>'<span class="chip">'+k+': '+g.values[i][current.vals[i]]+'</span>').join('');$('choices').innerHTML=g.options.map((o,i)=>'<button class="choice" type="button" data-choice="'+i+'" '+(answered?'disabled':'')+'>'+String.fromCharCode(65+i)+' · '+o+'</button>').join('');$('choices').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(answered)return;const y=Number(b.dataset.choice);answered=true;plays++;addExample(current,y,'human');addLog('HUMAN · '+g.name+' → '+g.options[y]);$('feedback').textContent='Recorded locally. Toy simulator reference: '+g.options[current.y]+'. Your choice is a preference, not a right/wrong answer.';renderGame();update();}));if(!answered)$('feedback').textContent='Choose an answer to contribute one human preference example.';renderPredictions();}
+function renderPredictions(){const p=forward(current).p;$('predictions').innerHTML=games[task].options.map((o,i)=>'<div class="bar-row"><span>'+o+'</span><strong>'+Math.round(p[i]*100)+'%</strong></div><div class="bar"><i style="width:'+(p[i]*100)+'%"></i></div>').join('');}
+function update(){const h=data.filter(d=>d.record.source==='human').length,s=data.length-h;$('human-count').textContent=h.toLocaleString();$('synthetic-count').textContent=s.toLocaleString();$('played').textContent=plays+' human games played';$('record-count').textContent=data.length+' records';$('record').textContent=data.length?JSON.stringify(data[data.length-1].record,null,2):'// Play a game to create the first example.';$('log').innerHTML=logs.length?logs.map(x=>'<div>'+x+'</div>').join(''):'Waiting for gameplay…';renderPredictions();}
+$('next').addEventListener('click',next);
+$('simulate').addEventListener('click',()=>{for(let i=0;i<120;i++){const r=trainRows[Math.floor(random()*trainRows.length)];addExample(r,r.y,'synthetic');}addLog('SIMULATION · 120 rule-generated examples added');update();});
+$('train').addEventListener('click',()=>{if(!data.length){$('training-status').textContent='Play a game or add synthetic examples first.';return;}let loss=0,n=0;for(let ep=0;ep<12;ep++){const order=data.slice();for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}order.forEach(d=>{loss+=learn(d.row,d.label);n++;});}let hits=0;testRows.forEach(r=>{const p=forward(r).p;if(p.indexOf(Math.max.apply(null,p))===r.y)hits++;});$('accuracy').textContent=Math.round(100*hits/testRows.length)+'%';$('training-status').textContent=steps.toLocaleString()+' gradient updates · mean training loss '+(loss/n).toFixed(3)+' · '+hits+'/'+testRows.length+' unseen toy cases correct.';addLog('MODEL · Updated attention embeddings and classifier weights');update();});
+$('reset').addEventListener('click',reset);
+$('export').addEventListener('click',()=>{if(!data.length){$('export-status').textContent='No records to export yet.';return;}const content=data.map(d=>JSON.stringify(d.record)).join('\n')+'\n',blob=new Blob([content],{type:'application/x-ndjson'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='8-billion-players-session.jsonl';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('export-status').textContent='Prepared '+data.length+' JSONL records for local download.';});
+reset();
+const canvas=$('network'),ctx=canvas.getContext('2d');let frame=0;
+function draw(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height),d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const cx=w*.17,cy=h*.44,R=Math.min(h*.34,w*.13),mx=w*.5,ax=w*.83;ctx.strokeStyle='#2a5570';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();for(let i=0;i<125;i++){const y=1-2*(i+.5)/125,rad=Math.sqrt(1-y*y),ang=i*2.39996+frame*.00025,z=rad*Math.sin(ang);if(z<-.2)continue;ctx.fillStyle=['#42d9ee','#b58cff','#f48bc7','#5ce0ad','#f6c66a'][i%5];ctx.globalAlpha=.25+.7*Math.max(z,0);ctx.beginPath();ctx.arc(cx+rad*Math.cos(ang)*R,cy+y*R,1.2+Math.max(z,0),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;for(let i=0;i<5;i++){const y=cy+(i-2)*13;ctx.strokeStyle=['#42d9ee','#b58cff','#f48bc7','#5ce0ad','#f6c66a'][i]+'55';ctx.beginPath();ctx.moveTo(cx+R,y);ctx.bezierCurveTo(mx-30,y,mx-30,cy,mx,cy);ctx.bezierCurveTo(mx+30,cy,ax-R-12,y,ax-R/2,y);ctx.stroke();}for(let l=0;l<3;l++)for(let i=0;i<5;i++){const x=mx+(l-1)*13,y=cy+(i-2)*16;if(l<2)for(let k=0;k<5;k++){ctx.strokeStyle='#a78bfa25';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+13,cy+(k-2)*16);ctx.stroke();}ctx.fillStyle=['#42d9ee','#b58cff','#f48bc7'][l];ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();}for(let i=0;i<16;i++){const t=(frame*.00045+i/16)%1,x=cx+R*.65+t*(ax-cx-R*.55),y=cy+Math.sin(t*Math.PI*2+i)*12*Math.sin(t*Math.PI);ctx.fillStyle=['#42d9ee','#b58cff','#f48bc7','#5ce0ad','#f6c66a'][i%5];ctx.beginPath();ctx.arc(x,y,1.8,0,Math.PI*2);ctx.fill();}frame++;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw);else{frame=0;}}
+draw();window.addEventListener('resize',()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw();});
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,32 @@
+# Documenting Pensieve 
 
+> **Implemented: comments that fork a painting** ([PR #2](https://github.com/adnanwahab/digital_pensieve/pull/2))
+>
+> - **Trigger.** Start a comment with `/edit` or `/add`, or tick **✦ Fork this painting**.
+> - **Painting.** OpenAI moderation screens the comment first.
+>   - HTML and SVG paintings: Claude rewrites the source with find/replace edits, and OpenAI takes over if Claude is down.
+>   - Still paintings (PNG/JPEG/WebP): Claude art-directs and `gpt-image-2` repaints.
+> - **Where forks live.** Each fork is committed to its own branch, `edits/<id>`, with `edits/<id>.json` recording the comment behind it. It's live at once at `/edits/<id>`: the hall walks to the painting with the fork hung in place. `main` is never touched.
+> - **Browsing.** The **/edits** button shows each painting's possibility tree: original → forks → forks of forks. It swaps forks into the frame in place, and **Choose** votes for one. `/edits/<id>/compare` shows a fork side by side with what it branched from.
+> - **Code.**
+>   - `edits.ts`: pipeline and routes
+>   - `server.ts`: comment hook and `/edits` pages
+>   - `public/mueseum-mode/index.html`: navigator, in-place swap and the "✦ n forks" badge
+>   - `public/mueseum-mode/edit-compare.html`: side-by-side page
+>   - `public/mueseum-mode/image-frame.html?edit=<id>`: still forks
+>   - `test/`: end-to-end tests against stand-in APIs; `bun run dev:edits` runs the museum on them
+> - **Turn it on.** `fly secrets set GITHUB_TOKEN=… ANTHROPIC_API_KEY=… OPENAI_API_KEY=…`. Details are in [Edits: comments that fork a painting](#edits-comments-that-fork-a-painting).
+
+# primary themes are spies(deus ex), pensieve, rainbow brain
+- figure out more larping
+- primarily voice driven game
+- opencorporates - visualize all companies
+
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+
+I've been living in a simulator for 6 years. since july 2021~
 # Pensieve can show what lead up to a discovery so its more replicable to do great work!
 # pensieve is funny
 we have 4 properties - digital-pensieve(3.js+neuralink+d3), heliosHTML(landing_pages_mini_game), civic-synthesis,happybearlandia?
@@ -7,14 +35,15 @@ dream is a visualization of what could be
 we're always dreaming - everyone in a shared simulation made from sensory input and thoughts
 past is sealed
 
+# Creativity is the combination of two things
+# Design is grids and typography?
 
-# Petal Wind 
-# Documenting Pensieve 
 
 Each painting is an idea a society runs on. Vote to change how it works.
 
 # great unlock
 # Could get systemic-updates in a day instead of decades
+# Dr. stork has been plotting for 6 years since they use visualization in the military to make good decisions.
 
 
 
@@ -33,7 +62,7 @@ public/
   vendor/three.module.js three.js r128, pinned and served locally
 server.ts                Bun.serve static server: gzip, cache headers, /healthz
 edits.ts                 comments that fork a painting (see "Edits" below)
-test/                    end-to-end tests with stand-in Claude, OpenAI and GitHub APIs
+test/                    bun tests; edits.test.ts runs against stand-in Claude, OpenAI and GitHub APIs
 Dockerfile               oven/bun:1.2-alpine image
 fly.toml                 Fly app config (port 8080, scales to zero)
 ```
@@ -88,6 +117,39 @@ The other way in is on foot. Turn around at the entrance: a doorway leads up a s
 | Everyone's memories | Comments left on paintings (`/api/ballot`). These reset whenever the server restarts. |
 
 Add, rename or reorder rooms in `public/memories/rooms.json`; `slot` sets the order of the doors from left to right. The calendar is `public/mueseum-mode/pensieve-calendar.js` and `.css`; the stairs and rooms are built in `public/mueseum-mode/index.html`.
+
+## Permanent painting links and searchable gallery
+
+Browse `/gallery.html` for search, inferred categories, thumbnails, and visualization counts. Every work has Copy Link and Open Full Screen controls. HTML thumbnails are labeled illustrations; image paintings use their own image.
+
+Share a museum work with `/?painting=<encoded-filename>`, for example `/?painting=Giza%20in%20Particles.html` or `/?painting=periodic-table-3d.html`. The viewer opens immediately and the 3D hall positions itself at the work. The filename is its durable ID; keep existing paths or compatibility files when renaming. Nested paths and special characters are supported. Unknown paintings display an error without loading an arbitrary iframe.
+
+Add an HTML or image file anywhere under `public/visualizations/` to discover it automatically. JS, JSON and GLB support assets are excluded. The gallery refreshes on demand and every visible minute. Existing `/api/visualizations` clients retain the `{ files: string[] }` contract.
+
+Still images (PNG, JPG, GIF, WebP, AVIF, SVG) load into hall frames and the painting viewer through `/mueseum-mode/image-frame.html`, which fits the whole image inside the frame. Browsers show an image at full size inside an iframe, so a large image used to be cropped. Open Full Screen still goes to the file itself.
+
+The complete periodic table is at `/visualizations/periodic-table-3d.html`. It uses a locally bundled PubChem snapshot for all 118 elements, Three.js, D3 comparisons and illustrative electron shells. See [scientific provenance](public/periodic-table/SOURCES.md). Missing numeric values stay null and appear as Unavailable; zero remains zero.
+
+Run `bun test` for catalog integration, URL encoding, gallery filtering and scientific-data invariants. These tests start a local server on port 18097. Browser acceptance evidence is recorded in `docs/implementation-plan.md`.
+
+## HappyBearLandia civic comics
+
+Fourteen four-panel comics hang in the hall from `public/visualizations/happybearlandia-civic-comics/`, one concept each: Goodhart's law, consent, who gets a vote, listening versus surveillance, keeping history, and more. They are 2400×1800 WebP images, so the hall and gallery discover them like any other painting.
+
+- The two-digit prefix keeps them in reading order. "civic" in the folder name keeps all fourteen together in the hall with the society and law works, and files them under Society & democracy in the gallery. Keep both if you add more.
+- Gallery titles and descriptions live in `public/gallery/model.js`. Each description ends with the comic's concept, so search finds them by idea as well as by title.
+- Everyone in them is an original HappyBearLandia character except three public-domain guests: Goldilocks (the folk tale), Eeyore (A. A. Milne, 1926) and Baloo (Rudyard Kipling, 1894–95).
+
+## The Clip Museum
+
+`public/visualizations/The Clip Museum.html` is a walkable gallery inside the museum: a hall of thirteen screens that visitors fill with YouTube clips. Paste a link at an empty screen and it goes up and starts playing.
+
+- Clips start muted, since browsers only autoplay muted video. Sound fades in through the YouTube player's postMessage API as you walk up to a screen.
+- It uses the hall's own trick: each clip is an iframe on a CSS3D layer behind the WebGL canvas, which draws a transparent hole where the screen is.
+- What a visitor hangs is saved in their browser (`localStorage`), so everyone curates their own copy. Nothing is shared or moderated.
+- YouTube refuses embeds that send no referrer (Error 153). The server's `strict-origin-when-cross-origin` policy covers it; opening the file straight from disk doesn't.
+- In a hall frame it skips pointer lock, and once you click Enter it sets `window.claimsMuseumKeys`, which tells the hall to leave W A S D to the painting. Click outside the frame to walk the hall again. Any walkable painting can do the same.
+- Three.js r170 is vendored in `public/vendor/three-r170/` for it (see the README there).
 
 ## Edits: comments that fork a painting
 

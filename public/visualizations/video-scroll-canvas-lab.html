@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<meta name="description" content="A scroll-driven video laboratory. Scrub footage forward and backward, extract frames, and compare direct video decoding with an image sequence rendered to Canvas.">
+<title>Motion / Scroll Is the Playhead — Video Scrubbing Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101113;--panel:#191b20;--line:#383b43;--text:#f4f4f1;--muted:#a0a3ad;--accent:#a8e4d3;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text)}body{overscroll-behavior-y:none}button,input,select{font:inherit}button{color:inherit}.track{height:620vh;position:relative}.stage{position:sticky;top:0;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#252a32 0,#121419 53%,#0b0c0f 100%)}#paint{position:absolute;inset:0;width:100%;height:100%;display:block}.top{position:absolute;top:clamp(18px,4vh,42px);left:clamp(18px,4vw,58px);right:clamp(18px,4vw,58px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;z-index:2}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}.top h1{font-size:clamp(22px,3vw,42px);letter-spacing:-.055em;font-weight:500;margin:8px 0 0;line-height:1.05}.chapter{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:pre-line}.copy{position:absolute;left:8%;right:8%;top:69%;text-align:center;pointer-events:none;z-index:1;text-shadow:0 2px 20px #000}.copy h2{font-size:clamp(24px,4vw,58px);font-weight:400;letter-spacing:-.05em;margin:0}.copy p{font-size:clamp(11px,1.15vw,14px);color:#c2c5cc;margin:12px auto 0;max-width:620px}.panel{position:absolute;z-index:3;left:clamp(14px,4vw,58px);right:clamp(14px,4vw,58px);bottom:max(14px,env(safe-area-inset-bottom));padding:14px 16px 12px;background:rgba(15,17,21,.78);border:1px solid rgba(255,255,255,.13);border-radius:16px;backdrop-filter:blur(16px)}.range{width:100%;accent-color:var(--accent);cursor:pointer}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row+.row{margin-top:10px}.row label,.stat{font-size:11px;color:var(--muted)}.stat{margin-left:auto;font-variant-numeric:tabular-nums}.btn,select,.file-label{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#20232a;font-size:11px;cursor:pointer}.btn:hover,.file-label:hover{border-color:var(--accent)}.btn:disabled{opacity:.4;cursor:wait}.file-label input{display:none}.hint{font-size:10px;color:var(--muted);margin-left:auto}.status{font-size:10px;color:var(--accent);min-height:14px}.scroll-note{position:absolute;bottom:160px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b3b6be;white-space:nowrap;opacity:.8}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:620px){.top{top:16px}.top h1{font-size:23px}.chapter{max-width:100px}.copy{top:63%}.copy p{max-width:300px}.panel{padding:10px}.row{gap:6px}.btn,.file-label,select{padding:7px 9px;font-size:10px}.hint{width:100%;margin:0}.scroll-note{bottom:190px}.track{height:520vh}}@media(prefers-reduced-motion:reduce){.track{height:220vh}}
+</style>
+</head>
+<body>
+<main class="track" id="track" aria-label="Scroll-driven video sequence">
+<section class="stage" id="stage">
+<canvas id="paint" aria-label="Video frame rendered to canvas"></canvas>
+<video id="video" muted playsinline preload="auto" class="sr"></video>
+<header class="top"><div><div class="eyebrow">Motion study / 01</div><h1>Scroll is the playhead.</h1></div><div class="chapter" id="chapter">SAMPLE FILM<br>00:00 / 00:06</div></header>
+<div class="copy"><h2 id="headline">A thought becomes a world.</h2><p id="subline">Scroll to move through time. Stop to hold a frame. Reverse to travel back.</p></div>
+<div class="scroll-note" id="scrollNote">↓ Scroll to scrub · ↑ Reverse to rewind</div>
+<div class="panel">
+<input class="range" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Video timeline">
+<div class="row">
+<button class="btn" id="play">Play</button>
+<label class="file-label">Upload video<input id="file" type="file" accept="video/*"></label>
+<button class="btn" id="extract">Extract frames</button>
+<select id="mode" aria-label="Rendering mode"><option value="video">Direct video</option><option value="frames" disabled>Image sequence</option></select>
+<span class="stat" id="clock">0.00s</span>
+</div>
+<div class="row">
+<span class="status" id="status" role="status" aria-live="polite">Preparing the built-in motion sample…</span>
+<span class="hint" id="dimensions">Canvas · 960 × 540</span>
+</div>
+</div>
+</section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('paint'),ctx=canvas.getContext('2d',{alpha:false}),video=$('video'),track=$('track'),scrub=$('scrub'),status=$('status'),mode=$('mode');
+let progress=0,duration=6,frames=[],frameIndex=-1,videoURL='',playing=false,playStart=0,playFrom=0,lastSeek=-1,raf=0,w=0,h=0,dpr=1,sourceName='Built-in motion sample',sampleFallback=false;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.8);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';draw()}
+function cover(image,iw,ih){const s=Math.max(w/iw,h/ih),dw=iw*s,dh=ih*s;ctx.drawImage(image,(w-dw)/2,(h-dh)/2,dw,dh)}
+function sampleFrame(c,ww,hh,t){const g=c.createLinearGradient(0,0,ww,hh);g.addColorStop(0,'#10131b');g.addColorStop(.5,'#182c30');g.addColorStop(1,'#090b11');c.fillStyle=g;c.fillRect(0,0,ww,hh);const cx=ww*.5,cy=hh*.43,open=.08+.9*(.5+.5*Math.sin(t*Math.PI/3));c.save();c.translate(cx,cy);c.rotate(t*.12);for(let k=0;k<8;k++){c.beginPath();c.ellipse(0,0,ww*(.12+k*.018),hh*(.18+k*.026),k*.09+t*.12,0,Math.PI*2);c.strokeStyle=`rgba(${70+k*7},${160+k*8},${145+k*7},${.08+k*.014})`;c.lineWidth=1+k*.18;c.stroke()}c.restore();for(let i=0;i<170;i++){const a=i*2.399+t*(.25+(i%7)*.025),r=(.08+(i%23)/23*.55)*Math.min(ww,hh),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.72;c.fillStyle=`rgba(158,235,214,${.12+.5*((i%9)/9)})`;c.beginPath();c.arc(x,y,1+(i%3)*.45,0,Math.PI*2);c.fill()}c.save();c.globalCompositeOperation='screen';const rg=c.createRadialGradient(cx,cy,4,cx,cy,hh*.35);rg.addColorStop(0,'rgba(170,255,219,.55)');rg.addColorStop(.28,'rgba(64,190,154,.15)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.fillRect(0,0,ww,hh);c.restore();c.fillStyle='rgba(244,247,240,.88)';c.font=`${Math.round(ww*.026)}px system-ui`;c.textAlign='center';c.fillText('A THOUGHT BECOMES A WORLD',cx,hh*.84);c.fillStyle='rgba(244,247,240,.45)';c.font=`${Math.round(ww*.009)}px system-ui`;c.fillText('SCROLL-DRIVEN MOTION STUDY',cx,hh*.88)}
+function draw(){if(!w||!h)return;ctx.setTransform(dpr,0,0,dpr,0,0);if(sampleFallback){sampleFrame(ctx,w,h,progress*duration);return}if(mode.value==='frames'&&frames.length){const i=Math.round(progress*(frames.length-1));if(frames[i]){cover(frames[i],frames[i].width,frames[i].height);frameIndex=i;return}}if(video.readyState>=2){cover(video,video.videoWidth,video.videoHeight)}else{sampleFrame(ctx,w,h,progress*duration)}}
+function maxScroll(){return Math.max(1,track.offsetHeight-innerHeight)}
+function setProgress(p,fromScroll=false){progress=clamp(p);scrub.value=Math.round(progress*1000);if(!fromScroll)scrollTo({top:progress*maxScroll(),behavior:'instant'});const t=progress*duration;$('clock').textContent=t.toFixed(2)+'s';$('chapter').textContent=sourceName.toUpperCase()+'\n'+t.toFixed(2)+' / '+duration.toFixed(2)+'s';draw();}
+function onScroll(){setProgress(scrollY/maxScroll(),true)}
+function tick(){if(!playing)return;const p=clamp(playFrom+(performance.now()-playStart)/Math.max(1,duration*1000));setProgress(p);if(p>=1){playing=false;$('play').textContent='Play';return}raf=requestAnimationFrame(tick)}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='Play'}
+$('play').addEventListener('click',()=>{if(playing){stop();return}if(progress>=.999)setProgress(0);playing=true;playFrom=progress;playStart=performance.now();$('play').textContent='Pause';raf=requestAnimationFrame(tick)});
+scrub.addEventListener('input',()=>{stop();setProgress(Number(scrub.value)/1000)});
+window.addEventListener('scroll',()=>{if(!playing)onScroll()},{passive:true});
+window.addEventListener('keydown',e=>{if(e.target===scrub)return;if(e.key==='ArrowRight'){e.preventDefault();stop();setProgress(progress+.01)}if(e.key==='ArrowLeft'){e.preventDefault();stop();setProgress(progress-.01)}if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+function waitEvent(el,type,timeout=15000){return new Promise((resolve,reject)=>{let timer=setTimeout(()=>{clean();reject(new Error('Timed out waiting for '+type))},timeout);function clean(){clearTimeout(timer);el.removeEventListener(type,ok);el.removeEventListener('error',bad)}function ok(){clean();resolve()}function bad(){clean();reject(new Error('Video could not be decoded'))}el.addEventListener(type,ok,{once:true});el.addEventListener('error',bad,{once:true})})}
+async function loadBlob(blob,name){stop();for(const f of frames)f.close?.();frames=[];mode.value='video';mode.options[1].disabled=true;sampleFallback=false;if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(blob);sourceName=name;status.textContent='Loading video metadata…';const metadata=waitEvent(video,'loadedmetadata');video.src=videoURL;video.load();await metadata;duration=video.duration||6;$('dimensions').textContent=video.videoWidth+' × '+video.videoHeight;status.textContent='Ready · '+name+' · scroll to scrub';setProgress(0);}
+async function makeSampleVideo(){if(!('MediaRecorder'in window)||!HTMLCanvasElement.prototype.captureStream){sampleFallback=true;status.textContent='Live procedural sample · upload a video to enable video decoding';duration=6;setProgress(0);return}const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d'),stream=c.captureStream(24);const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch{sampleFallback=true;status.textContent='Live procedural sample · upload a video to enable video decoding';duration=6;setProgress(0);return}const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const done=new Promise(resolve=>rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||'video/webm'})));rec.start();const start=performance.now();await new Promise(resolve=>{function paint(now){const t=(now-start)/1000;sampleFrame(g,960,540,t);if(t<6)requestAnimationFrame(paint);else{rec.stop();resolve()}}requestAnimationFrame(paint)});stream.getTracks().forEach(t=>t.stop());const blob=await done;if(!blob.size){sampleFallback=true;status.textContent='Live procedural sample · upload a video to enable video decoding';duration=6;setProgress(0);return}await loadBlob(blob,'Built-in motion sample');}
+async function seekTo(time){if(Math.abs(video.currentTime-time)<.025&&!video.seeking)return;await new Promise((resolve,reject)=>{const done=()=>{video.removeEventListener('seeked',done);video.removeEventListener('error',fail);resolve()};const fail=()=>{video.removeEventListener('seeked',done);video.removeEventListener('error',fail);reject(new Error('Frame seek failed'))};video.addEventListener('seeked',done,{once:true});video.addEventListener('error',fail,{once:true});video.currentTime=time})}
+$('extract').addEventListener('click',async()=>{if(sampleFallback||!video.duration){status.textContent='Upload a video to extract an image sequence.';return}const count=Math.min(120,Math.max(24,Math.ceil(duration*12)));$('extract').disabled=true;stop();status.textContent='Extracting '+count+' frames…';const old=progress;const made=[];try{for(let i=0;i<count;i++){await seekTo(duration*i/(count-1));made.push(await createImageBitmap(video));if(i%8===0)status.textContent='Extracting frames · '+(i+1)+' / '+count}for(const f of frames)f.close?.();frames=made;mode.options[1].disabled=false;mode.value='frames';status.textContent='Image sequence ready · '+count+' cached frames';setProgress(old)}catch(e){for(const f of made)f.close?.();status.textContent='Frame extraction failed: '+e.message}finally{$('extract').disabled=false}});
+mode.addEventListener('change',()=>{if(mode.value==='frames'&&!frames.length){mode.value='video';return}draw()});
+$('file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{await loadBlob(file,file.name)}catch(err){status.textContent=err.message}e.target.value=''});
+let seekScheduled=false;function renderLoop(){if(!sampleFallback&&video.readyState>=2&&mode.value==='video'){const wanted=progress*duration;if(!video.seeking&&Math.abs(video.currentTime-wanted)>.035){try{video.currentTime=wanted}catch{}}else if(!video.seeking)draw()}else if(mode.value==='frames')draw();requestAnimationFrame(renderLoop)}
+video.addEventListener('seeked',draw);video.addEventListener('loadeddata',draw);
+window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+resize();makeSampleVideo().then(()=>{setProgress(clamp(scrollY/maxScroll()),true);requestAnimationFrame(renderLoop)}).catch(e=>{sampleFallback=true;status.textContent='Live sample fallback · '+e.message;setProgress(0);requestAnimationFrame(renderLoop)});
+})();
+</script>
+</body>
+</html>

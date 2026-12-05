@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed Check</title>
+<meta name="description" content="Drop in a screenshot of a recommendations feed and Claude rates each post as organic, coordinated, fake news, or designed news, with the signals behind each call.">
+<style>
+@font-face{font-family:Rubik;src:url('../vendor/fonts/rubik-latin-wght-normal.woff2') format('woff2');font-weight:300 900;font-display:swap}
+/* VOICE: a newsroom verification desk; direct, careful, never alarmist
+   IDEA: an evidence slip: the screenshot goes in, a verdict stamp comes out
+   PICTURE: the drop tray and the verdict stamp are the picture
+   COLOUR and TYPE: white, ink, vermilion stamp; Rubik, vendored by the museum
+   LAYOUT: tray left, verdict right; item-by-item ledger below; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#0b0b10,#f3eeea);--mute:light-dark(#5d5a58,#a9a09a);--line:light-dark(#e4e0dc,#2c2420);--card:light-dark(#f7f5f3,#1b1411);--red:light-dark(#e63e12,#ff6a3d);--org:light-dark(#1f7a4d,#5cc98f);--coo:light-dark(#b3261e,#ff7a70);--fak:light-dark(#8a1fa8,#d389ff);--des:light-dark(#1d5fd1,#7aa7ff);--unc:light-dark(#7a6f66,#a9a09a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Rubik,"Arial Narrow",sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:600 16px/1 Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-bottom:8px}
+header h1{font-size:clamp(34px,5vw,52px)}
+header p{color:var(--mute);max-width:62ch;margin:10px 0 0}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Is this feed organic, coordinated, or fake?</h1>
+  <p>Drop in a screenshot of a recommendations feed, like suggested posts, trending topics or "for you" videos. Claude reads each item and rates whether it looks organic, coordinated, fake news, or designed news.</p>
+</div></header>
+
+<style>
+.desk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:stretch}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr)}}
+.tray{position:relative;border:2px dashed var(--line);border-radius:16px;background:var(--card);min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;transition:border-color .2s}
+.tray.over{border-color:var(--red)}
+.tray img{max-width:100%;max-height:460px;border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.tray .hint{color:var(--mute);font-size:15px;max-width:34ch}
+.pick{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);font-weight:600;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.stamp{border-radius:16px;padding:24px;background:var(--red);color:#fff;display:flex;flex-direction:column;gap:12px;min-height:380px}
+.stamp.idle{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.stamp .lab{font-size:14px;opacity:.85}
+.stamp .big{font-size:clamp(40px,6vw,64px)}
+.meter{height:10px;border-radius:6px;background:rgb(255 255 255/.28);overflow:hidden}.stamp.idle .meter{background:var(--line)}
+.meter i{display:block;height:100%;background:currentColor;width:0;transition:width .6s}
+.stamp .sum{font-size:17px;margin:0}
+.legend{list-style:none;padding:0;margin:auto 0 0;display:grid;gap:6px;font-size:14px}
+.legend b{display:inline-block;min-width:8.5em}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.err{color:var(--coo);font-weight:600}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgb(255 255 255/.35);border-top-color:#fff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section class="band" style="padding-top:12px"><div class="wrap desk">
+  <div>
+    <div class="tray" id="tray">
+      <div id="trayEmpty">
+        <p class="big" style="font-size:28px;margin:0 0 6px">Drop a screenshot here</p>
+        <p class="hint">You can also paste one with Ctrl/⌘+V, or choose a file. PNG, JPEG or WebP.</p>
+        <label class="pick">Choose screenshot<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      </div>
+      <img id="prev" alt="Your screenshot" hidden>
+    </div>
+    <div class="row">
+      <button id="go" disabled>Check this feed</button>
+      <button class="ghost" id="demo">Try the sample feed</button>
+      <button class="ghost" id="clear" hidden>Clear</button>
+    </div>
+  </div>
+
+  <div class="stamp idle" id="stamp" aria-live="polite">
+    <span class="lab">Verdict</span>
+    <span class="big" id="vLabel">Waiting</span>
+    <div class="meter" aria-hidden="true"><i id="vBar"></i></div>
+    <span class="lab" id="vConf">No screenshot checked yet</span>
+    <p class="sum" id="vSum">Add a screenshot, or try the sample feed below to see how it works.</p>
+    <ul class="legend" id="legend"></ul>
+  </div>
+</div></section>
+
+<style>
+.ledger h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+.ledger .sub{color:var(--mute);margin:0 0 18px}
+.items{display:grid;gap:12px}
+.it{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:14px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.it .t{font-weight:600}.it .s{color:var(--mute);font-size:14px}
+.it ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.it .c{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:560px){.it{grid-template-columns:minmax(0,1fr) auto}.it .chipcell{grid-column:1/-1}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{border-top:3px solid var(--ink);padding-top:12px}.box h3{margin:0 0 8px;font-size:18px}
+.box ul{margin:0;padding-left:18px}
+</style>
+<section class="band ledger" id="ledger" hidden><div class="wrap">
+  <h2>Item by item</h2>
+  <p class="sub" id="ledgerSub"></p>
+  <div class="items" id="items"></div>
+  <div class="cols">
+    <div class="box"><h3>Patterns across the feed</h3><ul id="patterns"></ul></div>
+    <div class="box"><h3>What a screenshot can't show</h3><p id="caveats" style="margin:0"></p></div>
+  </div>
+</div></section>
+
+<style>
+.sample{background:var(--card)}
+.sample h2{font-size:clamp(26px,3vw,36px)}
+.sample .note{color:var(--mute);font-size:14px;margin:6px 0 16px}
+.phone{max-width:420px;border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:14px;display:grid;gap:10px}
+.post{border-bottom:1px solid var(--line);padding:8px 4px 12px;font-size:15px}.post:last-child{border:0}
+.post .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.post .h b{font-size:14px}.post .h span{color:var(--mute);font-size:13px;white-space:nowrap}
+.post p{margin:4px 0 0}
+</style>
+<section class="band sample"><div class="wrap">
+  <h2>Sample feed</h2>
+  <p class="note">Every post and account here is made up. "Try the sample feed" sends this text to Claude instead of an image.</p>
+  <div class="phone" id="phone"></div>
+</div></section>
+
+<style>
+footer{color:var(--mute);font-size:14px}footer p{max-width:70ch;margin:0}
+</style>
+<footer class="band"><div class="wrap"><p>This is a demo, and the ratings are informed guesses, not proof. Coordination usually only shows up in account histories, timing data and network links, which a single screenshot can't show. Before acting on a result, check it against the original posts and fact-checkers.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABELS={organic:['Organic','var(--org)'],coordinated:['Coordinated','var(--coo)'],fake_news:['Fake news','var(--fak)'],designed_news:['Designed news','var(--des)'],mixed:['Mixed','var(--red)'],unclear:['Unclear','var(--unc)']};
+const DEF={organic:'People posting on their own, with varied wording and timing',coordinated:'Many accounts pushing the same message at the same time',fake_news:'False or made-up claims presented as fact',designed_news:'Real events staged or timed to get coverage'};
+$('legend').innerHTML=Object.entries(DEF).map(([k,d])=>`<li><span class="dot" style="background:${LABELS[k][1]}"></span><b>${LABELS[k][0]}</b>${esc(d)}</li>`).join('');
+
+const SAMPLE=[
+ {a:'@truth_now_8812',m:'Joined 3 days ago · 2m',t:'They are putting chemicals in the city water and NOBODY is reporting it. Share before this gets taken down!!'},
+ {a:'@realnews4u_2291',m:'Joined 4 days ago · 2m',t:'They are putting chemicals in city water and nobody is reporting it. Share before this gets taken down!'},
+ {a:'@patriot_mom_5520',m:'Joined 3 days ago · 3m',t:'they are putting chemicals in the city water & NOBODY is reporting it. share before it gets taken down'},
+ {a:'Snackco · Sponsored',m:'Promoted',t:'We parked a 40-foot inflatable chip outside City Hall for National Chip Day 🥔 Come grab a free bag until 5pm!'},
+ {a:'channel5news.com.co',m:'1h',t:'BREAKING: Mayor arrested in late-night raid. Officials refuse to comment. Click for the photos they don\'t want you to see.'},
+ {a:'Maple Street Bakery',m:'5h',t:'Our new sourdough is finally out. Thanks to everyone who came by for the first batch this morning!'}
+];
+$('phone').innerHTML=SAMPLE.map(p=>`<div class="post"><div class="h"><b>${esc(p.a)}</b><span>${esc(p.m)}</span></div><p>${esc(p.t)}</p></div>`).join('');
+
+let blob=null,url=null,sample=null;
+// On claude.ai the page asks Claude directly; in the museum it asks the server's /api/feed-check.
+(window.claude?claude.use('sample'):Promise.resolve(null)).then(s=>{sample=s});
+const toDataURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+
+function setImage(f){
+  if(!f||!/^image\//.test(f.type)){showErr('That file isn\'t an image. Try a PNG, JPEG or WebP screenshot.');return}
+  blob=f;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+  $('prev').src=url;$('prev').hidden=false;$('trayEmpty').hidden=true;$('go').disabled=false;$('clear').hidden=false;
+}
+$('file').addEventListener('change',e=>setImage(e.target.files[0]));
+const tray=$('tray');
+['dragenter','dragover'].forEach(n=>tray.addEventListener(n,e=>{e.preventDefault();tray.classList.add('over')}));
+['dragleave','drop'].forEach(n=>tray.addEventListener(n,e=>{e.preventDefault();tray.classList.remove('over')}));
+tray.addEventListener('drop',e=>setImage(e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)setImage(it.getAsFile())});
+$('clear').addEventListener('click',()=>{blob=null;if(url)URL.revokeObjectURL(url);url=null;$('prev').hidden=true;$('trayEmpty').hidden=false;$('go').disabled=true;$('clear').hidden=true;$('file').value='';$('ledger').hidden=true;setIdle('Waiting','Add a screenshot, or try the sample feed below to see how it works.')});
+
+const INSTR=`You are a media-forensics assistant on a verification desk. You are given a recommendations feed (suggested posts, trending items, "for you" videos). Read every visible item and classify it as exactly one of:
+- organic: ordinary posts by people acting on their own; varied wording and timing.
+- coordinated: inauthentic amplification. Signs include near-identical wording across accounts, new or auto-named accounts (word_1234), posts at the same moment, hashtag flooding, and copy-paste replies.
+- fake_news: false or fabricated claims presented as fact. Signs include lookalike or impostor sources (.com.co, typo handles), no checkable source, miracle or outrage claims, "share before deleted", and signs of doctored media.
+- designed_news: real but staged or timed for coverage. Examples include PR stunts, sponsored or promoted posts, invented "national days", launches, photo-ops, and commissioned surveys.
+- unclear: not enough to tell.
+An item can look both coordinated and false; choose the label that best explains why it is in the feed, and mention the other in signals.
+Do not identify real private people from faces or guess identities. Paraphrase items briefly; do not copy long text.
+If the input is not a feed, set overall to "unclear" and say so in summary.
+Return ONLY JSON in this shape:
+{"overall":"organic|coordinated|fake_news|designed_news|mixed|unclear","confidence":0-100,"summary":"1-2 plain sentences","items":[{"text":"short paraphrase, max 90 chars","source":"account or outlet if visible, else empty","label":"organic|coordinated|fake_news|designed_news|unclear","confidence":0-100,"signals":["short reason", "..."]}],"patterns":["cross-item pattern", "..."],"caveats":"1-2 sentences on what can't be known from this alone"}`;
+
+async function run(useDemo){
+  setBusy(true);
+  try{
+    const transcript=SAMPLE.map((p,i)=>`${i+1}. ${p.a} (${p.m}): ${p.t}`).join('\n');
+    if(!sample){
+      if(!useDemo&&blob.size>4.5e6)throw{message:'That screenshot is over 4.5 MB. Crop it or save it as a JPEG and try again.'};
+      const body=useDemo?{transcript}:{image:await toDataURL(blob)};
+      const res=await fetch('/api/feed-check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.result)throw{message:data.error||'The museum could not check this feed right now.'};
+      render(data.result,useDemo);return;
+    }
+    let input,opts={modelTier:'default'};
+    if(useDemo){input=INSTR+'\n\nFEED (text transcript):\n'+transcript}
+    else{
+      const lim=await sample.limits?.();
+      if(lim&&!lim.images){throw{message:'Image reading isn\'t available here.'}}
+      input=INSTR+'\n\nThe feed is in the attached screenshot.';opts.images=[blob];
+    }
+    let r;
+    if(sample.json){r=await sample.json(input,opts)}
+    else{const o=await sample(input,opts);r=JSON.parse(o.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+    render(r,useDemo);
+  }catch(e){
+    if(e&&e.code==='not_granted'){showErr('Claude access wasn\'t allowed, so the feed wasn\'t checked.')}
+    else if(e&&e.code==='rate_limited'){showErr('Too many checks in a row. Wait a minute and try again.')}
+    else showErr((e&&e.message)||'Something went wrong while reading the feed.');
+  }finally{setBusy(false)}
+}
+$('go').addEventListener('click',()=>run(false));
+$('demo').addEventListener('click',()=>{run(true);});
+
+function setBusy(b){
+  $('go').disabled=b||!blob;$('demo').disabled=b;
+  if(b){const st=$('stamp');st.className='stamp';st.style.background='var(--ink)';st.style.color='var(--bg)';
+    $('vLabel').textContent='Reading…';$('vBar').style.width='0';$('vConf').textContent='Claude is checking each item';$('vSum').innerHTML='<span class="spin" style="border-top-color:currentColor"></span>';}
+}
+function setIdle(lbl,msg){const st=$('stamp');st.className='stamp idle';st.style.background='';st.style.color='';$('vLabel').textContent=lbl;$('vBar').style.width='0';$('vConf').textContent='No screenshot checked yet';$('vSum').textContent=msg}
+function showErr(m){setIdle('Not checked','');$('vSum').innerHTML=`<span class="err">${esc(m)}</span>`}
+
+function render(r,demo){
+  const k=LABELS[r.overall]?r.overall:'unclear',[name,col]=LABELS[k];
+  const conf=Math.max(0,Math.min(100,Number(r.confidence)||0));
+  const st=$('stamp');st.className='stamp';st.style.background=col;st.style.color='#fff';
+  $('vLabel').textContent=name;$('vBar').style.width=conf+'%';$('vConf').textContent=`Confidence ${conf}%${demo?' · sample feed':''}`;
+  $('vSum').textContent=r.summary||'';
+  const items=Array.isArray(r.items)?r.items:[];
+  const counts={};items.forEach(i=>{counts[i.label]=(counts[i.label]||0)+1});
+  $('ledgerSub').textContent=`${items.length} item${items.length===1?'':'s'} read. `+Object.entries(counts).map(([l,n])=>`${n} ${(LABELS[l]||LABELS.unclear)[0].toLowerCase()}`).join(', ');
+  $('items').innerHTML=items.map(i=>{const [n,c]=LABELS[i.label]||LABELS.unclear;const sig=(Array.isArray(i.signals)?i.signals:[]).slice(0,5);
+    return `<div class="it"><div class="chipcell"><span class="chip" style="background:${c}">${esc(n)}</span></div><div><div class="t">${esc(i.text)}</div>${i.source?`<div class="s">${esc(i.source)}</div>`:''}${sig.length?`<ul>${sig.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</div><div class="c">${esc(Math.round(Number(i.confidence)||0))}%</div></div>`}).join('')||'<p>No items could be read from this image.</p>';
+  const pats=Array.isArray(r.patterns)?r.patterns:[];
+  $('patterns').innerHTML=pats.length?pats.map(p=>`<li>${esc(p)}</li>`).join(''):'<li>No cross-item pattern found.</li>';
+  $('caveats').textContent=r.caveats||'A screenshot shows only a moment. It can\'t show account histories, timing data or who is behind the posts.';
+  $('ledger').hidden=false;$('ledger').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+}
+</script>
+</body>
+</html>

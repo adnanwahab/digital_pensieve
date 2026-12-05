@@ -1,0 +1,291 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+
+const pages = [
+  'pours/2026-12-05/helios-law-town.html',
+  'pours/2026-12-05/simulate-before-you-legislate.html',
+  'dreamcaster.html',
+  'mini-symphony-research-orchestra.html',
+  'helios-research-commons.html',
+  'tenfold-morpheus-helios.html',
+  'helios-morpheus-accord.html',
+  'communal-science-lab.html',
+  'public-proposal-workshop.html',
+  'nyc-311-sla-accountability.html',
+  'citizen-lives-wants-memories.html',
+  'github-pr-merge-audit.html',
+  'comlink-meridian.html',
+  'pachinko.html',
+  'life-read-for-grace.html',
+  'dynamicland-every-city.html',
+  'aqueduct-into-brains.html',
+  'wives_hivemind_world_simulation.html',
+  'five-blogs-one-constitutional-amendment.html',
+  'subtext-ai-sitcom.html',
+  'contraption-lab.html',
+  'temperance-quarter-pans.html',
+  'netherbrain-atlas.html',
+  'The Clip Museum.html',
+  'feed-check.html',
+  'same-deck-different-planet.html',
+];
+const images = ['comlink-meridian-concept.jpg'];
+let server, port, stderr = '';
+
+before(async () => {
+  const probe = createServer();
+  await new Promise((resolve, reject) => probe.listen(0, '127.0.0.1', error => error ? reject(error) : resolve()));
+  port = probe.address().port;
+  await new Promise(resolve => probe.close(resolve));
+  server = spawn('bun', ['run', 'server.ts'], {
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  server.stderr.on('data', chunk => { stderr = (stderr + chunk.toString()).slice(-8000); });
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    if (server.exitCode !== null) break;
+    try {
+      const response = await fetch('http://127.0.0.1:' + port + '/healthz');
+      if (response.ok && (await response.text()).trim() === 'ok') { ready = true; break; }
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+  assert.equal(ready, true, 'museum server did not start: ' + stderr);
+});
+
+after(() => { if (server && server.exitCode === null) server.kill('SIGTERM'); });
+
+
+test('HTML exhibits and concept art are discovered and directly served by the museum', async () => {
+  const response = await fetch('http://127.0.0.1:' + port + '/api/visualizations');
+  assert.equal(response.status, 200);
+  const { files } = await response.json();
+  for (const page of pages) {
+    const path = 'visualizations/' + page;
+    assert.ok(files.includes(page), page + ' missing from /api/visualizations');
+    const direct = await fetch('http://127.0.0.1:' + port + '/' + path);
+    assert.equal(direct.status, 200, path + ' did not resolve directly');
+    assert.match(direct.headers.get('content-type') || '', /text\/html/);
+    assert.match(await direct.text(), /<!doctype html>/i);
+  }
+  for (const image of images) {
+    const path = 'visualizations/' + image;
+    assert.ok(files.includes(image), image + ' missing from /api/visualizations');
+    const direct = await fetch('http://127.0.0.1:' + port + '/' + path);
+    assert.equal(direct.status, 200, path + ' did not resolve directly');
+    assert.match(direct.headers.get('content-type') || '', /image\/jpeg/);
+    assert.ok(Number(direct.headers.get('content-length')) > 1000, path + ' is unexpectedly small');
+  }
+});
+
+test('each HTML exhibit is titled, described, safe, and has valid inline JavaScript', async () => {
+  for (const page of pages) {
+    const html = await readFile('public/visualizations/' + page, 'utf8');
+    assert.match(html, /<title>[^<]+<\/title>/i, page + ' missing title');
+    assert.match(html, /<meta name="description" content="[^"]+"/i, page + ' missing description');
+    assert.doesNotMatch(html, /<script\b[^>]*\bsrc=/i, page + ' has an external script dependency');
+    assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet["'][^>]*href=/i, page + ' has an external stylesheet dependency');
+    assert.doesNotMatch(html, /(?:sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})/, page + ' contains a credential-like string');
+
+    const ids = [...html.matchAll(/\s+id=["']([^"']+)["']/gi)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, page + ' has duplicate DOM ids');
+    const idSet = new Set(ids);
+    for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) {
+      assert.ok(idSet.has(match[1]), page + ' references missing #' + match[1]);
+    }
+    for (const match of html.matchAll(/getElementById\(\s*["']([^"']+)["']\s*\)/g)) {
+      assert.ok(idSet.has(match[1]), page + ' references missing #' + match[1]);
+    }
+
+    for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/type=["'](?:application\/json|importmap)["']/.test(match[1])) continue;
+      const source = /type=["']module["']/.test(match[1])
+        ? match[2].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '')
+        : match[2];
+      assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
+    }
+  }
+});
+
+test('proposal workshop embeds the full public 100-goal catalog and keeps work local', async () => {
+  const html = await readFile('public/visualizations/public-proposal-workshop.html', 'utf8');
+  const match = html.match(/<script id="catalog-data" type="application\/json">([\s\S]*?)<\/script>/i);
+  assert.ok(match, 'embedded catalog missing');
+  const goals = JSON.parse(match[1]);
+  assert.equal(goals.length, 100);
+  for (const id of ['HGA-012', 'HGA-051', 'HGA-091']) assert.ok(goals.some(goal => goal.id === id), id + ' missing');
+  assert.match(html, /localStorage/);
+  assert.match(html, /not a public vote/i);
+  assert.match(html, /not enacted laws/i);
+});
+
+test('merge audit painting records the corrected five-repository snapshot and six merges', async () => {
+  const html = await readFile('public/visualizations/github-pr-merge-audit.html', 'utf8');
+  assert.match(html, /198 open PRs/);
+  assert.match(html, /186 of 198/);
+  assert.match(html, /80 other repositories/);
+  assert.match(html, /Digital Pensieve · PR #46/);
+  assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
+  assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
+});
+
+test('Five Blogs painting is a labeled mockup that names the five blogs and invents no posts', async () => {
+  const html = await readFile('public/visualizations/five-blogs-one-constitutional-amendment.html', 'utf8');
+  assert.match(html, /Mockup · sample run/);
+  for (const blog of ['The Volokh Conspiracy', 'Balkinization', 'Verfassungsblog', 'Lawfare', 'Collective Intelligence Project']) assert.ok(html.includes(blog), blog + ' missing');
+  assert.match(html, /38 of 50 states ratify/);
+  assert.match(html, /clause S-006/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+});
+
+test('Subtext is self-contained, has an original cast, and only links out to timestamped YouTube moments', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  for (const name of ['Milo', 'June', 'Oscar', 'Dot']) assert.ok(html.includes(`name:'${name}'`), name + ' missing from the cast');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must be embedded, not fetched');
+  assert.match(html, /@font-face\{font-family:Caveat;[^}]*base64,/);
+  assert.match(html, /Show transcript/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg|www\.youtube\.com\/watch\?v=)/, 'only timestamp links back to YouTube may point outside');
+});
+
+test('Subtext turns a pasted YouTube transcript into timed lines with speakers', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  const start = html.indexOf('const toSec='), end = html.indexOf('function castFor(');
+  assert.ok(start > 0 && end > start, 'transcript parser missing');
+  const parseTranscript = new Function(html.slice(start, end) + '\nreturn parseTranscript;')();
+  const lines = parseTranscript("0:00\n>> hey everyone welcome back\n0:03\nso today we're testing\n0:05\n>> you set your alarm for 5 a.m. once\n0:09\nJUNE: Honestly. Fine.");
+  assert.deepEqual(lines.map(line => [line.t, line.spk, line.text]), [
+    [0, 'Speaker 1', "Hey everyone welcome back so today we're testing"],
+    [5, 'Speaker 2', 'You set your alarm for 5 a.m. once'],
+    [9, 'JUNE', 'Honestly.'],
+    [9, 'JUNE', 'Fine.'],
+  ]);
+});
+
+test('Contraption Lab runs on the vendored three.js WebGPU build and Jolt, with nothing loaded from outside', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/contraption-lab.html', 'utf8');
+  assert.match(html, /new THREE\.WebGPURenderer/);
+  assert.match(html, /isWebGPUBackend/);
+  assert.match(html, /from '\.\.\/vendor\/three-r186\/three\.webgpu\.min\.js'/);
+  assert.match(html, /from '\.\.\/vendor\/jolt-physics-1\.1\.1\/jolt-physics\.wasm-compat\.js'/);
+  assert.doesNotMatch(html, /type=["']importmap["']/);
+  assert.doesNotMatch(html, /https?:\/\//, 'painting must not load or link outside resources');
+  // the hall owns Space, arrows and right-drag while a painting has focus
+  assert.match(html, /classList\.add\('framed'\)/);
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/jolt-physics-1.1.1/jolt-physics.wasm-compat.js', /javascript/, 1000000],
+    ['/vendor/three-r186/addons/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r186/addons/RoomEnvironment.js', /javascript/, 2000],
+    ['/vendor/fonts/rubik-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+  for (const addon of ['OrbitControls.js', 'RoomEnvironment.js']) {
+    const source = await readFile('public/vendor/three-r186/addons/' + addon, 'utf8');
+    assert.match(source, /} from '\.\.\/three\.webgpu\.min\.js';/, addon + ' must import the vendored build');
+    assert.doesNotMatch(source, /} from 'three';/, addon + ' still imports a bare specifier');
+  }
+});
+
+test('Same Deck, Different Planet runs on vendored three.js r147 and local fonts, and leaves the hall its keys when framed', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/same-deck-different-planet.html', 'utf8');
+  for (const file of ['three.min.js', 'OrbitControls.js', 'OutlineEffect.js']) {
+    assert.match(html, new RegExp("from '\\.\\./vendor/three-r147/" + file.replace('.', '\\.') + "'"), file + ' import missing');
+  }
+  assert.ok(html.indexOf('three-r147/three.min.js') < html.indexOf('three-r147/OrbitControls.js'), 'three.js must be imported before its add-ons');
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+  assert.match(html, /classList\.add\('framed'\)/);
+  assert.match(html, /if\(framed\)\{[^}]*k==='n'/, 'framed painting must leave arrows and Space to the hall');
+  assert.match(html, /enablePan=!framed/, 'right-drag belongs to the hall when framed');
+  for (const group of ['engineers', 'execs', 'marketing', 'legal', 'interns', 'cats', 'aliens']) {
+    assert.equal((html.match(new RegExp('\\n ' + group + ':\\[', 'g')) || []).length, 10, group + ' must react to all ten slides');
+  }
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const [path, type, min] of [
+    ['/vendor/three-r147/three.min.js', /javascript/, 500000],
+    ['/vendor/three-r147/OrbitControls.js', /javascript/, 10000],
+    ['/vendor/three-r147/OutlineEffect.js', /javascript/, 5000],
+    ['/vendor/fonts/fredoka-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/nunito-latin-wght-normal.woff2', /font\/woff2/, 10000],
+    ['/vendor/fonts/patrick-hand-latin-400-normal.woff2', /font\/woff2/, 10000],
+  ]) {
+    assert.ok(!catalog.includes(path.split('/').pop()), path + ' must not become a painting');
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type') || '', type, path);
+    assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
+  }
+});
+
+test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/pachinko.html', 'utf8');
+  assert.match(exhibit, /new T\.WebGPURenderer/);
+  assert.match(exhibit, /isWebGPUBackend/);
+  assert.doesNotMatch(exhibit, /getContext\s*\(\s*['"]2d/i);
+  assert.match(exhibit, /The Bog field notes/);
+  const catalog = await (await fetch(base + '/api/visualizations')).json();
+  for (const file of ['three.webgpu.min.js', 'three.core.js']) {
+    assert.ok(!catalog.files.includes(file), file + ' must not become a painting');
+    const asset = await fetch(base + '/vendor/three-r186/' + file);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.ok((await asset.text()).length > 100000, file + ' was truncated');
+  }
+});
+
+test('The Clip Museum hangs YouTube clips muted first, on vendored Three.js r170, without fighting the hall for keys', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const exhibit = await readFile('public/visualizations/The Clip Museum.html', 'utf8');
+  // Browsers only autoplay muted video, and YouTube refuses embeds that send no referrer (Error 153).
+  assert.match(exhibit, /https:\/\/www\.youtube-nocookie\.com\/embed\//);
+  assert.match(exhibit, /muteParam: info\.unmuted \? 0 : 1/);
+  assert.match(exhibit, /referrerPolicy = 'strict-origin-when-cross-origin'/);
+  // Hung in a hall frame, W A S D drives the small museum, not the hall behind it.
+  assert.match(exhibit, /Object\.defineProperty\(window, 'claimsMuseumKeys'/);
+  const hall = await readFile('public/mueseum-mode/index.html', 'utf8');
+  assert.match(hall, /isTypingTarget\(e\.target\) \|\| e\.view\?\.claimsMuseumKeys\) return;/);
+  const imports = [...exhibit.matchAll(/^\s*import\s+.*?from\s+["']([^"']+)["']/gm)].map(match => match[1]);
+  assert.deepEqual(imports, ['../vendor/three-r170/three.module.min.js', '../vendor/three-r170/addons/CSS3DRenderer.js']);
+  const addon = await readFile('public/vendor/three-r170/addons/CSS3DRenderer.js', 'utf8');
+  assert.match(addon, /} from '\.\.\/three\.module\.min\.js';/, 'CSS3DRenderer must import the vendored build');
+  assert.doesNotMatch(addon, /} from 'three';/, 'CSS3DRenderer still imports a bare specifier');
+  for (const file of ['three-r170/three.module.min.js', 'three-r170/addons/CSS3DRenderer.js']) {
+    const asset = await fetch(base + '/vendor/' + file);
+    assert.equal(asset.status, 200, file);
+    assert.match(asset.headers.get('content-type') || '', /javascript/);
+    assert.match(asset.headers.get('cache-control') || '', /immutable/);
+  }
+});
+
+test('Feed Check is self-contained and its server endpoint rejects bad input before calling Claude', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/feed-check.html', 'utf8');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must come from the museum vendor folder');
+  assert.match(html, /\/api\/feed-check/);
+  assert.match(html, /informed guesses, not proof/);
+  for (const name of ['@truth_now_8812', 'channel5news.com.co', 'Maple Street Bakery']) assert.ok(html.includes(name), name + ' missing from sample feed');
+  const post = body => fetch(base + '/api/feed-check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  assert.equal((await post({})).status, 400);
+  assert.equal((await post({ image: 'data:text/html;base64,PGgxPg==' })).status, 400);
+  assert.equal((await post({ image: 'https://example.com/feed.png' })).status, 400);
+  const notJson = await fetch(base + '/api/feed-check', { method: 'POST', body: 'nope' });
+  assert.equal(notJson.status, 400);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    const unset = await post({ transcript: '1. @a: hello' });
+    assert.equal(unset.status, 503, 'without a key the endpoint says it is not set up');
+    assert.match((await unset.json()).error, /not set up/);
+  }
+});

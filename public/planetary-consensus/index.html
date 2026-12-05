@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planetary Consensus — Digital Pensieve</title>
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital@0;1&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eef2ff;--soft:rgba(226,232,255,.68);--line:rgba(214,224,255,.16);--silver:#dfe6f5;--mist:#9fb3d9;color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#06081a;color:var(--ink);font:300 15px "Josefin Sans",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas:active{cursor:grabbing}
+.top{position:fixed;text-shadow:0 1px 14px #06081a,0 0 4px #06081a;left:max(20px,env(safe-area-inset-left,0px));top:calc(18px + env(safe-area-inset-top,0px));right:20px;pointer-events:none}
+.eyebrow{font:600 11px "Josefin Sans";letter-spacing:.28em;text-transform:uppercase;color:var(--mist)}
+h1{font:400 clamp(28px,4vw,46px)/1.05 "Cormorant Garamond",serif;margin:6px 0 6px;max-width:16ch}
+#caption{max-width:440px;color:var(--soft);margin:0;transition:opacity .5s}
+.count{font-variant-numeric:tabular-nums;color:var(--silver)}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;
+  padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(6,8,26,.6);backdrop-filter:blur(8px)}
+.bar button{font:400 11px "Josefin Sans";letter-spacing:.16em;text-transform:uppercase;color:var(--soft);background:none;border:0;
+  padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.bar button.on{background:var(--silver);color:#0b0d1a}
+.bar button:focus-visible{outline:2px solid var(--silver);outline-offset:2px}
+.labels{position:fixed;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:400 10.5px "Josefin Sans";letter-spacing:.18em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;background:rgba(6,8,26,.65);border:1px solid var(--line);white-space:nowrap;transition:opacity .6s}
+@media (max-width:560px){.bar button{padding:9px 9px;letter-spacing:.08em}#caption{font-size:13.5px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="A million points of light talk across the Earth, gather into one block facing a single person at a bench, then replay the first scene together in a Pensieve."></canvas>
+<div class="labels" id="labels"></div>
+<div class="top">
+  <div class="eyebrow">Planetary consensus · <span class="count" id="count">1,000,000</span> people</div>
+  <h1 id="title">Everyone, talking at once.</h1>
+  <p id="caption"></p>
+</div>
+<div class="bar" role="group" aria-label="Scenes">
+  <button data-phase="0">1 · Around the world</button>
+  <button data-phase="1">2 · Gather</button>
+  <button data-phase="2">3 · Pensieve</button>
+  <button id="play" aria-pressed="true">Pause</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer: coarse)').matches;
+const N = small ? 400_000 : 1_000_000;
+document.getElementById('count').textContent = N.toLocaleString('en-US');
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06081a);
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 400);
+camera.position.set(0, 6, 40);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 14; controls.maxDistance = 90;
+scene.add(new THREE.AmbientLight(0x8896c8, .9));
+const sun = new THREE.DirectionalLight(0xdfe6ff, 1.4); sun.position.set(6, 14, 10); scene.add(sun);
+
+/* ---------- layout constants ---------- */
+const GLOBE_C = new THREE.Vector3(0, 6, 4), GLOBE_R = 10;
+const HALL = {x0:-24, x1:24, z0:7, z1:30, rake:.42, y0:0};     // the block of a million, raked like a chamber
+const SPEAKER = new THREE.Vector3(0, 2.2, -9);                 // the person at the bench
+const BASIN = new THREE.Vector3(0, 1.2, 1.5);                  // the Pensieve between them
+
+/* ---------- a rough Earth: land as spherical blobs, so no texture is needed ---------- */
+const land = [ // lat, lon, radius (deg)
+  [48,-100,22],[62,-110,16],[20,-100,10],[-12,-58,15],[-32,-65,10],[52,12,12],[60,40,16],[8,20,20],[-18,25,14],
+  [48,90,26],[30,105,16],[22,78,10],[3,110,9],[-25,134,13],[72,-40,9],[36,138,5],[-2,140,6],[25,45,10]
+];
+const landDirs = land.map(([la,lo,r]) => [dir(la,lo), Math.cos(r*Math.PI/180)]);
+function dir(lat, lon){ const a=lat*Math.PI/180, b=lon*Math.PI/180; return [Math.cos(a)*Math.cos(b), Math.sin(a), -Math.cos(a)*Math.sin(b)]; }
+function isLand(x,y,z){
+  const wob = .045*Math.sin(x*9+1)*Math.sin(y*11+2)*Math.sin(z*10+3) + .02*Math.sin(x*23+y*19);   // ragged coastlines
+  for (const [d,c] of landDirs) if (x*d[0]+y*d[1]+z*d[2] > c - wob) return true; return false; }
+
+/* ---------- the million ---------- */
+const globe = new Float32Array(N*3), hall = new Float32Array(N*3), seed = new Float32Array(N), onLand = new Float32Array(N);
+const cols = Math.round(Math.sqrt(N * (HALL.x1-HALL.x0) / (HALL.z1-HALL.z0))), rows = Math.ceil(N/cols);
+let i = 0;
+while (i < N){
+  // uniform point on sphere; keep all land points and a sparse scattering at sea (ships, islands, coasts)
+  const u = Math.random()*2-1, th = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
+  const x = s*Math.cos(th), y = u, z = s*Math.sin(th), L = isLand(x,y,z);
+  if (!L && Math.random() > .14) continue;
+  globe[i*3]=x*GLOBE_R; globe[i*3+1]=y*GLOBE_R; globe[i*3+2]=z*GLOBE_R;
+  onLand[i] = L ? 1 : 0; seed[i] = Math.random(); i++;
+}
+// seat assignment: shuffle so neighbours on the globe scatter across the chamber
+const order = new Uint32Array(N); for (let k=0;k<N;k++) order[k]=k;
+for (let k=N-1;k>0;k--){ const j=(Math.random()*(k+1))|0; const t=order[k]; order[k]=order[j]; order[j]=t; }
+for (let k=0;k<N;k++){
+  const r = Math.floor(k/cols), c = k%cols, idx = order[k];
+  const fx = (c+.5)/cols, fz = (r+.5)/rows;
+  const z = HALL.z0 + fz*(HALL.z1-HALL.z0);
+  hall[idx*3]   = HALL.x0 + fx*(HALL.x1-HALL.x0);
+  hall[idx*3+1] = HALL.y0 + (z-HALL.z0)*HALL.rake;
+  hall[idx*3+2] = z;
+}
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(globe, 3));
+geo.setAttribute('aHall', new THREE.BufferAttribute(hall, 3));
+geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+geo.setAttribute('aLand', new THREE.BufferAttribute(onLand, 1));
+geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0,6,10), 60);
+
+const uniforms = {
+  uTime:{value:0}, uGather:{value:0}, uPensieve:{value:0}, uSpin:{value:0},
+  uGlobeC:{value:GLOBE_C}, uBasin:{value:BASIN}, uSize:{value:small ? 1.5 : 1.25}, uDpr:{value:renderer.getPixelRatio()}
+};
+const mat = new THREE.ShaderMaterial({
+  uniforms, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  vertexShader:/* glsl */`
+    attribute vec3 aHall; attribute float aSeed; attribute float aLand;
+    uniform float uTime, uGather, uPensieve, uSpin, uSize, uDpr; uniform vec3 uGlobeC, uBasin;
+    varying vec3 vCol; varying float vA;
+    mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+    void main(){
+      vec3 g = position; g.xz = rot(uSpin) * g.xz; g += uGlobeC;
+      // stagger departures so the crowd streams in rather than teleporting
+      float k = clamp(uGather*1.7 - aSeed*.7, 0., 1.);
+      k = k*k*(3.-2.*k);
+      vec3 p = mix(g, aHall, k);
+      p.y += sin(k*3.14159) * (6. + aSeed*8.);                         // arc over on the way down
+      // "talking": each person brightens briefly, at their own rhythm
+      float talk = pow(max(0., sin(uTime*(1.2+aSeed*2.6) + aSeed*90.)), 24.);
+      // in the Pensieve phase, waves of discussion roll from the back rows toward the basin
+      float dist = distance(aHall.xz, uBasin.xz);
+      float wave = pow(max(0., sin(dist*.55 - uTime*2.4)), 10.) * uPensieve * k;
+      p.y += wave * .35;
+      vec3 sea = vec3(.30,.40,.85), earth = vec3(.72,.84,1.0), hallC = vec3(.80,.84,1.0);
+      vec3 base = mix(mix(sea, earth, aLand), hallC, k);
+      vCol = base + talk*vec3(.9,.75,.55) + wave*vec3(.55,.45,1.0);
+      vA = mix(mix(.05, .11, aLand), .075, k) + talk*.55 + wave*.22;
+      vec4 mv = modelViewMatrix * vec4(p,1.);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * uDpr * (1. + talk*1.6 + wave) * clamp(30. / -mv.z, .6, 2.2);
+    }`,
+  fragmentShader:/* glsl */`
+    varying vec3 vCol; varying float vA;
+    void main(){ vec2 d = gl_PointCoord-.5; float r = dot(d,d); if (r>.25) discard; gl_FragColor = vec4(vCol, vA*(1.-r*3.)); }`
+});
+const crowd = new THREE.Points(geo, mat); crowd.frustumCulled = false; scene.add(crowd);
+
+/* ---------- conversation arcs across the globe ---------- */
+const ARCS = 90, SEG = 32;
+const arcGeo = new THREE.BufferGeometry();
+const arcPos = new Float32Array(ARCS*SEG*2*3), arcCol = new Float32Array(ARCS*SEG*2*3);
+arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos,3));
+arcGeo.setAttribute('color', new THREE.BufferAttribute(arcCol,3));
+const arcMat = new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false});
+const arcLines = new THREE.LineSegments(arcGeo, arcMat); arcLines.frustumCulled = false; scene.add(arcLines);
+const arcs = Array.from({length:ARCS}, newArc);
+function landPoint(){ for(;;){ const k=(Math.random()*N)|0; if (onLand[k]) return new THREE.Vector3(globe[k*3],globe[k*3+1],globe[k*3+2]); } }
+function newArc(){ return {a:landPoint(), b:landPoint(), t0:Math.random()*-4, dur:1.6+Math.random()*2.2, hue:Math.random()}; }
+
+/* ---------- the chamber: one person at a bench, facing the million ---------- */
+const chamber = new THREE.Group(); scene.add(chamber);
+const stone = new THREE.MeshStandardMaterial({color:0x2a3162, roughness:.7, metalness:.2, transparent:true});
+const accent = new THREE.MeshStandardMaterial({color:0xdfe6f5, emissive:0x8090ff, emissiveIntensity:.35, roughness:.4, transparent:true});
+const dais = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 5), stone); dais.position.set(0, .6, -10); chamber.add(dais);
+const bench = new THREE.Mesh(new THREE.BoxGeometry(9, 2.4, 1.2), stone); bench.position.set(0, 2.4, -8.3); chamber.add(bench);
+const benchTrim = new THREE.Mesh(new THREE.BoxGeometry(9.2, .15, 1.4), accent); benchTrim.position.set(0, 3.65, -8.3); chamber.add(benchTrim);
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(.55, 1.5, 6, 16), accent); body.position.set(0, 3.9, -9.4); chamber.add(body);
+const headM = new THREE.Mesh(new THREE.SphereGeometry(.45, 24, 16), accent); headM.position.set(0, 5.2, -9.4); chamber.add(headM);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), new THREE.MeshStandardMaterial({color:0x111633, roughness:1, transparent:true}));
+wall.position.set(0, 7, -12.6); chamber.add(wall);
+for (let k=-3;k<=3;k++){ const col = new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,13,16), stone); col.position.set(k*4.2, 6.5, -12); chamber.add(col); }
+const seal = new THREE.Mesh(new THREE.TorusGeometry(1.6, .08, 8, 64), accent); seal.position.set(0, 10, -12.4); chamber.add(seal);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(56, 46), new THREE.MeshStandardMaterial({color:0x0b0f26, roughness:1, transparent:true}));
+floor.rotation.x = -Math.PI/2; floor.position.set(0, -.02, 9); chamber.add(floor);
+const chamberMats = [stone, accent, wall.material, floor.material];
+
+/* ---------- the Pensieve: a basin replaying scene 1 (the talking globe) in miniature ---------- */
+const pensieve = new THREE.Group(); pensieve.position.copy(BASIN); scene.add(pensieve);
+const lathe = []; for (let k=0;k<=12;k++){ const u=k/12; lathe.push(new THREE.Vector2(.5+Math.sin(u*Math.PI*.5)*2.6, -1+u*1.8)); }
+const bowlMat = new THREE.MeshStandardMaterial({color:0x353d78, roughness:.5, metalness:.35, side:THREE.DoubleSide, transparent:true});
+pensieve.add(new THREE.Mesh(new THREE.LatheGeometry(lathe, 64), bowlMat));
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(.45,.9,1.4,24), bowlMat); stem.position.y = -1.6; pensieve.add(stem);
+const MINI = 7000, miniGeo = new THREE.BufferGeometry(), miniPos = new Float32Array(MINI*3);
+for (let k=0;k<MINI;k++){ const src = ((Math.random()*N)|0); const s = 1.35/GLOBE_R;
+  miniPos[k*3]=globe[src*3]*s; miniPos[k*3+1]=globe[src*3+1]*s; miniPos[k*3+2]=globe[src*3+2]*s; }
+miniGeo.setAttribute('position', new THREE.BufferAttribute(miniPos,3));
+const miniMat = new THREE.PointsMaterial({color:0xdfe6f5, size:.04, transparent:true, opacity:.7, blending:THREE.AdditiveBlending, depthWrite:false});
+const mini = new THREE.Points(miniGeo, miniMat); mini.position.y = 1.9; pensieve.add(mini);
+const poolMat = new THREE.MeshBasicMaterial({color:0x7d8cff, transparent:true, opacity:.3, side:THREE.DoubleSide});
+const pool = new THREE.Mesh(new THREE.CircleGeometry(2.9, 48), poolMat); pool.rotation.x = -Math.PI/2; pool.position.y = .75; pensieve.add(pool);
+const beamMat = new THREE.MeshBasicMaterial({color:0xa9b6ff, transparent:true, opacity:.12, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending});
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.8, 2.4, 32, 1, true), beamMat); beam.position.y = 1.9; pensieve.add(beam);
+
+// threads: memories streaming from the crowd into the basin
+const THREADS = 3000, thrGeo = new THREE.BufferGeometry(), thrPos = new Float32Array(THREADS*3);
+const thrSrc = Array.from({length:THREADS}, () => { const k=(Math.random()*N)|0; return [hall[k*3],hall[k*3+1],hall[k*3+2],Math.random()]; });
+thrGeo.setAttribute('position', new THREE.BufferAttribute(thrPos,3));
+const thrMat = new THREE.PointsMaterial({color:0xb9a7ff, size:.16, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false});
+const threads = new THREE.Points(thrGeo, thrMat); threads.frustumCulled = false; scene.add(threads);
+const pensMats = [bowlMat, miniMat, poolMat, beamMat];
+
+/* ---------- labels ---------- */
+const labelsEl = document.getElementById('labels'), labels = [];
+function addLabel(text, pos, phases){ const el=document.createElement('div'); el.className='lbl'; el.textContent=text; labelsEl.appendChild(el); labels.push({el,pos,phases}); }
+addLabel(`${N.toLocaleString('en-US')} people`, new THREE.Vector3(HALL.x1-7, HALL.y0+(HALL.z1-HALL.z0)*HALL.rake+1.5, HALL.z1), [1,2]);
+addLabel('One person · Congress or court', new THREE.Vector3(0, 7, -9.4), [1,2]);
+addLabel('Pensieve · replaying scene 1', BASIN.clone().add(new THREE.Vector3(0, 4.3, 0)), [2]);
+
+/* ---------- phases ---------- */
+const PHASES = [
+  {title:'Everyone, talking at once.', caption:'Planetary consensus starts as noise: a million people in conversation across every continent, each lighting up when they speak.',
+   cam:[0, 7, 46], target:[0, 5, 4], gather:0, pens:0, chamber:0},
+  {title:'Then everyone gathers.', caption:'Every voice leaves its place on the map and takes a seat in one block — a single chamber of a million, facing one person at the bench.',
+   cam:[0, 34, 60], target:[0, 3, 7], gather:1, pens:0, chamber:1},
+  {title:'And remembers it together.', caption:'Between the crowd and the bench, a Pensieve replays the first scene. Discussion rolls forward in waves as the million step into the same memory.',
+   cam:[34, 24, 46], target:[0, 2, 0], gather:1, pens:1, chamber:1},
+];
+let phase = 0, playing = !reduce, phaseClock = 0, tween = null;
+const DWELL = [9, 9, 12];
+const btns = [...document.querySelectorAll('[data-phase]')];
+const playBtn = document.getElementById('play');
+const state = {gather:0, pens:0, chamber:0};
+function setPhase(p, fromUser){
+  phase = p; phaseClock = 0;
+  btns.forEach(b => b.classList.toggle('on', +b.dataset.phase === p));
+  const P = PHASES[p];
+  document.getElementById('title').textContent = P.title;
+  document.getElementById('caption').textContent = P.caption;
+  const camFrom = camera.position.clone(), tgtFrom = controls.target.clone();
+  const camTo = new THREE.Vector3(...P.cam), tgtTo = new THREE.Vector3(...P.target);
+  if (innerWidth < innerHeight) camTo.multiplyScalar(1.45);
+  tween = {t:0, camFrom, tgtFrom, camTo, tgtTo};
+  if (fromUser && playing) phaseClock = 0;
+}
+btns.forEach(b => b.addEventListener('click', () => setPhase(+b.dataset.phase, true)));
+playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; playBtn.setAttribute('aria-pressed', playing); });
+if (!playing) playBtn.textContent = 'Play';
+controls.addEventListener('start', () => { tween = null; });
+
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+setPhase(0);
+
+const clock = new THREE.Clock(), v = new THREE.Vector3();
+const approach = (cur, to, dt, rate) => cur + (to - cur) * (1 - Math.exp(-dt*rate));
+const ease = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+let time = 0;
+function tick(){
+  requestAnimationFrame(tick);
+  if (document.hidden) return;
+  const dt = Math.min(clock.getDelta(), .25);   // real time, so slow GPUs still finish each move on schedule
+  time += dt;
+  if (playing){ phaseClock += dt; if (phaseClock > DWELL[phase]) setPhase((phase+1)%3); }
+  const P = PHASES[phase];
+  const rate = reduce ? 50 : 1.1;
+  state.gather = approach(state.gather, P.gather, dt, P.gather > state.gather ? .55 : 1.4);
+  if (reduce) state.gather = P.gather;
+  state.pens = approach(state.pens, P.pens, dt, rate);
+  state.chamber = approach(state.chamber, P.chamber, dt, rate*1.3);
+
+  uniforms.uTime.value = time;
+  uniforms.uGather.value = state.gather;
+  uniforms.uPensieve.value = state.pens;
+  uniforms.uSpin.value = time * .06;
+
+  // globe conversation arcs fade out as people leave
+  const arcA = Math.max(0, 1 - state.gather*2.5);
+  arcMat.opacity = .9 * arcA;
+  const spinC = Math.cos(time*.06), spinS = Math.sin(time*.06);
+  for (let a=0;a<ARCS;a++){
+    const A = arcs[a]; let lt = (time - A.t0)/A.dur;
+    if (lt > 1.35){ arcs[a] = newArc(); arcs[a].t0 = time; lt = 0; }
+    const head = Math.min(lt,1), tail = Math.max(0, lt-.35);
+    const col = A.hue < .5 ? [1,.78,.55] : A.hue < .8 ? [.72,.62,1] : [.45,.95,.88];
+    for (let s=0;s<SEG;s++){
+      for (let e=0;e<2;e++){
+        const f = tail + (head-tail)*((s+e)/SEG);
+        v.copy(A.a).lerp(A.b, f).normalize().multiplyScalar(GLOBE_R*(1 + Math.sin(f*Math.PI)*.09 * A.a.distanceTo(A.b)/GLOBE_R));
+        const x = v.x*spinC + v.z*spinS, z = -v.x*spinS + v.z*spinC; // matches GLSL mat2(c,-s,s,c) * xz (column-major)
+        const o = (a*SEG*2 + s*2 + e)*3;
+        arcPos[o]=x+GLOBE_C.x; arcPos[o+1]=v.y+GLOBE_C.y; arcPos[o+2]=z+GLOBE_C.z;
+        const fade = (s+e)/SEG;
+        arcCol[o]=col[0]*fade; arcCol[o+1]=col[1]*fade; arcCol[o+2]=col[2]*fade;
+      }
+    }
+  }
+  arcGeo.attributes.position.needsUpdate = true; arcGeo.attributes.color.needsUpdate = true;
+
+  chamberMats.forEach(m => m.opacity = state.chamber);
+  chamber.visible = state.chamber > .01;
+  pensMats.forEach((m,k) => m.opacity = [1,.9,.3,.12][k] * state.pens);
+  pensieve.visible = state.pens > .01;
+  pensieve.scale.setScalar(.6 + .4*state.pens);
+  mini.rotation.y = time*.35;
+  headM.rotation.y = Math.sin(time*.7)*.3;
+
+  thrMat.opacity = .8 * state.pens;
+  threads.visible = state.pens > .01;
+  if (threads.visible){
+    for (let k=0;k<THREADS;k++){
+      const [x,y,z,s] = thrSrc[k], f = (time*.18 + s) % 1, lift = Math.sin(f*Math.PI)*4;
+      thrPos[k*3]   = x + (BASIN.x - x)*f;
+      thrPos[k*3+1] = y + (BASIN.y + 1.5 - y)*f + lift;
+      thrPos[k*3+2] = z + (BASIN.z - z)*f;
+    }
+    thrGeo.attributes.position.needsUpdate = true;
+  }
+
+  if (tween){
+    tween.t = Math.min(1, tween.t + dt/(reduce ? .01 : 3.2));
+    const e = ease(tween.t);
+    camera.position.lerpVectors(tween.camFrom, tween.camTo, e);
+    controls.target.lerpVectors(tween.tgtFrom, tween.tgtTo, e);
+    if (tween.t >= 1) tween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+
+  for (const l of labels){
+    const on = l.phases.includes(phase) && (l.phases[0] !== 2 || state.pens > .5) && state.chamber > .5;
+    v.copy(l.pos).project(camera);
+    l.el.style.left = ((v.x+1)/2*innerWidth)+'px'; l.el.style.top = ((1-v.y)/2*innerHeight)+'px';
+    l.el.style.opacity = on && v.z < 1 ? 1 : 0;
+  }
+}
+tick();
+</script>
+</body>
+</html>
