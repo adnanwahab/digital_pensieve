@@ -17,6 +17,7 @@ const pages = [
   'pachinko.html',
   'aqueduct-into-brains.html',
   'wives_hivemind_world_simulation.html',
+  'five-blogs-one-constitutional-amendment.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -118,6 +119,15 @@ test('merge audit painting records the corrected five-repository snapshot and si
   assert.match(html, /Digital Pensieve · PR #46/);
   assert.match(html, /name:'Digital Pensieve',open:5,merged:1/);
   assert.match(html, /name:'HeliosHTML',open:6,merged:2/);
+});
+
+test('Five Blogs painting is a labeled mockup that names the five blogs and invents no posts', async () => {
+  const html = await readFile('public/visualizations/five-blogs-one-constitutional-amendment.html', 'utf8');
+  assert.match(html, /Mockup · sample run/);
+  for (const blog of ['The Volokh Conspiracy', 'Balkinization', 'Verfassungsblog', 'Lawfare', 'Collective Intelligence Project']) assert.ok(html.includes(blog), blog + ' missing');
+  assert.match(html, /38 of 50 states ratify/);
+  assert.match(html, /clause S-006/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
