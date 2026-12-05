@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const pages = [
+  'area-51-telepathy.html',
   'pours/2026-11-30/monday-morning-room.html',
   'pours/2026-12-05/eight-billion-blogs.html',
   'pours/2026-12-05/helios-law-town.html',
@@ -138,6 +139,17 @@ test('Range of Visions hangs in the hall, is described, and stays quiet inside a
   for (const match of html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) assert.ok(ids.includes(match[1]), 'references missing #' + match[1]);
   const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import\s+.*?from\s+["'][^"']+["']\s*;?\s*$/gm, '');
   assert.doesNotThrow(() => new Function(module), 'invalid JavaScript');
+});
+
+test('Area 51 telepathy lab loads nothing from outside, clears the link bar in the hall, and leaves the hall its keys', async () => {
+  const html = await readFile('public/visualizations/area-51-telepathy.html', 'utf8');
+  assert.doesNotMatch(html, /https?:\/\//, 'everything must come from the museum');
+  assert.match(html, /window\.frameElement\.closest\('\.canvas-slot'\)/);
+  assert.match(html, /\.in-hall body\{padding-bottom:66px\}/, "the controls must clear the hall's link bar");
+  // Enter in the thought box is the only key it handles; the hall already ignores keys typed into inputs.
+  assert.deepEqual([...new Set([...html.matchAll(/e\.key\s*===\s*'([^']+)'/g)].map(m => m[1]))], ['Enter']);
+  assert.doesNotMatch(html, /keydown[^\n]*(?:Arrow|Key[WASD]|Space)/, 'movement keys belong to the hall');
+  assert.doesNotMatch(html, /claimsMuseumKeys/);
 });
 
 test('proposal workshop embeds the full public 100-goal catalog and keeps work local', async () => {
