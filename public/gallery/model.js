@@ -3,6 +3,10 @@ export const isRenderable = path => typeof path === 'string' && !path.startsWith
 export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
 export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
 const featuredMetadata = Object.freeze({
+  'subtext-ai-sitcom.html': {
+    title: 'Subtext — An AI Sitcom With the Implications Shown',
+    description: 'A sitcom where nothing happens and every line is annotated: a red pen circles the loaded word, the script notes what each line presupposes, means and leads to, and pasted YouTube transcripts are performed by the cast.'
+  },
   'wives_hivemind_world_simulation.html': {
     title: 'Wives Hivemind World Simulation',
     description: 'Every household on the world map pulses to its own rhythm until the hivemind link pulls them into one, and the hivemind starts issuing directives to the whole planet. Give a region a husband’s opinion and time how fast it is absorbed.'

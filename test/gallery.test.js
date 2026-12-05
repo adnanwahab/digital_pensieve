@@ -46,6 +46,14 @@ test('merge audit painting has editorial metadata and is searchable in Tools & c
  expect(filterCollection(items,'repository backlog','Tools & craft').map(item=>item.path)).toEqual(['github-pr-merge-audit.html']);
 });
 
+test('Subtext sitcom is titled and searchable in Art & experiments', () => {
+ const [item]=collection(['subtext-ai-sitcom.html']);
+ expect(item.title).toBe('Subtext — An AI Sitcom With the Implications Shown');
+ expect(item.category).toBe('Art & experiments');
+ expect(item.description.length).toBeGreaterThan(80);
+ expect(filterCollection([item],'youtube transcript','Art & experiments')).toHaveLength(1);
+});
+
 test('Five Blogs mockup is titled and searchable in Society & democracy', () => {
  const [item]=collection(['five-blogs-one-constitutional-amendment.html']);
  expect(item.title).toBe('Five Blogs, One Amendment — Helios Drafting Room');

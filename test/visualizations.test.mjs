@@ -18,6 +18,7 @@ const pages = [
   'aqueduct-into-brains.html',
   'wives_hivemind_world_simulation.html',
   'five-blogs-one-constitutional-amendment.html',
+  'subtext-ai-sitcom.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -128,6 +129,29 @@ test('Five Blogs painting is a labeled mockup that names the five blogs and inve
   assert.match(html, /38 of 50 states ratify/);
   assert.match(html, /clause S-006/);
   assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/, 'painting must not load or link outside resources');
+});
+
+test('Subtext is self-contained, has an original cast, and only links out to timestamped YouTube moments', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  for (const name of ['Milo', 'June', 'Oscar', 'Dot']) assert.ok(html.includes(`name:'${name}'`), name + ' missing from the cast');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'fonts must be embedded, not fetched');
+  assert.match(html, /@font-face\{font-family:Caveat;[^}]*base64,/);
+  assert.match(html, /Show transcript/);
+  assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org\/2000\/svg|www\.youtube\.com\/watch\?v=)/, 'only timestamp links back to YouTube may point outside');
+});
+
+test('Subtext turns a pasted YouTube transcript into timed lines with speakers', async () => {
+  const html = await readFile('public/visualizations/subtext-ai-sitcom.html', 'utf8');
+  const start = html.indexOf('const toSec='), end = html.indexOf('function castFor(');
+  assert.ok(start > 0 && end > start, 'transcript parser missing');
+  const parseTranscript = new Function(html.slice(start, end) + '\nreturn parseTranscript;')();
+  const lines = parseTranscript("0:00\n>> hey everyone welcome back\n0:03\nso today we're testing\n0:05\n>> you set your alarm for 5 a.m. once\n0:09\nJUNE: Honestly. Fine.");
+  assert.deepEqual(lines.map(line => [line.t, line.spk, line.text]), [
+    [0, 'Speaker 1', "Hey everyone welcome back so today we're testing"],
+    [5, 'Speaker 2', 'You set your alarm for 5 a.m. once'],
+    [9, 'JUNE', 'Honestly.'],
+    [9, 'JUNE', 'Fine.'],
+  ]);
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {
