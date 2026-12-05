@@ -136,6 +136,46 @@ const featuredMetadata = Object.freeze({
   'idea-commons-nano-machine-lab.html': {
     title: 'Idea Commons & Nano Machine Lab',
     description: 'A three-panel interactive studio: write a civic idea or fictional nanomachine specification, compile local perspectives, and watch 720 particles respond to directives such as attract, orbit, pulse, assemble, flow, shield and disperse. The museum edition is self-contained and uses illustrative local logic, not live votes or real nanotechnology.'
+  },
+  'heliosai-01-agreement-attractor.html': {
+    title: 'HELIOSAI — Agreement Attractor',
+    description: 'Release ideas as particles. Click to attract them toward shared support or right-click to mark dissent. Clusters that stabilize represent emerging shared goals.'
+  },
+  'heliosai-02-2036-bubble-chart.html': {
+    title: 'HELIOSAI — 2036 Bubble Chart',
+    description: 'Gapminder-style chart of income vs life expectancy. Apply interventions and advance years to see nations move toward different 2036 futures.'
+  },
+  'heliosai-03-quadratic-vote.html': {
+    title: 'HELIOSAI — Quadratic Vote Arcade',
+    description: 'Spend limited voice tokens with rising quadratic costs. Shows how intensity of preference changes priorities compared with simple majority.'
+  },
+  'heliosai-04-needs-first.html': {
+    title: 'HELIOSAI — Needs First',
+    description: 'Lock ranked needs before any solution proposals are allowed. Forces attention on shared human needs before jumping to fixes.'
+  },
+  'heliosai-05-ballot-builder.html': {
+    title: 'HELIOSAI — Ballot Builder',
+    description: 'Cast ranked ballots and instantly compare plurality, Borda, and approval outcomes from the same votes.'
+  },
+  'heliosai-06-consequence-cascade.html': {
+    title: 'HELIOSAI — Consequence Cascade',
+    description: 'Build a chain of downstream effects (positive, negative, or uncertain) for any goal or bill before committing to it.'
+  },
+  'heliosai-07-think-together.html': {
+    title: 'HELIOSAI — Think Together Circle',
+    description: 'Sequential one-sentence contributions that evolve into a shared proposal thread. Restate or mark dissent.'
+  },
+  'heliosai-08-global-ballot.html': {
+    title: 'HELIOSAI — Global Ballot',
+    description: 'Simulated planetary vote with both overall supermajority and regional floor thresholds. Adjust regional support live.'
+  },
+  'heliosai-09-goal-seed.html': {
+    title: 'HELIOSAI — Goal Seed',
+    description: 'Plant one-sentence goals in a shared garden. Others can water or prune them.'
+  },
+  'heliosai-10-communal-lab.html': {
+    title: 'HELIOSAI — Communal Lab Station',
+    description: 'Visit micro-experiment stations and log insights into a shared journal.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
@@ -150,7 +190,7 @@ export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
   if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian/i.test(path)) return 'Worlds & simulation';
-  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs/i.test(path)) return 'Society & democracy';
+  if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
   if (/memory|memories|pensieve|thought|dream|mind|conscious|journal|range-of-visions|monday-morning-room|telepathy/i.test(path)) return 'Memory & mind';
   if (/ocean|forest|flower|petal|plant|nature|bear|swim|yoga|heart|rainbow|fire|sky|garden|life|tree|mountain|flood/i.test(path)) return 'Nature & life';
