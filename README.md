@@ -1,5 +1,7 @@
 # Documenting Pensieve 
 
+You most likely need something like unanimous consensus or helios to expedtite approvals of yhings like pensieve.
+
 > **Implemented: comments that fork a painting** ([PR #2](https://github.com/adnanwahab/digital_pensieve/pull/2))
 >
 > - **Trigger.** Start a comment with `/edit` or `/add`, or tick **✦ Fork this painting**.
@@ -21,9 +23,10 @@
 - figure out more larping
 - primarily voice driven game
 - opencorporates - visualize all companies
+- https://digital-pensieve.fly.dev/visualizations/intention-scroll-motion-study.html?utm_source=chatgpt.com
 
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
-
+file:///Users/wahabma/Downloads/hand-plane-v4.html
 
 
 I've been living in a simulator for 6 years. since july 2021~
