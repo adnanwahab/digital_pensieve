@@ -1,6 +1,6 @@
 import { test, expect, beforeAll, afterAll } from 'bun:test';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
-import { paintingPath, museumLink } from '../public/mueseum-mode/painting-links.js';
+import { paintingPath, museumLink, framePath, isStillImage } from '../public/mueseum-mode/painting-links.js';
 const base = 'http://127.0.0.1:18097';
 let server;
 beforeAll(async () => {
@@ -64,4 +64,30 @@ test('conversation magazines are cataloged, directly served, and museum-linkable
     expect(deepLinkResponse.ok).toBe(true);
     expect(await deepLinkResponse.text()).toContain("searchParams.get('painting')");
   }
+});
+
+test('HappyBearLandia civic comics hang together, in reading order, as images', async () => {
+  const { files } = await (await fetch(base + '/api/visualizations')).json();
+  const comics = files.filter(file => file.startsWith('happybearlandia-civic-comics/'));
+  expect(comics.map(file => file.split('/')[1].slice(0, 2))).toEqual(Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0')));
+  const first = files.indexOf(comics[0]);
+  expect(files.slice(first, first + comics.length)).toEqual(comics);
+  for (const file of comics) {
+    const response = await fetch(base + paintingPath(file));
+    expect(response.ok).toBe(true);
+    expect(response.headers.get('content-type')).toContain('image/webp');
+  }
+});
+
+test('still images open in frames through a page that fits them; live paintings load directly', async () => {
+  const comic = "happybearlandia-civic-comics/09 · Eeyore's Birthday.webp";
+  expect(isStillImage(comic)).toBe(true);
+  expect(isStillImage('Giza in Particles.html')).toBe(false);
+  expect(framePath('Giza in Particles.html')).toBe(paintingPath('Giza in Particles.html'));
+  const url = new URL(framePath(comic), base);
+  expect(url.pathname).toBe('/mueseum-mode/image-frame.html');
+  expect(url.searchParams.get('src')).toBe(comic);
+  const page = await fetch(url);
+  expect(page.ok).toBe(true);
+  expect(await page.text()).toContain('object-fit:contain');
 });

@@ -2,7 +2,29 @@
 export const isRenderable = path => typeof path === 'string' && !path.startsWith('/') && !path.includes('\\') && !path.split('/').some(p => !p || p === '.' || p === '..') && /\.(html?|png|jpe?g|gif|webp|avif|svg)$/i.test(path);
 export const artworkUrl = path => '/visualizations/' + path.split('/').map(encodeURIComponent).join('/');
 export const museumUrl = path => '/?painting=' + encodeURIComponent(path);
+// HappyBearLandia civic comics: one four-panel comic per concept. The two-digit prefix keeps
+// reading order, and "civic" in the folder name keeps all fourteen together in the hall.
+const civicComicsFolder = 'happybearlandia-civic-comics/';
+const civicComics = [
+  ['01 · The Offer.webp', 'The Offer', "Mister More, a salesman with a speedometer for a head, promises HappyBearLandia that every number will go up. The dashboard soars while the town turns grey, until Juniper reads the journals and says no thanks. Concept: when a number becomes the goal, it stops telling the truth (Goodhart's law)."],
+  ['02 · A Thousand Little Lights.webp', 'A Thousand Little Lights', "A giant Mister More comes to chop down the glowing Big Oak, because lumber is a number. Pip's kind journal entry floats up as a lantern, then every house sends one, until there are too many to count. Concept: small acts, counted together, can stop a giant."],
+  ['03 · Day 1.webp', 'Day 1', "Pip hands the defeated Mister More a journal of his own. His first entry: he made every number go up and nobody hugged him. On Day 2 he buys a cinnamon bun and the town says good morning. Concept: even villains get a journal."],
+  ['04 · The Glooms.webp', 'The Glooms', "Grumpy storm clouds called Glooms gather over Maple Street when delivery trucks rumble by at 5 AM. Swatting one only splits it in two. The journals all blame the trucks, Civic Synthesis moves deliveries to 8 AM, and the Glooms fade. Concept: you can't punch a feeling; fix what caused it."],
+  ['05 · The Ghost Bear Wants to Vote.webp', 'The Ghost Bear Wants to Vote', "A badger wizard summons a ghost bear to carry his groceries. Three years later the ghost bear asks to vote, Rule 4 says voters must have a body, and the town amends it to voters must live here. Concept: who counts as one of us? Every town has to keep re-answering."],
+  ['06 · The Reactor Pitch.webp', 'The Reactor Pitch', "Sunpipe Power Co. pitches one teensy reactor. A ten-year simulation shows a sunny upper deck over a dark underdeck where a cub asks what the sun is, so the town votes no and approves solar roofs instead. Concept: simulate before you build, and look at who ends up underneath."],
+  ['07 · King Echo Visits.webp', 'King Echo Visits', "A bat king with giant ears boasts that he hears every whisper in his kingdom. Juniper shows him journals where people choose what to share, and he admits his citizens whisper less lately. Concept: listening is a gift when it's invited; uninvited, it's surveillance."],
+  ['08 · Goldilocks, Data Scientist.webp', 'Goldilocks, Data Scientist', "In a lab coat, Goldilocks A/B/C-tests porridge, chairs and beds, breaks chair C and falls asleep mid-note. The three bears ask whether anyone agreed to this study; she asks if there is an ethics board. After the folk tale. Concept: ask before you experiment on someone's home."],
+  ["09 · Eeyore's Birthday.webp", "Eeyore's Birthday", "A mood model flags a gloomy donkey at 2 out of 10 and proposes 400 confetti cannons. Instead, friends bring an empty pot and a popped balloon: mood still 2, belonging 10. After A. A. Milne's Winnie-the-Pooh (1926). Concept: not everyone needs fixing; everyone needs including."],
+  ["10 · Baloo's Civics Class.webp", "Baloo's Civics Class", "Baloo teaches cubs the Law in a jungle classroom, drawing me, neighbors and town as one loop beside Kipling's line about the Pack and the Wolf. After Rudyard Kipling's Jungle Books (1894–95). Concept: strong neighbors make a strong town, and a strong town makes strong neighbors."],
+  ['11 · Pleasantdale, 100% Happy.webp', 'Pleasantdale: 100% Happy', "Pleasantdale's billboard claims 100% happiness from a survey whose only answers are very and extremely, while unhappy residents ride the Grumbleton Express out of town. Concept: before you trust a perfect number, ask who's missing from it (survivorship bias)."],
+  ['12 · New Here.webp', 'New Here', "An armadillo arrives wearing a new-here tag and waits six days for a hello, until a new rule makes every tag ping three neighbors. By day 30 the tag reads not new anymore. Concept: welcome is a system, not luck."],
+  ['13 · The Statue Glitch.webp', 'The Statue Glitch', "The town remembers the founder statue holding a honey pot; the digital twin says fish. Old photos show both, because the pot was stolen in 1998, so the record history now keeps both versions. Concept: keep the history, not just the latest version."],
+  ['14 · The Audit.webp', 'The Audit', "An owl auditor scores Pip's honey for grandma at minus one after the smoky truck, the tired bees and the plastic jar. Nobody has ever scored positive, so the owl adds columns for tried their best and learned something. Concept: if nobody can pass your test, fix the test."],
+];
+const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
+  [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  ...civicComicMetadata,
   'subtext-ai-sitcom.html': {
     title: 'Subtext — An AI Sitcom With the Implications Shown',
     description: 'A sitcom where nothing happens and every line is annotated: a red pen circles the loaded word, the script notes what each line presupposes, means and leads to, and pasted YouTube transcripts are performed by the cast.'
@@ -49,7 +71,8 @@ export const titleFor = path => {
   if (featuredMetadata[path]) return featuredMetadata[path].title;
   const parts = path.replace(/\.[^.]+$/, '').split('/');
   const name = parts.at(-1).toLowerCase() === 'index' && parts.length > 1 ? parts.at(-2) : parts.at(-1);
-  return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+  // Capitalize each word, but not the letter after an apostrophe ("Eeyore's", not "Eeyore'S").
+  return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit/i.test(path)) return 'Tools & craft';
