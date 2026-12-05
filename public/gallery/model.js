@@ -112,6 +112,10 @@ const featuredMetadata = Object.freeze({
   'the-six-factions.html': {
     title: 'The Six Factions — Six Tokens, One Ring',
     description: 'Mushrooms, weed, video games, yoga, bioreactors and README editors as six factions, each paying its own token for a different kind of work. A deed raises your standing with its faction and lowers it with the rival across the ring, and neighbors team up on ally quests. Concept: when every kind of contribution has a group that rewards it, everyone finds a home faction.'
+  },
+  'idea-commons-nano-machine-lab.html': {
+    title: 'Idea Commons & Nano Machine Lab',
+    description: 'A three-panel interactive studio: write a civic idea or fictional nanomachine specification, compile local perspectives, and watch 720 particles respond to directives such as attract, orbit, pulse, assemble, flow, shield and disperse. The museum edition is self-contained and uses illustrative local logic, not live votes or real nanotechnology.'
   }
 });
 export const descriptionFor = path => featuredMetadata[path]?.description || '';
