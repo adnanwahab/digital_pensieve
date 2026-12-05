@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the Footnotes</title>
+<meta name="description" content="Highlight the details buried in fictional company filings, buy calls on the stock everyone is missing, and publish your thesis before the market finds out.">
+<style>
+/* VOICE: a sharp, slightly contrarian trading desk game; terse, confident.
+   IDEA: a marked-up annual report: you run a highlighter over the fine print.
+   PICTURE: the filing sheet itself, lines you can highlight, plus the price path after expiry.
+   COLOUR and TYPE: white paper, black ink, highlighter yellow, green/red pen for P&L; Archivo + Plex Mono numbers.
+   LAYOUT: ink header with bankroll; tickers | filing | trade ticket; results and public notes below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#121212,#ecebe6);--mute:light-dark(#5c5c5c,#9d9c97);--line:light-dark(#e3e3e0,#2a2d33);--paper:light-dark(#ffffff,#1a1d22);--hi:light-dark(#ffe600,#ffe600);--hink:#121212;--up:light-dark(#0f8a4b,#3fd58a);--dn:light-dark(#d42a1a,#ff6b5b);--head:#121212;--headink:#f6f5f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
+.num,.tk{font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--head);color:var(--headink)}
+.hd{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+.hd h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+.hd h1 mark{background:var(--hi);color:var(--hink);padding:0 .12em}
+.hd p{margin:8px 0 0;color:#bdbcb6;max-width:60ch}
+.stats{display:flex;flex-wrap:wrap;gap:12px 28px}
+.stat b{display:block;font-size:26px;font-family:"IBM Plex Mono",monospace;font-weight:600}
+.stat span{font-size:13px;color:#bdbcb6}
+</style>
+<header class="band">
+  <div class="hd">
+    <div>
+      <h1>Read the <mark>footnotes</mark></h1>
+      <p>Everyone reads the headline. Highlight the details in each filing that actually move the stock, buy calls on the one company everyone else is missing, then tell people why before the market finds out.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<style>
+.desk{max-width:1240px;margin:auto;display:grid;grid-template-columns:200px minmax(0,1fr) 320px;gap:24px;align-items:start}
+.list{display:grid;gap:8px}
+.co{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--paper)}
+.co[aria-pressed=true]{border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.co .tk{font-weight:600}.co small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.3}
+.co .fl{font-size:13px;background:var(--hi);color:var(--hink);padding:0 6px;border-radius:3px}
+.sheet{background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(18px,3vw,36px);min-height:420px}
+.sheet .meta{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mute);font-size:14px;margin:6px 0 18px}
+.sheet h2{font-size:32px}
+.headline{font-size:20px;font-weight:600;border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.lines{list-style:none;margin:0;padding:0;counter-reset:n}
+.lines li{counter-increment:n}
+.ln{display:grid;grid-template-columns:2.2em 1fr;width:100%;text-align:left;border:0;background:none;padding:10px 4px;border-top:1px dashed var(--line);border-radius:0;line-height:1.45}
+.ln::before{content:counter(n) ".";color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:14px;padding-top:2px}
+.ln:hover span{text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:3px}
+.ln[aria-pressed=true] span{background:var(--hi);color:var(--hink);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 3px}
+.tag{display:inline-block;font-size:13px;font-weight:600;margin-left:6px;padding:0 6px;border-radius:3px;border:1px solid currentColor}
+.tag.b{color:var(--up)}.tag.r{color:var(--dn)}.tag.n{color:var(--mute)}
+</style>
+<main class="band">
+<div class="desk">
+  <nav class="list" id="list" aria-label="Companies this round"></nav>
+  <article class="sheet" id="sheet"></article>
+
+<style>
+.ticket{border:2px solid var(--ink);background:var(--paper);padding:18px;display:grid;gap:14px}
+.ticket h3{font-size:20px}
+.strikes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.strikes button{border:1px solid var(--line);background:none;padding:6px 4px;line-height:1.2;font-size:14px}
+.strikes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strikes small{display:block;opacity:.75;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--ink)}
+textarea{width:100%;min-height:84px;font-size:16px;padding:8px;border:1px solid var(--line);background:var(--bg);border-radius:6px;resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.go{background:var(--ink);color:var(--bg);border:0;font-weight:800;font-size:17px}
+.pass{background:none;border:1px solid var(--line)}
+.big{font-size:28px;font-weight:600}
+@media(max-width:1000px){.desk{grid-template-columns:minmax(0,1fr) 300px}.list{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.desk{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <aside class="ticket" id="ticket" aria-label="Trade ticket"></aside>
+</div>
+<p style="max-width:1240px;margin:18px auto 0;color:var(--mute);font-size:13px">All companies, filings and prices are fictional and randomly generated. A game about reading carefully, not investment advice.</p>
+</main>
+
+<style>
+#results{background:light-dark(#f2f2ef,#0c0d10);display:none}
+.res{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.res h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:6px}
+.fig{position:relative;min-height:300px;background:var(--paper);border:1px solid var(--line)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.r,th.r{text-align:right}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.debrief{margin-top:20px;display:grid;gap:14px}
+.debrief details{background:var(--paper);border:1px solid var(--line);padding:10px 14px}
+.debrief summary{cursor:pointer;font-weight:600;min-height:28px}
+.debrief ul{margin:8px 0 0;padding-left:18px}.debrief li{margin:6px 0}
+.debrief em{color:var(--mute);font-style:normal;display:block;font-size:14px}
+@media(max-width:800px){.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+<section class="band" id="results" aria-live="polite">
+  <div class="res">
+    <div>
+      <h2 id="rtitle"></h2>
+      <p id="rsub" style="margin:0 0 14px;color:var(--mute)"></p>
+      <div class="fig"><canvas id="cv"></canvas></div>
+      <div class="legend"><span>━ price path</span><span>┄ strike</span><span>··· breakeven</span></div>
+    </div>
+    <div>
+      <h3 style="font-size:20px;margin-bottom:8px">Where all four ended</h3>
+      <table><thead><tr><th>Ticker</th><th class="r">Start</th><th class="r">Expiry</th><th class="r">Move</th></tr></thead><tbody id="rt"></tbody></table>
+      <p id="dscore" style="margin:14px 0"></p>
+      <button class="go" id="next" style="width:100%"></button>
+    </div>
+  </div>
+  <div class="debrief" id="debrief" style="max-width:1240px;margin:20px auto 0"></div>
+</section>
+
+<style>
+.feedwrap{max-width:1240px;margin:auto}
+.feedwrap h2{font-size:32px;margin-bottom:4px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.post{border:1px solid var(--line);background:var(--paper);padding:14px 16px;display:grid;gap:8px}
+.post .who{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.post blockquote{margin:0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post ul{margin:0;padding-left:18px;font-size:14px}
+.post mark{background:var(--hi);color:var(--hink)}
+.verdict{font-size:14px;font-weight:600}
+.empty{color:var(--mute)}
+</style>
+<section class="band" style="border-top:1px solid var(--line)">
+  <div class="feedwrap">
+    <h2>Notes to the public</h2>
+    <p style="margin:0;color:var(--mute)">Publish your thesis before the trade resolves. Called it with real details and followers pile in; called it on noise and they leave.</p>
+    <div class="feed" id="feed"></div>
+  </div>
+</section>
+
+<script>
+{
+const ROUNDS=6,T=0.25,DAYS=63,R=0.04;
+const rr=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rr(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});
+const px=v=>'$'+v.toFixed(2);
+const pct=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+const N=x=>.5*(1+erf(x/Math.SQRT2));
+const bs=(S,K,s,t)=>{const d1=(Math.log(S/K)+(R+s*s/2)*t)/(s*Math.sqrt(t)),d2=d1-s*Math.sqrt(t);return S*N(d1)-K*Math.exp(-R*t)*N(d2)};
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+
+const BULL=[
+ [c=>`Net cash of ${px(c.price*rr(.55,.8))} per share, against a ${px(c.price)} share price.`,2,'Most of the price is cash in the bank. The market is valuing the actual business at almost nothing.'],
+ [()=>`CEO and CFO bought $${rr(1.2,4.8).toFixed(1)}M of stock in open-market purchases last quarter.`,2,'Insiders can sell for many reasons, but they only buy with their own money for one.'],
+ [()=>`Order backlog up ${ri(35,60)}% year over year; revenue is recognized only on delivery.`,1.5,'Future revenue is already signed and hasn’t reached the income statement yet.'],
+ [c=>`Footnote ${ri(11,19)}: sale of the ${pick(['legacy','services','Canadian','packaging'])} division agreed at ${rr(2.2,3.5).toFixed(1)}× book value; closes next quarter, excluded from guidance.`,2,'A gain buried in a footnote and left out of guidance. Nobody is modeling it.'],
+ [()=>`Share count down ${ri(7,12)}% over two years; buybacks funded entirely from free cash flow.`,1,'Each share owns more of the company, and they paid for it without borrowing.'],
+ [()=>`Gross margin up ${ri(5,8)} points as a one-time plant retooling ended.`,1.5,'The bad year was temporary, and the cost has now stopped.'],
+ [()=>`Days sales outstanding fell from ${ri(58,70)} to ${ri(34,42)}.`,1,'Customers pay faster, which means the revenue is real and cash is coming in.']];
+const BEAR=[
+ [()=>`Accounts receivable up ${ri(60,85)}% year over year while revenue grew ${ri(9,15)}%.`,-2,'Sales are booked but not collected. Classic sign of stuffed or fictional revenue.'],
+ [()=>`Auditor resigned in Q3; replaced by a ${pick(['two-partner','three-partner'])} regional firm.`,-2,'Big auditors rarely walk away from a paying client. Ask why.'],
+ [()=>`Inventory days rose from ${ri(40,50)} to ${ri(85,100)}.`,-1.5,'Product is piling up unsold. Write-downs or discounting usually follow.'],
+ [()=>`Executives sold ${rr(1.1,2.4).toFixed(1)}M shares under 10b5-1 plans adopted ${ri(4,7)} weeks before the sales.`,-1,'Plans adopted right before selling are not as “automatic” as they look.'],
+ [()=>`Revenue from an entity controlled by a director rose to ${ri(26,38)}% of sales.`,-2,'A third of sales go to the company’s own insiders. Is that revenue at arm’s length?'],
+ [()=>`Equipment useful life extended from 3 to 6 years, cutting depreciation; EPS beat by $0.0${ri(3,6)}.`,-1.5,'The earnings beat came from an accounting change, not the business.'],
+ [()=>`Revolving credit facility matures in ${ri(4,6)} months; covenant waiver obtained last quarter.`,-2,'They already broke the loan terms once and must refinance soon. Dilution or worse.'],
+ [()=>`Largest customer (${ri(33,45)}% of revenue) contract expires next quarter; renewal not yet signed.`,-1.5,'A single customer could take a third of the business away.']];
+const NOISE=[
+ 'Unveiled a refreshed logo and brand identity.','Opened a new regional office in Austin, TX.','CEO named to an industry “Top 40 Under 40” list.','Adopted a new sustainability reporting framework.','Hosted its first investor day; the webcast drew 4,000 viewers.','Three sell-side analysts reiterated Buy ratings.','Moved headquarters to a new campus with a rooftop garden.','Added a retired pro athlete to the board as an independent director.','Launched a podcast on the future of the industry.','Changed its fiscal-year naming convention.'];
+const NOISE_WHY='Sounds like news; changes nothing about cash, earnings or risk.';
+const HYPE=['Revenue up 41%: stock hits an all-time high','Beat estimates for the 8th straight quarter','Featured as a top pick on financial TV','Shares up 120% this year on AI partnership'];
+const GLUM=['Shares down 38% this year after a guidance cut','Two analysts dropped coverage; volume near record lows','Stock trades below its IPO price','Missed revenue estimates by 3%'];
+const MID=['Quarter in line with estimates','Reaffirmed full-year guidance','Announced a modest dividend increase','New product line launched in Europe'];
+const NAMES=['Halvard','Brightwell','Corvane','Tessaro','Ironleaf','Quillmark','Ostrava','Pellucid','Marlow','Kestrel','Juniper','Orrin','Vantor','Sablecrest','Ridgeline','Calder','Northgate','Ambrel','Lumoro','Dunmore','Fenwick','Graylock','Hollis','Pemberly'];
+const SECT=['Freight','Semiconductor','Biotherapeutics','Home Lending','Water Systems','Software','Mining','Retail','Aerospace','Foods'];
+
+const S={round:1,cash:10000,followers:120,detail:0,co:[],sel:0,flags:new Set(),k:0,n:1,phase:'pick',posts:[],used:new Set()};
+const $=id=>document.getElementById(id);
+
+function make(arch){
+  let nm;do nm=pick(NAMES);while(S.used.has(nm));S.used.add(nm);
+  const price=+rr(12,160).toFixed(2),sig=+rr(.35,.65).toFixed(2);
+  const take=(pool,k)=>shuffle(pool.slice()).slice(0,k);
+  let b=0,r=0,head;
+  if(arch==='gem'){b=2+(Math.random()<.35);r=Math.random()<.3?1:0;head=pick(GLUM)}
+  else if(arch==='trap'){b=Math.random()<.3?1:0;r=2+(Math.random()<.35);head=pick(HYPE)}
+  else{b=ri(0,1);r=ri(0,1);head=pick([...MID,...MID,...HYPE,...GLUM])}
+  const c={name:nm+' '+pick(SECT),tk:nm.slice(0,4).toUpperCase(),price,sig,head,arch};
+  const lines=[...take(BULL,b).map(x=>({t:x[0](c),w:x[1],why:x[2]})),...take(BEAR,r).map(x=>({t:x[0](c),w:x[1],why:x[2]})),...take(NOISE,6-b-r).map(t=>({t,w:0,why:NOISE_WHY}))];
+  c.lines=shuffle(lines);
+  c.yr=HYPE.includes(head)?rr(.4,1.3):GLUM.includes(head)?-rr(.25,.45):rr(-.15,.2);
+  c.mu=.38*lines.reduce((s,l)=>s+l.w,0)+rr(-.1,.1);
+  return c;
+}
+function newRound(){
+  S.co=shuffle(['gem','trap','mixed','mixed']).map(make);S.sel=0;S.flags=new Set();S.k=0;S.n=1;S.phase='pick';
+  $('results').style.display='none';render();
+}
+function strikes(c){return [1,1.1,1.2].map(m=>Math.round(c.price*m*2)/2)}
+function prem(c,K){return bs(c.price,K,c.sig,T)*100}
+
+function render(){
+  $('stats').innerHTML=[['Bankroll',money(S.cash)],['Followers',S.followers.toLocaleString()],['Detail score',S.detail.toFixed(1)],['Round',Math.min(S.round,ROUNDS)+'/'+ROUNDS]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('list').innerHTML=S.co.map((c,i)=>{const f=[...S.flags].filter(k=>k.startsWith(i+'-')).length;return `<button class="co" aria-pressed="${i===S.sel}" data-i="${i}"><span class="tk">${c.tk}</span><span class="num">${px(c.price)}</span><small>${esc(c.name)}${f?` <span class="fl">${f} flagged</span>`:''}</small></button>`}).join('');
+  const c=S.co[S.sel],done=S.phase!=='pick';
+  $('sheet').innerHTML=`<h2>${esc(c.name)} <span class="tk" style="font-size:20px;color:var(--mute)">${c.tk}</span></h2>
+   <div class="meta"><span class="num">Price ${px(c.price)}</span><span class="num">Implied vol ${(c.sig*100).toFixed(0)}%</span><span class="num">1-yr ${pct(c.yr)}</span></div>
+   <p class="headline">${esc(c.head)}</p>
+   <p class="hint">${done?'Here is what each line really meant.':'That’s what everyone read. Below is the quarterly filing. Click any line that matters to highlight it.'}</p>
+   <ol class="lines">${c.lines.map((l,j)=>`<li><button class="ln" data-k="${S.sel}-${j}" aria-pressed="${S.flags.has(S.sel+'-'+j)}" ${done?'disabled':''}><span>${esc(l.t)}${done?tag(l):''}</span></button></li>`).join('')}</ol>`;
+  renderTicket();renderFeed();
+}
+const tag=l=>l.w>0?'<span class="tag b">bullish</span>':l.w<0?'<span class="tag r">red flag</span>':'<span class="tag n">noise</span>';
+
+function renderTicket(){
+  const c=S.co[S.sel],ks=strikes(c),K=ks[S.k],p=prem(c,K),max=Math.max(0,Math.min(50,Math.floor(S.cash/p)));
+  if(S.n>max)S.n=Math.max(1,max);
+  if(S.phase!=='pick'){$('ticket').innerHTML=`<h3>Ticket closed</h3><p style="margin:0;color:var(--mute)">See results below.</p>`;return}
+  if(S.round>ROUNDS)return;
+  $('ticket').innerHTML=`<h3>Buy ${c.tk} calls</h3>
+   <div><label>Strike, 3-month expiry</label><div class="strikes">${ks.map((k,i)=>`<button data-s="${i}" aria-pressed="${i===S.k}"><span class="num">$${k}</span><small>${['at the money','+10%','+20%'][i]}</small></button>`).join('')}</div></div>
+   <div class="row"><span>Premium per contract</span><span class="num">${money(p)}</span></div>
+   <div><label for="n">Contracts: <b class="num" id="nv">${S.n}</b> (max ${max})</label><input type="range" id="n" min="1" max="${Math.max(1,max)}" value="${S.n}" ${max<1?'disabled':''}></div>
+   <div class="row"><span>Total cost</span><span class="num big" id="cost">${money(p*S.n)}</span></div>
+   <div class="row" style="color:var(--mute)"><span>Breakeven at expiry</span><span class="num">${px(K+p/100)}</span></div>
+   <div><label for="th">Your thesis</label><textarea id="th" placeholder="What does everyone miss about ${c.tk}?">${esc(S.draft||'')}</textarea></div>
+   <label class="chk"><input type="checkbox" id="pub" ${S.pub!==false?'checked':''}> Publish this note to followers</label>
+   <button class="go" id="buy" ${max<1?'disabled':''}>Buy ${S.n} call${S.n>1?'s':''} on ${c.tk}</button>
+   <button class="pass" id="pass">Pass this round and wait</button>`;
+}
+
+function renderFeed(){
+  $('feed').innerHTML=S.posts.length?S.posts.slice().reverse().map(p=>`<div class="post"><div class="who"><span>Round ${p.round} · <span class="tk">${p.tk}</span> calls</span><span class="num">${p.followers.toLocaleString()} followers</span></div>
+   <blockquote>${esc(p.text||'(no thesis written)')}</blockquote>
+   ${p.flags.length?`<ul>${p.flags.map(f=>`<li><mark>${esc(f)}</mark></li>`).join('')}</ul>`:''}
+   <div class="verdict ${p.out==null?'':p.out>0?'up':'dn'}">${p.out==null?'Pending…':p.msg}</div></div>`).join(''):'<p class="empty">No notes yet. Your first published thesis will show up here.</p>';
+}
+
+function sim(c){const dt=T/DAYS,path=[c.price];for(let i=0;i<DAYS;i++){const s=path[i];path.push(s*Math.exp((c.mu-c.sig*c.sig/2)*dt+c.sig*Math.sqrt(dt)*gauss()))}c.path=path;c.end=path[DAYS]}
+
+function resolve(buy){
+  const c=S.co[S.sel],K=strikes(c)[S.k],p=prem(c,K),n=S.n,cost=p*n;
+  S.co.forEach(sim);
+  let hits=0,noise=0;const fl=[];
+  S.flags.forEach(k=>{const[i,j]=k.split('-').map(Number),l=S.co[i].lines[j];if(l.w!==0)hits++;else noise++;if(i===S.sel)fl.push(l.t)});
+  const ds=hits-.5*noise;S.detail+=ds;
+  let payoff=0,post=null;
+  if(buy){
+    S.cash-=cost;payoff=Math.max(0,c.end-K)*100*n;S.cash+=payoff;
+    if(S.pub!==false){
+      const win=payoff>cost,real=fl.filter(t=>c.lines.find(l=>l.t===t).w!==0).length;
+      const d=win?Math.round(40+S.followers*(.08+.06*real)):-Math.round(S.followers*.18);
+      S.followers=Math.max(0,S.followers+d);
+      post={round:S.round,tk:c.tk,text:S.draft||'',flags:fl,followers:S.followers,out:win?1:-1,msg:win?`Called it. +${d} followers${real?`, ${real} real detail${real>1?'s':''} cited`:''}.`:`Wrong call. ${d} followers.`};
+      S.posts.push(post);
+    }
+  }
+  S.phase='done';S.draft='';
+  show(c,K,p,n,cost,payoff,buy,hits,noise,ds);
+}
+
+let anim=0;
+function show(c,K,p,n,cost,payoff,buy,hits,noise,ds){
+  const net=payoff-cost;
+  $('results').style.display='block';
+  $('rtitle').textContent=buy?(net>=0?`${c.tk} calls paid ${money(payoff)}`:`${c.tk} calls lost ${money(-net)}`):'You sat this one out';
+  $('rtitle').className=buy?(net>=0?'up':'dn'):'';
+  $('rsub').textContent=buy?`${n} × $${K} calls cost ${money(cost)}. ${c.tk} went ${px(c.price)} → ${px(c.end)} by expiry.`:`Patience is a position. Here’s what happened anyway.`;
+  $('rt').innerHTML=S.co.map(x=>{const m=x.end/x.price-1;return `<tr><td class="tk">${x.tk}${x===c&&buy?' ←':''}</td><td class="r num">${px(x.price)}</td><td class="r num">${px(x.end)}</td><td class="r num ${m>=0?'up':'dn'}">${pct(m)}</td></tr>`}).join('');
+  $('dscore').innerHTML=`Detail score this round: <b class="num">${ds>=0?'+':''}${ds.toFixed(1)}</b> (${hits} real signal${hits===1?'':'s'} highlighted, ${noise} noise).`;
+  $('next').textContent=S.round>=ROUNDS?'See final tally':'Next round';
+  const best=S.co.slice().sort((a,b)=>b.mu-a.mu)[0];
+  $('debrief').innerHTML=`<h3 style="font-size:24px">The footnote read</h3><p style="margin:0;color:var(--mute)">The filing with the strongest real signals was <b class="tk" style="color:var(--ink)">${best.tk}</b>. Markets are noisy, so a good read can still lose and a bad one can get lucky. Over many rounds, details win.</p>`+
+   S.co.map((x,i)=>`<details ${x===best||x===c?'open':''}><summary><span class="tk">${x.tk}</span>: ${esc(x.head)}</summary><ul>${x.lines.filter(l=>l.w!==0||S.flags.has(i+'-'+x.lines.indexOf(l))).map(l=>`<li>${S.flags.has(i+'-'+x.lines.indexOf(l))?'<mark style="background:var(--hi);color:#121212">':''}${esc(l.t)}${S.flags.has(i+'-'+x.lines.indexOf(l))?'</mark>':''}${tag(l)}<em>${esc(l.why)}</em></li>`).join('')||'<li>No real signals: every line was noise.</li>'}</ul></details>`).join('');
+  S.view={c,K,p};render();
+  $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  const t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  cancelAnimationFrame(anim);
+  const step=t=>{S.view.f=reduce?1:Math.min(1,(t-t0)/2400);draw();if(S.view.f<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step);
+}
+
+const cv=$('cv');
+function draw(){
+  if(!S.view)return;const{c,K,p,f=1}=S.view,dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const cs=getComputedStyle(document.body),ink=cs.color,mute=getComputedStyle(cv.parentNode).borderColor;
+  const be=K+p/100,vals=[...c.path,K,be],lo=Math.min(...vals)*.97,hi=Math.max(...vals)*1.03;
+  const L=56,Rp=W<520?12:70,Tp=16,B=28,x=i=>L+(W-L-Rp)*i/DAYS,y=v=>Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo));
+  g.font='13px "IBM Plex Mono",monospace';g.fillStyle=ink;g.globalAlpha=.6;
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g.fillText('$'+v.toFixed(0),6,y(v)+4);g.fillRect(L,y(v),W-L-Rp,.5)}
+  g.fillText('today',L,H-8);g.fillText('expiry',W-Rp-50,H-8);g.globalAlpha=1;
+  g.setLineDash([6,5]);g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(L,y(K));g.lineTo(W-Rp,y(K));g.stroke();
+  g.setLineDash([2,4]);g.beginPath();g.moveTo(L,y(be));g.lineTo(W-Rp,y(be));g.stroke();g.setLineDash([]);
+  if(W>=520){g.fillText('K $'+K,W-Rp+6,y(K)+4);g.fillText('BE',W-Rp+6,y(be)+4)}
+  const m=Math.max(1,Math.round(DAYS*f));
+  g.strokeStyle=c.path[m]>=K?getComputedStyle(document.querySelector('.up')||document.body).color:ink;
+  g.lineWidth=2.5;g.beginPath();c.path.slice(0,m+1).forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke();
+  g.fillStyle=g.strokeStyle;g.beginPath();g.arc(x(m),y(c.path[m]),4,0,7);g.fill();
+}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+function final(){
+  $('rtitle').textContent=`Final bankroll ${money(S.cash)}`;$('rtitle').className=S.cash>=10000?'up':'dn';
+  $('rsub').textContent=`Started with $10,000. ${S.followers.toLocaleString()} followers. Detail score ${S.detail.toFixed(1)}. ${S.detail>=8?'You read the footnotes.':S.detail>=3?'Decent eye, keep digging.':'You read the headlines.'}`;
+  $('next').textContent='New game';S.round=ROUNDS+1;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!=null){S.sel=+b.dataset.i;S.k=0;render()}
+  else if(b.dataset.k){S.flags.has(b.dataset.k)?S.flags.delete(b.dataset.k):S.flags.add(b.dataset.k);render()}
+  else if(b.dataset.s!=null){S.k=+b.dataset.s;renderTicket()}
+  else if(b.id==='buy')resolve(true);
+  else if(b.id==='pass')resolve(false);
+  else if(b.id==='next'){
+    if(S.round>ROUNDS){Object.assign(S,{round:1,cash:10000,followers:120,detail:0,posts:[],used:new Set()});S.view=null;newRound();window.scrollTo({top:0,behavior:'smooth'})}
+    else if(S.round>=ROUNDS)final();
+    else{S.round++;newRound();window.scrollTo({top:0,behavior:'smooth'})}
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='n'){S.n=+e.target.value;const c=S.co[S.sel],p=prem(c,strikes(c)[S.k]);$('nv').textContent=S.n;$('cost').textContent=money(p*S.n);$('buy').textContent=`Buy ${S.n} call${S.n>1?'s':''} on ${c.tk}`}
+  if(e.target.id==='th')S.draft=e.target.value;
+  if(e.target.id==='pub')S.pub=e.target.checked;
+});
+newRound();
+}
+</script>
+</body>
+</html>
