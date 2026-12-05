@@ -40,6 +40,7 @@ const pages = [
   'point-cloud-walk.html',
   'courtroom-clash.html',
   'a-million-voices.html',
+  'read-the-footnotes.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
