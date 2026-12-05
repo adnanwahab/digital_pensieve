@@ -687,6 +687,52 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
   return new Response(file, { headers });
 }
 
+// World Conversation (public/visualizations/world-conversation/): a scheduled Claude task researches the
+// day's news each morning and pushes one JSON file per day to the repo's world-conversation-data branch,
+// so a new day shows up without a deploy. The server reads that branch (visitors make no third-party
+// request), caches it briefly, and falls back to the copy bundled next to the page.
+const WORLD_CONVERSATION_DATA_URL = (
+  process.env.WORLD_CONVERSATION_DATA_URL ??
+  "https://raw.githubusercontent.com/adnanwahab/digital_pensieve/world-conversation-data"
+).replace(/\/+$/, "");
+const WORLD_CONVERSATION_FILE = /^(index\.json|days\/\d{4}-\d{2}-\d{2}\.json)$/;
+const worldConversationCache = new Map<string, { body: string; at: number }>();
+
+async function worldConversationData(req: Request, name: string): Promise<Response> {
+  if (!WORLD_CONVERSATION_FILE.test(name)) {
+    return Response.json({ error: "not found" }, { status: 404, headers: apiHeaders() });
+  }
+  const isIndex = name === "index.json";
+  const send = (body: string, source: string) =>
+    new Response(body, {
+      headers: {
+        ...apiHeaders(isIndex ? "public, max-age=300" : "public, max-age=3600"),
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Data-Source": source,
+      },
+    });
+  const hit = worldConversationCache.get(name);
+  if (hit && Date.now() - hit.at < (isIndex ? 10 : 360) * 60_000) return send(hit.body, "branch");
+  if (WORLD_CONVERSATION_DATA_URL !== "off") {
+    try {
+      const res = await fetch(`${WORLD_CONVERSATION_DATA_URL}/${name}`, { signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        const body = await res.text();
+        JSON.parse(body); // never pass along a broken file
+        worldConversationCache.set(name, { body, at: Date.now() });
+        return send(body, "branch");
+      }
+    } catch {}
+  }
+  if (hit) return send(hit.body, "branch-stale");
+  const bundled = await serveFile(req, `/visualizations/world-conversation/data/${name}`);
+  if (bundled) {
+    bundled.headers.set("X-Data-Source", "bundled");
+    return bundled;
+  }
+  return Response.json({ error: "not found" }, { status: 404, headers: apiHeaders() });
+}
+
 const server = Bun.serve({
   port: PORT,
   hostname: "0.0.0.0",
@@ -858,6 +904,10 @@ const server = Bun.serve({
     }
 
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+
+    if (pathname.startsWith("/api/world-conversation/")) {
+      return worldConversationData(req, pathname.slice("/api/world-conversation/".length));
+    }
 
     if (pathname === "/") {
       return (
