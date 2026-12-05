@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'pours/2026-12-05/simulate-before-you-legislate.html': {
+    title: 'Simulate Before You Legislate',
+    description: 'Excerpts of the U.S. Constitution sort into parameters, rules, objectives, meta-rules and behavior, then run a simulated world. Real veto data (112 of 2,599 overridden) tunes its behavior, and Article V rewrites the text. Click to propose an amendment.'
+  },
   'dreamcaster.html': {
     title: 'Dreamcaster',
     description: 'Send Theo four dreams a night across a 7 to 10 year window, then read what he did the next morning, usually a new scheme to win back his ex. Scores climb a top-1000 board.'
