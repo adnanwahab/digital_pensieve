@@ -34,6 +34,7 @@ const pages = [
   'same-deck-different-planet.html',
   'the-six-factions.html',
   'voice-dispatch.html',
+  'point-cloud-walk.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -332,6 +333,40 @@ test('Voice Dispatch runs on the visitor\'s own key, loads no outside fonts, and
   assert.equal(asset.status, 200, font);
   assert.match(asset.headers.get('content-type') || '', /font\/woff2/, font);
   assert.ok((await asset.arrayBuffer()).byteLength > 10000, font + ' was truncated');
+});
+
+test('Point Cloud Walk shares the walking keys with the hall, clears the link bar, and loads nothing from outside', async () => {
+  const base = 'http://127.0.0.1:' + port;
+  const html = await readFile('public/visualizations/point-cloud-walk.html', 'utf8');
+  // In a hall frame W A S D keep walking the hall until the visitor clicks the scene.
+  assert.match(html, /closest\('\.canvas-slot'\)\) document\.documentElement\.classList\.add\('in-hall'\)/);
+  assert.match(html, /Object\.defineProperty\(window, 'claimsMuseumKeys', \{ get: \(\) => engaged/);
+  assert.match(html, /if \(MOVE\.has\(k\)\) \{ if \(!engaged\) return;/);
+  assert.match(html, /\.in-hall \.keys\{bottom:80px/, 'the controls must sit above the Copy Link bar');
+  assert.doesNotMatch(html, /https?:\/\//, 'the page must not load anything from another host');
+  const catalog = (await (await fetch(base + '/api/visualizations')).json()).files;
+  for (const font of ['inter-latin-wght-normal.woff2', 'space-grotesk-latin-wght-normal.woff2']) {
+    assert.ok(html.includes('../vendor/fonts/' + font), font + ' is not used');
+    assert.ok(!catalog.includes(font), font + ' must not become a painting');
+    const asset = await fetch(base + '/vendor/fonts/' + font);
+    assert.equal(asset.status, 200, font);
+    assert.match(asset.headers.get('content-type') || '', /font\/woff2/, font);
+    assert.ok((await asset.arrayBuffer()).byteLength > 10000, font + ' was truncated');
+  }
+});
+
+test('Point Cloud Walk: the stairs reach the upper floor, the stairwell is open, and a ceiling is not a step', async () => {
+  const html = await readFile('public/visualizations/point-cloud-walk.html', 'utf8');
+  const site = html.slice(html.indexOf('/* ---------- the site'), html.indexOf('/* ---------- point store'));
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const { support } = new Function('smooth', 'STEP', site + '\nreturn { terrain, support };')(smooth, 0.45);
+  assert.equal(support(-14.2, -11, 0), 0.3, 'one step up from the plaza onto the ground floor');
+  let y = 0.3;
+  for (let z = -10.6; z >= -17; z -= 0.1) y = support(-4.95, z, y);
+  assert.equal(y, 3.5, 'walking north up the stair ends on the upper floor');
+  assert.equal(support(-10, -13, 0.3), 0.3, 'the upper floor is too far above to step onto from below');
+  assert.equal(support(-10, -13, 3.5), 3.5);
+  assert.ok(support(-5, -13, 3.5) < 3.5, 'the stairwell is open on the upper floor');
 });
 
 test('Pachinko uses local Three.js WebGPU only and keeps its library out of the painting catalog', async () => {

@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point Cloud Walk</title>
+<meta name="description" content="Walk through a 3D point-cloud scan of a small plaza while a laser-red slice follows you, and a drawing sheet beside it draws that slice as a live 2D section: a floor plan at waist height, a cross section ahead of you, or a long section along your view.">
+<script>try { if (window.frameElement && window.frameElement.closest('.canvas-slot')) document.documentElement.classList.add('in-hall'); } catch (e) {}</script>
+<style>
+/* VOICE everyday tool, quiet and exact: a survey instrument used at night
+   IDEA a laser level sweeping a 3D scan, with the architect's section sheet held beside it
+   PICTURE the walkable scan fills the screen; a white drawing sheet top right draws the slice in red
+   COLOUR night slate sky, colourised scan points, laser red #ff4430 for every cut, white paper and black ink for the sheet
+   TYPE Space Grotesk 600 for names and figures, Inter for text
+   LAYOUT laptop: scan full bleed, sheet docked top right, keys bottom left; phone: sheet narrows to half the width, thumbs drive */
+@font-face{font-family:"Inter";font-style:normal;font-display:swap;font-weight:100 900;src:url("../vendor/fonts/inter-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-display:swap;font-weight:300 700;src:url("../vendor/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2")}
+:root{--sky:#0b0e12;--ink:#16181c;--paper:#fff;--rule:#dad6cf;--laser:#ff4430;--hud:rgba(12,15,19,.78);--edge:rgba(255,255,255,.13);--txt:#edebe6;--mute:#a7adb4;--sw:clamp(236px,30vw,360px);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--txt);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--laser);outline-offset:2px}
+#app{position:fixed;inset:0;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view.drag{cursor:grabbing}
+.hud{position:absolute;z-index:2}
+.panel{background:var(--hud);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.head{top:16px;left:16px;width:min(330px,calc(100% - var(--sw) - 48px))}
+h1{font:600 26px/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.head p{margin:0 0 12px;color:var(--mute);font-size:13px;max-width:36ch}
+.badge{display:inline-block;margin:0 0 10px;padding:3px 10px;border-radius:12px;background:var(--laser);color:#fff;font-size:13px;font-weight:600}
+.seg{display:flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{flex:1;height:38px;padding:0 10px;border:0;background:transparent;font-size:14px;font-weight:500;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg.dark{display:inline-flex;border-color:var(--edge);background:var(--hud)}
+.seg.dark button{color:var(--mute);min-width:76px}
+.seg.dark button+button{border-left-color:var(--edge)}
+.seg.dark button[aria-pressed=true]{background:#edebe6;color:var(--ink)}
+.sheet{position:absolute;z-index:3;top:16px;right:16px;width:var(--sw);max-height:calc(100% - 32px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:12px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.sheet h2{font:600 20px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.sheet .sub{margin:4px 0 10px;font-size:13px;color:#5b5e64;min-height:2.9em}
+.map{position:relative;aspect-ratio:1;margin-top:10px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
+.map.wide{aspect-ratio:4/3}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.zoom{display:flex;gap:6px;flex:none}
+.zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--rule);background:#fff;font-size:18px;line-height:1;font-weight:600;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:9px 0 0;font-size:13px;color:#4b4e54}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--laser)}
+.dot.bey{background:#aaa59e}
+.ctl{margin-top:10px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#4b4e54}
+.ctl output{font:600 14px "Space Grotesk",Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#e4e0d9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--laser);border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.28)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#e4e0d9}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--laser);border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.28)}
+.keys{left:16px;bottom:16px;width:min(330px,calc(100% - var(--sw) - 48px))}
+.keys .lead{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.keys dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0;font-size:13px;align-items:center}
+.keys dt{color:#fff;font-weight:600;white-space:nowrap}
+.keys dd{margin:0;color:var(--mute)}
+kbd{display:inline-block;min-width:22px;padding:0 5px;margin-right:2px;border:1px solid rgba(255,255,255,.26);border-bottom-width:2px;border-radius:5px;font:600 13px/19px Inter,system-ui,sans-serif;color:#fff;text-align:center}
+.touch{display:none;margin:0;font-size:14px;color:var(--txt)}
+.tour{margin-top:12px;height:40px;padding:0 18px;border-radius:20px;border:1.5px solid var(--laser);background:rgba(255,68,48,.14);color:#fff;font-weight:600;font-size:14px}
+.tour[aria-pressed=true]{background:var(--laser)}
+.joy{position:absolute;z-index:4;width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid rgba(255,255,255,.35);border-radius:50%;pointer-events:none}
+.joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.3)}
+.hallhint{display:none;margin:0;font-size:14px;color:var(--txt)}
+.in-hall .desk,.in-hall .touch{display:none}
+.in-hall .hallhint{display:block}
+.in-hall .keys{bottom:80px;width:min(330px,calc(100% - var(--sw) - 48px))}
+.in-hall .sheet{max-height:calc(100% - 96px)}
+.in-hall .thick{display:none}
+@media (pointer:coarse){.desk{display:none}.touch{display:block}.keys{width:auto;max-width:calc(100% - 32px)}}
+@media (max-width:600px){:root{--sw:clamp(168px,48vw,240px)}.sheet{top:10px;right:10px;padding:10px}.sheet h2{font-size:17px}.sheet .sub{min-height:0}.seg button{height:36px;padding:0 6px;font-size:13px}.head{top:10px;left:10px;width:calc(100% - var(--sw) - 30px);padding:10px 12px}h1{font-size:18px;margin-bottom:10px}#stat,.sheet .sub,.thick{display:none}.legend{gap:2px 12px}.seg.dark button{min-width:0;padding:0 12px}.keys{left:10px;bottom:10px}}
+@media (max-height:560px) and (pointer:fine){.keys dl{display:none}}
+</style>
+</head>
+<body>
+<main id="app">
+  <canvas id="view" tabindex="0" aria-label="3D point cloud of a small plaza. Drag to look around and use W A S D to walk."></canvas>
+  <header class="hud head panel">
+    <h1>Point cloud walk</h1>
+    <p id="stat">Scanning the plaza…</p>
+    <p id="fly" class="badge" hidden>Flying: E up, Q down, F to land</p>
+    <div class="seg dark" role="group" aria-label="Point colors">
+      <button id="colScan" type="button" aria-pressed="true">Scan</button>
+      <button id="colHeight" type="button" aria-pressed="false">Height</button>
+    </div>
+  </header>
+
+  <aside class="sheet" aria-label="Cross section minimap">
+    <div class="top">
+      <h2 id="mapTitle">Plan</h2>
+      <div class="zoom"><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zin" type="button" aria-label="Zoom in">+</button></div>
+    </div>
+    <p class="sub" id="mapSub">Cut 1.2 m above your feet</p>
+    <div class="seg" role="group" aria-label="Slice direction">
+      <button id="mPlan" type="button" aria-pressed="true">Plan</button>
+      <button id="mCross" type="button" aria-pressed="false">Cross</button>
+      <button id="mLong" type="button" aria-pressed="false">Long</button>
+    </div>
+    <div class="map" id="map">
+      <canvas id="mapGL" aria-hidden="true"></canvas>
+      <canvas id="mapUI" role="img" aria-label="2D cross section through the point cloud at your position"></canvas>
+    </div>
+    <p class="legend"><span><i class="dot"></i>In the slice</span><span><i class="dot bey"></i><b id="beyLabel" style="font-weight:400">Below the cut</b></span></p>
+    <div class="ctl">
+      <label for="cut"><span id="cutLabel">Cut height</span><output id="cutOut" for="cut">1.2 m</output></label>
+      <input type="range" id="cut" min="-20" max="30" step="0.1" value="1.2">
+    </div>
+    <div class="ctl thick">
+      <label for="thk"><span>Slice thickness</span><output id="thkOut" for="thk">0.30 m</output></label>
+      <input type="range" id="thk" min="0.05" max="2" step="0.05" value="0.3">
+    </div>
+  </aside>
+
+  <section class="hud keys panel" aria-label="Controls">
+    <div class="desk">
+      <p class="lead">Click the scene, then</p>
+      <dl>
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>walk, hold <kbd>Shift</kbd> to run</dd>
+        <dt>Drag</dt><dd>look around</dd>
+        <dt><kbd>Space</kbd></dt><dd>jump</dd>
+        <dt>Wheel</dt><dd>move the cut</dd>
+        <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>plan, cross, long section</dd>
+        <dt><kbd>F</kbd></dt><dd>fly, then <kbd>E</kbd> up and <kbd>Q</kbd> down</dd>
+      </dl>
+    </div>
+    <p class="touch">Left thumb walks, right thumb looks. The red slider moves the cut.</p>
+    <p class="hallhint">Click the scene to walk it with W A S D and drag to look. Click outside the frame to walk the hall again.</p>
+    <button id="tour" class="tour" type="button" aria-pressed="false">Take the tour</button>
+  </section>
+  <div id="joy" class="joy" hidden><i></i></div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const view = $('view'), mapBox = $('map'), mapGLc = $('mapGL'), mapUI = $('mapUI'), stat = $('stat'), sheetEl = document.querySelector('.sheet');
+const TAU = Math.PI * 2, EYE = 1.65, STEP = 0.45, GRAV = 20;
+// In a museum hall frame the hall walks on W A S D too. This page takes those keys only after a click on
+// the scene and gives them back when focus leaves the frame (the hall checks window.claimsMuseumKeys).
+const IN_HALL = document.documentElement.classList.contains('in-hall');
+let engaged = !IN_HALL;
+if (IN_HALL) Object.defineProperty(window, 'claimsMuseumKeys', { get: () => engaged, configurable: true });
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+let seed = 20261202;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+/* ---------- the site: ground height and the surfaces you can stand on ---------- */
+function terrain(x, z) {
+  if (z > 27 && z < 37) return -0.15;
+  const o = Math.hypot(Math.max(0, Math.abs(x) - 38), Math.max(0, -30 - z, z - 43));
+  if (o <= 0) return 0;
+  const hill = 9 * Math.exp(-((x - 50) ** 2 + (z + 50) ** 2) / 512) + 4 * Math.exp(-((x + 50) ** 2 + (z + 48) ** 2) / 300);
+  const n = 0.35 * Math.sin(x * 0.21 + 1.3) * Math.cos(z * 0.17 - 0.4) + 0.22 * Math.sin(x * 0.07 - z * 0.11);
+  return smooth(0, 12, o) * (hill + n);
+}
+const inB = (x, z) => x > -24 && x < -4 && z > -22 && z < -10;
+const WALK = [
+  (x, z) => inB(x, z) ? 0.3 : null,
+  (x, z) => inB(x, z) && !(x > -5.8 && z > -16.1) ? 3.5 : null,
+  (x, z) => inB(x, z) ? 6.7 : null,
+  (x, z) => x > -5.6 && x < -4.3 && z < -11 && z > -16.1 ? 0.3 + 3.2 * (-11 - z) / 5.1 : null,
+  (x, z) => (x - 18) ** 2 + (z + 8) ** 2 < 36 ? 0.4 : null,
+  (x, z) => x * x + z * z < 2.25 ? 0.35 : null
+];
+function support(x, z, feet) {
+  let h = terrain(x, z);
+  for (const f of WALK) { const v = f(x, z); if (v !== null && v <= feet + STEP && v > h) h = v; }
+  return h;
+}
+
+/* ---------- point store and sampling primitives ---------- */
+const CAP = 640000, POS = new Float32Array(CAP * 3), COL = new Uint8ClampedArray(CAP * 4);
+let N = 0, T = {c: 1, s: 0, x: 0, z: 0};
+const setT = (x = 0, z = 0, a = 0) => { T = {c: Math.cos(a), s: Math.sin(a), x, z}; };
+const LX = 0.42, LY = 0.82, LZ = 0.39;
+function pt(x, y, z, nx, ny, nz, c, cls, v = 0.14) {
+  if (N >= CAP) return;
+  const X = T.x + x * T.c - z * T.s, Z = T.z + x * T.s + z * T.c;
+  const NX = nx * T.c - nz * T.s, NZ = nx * T.s + nz * T.c;
+  const k = (0.58 + 0.5 * Math.max(0, NX * LX + ny * LY + NZ * LZ)) * (1 + (rnd() - 0.5) * v);
+  const i = N * 3, j = N * 4;
+  POS[i] = X; POS[i + 1] = y; POS[i + 2] = Z;
+  COL[j] = c[0] * k; COL[j + 1] = c[1] * k; COL[j + 2] = c[2] * k; COL[j + 3] = cls;
+  N++;
+}
+function quad(o, a, b, n, dens, c, cls, hole, v) {
+  const la = Math.hypot(a[0], a[1], a[2]), lb = Math.hypot(b[0], b[1], b[2]), cnt = Math.round(la * lb * dens);
+  for (let k = 0; k < cnt; k++) {
+    const u = rnd(), w = rnd();
+    if (hole && hole(u * la, w * lb)) continue;
+    const e = (rnd() - 0.5) * 0.012;
+    pt(o[0] + a[0] * u + b[0] * w + n[0] * e, o[1] + a[1] * u + b[1] * w + n[1] * e, o[2] + a[2] * u + b[2] * w + n[2] * e, n[0], n[1], n[2], c, cls, v);
+  }
+}
+function patch(a, b, c, d, dens, col, cls, ctr) {
+  const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+  if (nx * ((a[0] + d[0]) / 2 - ctr[0]) + ny * ((a[1] + d[1]) / 2 - ctr[1]) + nz * ((a[2] + d[2]) / 2 - ctr[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+  const cnt = Math.round((len(a, b) + len(c, d)) / 2 * (len(a, c) + len(b, d)) / 2 * dens);
+  for (let k = 0; k < cnt; k++) {
+    const s = rnd(), t = rnd(), f = i => (a[i] * (1 - s) + b[i] * s) * (1 - t) + (c[i] * (1 - s) + d[i] * s) * t;
+    pt(f(0), f(1), f(2), nx, ny, nz, col, cls);
+  }
+}
+function box(x0, y0, z0, x1, y1, z1, dens, c, cls, bottom) {
+  const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+  quad([x0, y1, z0], [dx, 0, 0], [0, 0, dz], [0, 1, 0], dens, c, cls);
+  if (bottom) quad([x0, y0, z0], [dx, 0, 0], [0, 0, dz], [0, -1, 0], dens, c, cls);
+  quad([x0, y0, z0], [dx, 0, 0], [0, dy, 0], [0, 0, -1], dens, c, cls);
+  quad([x0, y0, z1], [dx, 0, 0], [0, dy, 0], [0, 0, 1], dens, c, cls);
+  quad([x0, y0, z0], [0, 0, dz], [0, dy, 0], [-1, 0, 0], dens, c, cls);
+  quad([x1, y0, z0], [0, 0, dz], [0, dy, 0], [1, 0, 0], dens, c, cls);
+}
+function cyl(cx, cz, r, y0, y1, dens, c, cls, v) {
+  const cnt = Math.round(TAU * r * (y1 - y0) * dens);
+  for (let k = 0; k < cnt; k++) {
+    const a = rnd() * TAU, ca = Math.cos(a), sa = Math.sin(a);
+    pt(cx + ca * r, y0 + rnd() * (y1 - y0), cz + sa * r, ca, 0, sa, c, cls, v);
+  }
+}
+function disc(cx, cz, r, y, dens, c, cls, r0 = 0, ny = 1) {
+  const cnt = Math.round(Math.PI * (r * r - r0 * r0) * dens);
+  for (let k = 0; k < cnt; k++) {
+    const a = rnd() * TAU, rr = Math.sqrt(r0 * r0 + rnd() * (r * r - r0 * r0));
+    pt(cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr, 0, ny, 0, c, cls);
+  }
+}
+// a wall along a centre line; faces are [side, y0, y1, colour]; holes are [from, to, bottom, top] along the wall
+function wall(x0, z0, x1, z1, th, faces, holes, dens, cls) {
+  const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, nx = -uz, nz = ux, h2 = th / 2;
+  for (const [sd, y0, y1, c] of faces) {
+    const hole = (a, h) => holes.some(o => a > o[0] && a < o[1] && y0 + h > o[2] && y0 + h < o[3]);
+    quad([x0 + nx * h2 * sd, y0, z0 + nz * h2 * sd], [ux * L, 0, uz * L], [0, y1 - y0, 0], [nx * sd, 0, nz * sd], dens, c, cls, hole);
+  }
+  const c = faces[0][3];
+  for (const o of holes) {
+    const w = o[1] - o[0], ax = x0 + ux * o[0] - nx * h2, az = z0 + uz * o[0] - nz * h2, bx = ax + ux * w, bz = az + uz * w;
+    quad([ax, o[2], az], [nx * th, 0, nz * th], [0, o[3] - o[2], 0], [ux, 0, uz], dens, c, cls);
+    quad([bx, o[2], bz], [nx * th, 0, nz * th], [0, o[3] - o[2], 0], [-ux, 0, -uz], dens, c, cls);
+    if (o[2] > 0.35) quad([ax, o[2], az], [ux * w, 0, uz * w], [nx * th, 0, nz * th], [0, 1, 0], dens, c, cls);
+    quad([ax, o[3], az], [ux * w, 0, uz * w], [nx * th, 0, nz * th], [0, -1, 0], dens, c, cls);
+  }
+}
+function arcWall(cx, cz, r, a0, a1, th, y0, y1, gap, dens, c, cls) {
+  for (const sd of [1, -1]) {
+    const rr = r + sd * th / 2, cnt = Math.round(rr * (a1 - a0) * (y1 - y0) * dens);
+    for (let k = 0; k < cnt; k++) {
+      const a = a0 + rnd() * (a1 - a0);
+      if (a > gap[0] && a < gap[1]) continue;
+      pt(cx + Math.cos(a) * rr, y0 + rnd() * (y1 - y0), cz + Math.sin(a) * rr, Math.cos(a) * sd, 0, Math.sin(a) * sd, c, cls);
+    }
+  }
+}
+
+/* ---------- the scene ---------- */
+const CL = {ground: 0, wall: 1, floor: 2, veg: 3, car: 4, thing: 5, art: 6};
+function ground() {
+  const asphalt = hex('#46494e'), paint = hex('#e2ded4'), walk = hex('#a09d97'), pave = hex('#bcb3a4'), inlay = hex('#77716a');
+  const grass = [hex('#5b7c42'), hex('#678a4a'), hex('#52733c'), hex('#72914f')];
+  // the plaza you walk on is scanned densely, the surroundings more thinly
+  const inPlaza = (x, z) => Math.abs(x) < 36 && z > -28 && z < 23;
+  const cells = [];
+  for (let gx = -36; gx < 36; gx += 0.16) for (let gz = -28; gz < 23; gz += 0.16) cells.push(gx, gz, 0.16);
+  for (let gx = -60; gx < 60; gx += 0.32) for (let gz = -60; gz < 60; gz += 0.32) cells.push(gx, gz, 0.32);
+  for (let i = 0; i < cells.length; i += 3) {
+    const st = cells[i + 2], x = cells[i] + rnd() * st, z = cells[i + 1] + rnd() * st;
+    if (st > 0.3 && inPlaza(x, z)) continue;
+    if (inB(x, z) || (x - 18) ** 2 + (z + 8) ** 2 < 36 || x * x + z * z < 2.25) continue;
+    const y = terrain(x, z);
+    let c, nx = 0, ny = 1, nz = 0, v = 0.1;
+    if (z > 27 && z < 37) c = Math.abs(z - 32) < 0.12 && (x + 60) % 6 < 3 ? paint : asphalt;
+    else if (z >= 23 && z <= 41) c = walk;
+    else if (Math.abs(x) < 36 && z > -28 && z < 23) {
+      const r = Math.hypot(x, z);
+      if (r > 8.6 && r < 9.3) c = inlay;
+      else {
+        const t = Math.sin(Math.floor(x / 1.5) * 12.9898 + Math.floor(z / 1.5) * 78.233) * 43758.5453;
+        const k = 0.93 + 0.12 * (t - Math.floor(t));
+        c = [pave[0] * k, pave[1] * k, pave[2] * k];
+      }
+    } else {
+      c = grass[(rnd() * 4) | 0]; v = 0.22;
+      const e = 0.6, hx = terrain(x + e, z) - terrain(x - e, z), hz = terrain(x, z + e) - terrain(x, z - e), l = Math.hypot(hx, 2 * e, hz);
+      nx = -hx / l; ny = 2 * e / l; nz = -hz / l;
+    }
+    pt(x, y + (rnd() - 0.5) * 0.01, z, nx, ny, nz, c, CL.ground, v);
+  }
+  quad([-60, -0.15, 27], [120, 0, 0], [0, 0.15, 0], [0, 0, 1], 60, walk, CL.ground);
+  quad([-60, -0.15, 37], [120, 0, 0], [0, 0.15, 0], [0, 0, -1], 60, walk, CL.ground);
+}
+function table(cx, cz, w, d, fy, c) {
+  box(cx - w / 2, fy + 0.7, cz - d / 2, cx + w / 2, fy + 0.75, cz + d / 2, 90, c, CL.thing, true);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cyl(cx + sx * (w / 2 - 0.08), cz + sz * (d / 2 - 0.08), 0.03, fy, fy + 0.7, 260, hex('#55504a'), CL.thing);
+}
+function building() {
+  const ext = hex('#dcd6ca'), int = hex('#c9c2b5'), slab = hex('#ab8e72'), slab2 = hex('#9d9182'), ceil = hex('#8f8b85'), roof = hex('#8f8c87');
+  const W1 = [1.2, 2.6], W2 = [4.3, 5.9];
+  const win = (cs, [b, t]) => cs.map(c => [c - 0.8, c + 0.8, b, t]);
+  const EX = [
+    [-24, -10.15, -4, -10.15, [[9, 10.6, 0.3, 2.6], ...win([2.5, 5.5, 13.5, 16.5], W1), ...win([2.5, 5.5, 9.8, 13.5, 16.5], W2)]],
+    [-24, -21.85, -4, -21.85, [...win([3, 7, 13, 17], W1), ...win([3, 7, 10, 13, 17], W2)]],
+    [-23.85, -22, -23.85, -10, [...win([3, 9], W1), ...win([3, 9], W2)]],
+    [-4.15, -22, -4.15, -10, [...win([3], W1), ...win([3, 9], W2)]]
+  ];
+  for (const [x0, z0, x1, z1, holes] of EX) {
+    const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
+    const sd = Math.sign(((x0 + x1) / 2 + 14) * nx + ((z0 + z1) / 2 + 16) * nz);
+    wall(x0, z0, x1, z1, 0.3, [[sd, 0, 7.4, ext], [-sd, 0.3, 3.2, int], [-sd, 3.5, 6.4, int], [-sd, 6.7, 7.4, ext]], holes, 34, CL.wall);
+  }
+  const f1 = [[1, 0.3, 3.2, int], [-1, 0.3, 3.2, int]], f2 = [[1, 3.5, 6.4, int], [-1, 3.5, 6.4, int]];
+  wall(-12, -21.7, -12, -10.3, 0.12, f1, [[7.7, 8.9, 0.3, 2.4]], 32, CL.wall);
+  wall(-23.7, -16, -12, -16, 0.12, f1, [[3.5, 4.5, 0.3, 2.4]], 32, CL.wall);
+  wall(-23.7, -15, -7, -15, 0.12, f2, [[2.7, 3.7, 3.5, 5.6], [8.2, 9.2, 3.5, 5.6], [13.2, 14.2, 3.5, 5.6]], 32, CL.wall);
+  wall(-18, -21.7, -18, -15, 0.12, f2, [[2.7, 3.7, 3.5, 5.6]], 32, CL.wall);
+  wall(-12, -21.7, -12, -15, 0.12, f2, [[2.7, 3.7, 3.5, 5.6]], 32, CL.wall);
+  arcWall(-14, -10.3, 3, Math.PI, TAU, 0.12, 3.5, 6.4, [1.62 * Math.PI, 1.76 * Math.PI], 32, int, CL.wall);
+  // floors, ceilings and roof, with the stairwell cut out of the upper floor
+  const x0 = -23.7, z0 = -21.7, A = [19.4, 0, 0], B = [0, 0, 11.4], well = (a, b) => x0 + a > -5.8 && z0 + b > -16.1;
+  quad([x0, 0.3, z0], A, B, [0, 1, 0], 30, slab, CL.floor);
+  quad([x0, 3.2, z0], A, B, [0, -1, 0], 12, ceil, CL.floor, well);
+  quad([x0, 3.5, z0], A, B, [0, 1, 0], 30, slab2, CL.floor, well);
+  quad([x0, 6.4, z0], A, B, [0, -1, 0], 12, ceil, CL.floor);
+  quad([x0, 6.7, z0], A, B, [0, 1, 0], 26, roof, CL.floor);
+  quad([-5.8, 3.2, -16.1], [0, 0, 5.8], [0, 0.3, 0], [1, 0, 0], 40, ceil, CL.floor);
+  quad([-5.8, 3.2, -16.1], [1.5, 0, 0], [0, 0.3, 0], [0, 0, 1], 40, ceil, CL.floor);
+  quad([-24, 7.4, -22], [20, 0, 0], [0, 0, 0.3], [0, 1, 0], 40, ext, CL.wall);
+  quad([-24, 7.4, -10.3], [20, 0, 0], [0, 0, 0.3], [0, 1, 0], 40, ext, CL.wall);
+  quad([-24, 7.4, -22], [0.3, 0, 0], [0, 0, 12], [0, 1, 0], 40, ext, CL.wall);
+  quad([-4.3, 7.4, -22], [0.3, 0, 0], [0, 0, 12], [0, 1, 0], 40, ext, CL.wall);
+  // stairs: 18 risers from the ground floor (0.3 m) to the upper floor (3.5 m), climbing north
+  const tr = hex('#b38e6b'), sc = hex('#8f877b'), rail = hex('#4b5056'), h = 3.2 / 18, sx = -5.6, sw = 1.3;
+  for (let k = 0; k < 18; k++) {
+    const z = -11 - 0.3 * k, y = 0.3 + k * h;
+    quad([sx, y, z], [sw, 0, 0], [0, h, 0], [0, 0, 1], 70, sc, CL.floor);
+    if (k < 17) quad([sx, y + h, z - 0.3], [sw, 0, 0], [0, 0, 0.3], [0, 1, 0], 70, tr, CL.floor);
+  }
+  for (let k = 0; k < 1600; k++) {
+    const t = rnd(), top = 0.3 + h * (Math.floor(t * 17) + 1), base = 0.3 + 3.2 * t - 0.32;
+    pt(sx - 0.02, base + rnd() * (top - base), -11 - 5.1 * t, -1, 0, 0, sc, CL.floor);
+  }
+  quad([sx, -0.02, -11], [sw, 0, 0], [0, 3.2, -5.1], [0, -0.85, -0.53], 30, sc, CL.floor);
+  for (let k = 0; k < 520; k++) { const t = rnd(); pt(sx + (rnd() - 0.5) * 0.05, 1.2 + 3.2 * t + (rnd() - 0.5) * 0.05, -11 - 5.1 * t, 0, 1, 0, rail, CL.thing); }
+  for (let p = 0; p < 6; p++) for (let k = 0; k < 60; k++) pt(sx, 0.3 + 3.2 * p / 5 + rnd() * 0.9, -11 - 5.1 * p / 5, -1, 0, 0, rail, CL.thing);
+  for (let k = 0; k < 900; k++) pt(-5.8, 3.5 + rnd(), -16.1 + rnd() * 5.8, -1, 0, 0, hex('#9fb4be'), CL.thing, 0.3);
+  for (let k = 0; k < 420; k++) pt(-5.8, 4.5 + (rnd() - 0.5) * 0.05, -16.1 + rnd() * 5.8, 0, 1, 0, rail, CL.thing);
+  // furniture, canopy, rooftop plant
+  const wood = hex('#a7845f'), dark = hex('#6f5b49'), fab = hex('#5b7080');
+  box(-10, 0.3, -20.6, -7, 1.3, -20, 50, dark, CL.thing);
+  box(-22.8, 0.3, -11.2, -20.6, 0.75, -10.45, 50, fab, CL.thing);
+  box(-22.8, 0.75, -10.75, -20.6, 1.15, -10.45, 50, fab, CL.thing);
+  box(-23.65, 0.3, -21.4, -23.25, 2.3, -17.6, 40, dark, CL.thing);
+  table(-19.6, -19.1, 1.8, 1, 0.3, wood);
+  table(-21.3, -20.15, 1.4, 0.7, 3.5, wood);
+  table(-15.3, -20.15, 1.4, 0.7, 3.5, wood);
+  table(-9, -19.4, 3, 1.2, 3.5, wood);
+  disc(-14, -11.6, 0.8, 4.25, 120, wood, CL.thing);
+  cyl(-14, -11.6, 0.06, 3.5, 4.25, 200, dark, CL.thing);
+  box(-15.6, 2.9, -10, -12.8, 3.05, -8.4, 60, hex('#7e8389'), CL.wall, true);
+  box(-12, 6.7, -19, -9, 7.9, -16.5, 30, hex('#9ba1a7'), CL.thing);
+}
+const LEAF = ['#4b7839', '#5d8a41', '#3e6a33', '#78a04b', '#8ab359'].map(hex);
+function tree(x, z) {
+  const g = terrain(x, z), H = 2.6 + rnd() * 0.9, R = 2.3 + rnd() * 1.1, bark = hex('#6c5545');
+  cyl(x, z, 0.17 + rnd() * 0.09, g - 0.1, g + H + R * 0.4, 60, bark, CL.veg);
+  for (let b = 0; b < 4; b++) {
+    const a = rnd() * TAU, y0 = g + H * 0.8;
+    for (let k = 0; k < 70; k++) { const t = rnd(); pt(x + Math.cos(a) * R * 0.7 * t, y0 + t * R * 0.6, z + Math.sin(a) * R * 0.7 * t, 0, 1, 0, bark, CL.veg); }
+  }
+  const cy = g + H + R * 0.85, ph = rnd() * 10, cnt = Math.round(R * R * 330);
+  for (let k = 0; k < cnt; k++) {
+    const u = rnd() * 2 - 1, a = rnd() * TAU, s = Math.sqrt(1 - u * u), dx = s * Math.cos(a), dz = s * Math.sin(a);
+    const lump = 1 + 0.16 * Math.sin(dx * 4.1 + ph) * Math.sin(dz * 3.7 + ph * 1.3) + 0.1 * Math.sin(u * 5 + ph);
+    const rr = R * lump * (0.78 + 0.22 * Math.sqrt(rnd()));
+    pt(x + dx * rr, cy + u * rr * 0.82, z + dz * rr, dx, u, dz, LEAF[(rnd() * 5) | 0], CL.veg, 0.25);
+  }
+}
+function car(x, z, a, col) {
+  setT(x, z, a);
+  const c = hex(col), glass = hex('#26303a'), tyre = hex('#1d1e21'), rim = hex('#8b8e92'), lamp = hex('#f2ecd6'), ctr = [-0.1, 1.2, 0];
+  box(-2.2, 0.3, -0.9, 2.2, 0.95, 0.9, 60, c, CL.car);
+  quad([-0.9, 1.45, -0.7], [1.65, 0, 0], [0, 0, 1.4], [0, 1, 0], 60, c, CL.car);
+  const Bt = [[-1.3, -0.84], [1.15, -0.84], [1.15, 0.84], [-1.3, 0.84]], Tp = [[-0.9, -0.7], [0.75, -0.7], [0.75, 0.7], [-0.9, 0.7]];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    patch([Bt[i][0], 0.95, Bt[i][1]], [Bt[j][0], 0.95, Bt[j][1]], [Tp[i][0], 1.45, Tp[i][1]], [Tp[j][0], 1.45, Tp[j][1]], 22, glass, CL.car, ctr);
+  }
+  for (const [wx, wz] of [[-1.4, -0.92], [1.4, -0.92], [-1.4, 0.92], [1.4, 0.92]]) {
+    for (let k = 0; k < 260; k++) { const b = rnd() * TAU, cb = Math.cos(b), sb = Math.sin(b); pt(wx + cb * 0.33, 0.33 + sb * 0.33, wz + (rnd() - 0.5) * 0.22, cb, sb, 0, tyre, CL.car); }
+    const sd = Math.sign(wz);
+    for (let k = 0; k < 110; k++) { const b = rnd() * TAU, r = Math.sqrt(rnd()) * 0.3; pt(wx + Math.cos(b) * r, 0.33 + Math.sin(b) * r, wz + sd * 0.11, 0, 0, sd, rim, CL.car); }
+  }
+  quad([2.21, 0.68, -0.8], [0, 0, 0.35], [0, 0.12, 0], [1, 0, 0], 600, lamp, CL.car);
+  quad([2.21, 0.68, 0.45], [0, 0, 0.35], [0, 0.12, 0], [1, 0, 0], 600, lamp, CL.car);
+  setT();
+}
+function lamp(x, z) {
+  const m = hex('#5b6066');
+  cyl(x, z, 0.08, 0, 5.6, 150, m, CL.thing);
+  for (let k = 0; k < 170; k++) pt(x + (rnd() - 0.5) * 0.06, 5.55 + (rnd() - 0.5) * 0.06, z + rnd() * 1.4, 0, 1, 0, m, CL.thing);
+  box(x - 0.18, 5.38, z + 1.05, x + 0.18, 5.5, z + 1.7, 320, hex('#f1ead1'), CL.thing, true);
+}
+function bench(x, z, a) {
+  setT(x, z, a);
+  const w = hex('#9c7249'), m = hex('#484d53');
+  box(-0.9, 0.42, -0.22, 0.9, 0.47, 0.22, 130, w, CL.thing);
+  quad([-0.9, 0.52, 0.2], [1.8, 0, 0], [0, 0.42, 0.08], [0, 0.19, -0.98], 130, w, CL.thing);
+  for (const bx of [-0.78, 0.78]) box(bx - 0.03, 0, -0.2, bx + 0.03, 0.42, 0.2, 200, m, CL.thing);
+  setT();
+}
+function ring() {
+  const steel = hex('#c6ced6'), stone = hex('#8f8981'), R = 3, r = 0.36, cy = 3.75;
+  disc(0, 0, 1.5, 0.35, 120, stone, CL.art);
+  cyl(0, 0, 1.5, 0, 0.35, 120, stone, CL.art);
+  for (let k = 0; k < 10500; k++) {
+    const th = rnd() * TAU, ph = rnd() * TAU, ey = Math.cos(th), ez = Math.sin(th);
+    const nx = Math.sin(ph), ny = Math.cos(ph) * ey, nz = Math.cos(ph) * ez;
+    pt(nx * r, cy + ey * R + ny * r, ez * R + nz * r, nx, ny, nz, steel, CL.art, 0.08);
+  }
+}
+function pavilion(cx, cz) {
+  const stone = hex('#d4ccbe'), copper = hex('#6fa395'), inner = hex('#cdc4b4'), base = hex('#b8af9f'), Rd = 4.85, cy = 4.25;
+  disc(cx, cz, 6, 0.4, 24, base, CL.floor);
+  cyl(cx, cz, 6, 0, 0.4, 40, base, CL.thing);
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; cyl(cx + Math.cos(a) * 4.6, cz + Math.sin(a) * 4.6, 0.24, 0.4, 3.8, 90, stone, CL.thing); }
+  cyl(cx, cz, Rd, 3.8, cy, 70, stone, CL.thing);
+  disc(cx, cz, Rd, 3.8, 50, stone, CL.thing, 4.35, -1);
+  for (const [rr, dens, col, sd] of [[Rd, 40, copper, 1], [4.6, 14, inner, -1]]) {
+    const cnt = Math.round(TAU * rr * rr * dens);
+    for (let k = 0; k < cnt; k++) {
+      const u = rnd(); if (u > 0.985) continue;
+      const a = rnd() * TAU, s = Math.sqrt(1 - u * u), dx = s * Math.cos(a), dz = s * Math.sin(a);
+      pt(cx + dx * rr, cy + u * rr, cz + dz * rr, dx * sd, u * sd, dz * sd, col, CL.thing, 0.1);
+    }
+  }
+}
+function tower(cx, cz) {
+  const g = terrain(cx, cz) - 1.5, H = 36, h = 4.5, glass = hex('#7e96ab'), edge = hex('#d3dce3');
+  const at = (y, p) => {
+    const sd = Math.min(3, Math.floor(p / 9)), q = p - sd * 9 - h;
+    let lx, lz, nx, nz;
+    if (sd === 0) { lx = q; lz = -h; nx = 0; nz = -1; } else if (sd === 1) { lx = h; lz = q; nx = 1; nz = 0; }
+    else if (sd === 2) { lx = -q; lz = h; nx = 0; nz = 1; } else { lx = -h; lz = -q; nx = -1; nz = 0; }
+    const tw = y / H * Math.PI / 2, c = Math.cos(tw), s = Math.sin(tw);
+    return [cx + lx * c - lz * s, g + y, cz + lx * s + lz * c, nx * c - nz * s, nz * c + nx * s];
+  };
+  for (let k = 0; k < 21000; k++) { const r = at(rnd() * H, rnd() * 36); pt(r[0], r[1], r[2], r[3], 0, r[4], glass, CL.thing, 0.1); }
+  for (let f = 1; f * 3.6 < H; f++) for (let k = 0; k < 900; k++) { const r = at(f * 3.6 + (rnd() - 0.5) * 0.12, rnd() * 36); pt(r[0], r[1], r[2], r[3], 0, r[4], edge, CL.thing, 0.06); }
+  for (let k = 0; k < 1600; k++) { const lx = (rnd() - 0.5) * 9, lz = (rnd() - 0.5) * 9; pt(cx - lz, g + H, cz + lx, 0, 1, 0, edge, CL.thing); }
+}
+const TREES = [[-33, -20], [-33, -7], [-33, 6], [-33, 18], [33, -21], [33, 3], [33, 16], [-22, 20.5], [-9, 20.5], [9, 20.5], [22, 20.5], [-1, -26], [10, -26], [26, -27], [-46, 45], [46, 44], [-50, -20], [52, -10], [-45, 8]];
+const CARS = [[-41, 28.3, 0, '#e4e4e0'], [-29, 28.3, 0, '#2a5394'], [-17.5, 28.3, Math.PI, '#a9aeb4'], [-4, 28.3, 0, '#26292d'], [9, 28.3, 0, '#2f5b49'], [22.5, 28.3, Math.PI, '#d8a92c'], [36, 28.3, 0, '#e4e4e0'], [-23, 35.7, Math.PI, '#2d7f86'], [15, 35.7, Math.PI, '#5b5f66']];
+function build() {
+  ground(); building();
+  for (const t of TREES) tree(t[0], t[1]);
+  for (const c of CARS) car(c[0], c[1], c[2], c[3]);
+  for (let x = -50; x <= 50; x += 20) lamp(x, 24.8);
+  for (let k = 0; k < 4; k++) { const f = Math.PI / 4 + k * Math.PI / 2; bench(Math.cos(f) * 7.5, Math.sin(f) * 7.5, f - Math.PI / 2); }
+  ring(); pavilion(18, -8); tower(40, -41);
+}
+
+/* ---------- shaders ---------- */
+const PTS_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec4 aCol;
+uniform mat4 uVP;
+uniform vec3 uEye, uFog, uLaser;
+uniform vec4 uPlane;
+uniform float uHalf, uScale, uDpr, uFogK, uGlow, uHeight;
+out vec3 vCol;
+out float vCut;
+vec3 ramp(float t) {
+  t = clamp(t, 0.0, 1.0) * 4.0;
+  vec3 a = vec3(0.13, 0.22, 0.45), b = vec3(0.16, 0.47, 0.72), c = vec3(0.24, 0.70, 0.64), d = vec3(0.64, 0.85, 0.40), e = vec3(0.96, 0.95, 0.80);
+  if (t < 1.0) return mix(a, b, t);
+  if (t < 2.0) return mix(b, c, t - 1.0);
+  if (t < 3.0) return mix(c, d, t - 2.0);
+  return mix(d, e, t - 3.0);
+}
+void main() {
+  float s = dot(uPlane.xyz, aPos) - uPlane.w;
+  float cut = 1.0 - smoothstep(uHalf, uHalf + 0.03, abs(s));
+  if (uGlow > 0.5 && cut < 0.02) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vCol = vec3(0.0); vCut = 0.0; return; }
+  float dist = length(aPos - uEye);
+  vec3 base = aCol.rgb;
+  if (uHeight > 0.5) base = ramp((aPos.y + 0.5) / 16.0) * (0.7 + 0.5 * dot(base, vec3(0.3, 0.59, 0.11)));
+  vec3 col = mix(base, uFog, 1.0 - exp(-dist * dist * uFogK));
+  col = mix(col, uLaser, cut);
+  float cls = floor(aCol.a * 255.0 + 0.5);
+  bool lying = cls < 0.5 || abs(cls - 2.0) < 0.5;
+  float size = clamp((lying ? 0.07 : 0.055) * uScale / max(dist, 0.05), 1.25 * uDpr, (lying ? 7.0 : 5.0) * uDpr);
+  if (cut > 0.0) size = max(size * 1.4, 2.4 * uDpr);
+  if (uGlow > 0.5) size = min(size * 3.0 + 3.0 * uDpr, 63.0);
+  gl_Position = uVP * vec4(aPos, 1.0);
+  gl_PointSize = size;
+  vCol = col;
+  vCut = cut;
+}`;
+const PTS_FS = `#version 300 es
+precision mediump float;
+in vec3 vCol;
+in float vCut;
+uniform highp float uGlow;
+out vec4 o;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float r = dot(c, c);
+  if (r > 1.0) discard;
+  if (uGlow > 0.5) { float a = 1.0 - r; a = a * a * 0.18 * vCut; o = vec4(vCol * a, a); return; }
+  o = vec4(vCol * (1.0 - 0.22 * r), 1.0);
+}`;
+const SKY_VS = `#version 300 es
+layout(location=0) in vec2 aP;
+uniform vec3 uF, uR, uU;
+uniform vec2 uTan;
+uniform float uShift;
+out vec3 vDir;
+void main() { gl_Position = vec4(aP, 0.0, 1.0); vDir = uF + (aP.x - uShift) * uTan.x * uR + aP.y * uTan.y * uU; }`;
+const SKY_FS = `#version 300 es
+precision mediump float;
+in vec3 vDir;
+out vec4 o;
+void main() {
+  vec3 d = normalize(vDir);
+  vec3 zen = vec3(0.035, 0.047, 0.065), hor = vec3(0.13, 0.16, 0.19), gnd = vec3(0.055, 0.065, 0.078);
+  vec3 c = d.y > 0.0 ? mix(hor, zen, pow(smoothstep(0.0, 0.75, d.y), 0.6)) : mix(hor, gnd, smoothstep(0.0, 0.1, -d.y));
+  o = vec4(c, 1.0);
+}`;
+const SHEET_VS = `#version 300 es
+layout(location=0) in vec2 aUV;
+uniform mat4 uVP;
+uniform vec3 uC, uA, uB;
+uniform vec2 uOff;
+out vec2 vUV;
+void main() { vUV = uOff + aUV; gl_Position = uVP * vec4(uC + uA * vUV.x + uB * vUV.y, 1.0); }`;
+const SHEET_FS = `#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform vec2 uFade;
+uniform vec3 uLaser;
+out vec4 o;
+float grid(vec2 p, float k) { vec2 q = p / k; vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q); return 1.0 - min(min(g.x, g.y), 1.0); }
+void main() {
+  float f = 1.0 - smoothstep(3.0, 24.0, length(vUV - uFade));
+  o = vec4(uLaser, (0.025 + 0.06 * grid(vUV, 1.0) + 0.12 * grid(vUV, 5.0)) * f);
+}`;
+const MAP_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec4 aCol;
+uniform vec3 uO, uU, uW, uV, uInk, uPaper, uLaser;
+uniform vec2 uExt;
+uniform float uHalf, uBey, uPxM, uDpr;
+out vec3 vCol;
+void main() {
+  vec3 d = aPos - uO;
+  float s = dot(d, uV);
+  vec2 p = vec2(dot(d, uU), dot(d, uW)) / uExt;
+  if (s < -uHalf || s > uBey || abs(p.x) > 1.06 || abs(p.y) > 1.06) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vCol = vec3(0.0); return; }
+  bool cut = abs(s) <= uHalf;
+  float t = clamp((s - uHalf) / (uBey - uHalf), 0.0, 1.0);
+  float cls = floor(aCol.a * 255.0 + 0.5);
+  float k = mix(0.7, 0.14, sqrt(t)) * (0.8 + 0.4 * dot(aCol.rgb, vec3(0.3, 0.59, 0.11)));
+  if (cls < 0.5 || abs(cls - 2.0) < 0.5) k *= 0.3;
+  vCol = cut ? uLaser : mix(uPaper, uInk, k);
+  gl_Position = vec4(p, cut ? -0.98 : -0.9 + 1.8 * t, 1.0);
+  gl_PointSize = cut ? clamp(0.1 * uPxM, 2.2 * uDpr, 6.0 * uDpr) : clamp(0.06 * uPxM, 1.1 * uDpr, 3.5 * uDpr);
+}`;
+const MAP_FS = `#version 300 es
+precision mediump float;
+in vec3 vCol;
+out vec4 o;
+void main() { vec2 c = gl_PointCoord * 2.0 - 1.0; if (dot(c, c) > 1.0) discard; o = vec4(vCol, 1.0); }`;
+
+/* ---------- WebGL plumbing ---------- */
+function prog(gl, vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {};
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
+  return {p, u};
+}
+function cloudVAO(gl) {
+  const v = gl.createVertexArray(); gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, POS.subarray(0, N * 3), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(COL.buffer, 0, N * 4), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+  gl.bindVertexArray(null); return v;
+}
+function vao2(gl, data) {
+  const v = gl.createVertexArray(); gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null); return v;
+}
+function perspective(tanY, asp, near, far, shift) {
+  const f = 1 / tanY, nf = 1 / (near - far);
+  return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, -shift, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+}
+function viewMat(e, f, r, u) {
+  return new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0,
+    -(r[0] * e[0] + r[1] * e[1] + r[2] * e[2]), -(u[0] * e[0] + u[1] * e[1] + u[2] * e[2]), f[0] * e[0] + f[1] * e[1] + f[2] * e[2], 1]);
+}
+function mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; }
+  return o;
+}
+
+/* ---------- state ---------- */
+const P = {x: -2, y: 0, z: 9, yaw: -0.1, pitch: -0.12, vy: 0, ground: true, fly: false};
+const S = {mode: 0, cut: [1.2, 6, 0], ext: [22, 15, 15], thk: 0.3, height: false, tour: false, ti: 0};
+const MODES = [
+  {t: 'Plan', l: 'Cut height', min: -20, max: 30, st: 0.1, b: 'Below the cut'},
+  {t: 'Cross section', l: 'Distance ahead', min: 0, max: 40, st: 0.5, b: 'Beyond the cut'},
+  {t: 'Long section', l: 'Side offset', min: -20, max: 20, st: 0.25, b: 'Beyond the cut'}
+];
+const LASER = [1, 0.267, 0.188], FOG = [0.13, 0.16, 0.19];
+const G = {tanY: Math.tan(0.61), asp: 1.6, shift: 0};
+let main = null, map = null, ux = null, dprMain = 1, dprMap = 1, last = 0, tourFw = 0;
+const keys = new Set();
+let drag = null, joy = null, wheelAcc = 0;
+
+/* ---------- walking ---------- */
+const TOUR = [[-2, 9], [-9, 2], [-14.2, -6], [-14.2, -11.6], [-12.9, -13.4], [-8.5, -13], [-4.95, -10.6], [-4.95, -16.9], [-8.6, -18.5],
+  [-21.2, -18.5], [-20.5, -14.6], [-20.5, -13.9], [-7, -13.9], [-7, -16.9], [-4.95, -16.9], [-4.95, -10.6], [-8.5, -12.8], [-12.9, -13.4],
+  [-14.2, -11.6], [-14.2, -7], [-3, -3], [10, -5], [18, -8], [26, -8], [24, 2], [9, 0], [-8, 0], [-6, 8]];
+function tourStep(dt) {
+  const wp = TOUR[S.ti], dx = wp[0] - P.x, dz = wp[1] - P.z;
+  if (Math.hypot(dx, dz) < 0.8) { S.ti = (S.ti + 1) % TOUR.length; tourFw = 0; return; }
+  let d = Math.atan2(dx, -dz) - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+  P.yaw += clamp(d, -1.6 * dt, 1.6 * dt);
+  P.pitch += (-0.12 - P.pitch) * Math.min(1, dt * 2);
+  tourFw = Math.max(0, Math.cos(d)) ** 3 * 0.62;
+}
+function step(dt) {
+  let fw = 0, sd = 0, turn = 0;
+  if (S.tour) { tourStep(dt); fw = tourFw; }
+  else {
+    if (keys.has('KeyW') || keys.has('ArrowUp')) fw += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) fw -= 1;
+    if (keys.has('KeyD')) sd += 1;
+    if (keys.has('KeyA')) sd -= 1;
+    if (keys.has('ArrowRight')) turn += 1;
+    if (keys.has('ArrowLeft')) turn -= 1;
+    if (joy) { fw -= joy.dy; sd += joy.dx; }
+  }
+  P.yaw += turn * 1.9 * dt;
+  const run = keys.has('ShiftLeft') || keys.has('ShiftRight'), sp = run ? 9 : 4.2, l = Math.hypot(fw, sd);
+  if (l > 1) { fw /= l; sd /= l; }
+  const fx = Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  P.x = clamp(P.x + (fx * fw - fz * sd) * sp * dt, -58, 58);
+  P.z = clamp(P.z + (fz * fw + fx * sd) * sp * dt, -58, 58);
+  const g = support(P.x, P.z, P.y);
+  if (P.fly) {
+    P.y = Math.max(g, P.y + ((keys.has('KeyE') || keys.has('Space') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0)) * (run ? 9 : 4) * dt);
+    P.vy = 0; P.ground = P.y - g < 0.01;
+    return;
+  }
+  if (keys.has('Space') && P.ground) { P.vy = 6.2; P.ground = false; }
+  if (P.ground && P.y > g && P.y - g <= STEP) P.y = g;
+  else { P.vy -= GRAV * dt; P.y += P.vy * dt; }
+  if (P.y <= g) { P.y = g; P.vy = 0; P.ground = true; } else P.ground = false;
+}
+
+/* ---------- the slice: one plane, seen in 3D and drawn on the sheet ---------- */
+function slice() {
+  const F = [Math.sin(P.yaw), 0, -Math.cos(P.yaw)], R = [Math.cos(P.yaw), 0, Math.sin(P.yaw)], Y = [0, 1, 0];
+  // ex, ey: half the sheet's width and height in metres; you stand low on the sheet, with more room ahead or above
+  const m = S.mode, c = S.cut[m], ex = S.ext[m], ey = ex * (mapUI.width > 1 ? mapUI.height / mapUI.width : 1);
+  if (m === 0) {
+    const y = P.y + c;
+    return {ex, ey, n: Y, d: y, o: [P.x + F[0] * 0.35 * ey, y, P.z + F[2] * 0.35 * ey], u: R, w: F, v: [0, -1, 0], bey: 4,
+      sheet: {c: [0, y, 0], a: [1, 0, 0], b: [0, 0, 1], off: [P.x, P.z], fade: [P.x, P.z]}};
+  }
+  if (m === 1) {
+    const px = P.x + F[0] * c, pz = P.z + F[2] * c, base = Math.min(P.y, terrain(px, pz));
+    return {ex, ey, n: F, d: F[0] * px + F[2] * pz, o: [px, base + 0.6 * ey, pz], u: R, w: Y, v: F, bey: 30,
+      sheet: c > 0.6 ? {c: [px, 0, pz], a: R, b: Y, off: [0, P.y + EYE], fade: [0, P.y + EYE]} : null};
+  }
+  const px = P.x + R[0] * c, pz = P.z + R[2] * c, base = Math.min(P.y, terrain(P.x, P.z));
+  return {ex, ey, n: R, d: R[0] * px + R[2] * pz, o: [px + F[0] * 0.6 * ex, base + 0.6 * ey, pz + F[2] * 0.6 * ex], u: F, w: Y, v: [-R[0], 0, -R[2]], bey: 30, sheet: null};
+}
+
+/* ---------- drawing the 3D view ---------- */
+function drawMain(Sl) {
+  const gl = main.gl, W = view.width, H = view.height;
+  if (W < 2 || H < 2) return;
+  const asp = W / H, tanY = Math.max(Math.tan(35 * Math.PI / 180), Math.tan(32 * Math.PI / 180) / asp);
+  // aim the view at the open area left of the sheet when the sheet sits beside the scene
+  const shift = view.clientWidth >= 640 ? -(sheetEl.offsetWidth + 32) / view.clientWidth : 0;
+  G.tanY = tanY; G.asp = asp; G.shift = shift;
+  const cp = Math.cos(P.pitch), sp = Math.sin(P.pitch), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+  const f = [sy * cp, sp, -cy * cp], r = [cy, 0, sy], u = [-sy * sp, cp, cy * sp], eye = [P.x, P.y + EYE, P.z];
+  const VP = mul(perspective(tanY, asp, 0.05, 600, shift), viewMat(eye, f, r, u));
+  gl.viewport(0, 0, W, H);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  const sk = main.sky;
+  gl.useProgram(sk.p);
+  gl.uniform3fv(sk.u.uF, f); gl.uniform3fv(sk.u.uR, r); gl.uniform3fv(sk.u.uU, u);
+  gl.uniform2f(sk.u.uTan, tanY * asp, tanY); gl.uniform1f(sk.u.uShift, shift);
+  gl.bindVertexArray(main.tri); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+  const pp = main.pts;
+  gl.useProgram(pp.p);
+  gl.uniformMatrix4fv(pp.u.uVP, false, VP);
+  gl.uniform3fv(pp.u.uEye, eye); gl.uniform3fv(pp.u.uFog, FOG); gl.uniform3fv(pp.u.uLaser, LASER);
+  gl.uniform4f(pp.u.uPlane, Sl.n[0], Sl.n[1], Sl.n[2], Sl.d);
+  gl.uniform1f(pp.u.uHalf, S.thk / 2); gl.uniform1f(pp.u.uScale, H / (2 * tanY)); gl.uniform1f(pp.u.uDpr, dprMain);
+  gl.uniform1f(pp.u.uFogK, 1 / 8100); gl.uniform1f(pp.u.uHeight, S.height ? 1 : 0); gl.uniform1f(pp.u.uGlow, 0);
+  gl.bindVertexArray(main.cloud); gl.drawArrays(gl.POINTS, 0, N);
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  if (Sl.sheet) {
+    const sh = main.sheet, q = Sl.sheet;
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(sh.p);
+    gl.uniformMatrix4fv(sh.u.uVP, false, VP);
+    gl.uniform3fv(sh.u.uC, q.c); gl.uniform3fv(sh.u.uA, q.a); gl.uniform3fv(sh.u.uB, q.b);
+    gl.uniform2fv(sh.u.uOff, q.off); gl.uniform2fv(sh.u.uFade, q.fade); gl.uniform3fv(sh.u.uLaser, LASER);
+    gl.bindVertexArray(main.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  gl.blendFunc(gl.ONE, gl.ONE); gl.depthFunc(gl.LEQUAL);
+  gl.useProgram(pp.p); gl.uniform1f(pp.u.uGlow, 1);
+  gl.bindVertexArray(main.cloud); gl.drawArrays(gl.POINTS, 0, N);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
+
+/* ---------- drawing the sheet ---------- */
+function drawMap(Sl) {
+  const gl = map.gl, W = mapGLc.width, H = mapGLc.height;
+  if (W < 2) return;
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(1, 1, 1, 1); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const p = map.prog;
+  gl.useProgram(p.p);
+  gl.uniform3fv(p.u.uO, Sl.o); gl.uniform3fv(p.u.uU, Sl.u); gl.uniform3fv(p.u.uW, Sl.w); gl.uniform3fv(p.u.uV, Sl.v);
+  gl.uniform3f(p.u.uInk, 0.086, 0.094, 0.11); gl.uniform3f(p.u.uPaper, 1, 1, 1); gl.uniform3fv(p.u.uLaser, LASER);
+  gl.uniform2f(p.u.uExt, Sl.ex, Sl.ey); gl.uniform1f(p.u.uHalf, S.thk / 2); gl.uniform1f(p.u.uBey, Sl.bey);
+  gl.uniform1f(p.u.uPxM, W / (2 * Sl.ex)); gl.uniform1f(p.u.uDpr, dprMap);
+  gl.bindVertexArray(map.cloud); gl.drawArrays(gl.POINTS, 0, N);
+}
+function halo(c, s, x, y) { c.lineWidth = 3; c.strokeStyle = '#fff'; c.strokeText(s, x, y); c.fillText(s, x, y); }
+function person(c, x, y, k, dashed) {
+  const s = Math.max(k, 9);
+  c.save(); c.strokeStyle = '#16181c'; c.lineWidth = 1.6; c.lineCap = 'round';
+  if (dashed) c.setLineDash([3, 3]);
+  c.beginPath(); c.arc(x, y - 1.6 * s, 0.14 * s, 0, TAU); c.stroke();
+  c.beginPath();
+  c.moveTo(x, y - 1.44 * s); c.lineTo(x, y - 0.85 * s); c.lineTo(x - 0.2 * s, y);
+  c.moveTo(x, y - 0.85 * s); c.lineTo(x + 0.2 * s, y);
+  c.moveTo(x - 0.3 * s, y - 1.22 * s); c.lineTo(x + 0.3 * s, y - 1.22 * s);
+  c.stroke(); c.restore();
+}
+function wedge(c, x, y, d0, d1, L) {
+  const g = c.createRadialGradient(x, y, 0, x, y, L);
+  g.addColorStop(0, 'rgba(22,24,28,0.13)'); g.addColorStop(1, 'rgba(22,24,28,0)');
+  c.fillStyle = g; c.beginPath(); c.moveTo(x, y);
+  c.lineTo(x + d0[0] * L, y + d0[1] * L); c.lineTo(x + d1[0] * L, y + d1[1] * L); c.closePath(); c.fill();
+}
+function drawUI(Sl) {
+  const W = mapUI.width / dprMap, H = mapUI.height / dprMap;
+  if (W < 2) return;
+  const c = ux, ex = Sl.ex, ey = Sl.ey, k = W / (2 * ex), m = S.mode, o = Sl.o;
+  c.setTransform(dprMap, 0, 0, dprMap, 0, 0); c.clearRect(0, 0, W, H);
+  const toS = p => { const dx = p[0] - o[0], dy = p[1] - o[1], dz = p[2] - o[2];
+    return [W / 2 + (dx * Sl.u[0] + dy * Sl.u[1] + dz * Sl.u[2]) * k, H / 2 - (dx * Sl.w[0] + dy * Sl.w[1] + dz * Sl.w[2]) * k]; };
+  const st = [1, 2, 5, 10, 20, 50].find(s => s * k >= 11) || 50, maj = st * 5;
+  const line = (a, b, major) => { c.strokeStyle = major ? 'rgba(22,24,28,0.14)' : 'rgba(22,24,28,0.06)'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
+  c.lineWidth = 1; c.font = '500 13px Inter, system-ui, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = 'rgba(22,24,28,0.62)';
+  const feet = H / 2 + (o[1] - P.y) * k;
+  if (m === 0) {
+    // a world-aligned grid that turns with you, like a site plan held heading-up
+    const cs = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [o[0] + Sl.u[0] * a * ex + Sl.w[0] * b * ey, o[2] + Sl.u[2] * a * ex + Sl.w[2] * b * ey]);
+    const x0 = Math.min(...cs.map(q => q[0])), x1 = Math.max(...cs.map(q => q[0])), z0 = Math.min(...cs.map(q => q[1])), z1 = Math.max(...cs.map(q => q[1]));
+    for (let gx = Math.ceil(x0 / st) * st; gx <= x1; gx += st) line(toS([gx, o[1], z0]), toS([gx, o[1], z1]), gx % maj === 0);
+    for (let gz = Math.ceil(z0 / st) * st; gz <= z1; gz += st) line(toS([x0, o[1], gz]), toS([x1, o[1], gz]), gz % maj === 0);
+  } else {
+    // elevations across, distances along; a long section labels its chainage under the ground line
+    const pu = (P.x - o[0]) * Sl.u[0] + (P.z - o[2]) * Sl.u[2];
+    for (let d = Math.ceil((-ex - pu) / st) * st; d <= ex - pu; d += st) { const x = W / 2 + (pu + d) * k; line([x, 0], [x, H], d % maj === 0); }
+    for (let y = Math.ceil((o[1] - ey) / st) * st; y <= o[1] + ey; y += st) { const sy = H / 2 - (y - o[1]) * k; line([0, sy], [W, sy], y % maj === 0); }
+    for (let y = Math.ceil((o[1] - ey) / maj) * maj; y <= o[1] + ey; y += maj) {
+      const sy = H / 2 - (y - o[1]) * k - 9;
+      if (sy > 12 && sy < H - 44 && (m === 1 || Math.abs(sy - feet - 15) > 16)) halo(c, `${y} m`, 6, sy);
+    }
+    if (m === 2) {
+      c.textAlign = 'center';
+      for (let d = Math.ceil((-ex - pu) / maj) * maj; d <= ex - pu; d += maj) {
+        const x = W / 2 + (pu + d) * k;
+        if (d > 0 && x > 30 && x < W - 30) halo(c, `${d} m`, x, clamp(feet + 15, 20, H - 40));
+      }
+      c.textAlign = 'left';
+    }
+  }
+  if (m === 0) {
+    const pp = toS([P.x, o[1], P.z]), tl = (-1 - G.shift) * G.asp * G.tanY, tr = (1 - G.shift) * G.asp * G.tanY;
+    wedge(c, pp[0], pp[1], [tl / Math.hypot(tl, 1), -1 / Math.hypot(tl, 1)], [tr / Math.hypot(tr, 1), -1 / Math.hypot(tr, 1)], H * 0.5);
+    c.save(); c.translate(pp[0], pp[1]); c.beginPath(); c.moveTo(0, -10); c.lineTo(7, 7); c.lineTo(0, 3); c.lineTo(-7, 7); c.closePath();
+    c.lineWidth = 2.5; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#16181c'; c.fill(); c.restore();
+    const nx = -Math.sin(P.yaw), ny = -Math.cos(P.yaw), cx = W - 24, cy = 24;
+    c.beginPath(); c.arc(cx, cy, 14, 0, TAU); c.fillStyle = 'rgba(255,255,255,0.94)'; c.fill(); c.lineWidth = 1; c.strokeStyle = '#d4d0c8'; c.stroke();
+    c.beginPath(); c.moveTo(cx + nx * 20, cy + ny * 20); c.lineTo(cx + nx * 12 - ny * 5, cy + ny * 12 + nx * 5); c.lineTo(cx + nx * 12 + ny * 5, cy + ny * 12 - nx * 5); c.closePath();
+    c.fillStyle = '#ff4430'; c.fill();
+    c.fillStyle = '#16181c'; c.font = '600 13px "Space Grotesk", Inter, sans-serif'; c.textAlign = 'center'; c.fillText('N', cx, cy + 1);
+  } else if (m === 1) {
+    person(c, W / 2, feet, k, true);
+  } else {
+    const x = W / 2 - 0.6 * ex * k, eyeY = feet - EYE * k, h = Math.atan(G.tanY), a0 = P.pitch - h, a1 = P.pitch + h;
+    wedge(c, x, eyeY, [Math.cos(a0), -Math.sin(a0)], [Math.cos(a1), -Math.sin(a1)], W * 0.55);
+    person(c, x, feet, k, Math.abs(S.cut[2]) > S.thk / 2);
+  }
+  const len = [1, 2, 5, 10, 20, 50, 100].filter(v => v * k <= W * 0.32).pop() || 1, bw = len * k, bx = 12, by = H - 16;
+  c.fillStyle = '#fff'; c.fillRect(bx, by - 3, bw, 6);
+  c.fillStyle = '#16181c'; for (let i = 0; i < 4; i += 2) c.fillRect(bx + i * bw / 4, by - 3, bw / 4, 6);
+  c.lineWidth = 1; c.strokeStyle = '#16181c'; c.strokeRect(bx + 0.5, by - 2.5, bw - 1, 5);
+  c.textAlign = 'left'; c.font = '500 13px Inter, system-ui, sans-serif'; c.fillStyle = '#16181c'; halo(c, `${len} m`, bx, by - 14);
+}
+
+/* ---------- words on the sheet ---------- */
+const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const facing = () => COMPASS[((Math.round(P.yaw / (Math.PI / 4)) % 8) + 8) % 8];
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+let lastSub = '';
+function words() {
+  const m = S.mode, c = S.cut[m];
+  const el = P.y + c;
+  const t = m === 0 ? `Cut ${f1(Math.abs(c))} m ${c < 0 ? 'below' : 'above'} your feet, ${f1(Math.abs(el))} m ${el < 0 ? 'below' : 'above'} the plaza`
+    : m === 1 ? `Cut ${f1(c)} m ahead of you, looking ${facing()}`
+    : Math.abs(c) < 0.05 ? `Cut runs straight through you, looking ${facing()}` : `Cut ${f1(Math.abs(c))} m to your ${c > 0 ? 'right' : 'left'}, looking ${facing()}`;
+  if (t !== lastSub) { $('mapSub').textContent = t; lastSub = t; }
+}
+function syncCut() {
+  const c = S.cut[S.mode];
+  $('cutOut').textContent = `${S.mode === 2 && c > 0 ? '+' : ''}${c.toFixed(S.mode === 2 ? 2 : 1)} m`.replace('-', '−');
+}
+function setMode(i) {
+  S.mode = i; const M = MODES[i];
+  ['mPlan', 'mCross', 'mLong'].forEach((id, j) => $(id).setAttribute('aria-pressed', String(i === j)));
+  $('mapTitle').textContent = M.t; $('cutLabel').textContent = M.l; $('beyLabel').textContent = M.b;
+  mapBox.classList.toggle('wide', i > 0);
+  const r = $('cut'); r.min = M.min; r.max = M.max; r.step = M.st; r.value = S.cut[i];
+  syncCut();
+}
+function nudgeCut(sg) {
+  const M = MODES[S.mode];
+  S.cut[S.mode] = clamp(Math.round((S.cut[S.mode] + sg * M.st) / M.st) * M.st, M.min, M.max);
+  $('cut').value = S.cut[S.mode]; syncCut();
+}
+const zoom = f => { S.ext[S.mode] = clamp(S.ext[S.mode] * f, 4, 90); };
+function setColour(h) { S.height = h; $('colScan').setAttribute('aria-pressed', String(!h)); $('colHeight').setAttribute('aria-pressed', String(h)); }
+function setFly(on) { P.fly = on; if (!on) { P.vy = 0; P.ground = false; } $('fly').hidden = !on; }
+function setTour(on) {
+  S.tour = on;
+  if (on) { let b = 0, bd = 1e9; TOUR.forEach((w, i) => { const d = Math.hypot(w[0] - P.x, w[1] - P.z); if (d < bd) { bd = d; b = i; } }); S.ti = b; setFly(false); }
+  const t = $('tour'); t.setAttribute('aria-pressed', String(on)); t.textContent = on ? 'Stop the tour' : 'Take the tour';
+}
+
+/* ---------- input ---------- */
+const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE']);
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.code, inInput = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (inInput && k.startsWith('Arrow')) return;
+  if (MOVE.has(k)) { if (!engaged) return; keys.add(k); e.preventDefault(); if (k !== 'ShiftLeft' && k !== 'ShiftRight') setTour(false); return; }
+  if (e.repeat) return;
+  if (k === 'Digit1' || k === 'Digit2' || k === 'Digit3') setMode(+k.slice(5) - 1);
+  else if (k === 'KeyF') setFly(!P.fly);
+  else if (k === 'KeyC') setColour(!S.height);
+  else if (k === 'KeyT') setTour(!S.tour);
+  else if (k === 'BracketRight') nudgeCut(1);
+  else if (k === 'BracketLeft') nudgeCut(-1);
+  else if (k === 'Equal' || k === 'NumpadAdd') zoom(1 / 1.25);
+  else if (k === 'Minus' || k === 'NumpadSubtract') zoom(1.25);
+});
+addEventListener('keyup', e => { if (MOVE.has(e.code)) { keys.delete(e.code); if (e.target.tagName === 'BUTTON') e.preventDefault(); } });
+addEventListener('blur', () => { keys.clear(); if (IN_HALL) engaged = false; });
+const joyEl = $('joy'), knob = joyEl.firstElementChild;
+view.addEventListener('pointerdown', e => {
+  view.focus({preventScroll: true});
+  engaged = true;
+  setTour(false);
+  if (e.pointerType === 'touch' && e.clientX < view.clientWidth / 2 && !joy) {
+    joy = {id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0};
+    joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; knob.style.transform = ''; joyEl.hidden = false;
+  } else if (!drag) { drag = {id: e.pointerId, x: e.clientX, y: e.clientY}; view.classList.add('drag'); }
+  else return;
+  try { view.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+});
+view.addEventListener('pointermove', e => {
+  if (joy && e.pointerId === joy.id) {
+    let dx = e.clientX - joy.x0, dy = e.clientY - joy.y0; const l = Math.hypot(dx, dy);
+    if (l > 46) { dx *= 46 / l; dy *= 46 / l; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.dx = Math.abs(dx) < 6 ? 0 : dx / 46; joy.dy = Math.abs(dy) < 6 ? 0 : dy / 46;
+  } else if (drag && e.pointerId === drag.id) {
+    const s = e.pointerType === 'touch' ? 0.006 : 0.0042;
+    P.yaw += (e.clientX - drag.x) * s; P.pitch = clamp(P.pitch - (e.clientY - drag.y) * s, -1.45, 1.45);
+    drag.x = e.clientX; drag.y = e.clientY;
+  }
+});
+const endPtr = e => {
+  if (joy && e.pointerId === joy.id) { joy = null; joyEl.hidden = true; }
+  if (drag && e.pointerId === drag.id) { drag = null; view.classList.remove('drag'); }
+};
+view.addEventListener('pointerup', endPtr); view.addEventListener('pointercancel', endPtr);
+view.addEventListener('wheel', e => {
+  e.preventDefault(); wheelAcc += e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+  while (Math.abs(wheelAcc) >= 50) { nudgeCut(wheelAcc < 0 ? 1 : -1); wheelAcc -= 50 * Math.sign(wheelAcc); }
+}, {passive: false});
+mapBox.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 / 1.12 : 1.12); }, {passive: false});
+$('zin').onclick = () => zoom(1 / 1.25);
+$('zout').onclick = () => zoom(1.25);
+$('mPlan').onclick = () => setMode(0); $('mCross').onclick = () => setMode(1); $('mLong').onclick = () => setMode(2);
+$('colScan').onclick = () => setColour(false); $('colHeight').onclick = () => setColour(true);
+$('tour').onclick = () => setTour(!S.tour);
+$('cut').addEventListener('input', e => { S.cut[S.mode] = parseFloat(e.target.value); syncCut(); });
+$('thk').addEventListener('input', e => { S.thk = parseFloat(e.target.value); $('thkOut').textContent = `${S.thk.toFixed(2)} m`; });
+for (const el of document.querySelectorAll('button, input')) el.addEventListener('pointerup', () => setTimeout(() => el.blur(), 0));
+
+/* ---------- sizing and the loop ---------- */
+function fit() {
+  dprMain = Math.min(devicePixelRatio || 1, 2); dprMap = dprMain;
+  const w = Math.max(1, Math.round(view.clientWidth * dprMain)), h = Math.max(1, Math.round(view.clientHeight * dprMain));
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+  const mw = Math.max(1, Math.round(mapBox.clientWidth * dprMap)), mh = Math.max(1, Math.round(mapBox.clientHeight * dprMap));
+  for (const cv of [mapGLc, mapUI]) if (cv.width !== mw || cv.height !== mh) { cv.width = mw; cv.height = mh; }
+}
+let drawnKey = '', drawnAt = 0;
+function frame(t) {
+  const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+  step(dt);
+  // Redraw only when something moved, so an idle painting costs nothing; one playing itself in the hall runs at about 30 fps.
+  const key = [P.x, P.y, P.z, P.yaw, P.pitch, S.mode, S.cut[S.mode], S.ext[S.mode], S.thk, S.height, view.width, view.height, mapUI.width, mapUI.height].join();
+  if (key !== drawnKey && (engaged || t - drawnAt > 32)) {
+    drawnKey = key; drawnAt = t;
+    const Sl = slice();
+    drawMain(Sl); drawMap(Sl); drawUI(Sl); words();
+  }
+  requestAnimationFrame(frame);
+}
+function start(d) {
+  try {
+    if (d && d.p) { [P.x, P.y, P.z, P.yaw, P.pitch] = d.p; if (d.s) Object.assign(S, d.s, {tour: false}); }
+    if (!Array.isArray(S.ext)) S.ext = [22, 15, 15];
+    setMode(S.mode); setColour(S.height);
+    $('thk').value = S.thk; $('thkOut').textContent = `${S.thk.toFixed(2)} m`;
+    const mgl = view.getContext('webgl2', {antialias: false, alpha: false, powerPreference: 'high-performance'});
+    const sgl = mapGLc.getContext('webgl2', {antialias: false, alpha: false});
+    if (!mgl || !sgl) { stat.textContent = 'This page needs WebGL 2, which this browser has switched off.'; return; }
+    build();
+    P.y = Math.max(P.y, support(P.x, P.z, P.y));
+    main = {gl: mgl, pts: prog(mgl, PTS_VS, PTS_FS), sky: prog(mgl, SKY_VS, SKY_FS), sheet: prog(mgl, SHEET_VS, SHEET_FS), cloud: cloudVAO(mgl),
+      tri: vao2(mgl, new Float32Array([-1, -1, 3, -1, -1, 3])), quad: vao2(mgl, new Float32Array([-40, -40, 40, -40, -40, 40, 40, 40]))};
+    map = {gl: sgl, prog: prog(sgl, MAP_VS, MAP_FS), cloud: cloudVAO(sgl)};
+    ux = mapUI.getContext('2d');
+    stat.textContent = `${N.toLocaleString('en-US')} points. The red laser line is the slice drawn on the sheet.`;
+    new ResizeObserver(fit).observe(view);
+    new ResizeObserver(fit).observe(mapBox);
+    fit();
+    window.claude?.hot?.snapshot?.(() => ({p: [P.x, P.y, P.z, P.yaw, P.pitch], s: {mode: S.mode, cut: S.cut, ext: S.ext, thk: S.thk, height: S.height}}));
+    window.pointCloudWalk = {P, S, setMode, setTour, setFly, count: () => N, simulate: sec => { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); }};
+    requestAnimationFrame(frame);
+    if (IN_HALL && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTour(true);
+  } catch (err) {
+    stat.textContent = 'The scene could not start: ' + err.message;
+  }
+}
+const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+requestAnimationFrame(() => setTimeout(boot, 0));
+}
+</script>
+</body>
+</html>
