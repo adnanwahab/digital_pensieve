@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'dreamcaster.html': {
+    title: 'Dreamcaster',
+    description: 'Send Theo four dreams a night across a 7 to 10 year window, then read what he did the next morning, usually a new scheme to win back his ex. Scores climb a top-1000 board.'
+  },
   ...civicComicMetadata,
   'subtext-ai-sitcom.html': {
     title: 'Subtext — An AI Sitcom With the Implications Shown',
