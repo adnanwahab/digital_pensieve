@@ -83,6 +83,13 @@ test('titles keep the letter after an apostrophe lowercase', () => {
  expect(collection(['giza in particles.html'])[0].title).toBe('Giza In Particles');
 });
 
+test('Same Deck, Different Planet is filed under Games & meaning, not science, despite "planet"', () => {
+ const [item]=collection(['same-deck-different-planet.html']);
+ expect(item.title).toBe('Same Deck, Different Planet');
+ expect(item.category).toBe('Games & meaning');
+ expect(filterCollection([item],'miscommunication audiences','Games & meaning')).toHaveLength(1);
+});
+
 test('Contraption Lab is titled and searchable in Games & meaning', () => {
  const [item]=collection(['contraption-lab.html']);
  expect(item.title).toBe('Contraption Lab — Chain-Reaction Workshop');
