@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starcrossed Boss Fight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Pacifico&display=swap">
+<style>
+/* VOICE occasion: an orbital rom-com, giddy and kind, where being in love makes the screen lie to you
+   IDEA a courier pilot delivers a love letter; the lovesick moon who intercepts it is sure it is for them
+   PICTURE pastel rainbow nebula, a moon with a face, heart-shaped barrages, a swoon meter that warps reality
+   COLOUR midnight indigo, rainbow pastels, hot pink danger, cyan clarity
+   TYPE Pacifico script for titles and fake credits + Fredoka text
+   LAYOUT title, framed 16:9 arena, toolbar, a short guide; phones get a touch pad */
+:root{color-scheme:dark;--ink:#fff6fb;--muted:#d9cdf3;--bg:#140f2e;--panel:#241a4ae6;--line:#c9a8ff59;--pink:#ff6fb5;--cyan:#6ff3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100%;background:radial-gradient(120% 80% at 20% 0%,#3b2470,#0000 60%),radial-gradient(120% 80% at 90% 100%,#5a1d5c,#0000 60%),var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit}
+.top{max-width:1100px;margin:0 auto;padding:16px max(16px,3vw) 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+.top h1{margin:0;font:400 clamp(30px,5vw,44px)/1.15 Pacifico,cursive;background:linear-gradient(90deg,#ff8fc7,#ffd36f,#8affc1,#7fd6ff,#c89bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:0;color:var(--muted)}
+.stage{max-width:1100px;margin:0 auto;padding:0 max(16px,3vw) 24px}
+.frame{position:relative;padding:6px;border-radius:18px;background:linear-gradient(120deg,#ff8fc7,#ffd36f,#8affc1,#7fd6ff,#c89bff,#ff8fc7);background-size:300% 100%;animation:rb 12s linear infinite;box-shadow:0 18px 40px #0009}
+@keyframes rb{to{background-position:300% 0}}
+.wrap{position:relative;border-radius:13px;overflow:hidden}
+#c{display:block;width:100%;aspect-ratio:16/9;background:#0d0a22;touch-action:none;outline:none;cursor:crosshair}
+#c:focus-visible{box-shadow:inset 0 0 0 3px #fff9}
+#hx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#menu{position:absolute;inset:0;display:grid;place-items:center;background:#0d0a22b8;backdrop-filter:blur(3px)}
+#menu[hidden]{display:none}
+.card{max-width:520px;margin:16px;padding:22px 26px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.card h2{margin:0 0 6px;font:400 clamp(24px,4vw,34px)/1.25 Pacifico,cursive;color:#ffd1ea}
+.card p{margin:0 0 14px;color:var(--muted)}
+.go{min-height:46px;padding:0 26px;border-radius:999px;border:0;background:linear-gradient(90deg,#ff7ab8,#ffb36f);color:#2a0a24;font-weight:600;cursor:pointer}
+.go:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px}
+#status{margin:0;color:var(--muted);flex:1 1 280px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn[aria-pressed=true]#mic{border-color:var(--pink);box-shadow:0 0 0 2px #ff6fb555}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 24px;margin-top:14px;color:var(--muted);font-size:15px}
+.guide b{color:var(--ink)}
+.guide kbd{font:500 13px Fredoka,sans-serif;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:#ffffff10;color:var(--ink)}
+.pad{display:none;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;user-select:none;-webkit-user-select:none}
+.pad button{min-width:74px;height:52px;border-radius:26px;border:1px solid var(--line);background:var(--panel);color:var(--ink);touch-action:none}
+@media (pointer:coarse){.pad{display:flex}}
+/* hallucination furniture: fake system UI that sits over the arena */
+.fk{position:absolute;font-family:Fredoka,system-ui,sans-serif}
+.toast{right:14px;top:14px;width:min(300px,60%);padding:10px 14px;border-radius:14px;background:#fffdfef0;color:#3a1438;box-shadow:0 8px 24px #0008;animation:tin .35s ease-out}
+.toast small{display:block;color:#8a5a86}
+.toast .row{display:flex;gap:8px;margin-top:8px}.toast .row span{flex:1;text-align:center;padding:4px;border-radius:8px;background:#ff7ab8;color:#fff}.toast .row span+span{background:#66d18f}
+@keyframes tin{from{transform:translateY(-20px);opacity:0}}
+.full{inset:0;display:grid;place-items:center;text-align:center}
+.theend{background:radial-gradient(#3a1d5ccc,#0d0a22f2);color:#fff}
+.theend h3{margin:0;font:400 clamp(34px,7vw,72px)/1.2 Pacifico,cursive;color:#ffd1ea}
+.theend p{margin:6px 0;color:#e8dcff}
+.theend .fb{display:inline-block;margin-top:12px;padding:10px 22px;border-radius:999px;background:linear-gradient(90deg,#ff7ab8,#ffb36f);color:#2a0a24;font-weight:600}
+.crash{background:#ffb6da;color:#4a0f3a}
+.crash h3{margin:0 0 6px;font:600 clamp(22px,3.4vw,32px)/1.2 Fredoka,sans-serif}
+.crash .bar{width:min(320px,70%);height:12px;margin:12px auto 0;border-radius:6px;background:#fff8;overflow:hidden}
+.crash .bar i{display:block;height:100%;width:0;background:#ff5aa5;animation:fill 2.4s linear forwards}
+@keyframes fill{to{width:100%}}
+.paused{background:#0d0a22cc;color:#fff}.paused h3{margin:0;font:400 clamp(28px,5vw,48px)/1.2 Pacifico,cursive}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Starcrossed</h1><p>An orbital rom-com boss duel. The more you swoon, the less you can trust your eyes.</p></header>
+<main class="stage">
+<div class="frame"><div class="wrap">
+  <canvas id="c" tabindex="0" width="960" height="540" aria-label="Arena. Press Enter to begin."></canvas>
+  <div id="hx" aria-hidden="true"></div>
+  <div id="menu"><div class="card"><h2 id="mt">Special delivery</h2>
+    <p id="mp">You are Pip, a courier with one love letter to deliver. Mooncake, a lovesick moon, has decided it is for them. Calm Mooncake down with compliments, keep your head, and get that letter where it belongs.</p>
+    <button class="go" id="go" type="button">Start the date</button></div></div>
+</div></div>
+<div class="tools"><p id="status" aria-live="polite">Press Enter or click Start.</p>
+  <div class="btns"><button class="btn" id="mic" type="button" aria-pressed="false">🎤 Voice off</button><button class="btn" id="snd" type="button" aria-pressed="true">Sound on</button><button class="btn" id="pz" type="button">Pause</button><button class="btn" id="rs" type="button">Restart</button></div></div>
+<div class="pad" id="pad"><button data-a="dash">Dash</button><button data-a="shield">Shield</button><button data-a="beam">Beam</button><button data-a="focus">Focus</button></div>
+<section class="guide" aria-label="How to play">
+  <div><b>Fly.</b> <kbd>WASD</kbd> or arrows, or hold the mouse or a finger where you want Pip to go. Your compliments fire on their own.</div>
+  <div><b>Dodge.</b> <kbd>Space</kbd> dashes through danger. <kbd>Q</kbd> raises a shield. <kbd>E</kbd> fires the Sweet Nothing beam once the pink meter is full.</div>
+  <div><b>Swoon.</b> Pink hits and Mooncake's glow fill your swoon meter. Past a quarter, things start to appear that are not really there. Your compliments hit harder the more you swoon.</div>
+  <div><b>Keep your head.</b> Hold <kbd>F</kbd> to focus and clear the swoon, or grab the cyan reality checks. Nothing imaginary can hurt you, but a full meter knocks off a heart.</div>
+  <div><b>Voice, optional.</b> Turn on 🎤 and say <i>dash</i>, <i>shield</i>, <i>I love you</i> for the beam, <i>focus</i> or <i>snap out of it</i>, <i>pause</i>, <i>start</i>.</div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d'),W=960,H=540,hx=$('hx');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(){const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0)}fit();addEventListener('resize',fit);
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
+
+/* Charmed Circle tuning: moderately easy, ~60 s. 7 hearts, auto-fire, generous i-frames,
+   slow readable barrages, and hallucinations are only ever cosmetic (a full swoon meter costs one heart). */
+const TUNE={hearts:7,bossHP:960,shotDmg:3,fireRate:6.5,inv:1.25,swoonPassive:2.2,swoonHit:13,focusDrain:30,beamDmg:95,chargePerHit:1.25};
+
+/* ---------- audio ---------- */
+let AC=null,master=null,soundOn=true,musicT=0,beat=0;
+function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination)}catch(e){}}
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+const SFX={shot:()=>tone(rand(900,1100),.05,'triangle',.03),hit:()=>tone(220,.25,'square',.08,.5),beam:()=>{for(let i=0;i<6;i++)setTimeout(()=>tone(523*Math.pow(1.26,i),.3,'triangle',.08),i*60)},
+  pick:()=>{tone(660,.1,'sine',.1);setTimeout(()=>tone(990,.15,'sine',.1),80)},dash:()=>tone(400,.15,'sine',.06,2),phase:()=>{[392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.1),i*110))},
+  scratch:()=>tone(900,.35,'sawtooth',.08,.15),swoon:()=>tone(700,.6,'sine',.1,.4)};
+const ARP=[261.6,329.6,392,493.9,440,349.2,293.7,392];
+function music(dt){if(!AC||!soundOn||state!=='play'||hold>0)return;musicT-=dt;if(musicT<=0){musicT=.32;const f=ARP[beat++%ARP.length]*(H_.hue?1.5:1);tone(f,.28,'sine',.035);if(beat%4===1)tone(f/2,.5,'triangle',.03)}}
+
+/* ---------- state ---------- */
+let state='menu',T=0,hold=0,lastT=performance.now(),acc=0,endT=0,won=false,best=+(localStorage.getItem('starcrossed-best')||0);
+let P,B,bul,shots,parts,picks,fws,banners,pickT,fireT;
+const keys=new Set();let ptr=null,padHeld=new Set(),voiceFocusT=0;
+const stars=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,z:rand(.2,1),h:Math.floor(rand(0,360))}));
+let H_; // hallucination state
+function resetH(){H_={next:rand(4,6),recent:[],mirror:0,tilt:0,letterbox:0,fakeHeal:0,healJoke:0,inf:0,mute:0,cat:null,decoy:null,hue:0,sub:null,count:0}}
+function reset(){
+  P={x:200,y:270,hp:TUNE.hearts,inv:0,dash:0,dashCd:0,shield:0,shieldCd:0,charge:0,swoon:0,focus:false,trail:[]};
+  B={x:720,y:270,hp:TUNE.bossHP,max:TUNE.bossHP,phase:1,t:0,inv:0,blush:0,flash:0,tRing:1.6,tKiss:2.4,tLetter:3,tSpiral:4,spiralOn:0,spA:0,spE:0,tFire:3};
+  bul=[];shots=[];parts=[];picks=[];fws=[];banners=[];pickT=7;fireT=0;T=0;hold=0;resetH();hx.innerHTML='';
+}
+reset();
+
+const LINES={open:'Mooncake: "A letter? For ME? You flew all this way?"',p2:'Mooncake: "Is it hot in here, or is that just the solar wind?"',p3:'Mooncake: "Don\'t you DARE friend-zone a celestial body!"',
+  hit:['Mooncake: "Stop, you\'re making me blush!"','Mooncake: "Say that again, slower."','Mooncake: "Nobody ever compliments the far side."','Mooncake: "Is this a date? It feels like a date."']};
+function banner(text,dur=3,color='#ffd1ea'){banners.push({text,t:dur,d:dur,color})}
+function status(t){$('status').textContent=t}
+
+/* ---------- hallucinations: every effect below is fake; none of them can hurt you ---------- */
+const FX={
+  ghostHearts:{tier:1,run(){const side=Math.random()<.5;const ox=side?rand(100,860):(Math.random()<.5?-10:W+10),oy=side?(Math.random()<.5?-10:H+10):rand(80,460);
+    const a0=Math.atan2(P.y-oy,P.x-ox);for(let i=-3;i<=3;i++){const a=a0+i*.16;bul.push({x:ox,y:oy,vx:Math.cos(a)*130,vy:Math.sin(a)*130,r:9,kind:'heart',fake:true,life:7})}}},
+  cat:{tier:1,run(){H_.cat={x:-60,y:rand(100,440),t:0,msg:['u r cute','date me?','meow is the time','ur doing amazing'][Math.floor(rand(0,4))]}}},
+  achievement:{tier:1,run(){toast('🏆 Achievement unlocked','Butterflies: feel them in your stomach.',3)}},
+  thought:{tier:1,run(){H_.sub={t:3.2,text:['Pip (thinking): …is Mooncake kind of cute?','Pip (thinking): I should have worn the nice spacesuit.','Pip (thinking): what if the letter IS for them?','Pip (thinking): their craters are actually adorable.'][Math.floor(rand(0,4))]}}},
+  fakeHeal:{tier:2,run(){H_.fakeHeal=2.6;banner('Mooncake felt seen! Fully healed ♡',2.4,'#9effc3')}},
+  letterbox:{tier:2,run(){H_.letterbox=5}},
+  call:{tier:2,run(){toast('📞 Incoming call: Mom','"Are you eating enough out there? Who is this moon?"',3.5,true)}},
+  decoy:{tier:2,run(){H_.decoy={t:6,fire:.6};banner('Mooncake brought a plus-one?',2.2)}},
+  infinite:{tier:2,run(){H_.inf=4}},
+  hue:{tier:2,run(){H_.hue=5;banner('Everything is so… rainbow',2)}},
+  theEnd:{tier:3,run(){freeze(2.8,`<div class="fk full theend"><div><h3>The End</h3><p>…and they lived happily ever after.</p><p style="opacity:.8">Starring Pip and Mooncake</p><span class="fb">Fight again</span></div></div>`,()=>{SFX.scratch();banner('Wait. That is not how this ends.',2.4,'#fff')})}},
+  crash:{tier:3,run(){freeze(2.6,`<div class="fk full crash"><div><h3>heart.exe has stopped responding</h3><p>Too many feelings at once. Rebooting butterflies…</p><div class="bar"><i></i></div></div></div>`,()=>banner('Feelings rebooted. Back to it!',2,'#fff'))}},
+  fakePause:{tier:3,run(){freeze(2.2,`<div class="fk full paused"><div><h3>Paused ♡</h3><p>Taking a little kiss break.</p></div></div>`,()=>banner('Who paused that? Not you.',2,'#fff'))}},
+  mirror:{tier:3,run(){H_.mirror=3;banner('Head over heels: left is right ↔',3,'#ffd36f')}},
+  tilt:{tier:3,run(){if(!RM)H_.tilt=4;else H_.hue=4;banner('The room is spinning (in a nice way)',2.2)}},
+  mute:{tier:3,run(){H_.mute=3;if(master)master.gain.value=0;$('snd').textContent='Sound off'}},
+};
+function tier(){return P.swoon>=70?3:P.swoon>=45?2:P.swoon>=20?1:0}
+function hallucinate(name){const tr=tier();if(!name){if(!tr)return;const pool=Object.keys(FX).filter(k=>FX[k].tier<=tr&&!H_.recent.includes(k));
+    const top=pool.filter(k=>FX[k].tier===tr);const pick=(top.length&&Math.random()<.6?top:pool);name=pick[Math.floor(Math.random()*pick.length)]}
+  if(!FX[name])return;H_.recent.push(name);if(H_.recent.length>4)H_.recent.shift();H_.count++;FX[name].run()}
+function freeze(d,html,after){hold=d;const el=document.createElement('div');el.innerHTML=html;const n=el.firstChild;hx.appendChild(n);H_.after=()=>{n.remove();after&&after()}}
+function toast(title,body,d,call){const el=document.createElement('div');el.className='fk toast';el.innerHTML=`<b>${title}</b><small>${body}</small>`+(call?'<div class="row"><span>Decline</span><span>Answer</span></div>':'');hx.appendChild(el);setTimeout(()=>el.remove(),d*1000)}
+function updateH(dt){
+  H_.next-=dt;if(H_.next<=0){hallucinate();H_.next=tier()>=3?rand(3,4.5):tier()>=2?rand(3.5,5.5):rand(4.5,7)}
+  for(const k of ['mirror','tilt','letterbox','inf','hue'])if(H_[k]>0)H_[k]=Math.max(0,H_[k]-dt);
+  if(H_.fakeHeal>0){H_.fakeHeal-=dt;if(H_.fakeHeal<=0)H_.healJoke=1.8}
+  if(H_.healJoke>0)H_.healJoke-=dt;
+  if(H_.mute>0){H_.mute-=dt;if(H_.mute<=0){if(master)master.gain.value=.5;$('snd').textContent=soundOn?'Sound on':'Sound off';banner('♪ just kidding ♪',1.6)}}
+  if(H_.cat){H_.cat.t+=dt;H_.cat.x+=110*dt;if(H_.cat.x>W+80)H_.cat=null}
+  if(H_.sub){H_.sub.t-=dt;if(H_.sub.t<=0)H_.sub=null}
+  if(H_.decoy){const d=H_.decoy;d.t-=dt;d.fire-=dt;if(d.fire<=0){d.fire=1.4;const x=W-B.x+120,y=H-B.y;for(let i=0;i<10;i++){const a=i/10*TAU+T;bul.push({x,y,vx:Math.cos(a)*110,vy:Math.sin(a)*110,r:9,kind:'heart',fake:true,life:6})}}if(d.t<=0)H_.decoy=null}
+}
+
+/* ---------- combat ---------- */
+function fireAt(x,y,a,sp,kind,r=8,extra={}){bul.push(Object.assign({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,kind,fake:false,life:9},extra))}
+function ring(n,sp,kind='heart',off=Math.random()*TAU){for(let i=0;i<n;i++)fireAt(B.x,B.y,off+i/n*TAU,sp,kind,9)}
+function updateBoss(dt){
+  B.t+=dt;B.x=720+110*Math.sin(B.t*.5);B.y=270+120*Math.sin(B.t*.8);B.inv=Math.max(0,B.inv-dt);B.blush=Math.max(0,B.blush-dt*.5);B.flash=Math.max(0,B.flash-dt);
+  const f=B.hp/B.max,np=f>.66?1:f>.33?2:3;
+  if(np!==B.phase){B.phase=np;B.inv=1.6;bul=bul.filter(b=>b.fake);SFX.phase();banner(np===2?LINES.p2:LINES.p3,3.2);spawnPick(true)}
+  if(B.inv>0)return;
+  const aim=Math.atan2(P.y-B.y,P.x-B.x);
+  B.tRing-=dt;if(B.tRing<=0){B.tRing=B.phase===1?2.4:2.9;ring(B.phase===3?12:10,B.phase===1?100:110)}
+  B.tKiss-=dt;if(B.tKiss<=0){B.tKiss=B.phase===3?2.4:1.9;for(let i=-1;i<=1;i++)fireAt(B.x,B.y,aim+i*.22,150,'kiss',8)}
+  if(B.phase>=2){B.tLetter-=dt;if(B.tLetter<=0){B.tLetter=3.4;for(let i=0;i<2;i++)fireAt(B.x,B.y,aim+(i?1:-1)*1.1,95,'letter',10,{home:1.3,life:4.6})}}
+  if(B.phase>=3){B.tSpiral-=dt;if(B.tSpiral<=0){B.tSpiral=5.5;B.spiralOn=2.4}
+    if(B.spiralOn>0){B.spiralOn-=dt;B.spE-=dt;if(B.spE<=0){B.spE=.14;B.spA+=.42;fireAt(B.x,B.y,B.spA,115,'note',8);fireAt(B.x,B.y,B.spA+Math.PI,115,'note',8)}}
+    B.tFire-=dt;if(B.tFire<=0){B.tFire=3.2;fws.push({x:clamp(P.x+rand(-60,60),40,W-40),y:clamp(P.y+rand(-60,60),40,H-40),t:1.1})}}
+}
+function hurtBoss(n,x,y){if(B.inv>0||state!=='play')return;B.hp=Math.max(0,B.hp-n);B.flash=.08;B.blush=Math.min(1,B.blush+.04);
+  if(Math.random()<.004*n)banner(LINES.hit[Math.floor(Math.random()*LINES.hit.length)],2.4);
+  for(let i=0;i<2;i++)parts.push({x,y,vx:rand(-80,80),vy:rand(-80,80),t:.5,c:`hsl(${rand(0,360)},90%,75%)`,s:3});
+  if(B.hp<=0)win()}
+function hurtP(src){if(P.inv>0||P.dash>0)return;P.hp--;P.inv=TUNE.inv;SFX.hit();P.swoon=Math.min(100,P.swoon+(src==='swoon'?0:TUNE.swoonHit));
+  for(let i=0;i<14;i++)parts.push({x:P.x,y:P.y,vx:rand(-160,160),vy:rand(-160,160),t:.6,c:'#ff6fb5',s:4});
+  if(P.hp<=0)lose()}
+function spawnPick(now){picks.push({x:rand(80,560),y:rand(70,470),t:now?10:8})}
+function doDash(){if(state!=='play'||hold>0||P.dashCd>0)return;P.dash=.28;P.dashCd=1.1;P.inv=Math.max(P.inv,.3);SFX.dash()}
+function doShield(){if(state!=='play'||hold>0||P.shieldCd>0)return;P.shield=1.8;P.shieldCd=7;tone(520,.3,'triangle',.08,1.5)}
+function doBeam(){if(state!=='play'||hold>0||P.charge<100)return;P.charge=0;SFX.beam();bul=bul.filter(b=>b.fake);B.blush=1;
+  parts.push({beam:1,t:.9,x:P.x,y:P.y});banner('Sweet Nothing: "You have a lovely orbit."',2.4,'#fff1a8');hurtBoss(TUNE.beamDmg,B.x,B.y)}
+function update(dt){
+  if(hold>0){hold-=dt;if(hold<=0&&H_.after){H_.after();H_.after=null}return}
+  T+=dt;
+  // movement
+  let mx=0,my=0;if(keys.has('ArrowLeft')||keys.has('a'))mx--;if(keys.has('ArrowRight')||keys.has('d'))mx++;if(keys.has('ArrowUp')||keys.has('w'))my--;if(keys.has('ArrowDown')||keys.has('s'))my++;
+  if(ptr){const dx=ptr.x-P.x,dy=ptr.y-P.y,d=Math.hypot(dx,dy);if(d>6){mx=dx/d*Math.min(1,d/40);my=dy/d*Math.min(1,d/40)}}
+  if(bot.on)[mx,my]=botMove();
+  if(H_.mirror>0){mx=-mx;my=-my}
+  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
+  P.focus=keys.has('f')||padHeld.has('focus')||voiceFocusT>0||(bot.on&&bot.focus);voiceFocusT=Math.max(0,voiceFocusT-dt);
+  const sp=(P.focus?120:250)*(P.dash>0?2.6:1);P.x=clamp(P.x+mx*sp*dt,16,W-16);P.y=clamp(P.y+my*sp*dt,16,H-16);
+  P.inv=Math.max(0,P.inv-dt);P.dash=Math.max(0,P.dash-dt);P.dashCd=Math.max(0,P.dashCd-dt);P.shield=Math.max(0,P.shield-dt);P.shieldCd=Math.max(0,P.shieldCd-dt);
+  P.trail.push({x:P.x,y:P.y});if(P.trail.length>18)P.trail.shift();
+  // swoon
+  const near=Math.hypot(P.x-B.x,P.y-B.y)<220;
+  P.swoon+=(TUNE.swoonPassive+(near?6:0))*dt;if(P.focus)P.swoon-=TUNE.focusDrain*dt;P.swoon=clamp(P.swoon,0,100);
+  if(P.swoon>=100){P.swoon=40;SFX.swoon();banner('You swooned! (one heart lost)',2.2,'#ff9fcf');P.inv=0;hurtP('swoon')}
+  if(state!=='play')return;
+  // auto fire
+  fireT-=dt;if(fireT<=0){fireT=1/TUNE.fireRate;const a=Math.atan2(B.y-P.y,B.x-P.x);shots.push({x:P.x+10,y:P.y,vx:Math.cos(a)*560,vy:Math.sin(a)*560,h:(T*200)%360});SFX.shot()}
+  const mult=1+P.swoon/150;
+  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-B.x,s.y-B.y)<70){s.dead=1;if(B.inv<=0)P.charge=Math.min(100,P.charge+TUNE.chargePerHit);hurtBoss(TUNE.shotDmg*mult,s.x,s.y)}if(s.x<-20||s.x>W+20||s.y<-20||s.y>H+20)s.dead=1}
+  shots=shots.filter(s=>!s.dead);if(state!=='play')return;
+  updateBoss(dt);
+  for(const b of bul){if(b.home){const a=Math.atan2(P.y-b.y,P.x-b.x),cur=Math.atan2(b.vy,b.vx);let da=((a-cur+Math.PI*3)%TAU)-Math.PI;const na=cur+clamp(da,-b.home*dt,b.home*dt),s=Math.hypot(b.vx,b.vy);b.vx=Math.cos(na)*s;b.vy=Math.sin(na)*s}
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.x<-40||b.x>W+40||b.y<-40||b.y>H+40){b.dead=1;continue}
+    const d=Math.hypot(b.x-P.x,b.y-P.y);
+    if(b.fake){if(d<b.r+8&&!b.poof){b.poof=1;b.dead=1;for(let i=0;i<6;i++)parts.push({x:b.x,y:b.y,vx:rand(-60,60),vy:rand(-60,60),t:.5,c:'#fff',s:2})}continue}
+    if(P.shield>0&&d<b.r+28){b.dead=1;parts.push({x:b.x,y:b.y,vx:0,vy:0,t:.3,c:'#8fe9ff',s:6});continue}
+    if(d<b.r+7){b.dead=1;hurtP(b.kind);if(state!=='play')return}}
+  bul=bul.filter(b=>!b.dead);
+  for(const f of fws){f.t-=dt;if(f.t<=0){f.dead=1;for(let i=0;i<12;i++)fireAt(f.x,f.y,i/12*TAU,120,'spark',7,{life:2.2});tone(300,.3,'triangle',.06,.3)}}fws=fws.filter(f=>!f.dead);
+  pickT-=dt;if(pickT<=0){pickT=P.swoon>55?5.5:8.5;spawnPick()}
+  for(const k of picks){k.t-=dt;if(Math.hypot(k.x-P.x,k.y-P.y)<26){k.dead=1;P.swoon=Math.max(0,P.swoon-35);SFX.pick();banner('Reality check! Clear-headed again.',1.6,'#9ff6ff')}if(k.t<=0)k.dead=1}picks=picks.filter(k=>!k.dead);
+  for(const p of parts){p.t-=dt;if(!p.beam){p.x+=p.vx*dt;p.y+=p.vy*dt}}parts=parts.filter(p=>p.t>0);
+  for(const b of banners)b.t-=dt;banners=banners.filter(b=>b.t>0);
+  if(bot.on)botAct();
+  updateH(dt);music(dt);
+}
+
+/* ---------- endings ---------- */
+function win(){if(state!=='play')return;state='ending';won=true;endT=0;bul=[];fws=[];hx.innerHTML='';hold=0;H_.after=null;H_.mirror=H_.tilt=H_.letterbox=H_.hue=0;H_.decoy=null;
+  if(master)master.gain.value=.5;if(!best||T<best){best=T;try{localStorage.setItem('starcrossed-best',T.toFixed(1))}catch(e){}}
+  [523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.5,'triangle',.1),i*180));status('You did it. Watch the letter land.')}
+function lose(){if(state!=='play')return;state='ending';won=false;endT=0;hx.innerHTML='';hold=0;H_.after=null;if(master)master.gain.value=.5;[392,349,330,262].forEach((f,i)=>setTimeout(()=>tone(f,.5,'sine',.08),i*220));status('Pip swooned clean out of orbit.')}
+function showMenu(){state=won?'won':'over';$('menu').hidden=false;$('go').textContent='Fly again';
+  $('mt').textContent=won?'Signed, sealed, delivered':'Swooned out of orbit';
+  $('mp').textContent=won?`Mooncake read the letter at last. It was from Cosmo, the shy comet who has orbited them for four billion years. Delivered in ${T.toFixed(1)} s${best?`, best ${best.toFixed(1)} s`:''}. They are getting lunch.`:'Mooncake kept the letter, and your number. Hold F to focus when the swoon meter climbs, grab cyan reality checks, and remember: nothing imaginary can hurt you.';
+  status(won?'Happy ending. Press Enter to fly again.':'Press Enter to try again.');$('go').focus()}
+function startGame(){audio();reset();state='play';won=false;$('menu').hidden=true;banner(LINES.open,3.2);status('Fly with WASD, dash with Space, focus with F.');cv.focus()}
+function togglePause(){if(state==='play'){state='pause';status('Paused. Press P to carry on.')}else if(state==='pause'){state='play';status('Back to the date.')}}
+
+/* ---------- drawing ---------- */
+function heart(x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s/10,s/10);ctx.beginPath();ctx.moveTo(0,4);ctx.bezierCurveTo(-12,-4,-6,-13,0,-6);ctx.bezierCurveTo(6,-13,12,-4,0,4);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore()}
+function bg(){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#160f38');g.addColorStop(1,'#241040');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const hues=[330,40,150,200,270];hues.forEach((h,i)=>{const x=W*(.15+i*.18)+Math.sin(T*.2+i)*40,y=H*(.3+.4*((i%2)))+Math.cos(T*.17+i)*30,r=ctx.createRadialGradient(x,y,0,x,y,260);r.addColorStop(0,`hsla(${h},90%,70%,.13)`);r.addColorStop(1,'hsla(0,0%,0%,0)');ctx.fillStyle=r;ctx.fillRect(0,0,W,H)});
+  for(const s of stars){const x=(s.x-T*12*s.z+W*10)%W;ctx.fillStyle=`hsla(${s.h},80%,85%,${.35+.5*s.z*(.6+.4*Math.sin(T*3+s.x))})`;ctx.fillRect(x,s.y,1.6*s.z+.4,1.6*s.z+.4)}}
+function drawMoon(x,y,alpha=1,face=true){ctx.save();ctx.globalAlpha=alpha;const gl=ctx.createRadialGradient(x,y,40,x,y,200);gl.addColorStop(0,'rgba(255,190,230,.35)');gl.addColorStop(1,'rgba(255,190,230,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y,200,0,TAU);ctx.fill();
+  const g=ctx.createRadialGradient(x-20,y-25,10,x,y,72);g.addColorStop(0,B.flash>0?'#fff':'#fff4dc');g.addColorStop(1,'#f0c9a8');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,68,0,TAU);ctx.fill();
+  ctx.fillStyle='#e3b592';[[-30,-28,11],[28,-36,7],[34,22,9],[-38,26,6],[4,40,5]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(x+a,y+b,r,0,TAU);ctx.fill()});
+  if(face){ctx.strokeStyle='#5a2c3c';ctx.lineWidth=3;ctx.lineCap='round';const bl=B.blush>.5;ctx.beginPath();
+    if(bl){ctx.arc(x-20,y-6,8,Math.PI*1.1,Math.PI*1.9);ctx.moveTo(x+28,y-6);ctx.arc(x+20,y-6,8,Math.PI*1.1,Math.PI*1.9)}else{ctx.moveTo(x-20,y-10);ctx.lineTo(x-20,y-2);ctx.moveTo(x+20,y-10);ctx.lineTo(x+20,y-2)}ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y+12,10,.15*Math.PI,.85*Math.PI);ctx.stroke();
+    ctx.fillStyle=`rgba(255,100,160,${.35+.5*B.blush})`;ctx.beginPath();ctx.ellipse(x-34,y+10,11,6,0,0,TAU);ctx.ellipse(x+34,y+10,11,6,0,0,TAU);ctx.fill()}
+  for(let i=0;i<6;i++){const a=T*1.2+i/6*TAU;heart(x+Math.cos(a)*92,y+Math.sin(a)*92*.5,8,`hsl(${i*60},90%,75%)`)}
+  ctx.restore()}
+function drawPip(){for(let i=0;i<P.trail.length;i++){const t=P.trail[i];ctx.fillStyle=`hsla(${(i*20+T*200)%360},90%,70%,${i/P.trail.length*.6})`;ctx.beginPath();ctx.arc(t.x-6,t.y,2+i/5,0,TAU);ctx.fill()}
+  if(P.inv>0&&P.dash<=0&&Math.floor(T*20)%2)return;
+  ctx.save();ctx.translate(P.x,P.y);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,0,18,10,0,0,TAU);ctx.fill();ctx.fillStyle='#ff7ab8';ctx.beginPath();ctx.moveTo(-18,-8);ctx.lineTo(-26,-14);ctx.lineTo(-22,0);ctx.lineTo(-26,14);ctx.lineTo(-18,8);ctx.fill();
+  ctx.fillStyle='#7fd6ff';ctx.beginPath();ctx.arc(5,-3,6,0,TAU);ctx.fill();if(P.swoon>45){heart(5,-3,5,'#ff4d9a')}
+  ctx.restore();
+  if(P.shield>0){ctx.strokeStyle=`rgba(143,233,255,${.5+.3*Math.sin(T*20)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(P.x,P.y,28,0,TAU);ctx.stroke()}
+  if(P.focus){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(P.x,P.y,4,0,TAU);ctx.fill();ctx.strokeStyle='#9ff6ff88';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(P.x,P.y,40+6*Math.sin(T*6),0,TAU);ctx.stroke()}}
+function drawBullet(b){const c={heart:'#ff5fa8',kiss:'#ff3d7f',spark:'#ffd36f',note:'#c89bff',letter:'#fff'}[b.kind];
+  if(b.kind==='heart')heart(b.x,b.y,b.r*1.3,c);
+  else if(b.kind==='letter'){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));ctx.fillStyle='#fff6e6';ctx.fillRect(-12,-8,24,16);ctx.strokeStyle='#ff5fa8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-8);ctx.lineTo(0,2);ctx.lineTo(12,-8);ctx.stroke();heart(0,3,5,'#ff3d7f');ctx.restore()}
+  else if(b.kind==='note'){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(b.x,b.y,7,5,-.4,0,TAU);ctx.fill();ctx.fillRect(b.x+5,b.y-16,2.5,16)}
+  else if(b.kind==='kiss'){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(b.x,b.y-3,8,4,0,0,TAU);ctx.ellipse(b.x,b.y+3,8,4,0,0,TAU);ctx.fill()}
+  else{ctx.fillStyle=c;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill()}}
+function bar(x,y,w,h,f,cols){ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();const g=ctx.createLinearGradient(x,0,x+w,0);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,Math.max(h,w*f),h,h/2);ctx.fill()}
+function hud(){ctx.font='600 15px Fredoka,sans-serif';ctx.textBaseline='middle';
+  // boss bar
+  const shown=H_.fakeHeal>0?1:B.hp/B.max;bar(300,18,360,14,shown,['#ff8fc7','#ffd36f','#8affc1','#7fd6ff','#c89bff']);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(H_.letterbox>0?'MOONCAKE as The Love Interest':H_.healJoke>0?'…just kidding ♡':'Mooncake, the Lovesick Moon',480,44);
+  // hearts
+  ctx.textAlign='left';if(H_.inf>0){ctx.fillStyle='#ff7ab8';ctx.font='600 22px Fredoka,sans-serif';ctx.fillText('♥ ∞  you are so loved',20,26)}else for(let i=0;i<TUNE.hearts;i++)heart(28+i*24,28,14,i<P.hp?'#ff5fa8':'#ffffff30');
+  // swoon + charge
+  ctx.font='500 13px Fredoka,sans-serif';ctx.fillStyle='#fff';ctx.fillText('Swoon',20,H-44);bar(70,H-51,220,14,P.swoon/100,['#9ff6ff','#ffb3dd','#ff4d9a']);
+  [20,45,70].forEach(v=>{ctx.fillStyle='#ffffff88';ctx.fillRect(70+220*v/100,H-53,1.5,18)});
+  ctx.fillStyle='#fff';ctx.fillText(P.charge>=100?'Beam ready! (E)':'Sweet Nothing',20,H-22);bar(130,H-29,160,12,P.charge/100,['#ffe07a','#ff7ab8']);
+  ctx.textAlign='right';ctx.fillStyle='#ffffffaa';ctx.fillText(`${T.toFixed(1)} s`,W-20,H-22)}
+function draw(){ctx.save();
+  if(H_.tilt>0){ctx.translate(W/2,H/2);ctx.rotate(Math.sin(T*2)*.07*Math.min(1,H_.tilt));ctx.translate(-W/2,-H/2)}
+  ctx.filter=H_.hue>0?`hue-rotate(${(T*120)%360}deg) saturate(1.4)`:'none';
+  bg();
+  if(state==='ending')return drawEnding(),ctx.restore();
+  for(const k of picks){ctx.save();ctx.translate(k.x,k.y);ctx.rotate(T*2);ctx.fillStyle=k.t<2&&Math.floor(T*8)%2?'#9ff6ff55':'#9ff6ff';ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=i/10*TAU;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill();ctx.restore();ctx.fillStyle='#0d0a22';ctx.font='700 13px Fredoka';ctx.textAlign='center';ctx.fillText('?',k.x,k.y+1)}
+  if(H_.decoy)drawMoon(W-B.x+120,H-B.y,.85);
+  drawMoon(B.x,B.y);
+  for(const f of fws){ctx.strokeStyle=`rgba(255,211,111,${.4+.5*Math.sin(T*20)})`;ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(f.x,f.y,40*f.t+10,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  for(const s of shots){ctx.fillStyle=`hsl(${s.h},95%,75%)`;ctx.beginPath();ctx.arc(s.x,s.y,4,0,TAU);ctx.fill()}
+  for(const b of bul)drawBullet(b);
+  drawPip();
+  for(const p of parts){if(p.beam){ctx.strokeStyle=`rgba(255,240,170,${p.t})`;ctx.lineWidth=30*p.t;ctx.beginPath();ctx.moveTo(P.x,P.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.strokeStyle=`rgba(255,120,190,${p.t})`;ctx.lineWidth=10*p.t;ctx.stroke()}else{ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s);ctx.globalAlpha=1}}
+  if(H_.cat){const c=H_.cat;ctx.save();ctx.translate(c.x,c.y+Math.sin(c.t*3)*10);ctx.rotate(Math.sin(c.t)*.3);ctx.fillStyle='#e6e9ff';ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.fill();ctx.fillStyle='#ffb36f';ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.fill();ctx.beginPath();ctx.moveTo(-11,-6);ctx.lineTo(-8,-18);ctx.lineTo(-2,-10);ctx.moveTo(11,-6);ctx.lineTo(8,-18);ctx.lineTo(2,-10);ctx.fill();ctx.fillStyle='#2a0a24';ctx.fillRect(-6,-3,3,3);ctx.fillRect(3,-3,3,3);ctx.fillStyle='#fff';ctx.fillRect(24,-26,90,26);ctx.fillStyle='#ff4d9a';ctx.font='600 13px Fredoka';ctx.textAlign='center';ctx.fillText(c.msg,69,-12);ctx.restore()}
+  if(H_.letterbox>0){const h=Math.min(1,H_.letterbox,5-H_.letterbox+.01)*60;ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);ctx.fillStyle='#ffd1ea';ctx.font='26px Pacifico,cursive';ctx.textAlign='center';ctx.textBaseline='middle';if(h>40){ctx.textAlign='right';ctx.fillText('Starring YOU as the Courier Who Fell in Love',W-70,H-30)}}
+  hud();
+  if(H_.sub){ctx.font='italic 500 17px Fredoka';ctx.textAlign='center';const tw=ctx.measureText(H_.sub.text).width+24;ctx.fillStyle='#000a';ctx.fillRect(W/2-tw/2,H-100,tw,30);ctx.fillStyle='#fff';ctx.fillText(H_.sub.text,W/2,H-85)}
+  let by=90;for(const b of banners){ctx.globalAlpha=Math.min(1,b.t*2,(b.d-b.t)*4+.2);ctx.font='600 19px Fredoka';ctx.textAlign='center';ctx.fillStyle='#0d0a22aa';const tw=ctx.measureText(b.text).width+28;ctx.beginPath();ctx.roundRect(W/2-tw/2,by-17,tw,34,17);ctx.fill();ctx.fillStyle=b.color;ctx.fillText(b.text,W/2,by);by+=40;ctx.globalAlpha=1}
+  if(state==='pause'){ctx.fillStyle='#0d0a22aa';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='40px Pacifico';ctx.textAlign='center';ctx.fillText('Paused',W/2,H/2)}
+  if(H_.mirror>0){ctx.fillStyle='#ffd36f';ctx.font='600 15px Fredoka';ctx.textAlign='center';ctx.fillText('↔ controls flipped '+H_.mirror.toFixed(1)+' s',W/2,H-62)}
+  ctx.restore()}
+function drawEnding(){endT+=1/60;const t=endT;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(won){const mx=560,my=260;drawMoon(mx,my);B.blush=1;
+    // the letter flies from Pip to Mooncake and opens
+    const lp=clamp((t-.5)/1.6,0,1),lx=P.x+(mx-90-P.x)*lp,ly=P.y+(my-P.y)*lp-Math.sin(lp*Math.PI)*80;
+    ctx.save();ctx.translate(P.x,P.y);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,18,10,0,0,TAU);ctx.fill();ctx.restore();
+    if(t<2.4){ctx.fillStyle='#fff6e6';ctx.fillRect(lx-14,ly-9,28,18);heart(lx,ly+2,6,'#ff3d7f')}
+    else{const a=clamp((t-2.4)*2,0,1);ctx.globalAlpha=a;ctx.fillStyle='#fff6e6';ctx.beginPath();ctx.roundRect(110,90,300,170,12);ctx.fill();ctx.fillStyle='#5a2c3c';ctx.font='20px Pacifico';ctx.fillText('Dear Mooncake,',260,124);
+      ctx.font='500 15px Fredoka';['I have orbited you for four billion years','and never found the nerve to say hi.','Lunch on Saturday?'].forEach((l,i)=>ctx.fillText(l,260,160+i*24));ctx.font='18px Pacifico';ctx.fillText('— Cosmo',330,240);ctx.globalAlpha=1}
+    // the comet arrives
+    const cp=clamp((t-3.6)/1.6,0,1),cx=W+80-(W+80-(mx+130))*cp,cy=60+(my-60)*cp;
+    if(t>3.6){for(let i=0;i<24;i++){ctx.fillStyle=`hsla(${(i*15+t*100)%360},90%,75%,${1-i/24})`;ctx.beginPath();ctx.arc(cx+i*9,cy-i*4,9-i*.3,0,TAU);ctx.fill()}ctx.fillStyle='#e6f6ff';ctx.beginPath();ctx.arc(cx,cy,16,0,TAU);ctx.fill();ctx.fillStyle='#2a0a24';ctx.fillRect(cx-6,cy-3,3,3);ctx.fillRect(cx+3,cy-3,3,3)}
+    if(t>5.2){for(let i=0;i<10;i++){const a=t*1.5+i/10*TAU;heart(mx+65+Math.cos(a)*150,my+Math.sin(a)*90,10,`hsl(${i*36},90%,75%)`)}ctx.fillStyle='#ffd1ea';ctx.font='26px Pacifico';ctx.fillText('A match made in orbit',W/2,H-110)}
+    if(t>6.2){ctx.font='500 15px Fredoka';ctx.fillStyle='#e8dcff';const cr=['Pip ............ the Courier','Mooncake ...... Themself','Cosmo ......... the Shy Comet','and You ....... the Wingperson'];cr.forEach((l,i)=>{const y=H-70+i*20-(t-6.2)*14;if(y>H-90&&y<H)ctx.fillText(l,W/2,y)})}
+    if(t>9.5)showMenu();
+  }else{ctx.save();ctx.translate(W/2+Math.cos(t)*120,H/2+Math.sin(t*1.3)*60);ctx.rotate(t*2);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,18,10,0,0,TAU);ctx.fill();heart(5,-3,8,'#ff4d9a');ctx.restore();
+    for(let i=0;i<5;i++){const a=t*3+i/5*TAU;heart(W/2+Math.cos(t)*120+Math.cos(a)*30,H/2+Math.sin(t*1.3)*60-24+Math.sin(a)*8,7,'#ff7ab8')}
+    ctx.fillStyle='#ffd1ea';ctx.font='30px Pacifico';ctx.fillText('Pip is in love with… everything',W/2,110);if(t>3.5)showMenu()}}
+
+/* ---------- loop ---------- */
+function loop(ts){const dt=Math.min(.1,(ts-lastT)/1000);lastT=ts;
+  if(state==='play'){acc+=dt;while(acc>=1/60){update(1/60);acc-=1/60}}else acc=0;
+  draw();
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- input ---------- */
+const KEYMAP={' ':'dash',Shift:'dash',q:'shield',e:'beam'};
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&(document.activeElement===cv||state==='play'))e.preventDefault();
+  if(k==='Enter'&&(state==='menu'||state==='over'||state==='won')){e.preventDefault();startGame();return}
+  if(k==='Enter'&&state==='ending'){showMenu();return}
+  if(k==='p'||k==='Escape'){togglePause();return}if(k==='m'){$('snd').click();return}
+  keys.add(k);const a=KEYMAP[k];if(a&&!e.repeat)act(a)});
+addEventListener('keyup',e=>{keys.delete(e.key.length===1?e.key.toLowerCase():e.key)});
+addEventListener('blur',()=>{keys.clear();ptr=null});
+function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{cv.focus();if(state==='ending'){showMenu();return}if(state!=='play')return;ptr=toWorld(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(ptr)ptr=toWorld(e)});
+cv.addEventListener('pointerup',()=>ptr=null);cv.addEventListener('pointercancel',()=>ptr=null);
+document.querySelectorAll('#pad button').forEach(b=>{const a=b.dataset.a;b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='focus')padHeld.add('focus');else act(a)});b.addEventListener('pointerup',()=>padHeld.delete(a));b.addEventListener('pointerleave',()=>padHeld.delete(a))});
+function act(a){if(a==='dash')doDash();else if(a==='shield')doShield();else if(a==='beam')doBeam();else if(a==='focus')voiceFocusT=2.5}
+$('go').addEventListener('click',startGame);
+$('rs').addEventListener('click',startGame);
+$('pz').addEventListener('click',togglePause);
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;$('snd').setAttribute('aria-pressed',String(soundOn));$('snd').textContent=soundOn?'Sound on':'Sound off'});
+
+/* ---------- voice (Web Speech API, optional) ---------- */
+const VOICE=[[/\b(i love you|love you|sweet nothing|beam|compliment|you'?re (beautiful|cute|lovely))\b/,'beam'],[/\b(dash|dodge|zoom|whoosh)\b/,'dash'],[/\b(shield|block|protect|guard)\b/,'shield'],
+  [/\b(focus|snap out of it|calm down|breathe|reality check|wake up)\b/,'focus'],[/\b(pause|hold on|wait)\b/,'pause'],[/\b(resume|continue|carry on|unpause)\b/,'resume'],[/\b(start|begin|again|let'?s go|fly)\b/,'start']];
+function command(text){const t=String(text).toLowerCase();for(const [re,a] of VOICE)if(re.test(t)){
+    if(a==='start'){if(state!=='play'&&state!=='pause')startGame();else continue}else if(a==='pause'){if(state==='play')togglePause()}else if(a==='resume'){if(state==='pause')togglePause()}else act(a);
+    status(`Heard “${text}”: ${a==='focus'?'focusing for a moment':a}.`);return a}
+  status(`Heard “${text}”. Try dash, shield, focus or I love you.`);return null}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micWant=false;
+function micUi(on){$('mic').setAttribute('aria-pressed',String(micWant));$('mic').textContent=!SR?'🎤 No voice here':micWant?(on?'🎤 Listening':'🎤 Starting…'):'🎤 Voice off'}
+function micStart(){if(!SR){status('This browser has no speech recognition. Keys and touch still work.');micUi();return}
+  if(!rec){rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=3;
+    rec.onstart=()=>micUi(true);
+    rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(!r.isFinal)continue;let done=false;for(let k=0;k<r.length&&!done;k++){const tx=r[k].transcript.trim();if(VOICE.some(([re])=>re.test(tx.toLowerCase()))){command(tx);done=true}}if(!done)command(r[0].transcript.trim())}};
+    rec.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){micWant=false;status(e.error==='audio-capture'?'No microphone found.':'Microphone blocked. Allow it in the address bar.');micUi()}};
+    rec.onend=()=>{micUi(false);if(micWant)setTimeout(()=>{if(micWant)try{rec.start()}catch(x){}},250)}}
+  micWant=true;try{rec.start()}catch(x){}micUi(false)}
+function micStop(){micWant=false;try{rec&&rec.stop()}catch(x){}micUi()}
+$('mic').addEventListener('click',()=>micWant?micStop():micStart());micUi();
+// For a shared voice layer: the commands this fight understands, and a way to run one.
+window.charmedVoice={commands:['dash','shield','beam','focus','pause','resume','start'],examples:['dash','shield','I love you','snap out of it'],run:command};
+
+/* ---------- headless helpers (also an autopilot for tests) ---------- */
+const bot={on:false,focus:false};
+function botMove(){let fx=0,fy=0;for(const b of bul){if(b.fake)continue;const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy);if(d<110){fx+=dx/d*(110-d)/110*3;fy+=dy/d*(110-d)/110*3}}
+  for(const f of fws){const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy)||1;if(d<120){fx+=dx/d*2;fy+=dy/d*2}}
+  const k=picks[0];const hx_=k&&P.swoon>40?k.x:200,hy=k&&P.swoon>40?k.y:270+Math.sin(T)*60;fx+=(hx_-P.x)/150;fy+=(hy-P.y)/150;
+  if(Math.hypot(P.x-B.x,P.y-B.y)<240){fx-=(B.x-P.x)/100;fy-=(B.y-P.y)/100}
+  if(H_.mirror>0){fx=-fx;fy=-fy}return[fx,fy]}
+function botAct(){bot.focus=P.swoon>92;if(P.charge>=100)doBeam();const close=bul.some(b=>!b.fake&&Math.hypot(b.x-P.x,b.y-P.y)<26);if(close){if(P.dashCd<=0)doDash();else doShield()}}
+window.__starcrossed={start:startGame,say:command,hallucinate,
+  ff(sec,auto){bot.on=!!auto;for(let i=0;i<sec*60&&state==='play';i++)update(1/60);bot.on=false;return this.state},
+  get state(){return{state,won,t:+T.toFixed(2),hp:P.hp,swoon:Math.round(P.swoon),charge:Math.round(P.charge),boss:Math.round(B.hp),phase:B.phase,hallucinations:H_.count,recent:H_.recent.slice(),real:bul.filter(b=>!b.fake).length,fake:bul.filter(b=>b.fake).length,hold}}};
+</script>
+</body>
+</html>
