@@ -1672,10 +1672,12 @@
     const constellationCtx = constellationCanvas?.getContext('2d');
     const constellationFocusEl = document.getElementById('constellationFocus');
 
-    const WORLD_MIN_X = -W / 2 + 45;
-    const WORLD_MAX_X = W / 2 - 45;
-    const WORLD_MIN_Z = Z_END + 60;
-    const WORLD_MAX_Z = Z_START - 60;
+    // Keep map extents tied to the actual walkable hall rectangle.
+    const HALL_RECT = WALK_RECTS[0];
+    const WORLD_MIN_X = HALL_RECT.x0;
+    const WORLD_MAX_X = HALL_RECT.x1;
+    const WORLD_MIN_Z = HALL_RECT.z0;
+    const WORLD_MAX_Z = HALL_RECT.z1;
     const POSE_KEY = 'mueseum-mode-pose-v1';
 
     function clampWorld(v){
@@ -1995,46 +1997,103 @@
        (your left and right on the map match the hall's). Upstairs it switches
        to a plan of the stairs, the gallery and the memory rooms. */
     const mapTitleEl = document.getElementById('mapTitle');
-    const WING_MAP = { x0: -WING.halfW - 60, x1: WING.halfW + 60, z0: Z_START - 160, z1: WING.roomFar + 60 };
+    const WING_RECTS = WALK_RECTS.slice(1);
+    const WING_BOUNDS = WING_RECTS.reduce((b, r) => ({
+      x0: Math.min(b.x0, r.x0),
+      x1: Math.max(b.x1, r.x1),
+      z0: Math.min(b.z0, r.z0),
+      z1: Math.max(b.z1, r.z1)
+    }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
+    const WING_MAP = {
+      x0: WING_BOUNDS.x0 - 56,
+      x1: WING_BOUNDS.x1 + 56,
+      z0: Math.min(WING_BOUNDS.z0 - 80, Z_START - 160),
+      z1: WING_BOUNDS.z1 + 56
+    };
+
     const upstairsMap = () => pos.z > Z_START - 20;
+    function hallScale(){
+      return {
+        sx: minimapCanvas.width / (WORLD_MAX_X - WORLD_MIN_X),
+        sy: minimapCanvas.height / (WORLD_MAX_Z - WORLD_MIN_Z)
+      };
+    }
     function wingScale(){
       const w = minimapCanvas.width, h = minimapCanvas.height;
       const s = Math.min(w / (WING_MAP.x1 - WING_MAP.x0), h / (WING_MAP.z1 - WING_MAP.z0));
       return { s, ox: (w - (WING_MAP.x1 - WING_MAP.x0) * s) / 2, oy: (h - (WING_MAP.z1 - WING_MAP.z0) * s) / 2 };
     }
     function mapX(x){
-      if (upstairsMap()) { const { s, ox } = wingScale(); return ox + (WING_MAP.x1 - x) * s; }
-      return (1 - (x - WORLD_MIN_X) / (WORLD_MAX_X - WORLD_MIN_X)) * minimapCanvas.width;
+      if (upstairsMap()) {
+        const { s, ox } = wingScale();
+        return ox + (WING_MAP.x1 - x) * s;
+      }
+      const { sx } = hallScale();
+      return (WORLD_MAX_X - x) * sx;
     }
     function mapY(z){
-      if (upstairsMap()) { const { s, oy } = wingScale(); return oy + (WING_MAP.z1 - z) * s; }
-      return (1 - (z - WORLD_MIN_Z) / (WORLD_MAX_Z - WORLD_MIN_Z)) * minimapCanvas.height;
+      if (upstairsMap()) {
+        const { s, oy } = wingScale();
+        return oy + (WING_MAP.z1 - z) * s;
+      }
+      const { sy } = hallScale();
+      return (WORLD_MAX_Z - z) * sy;
     }
     function worldFromMap(px, py){
       if (upstairsMap()) {
         const { s, ox, oy } = wingScale();
         return new T.Vector3(WING_MAP.x1 - (px - ox) / s, EYE, WING_MAP.z1 - (py - oy) / s);
       }
-      const x = WORLD_MIN_X + (1 - px / minimapCanvas.width) * (WORLD_MAX_X - WORLD_MIN_X);
-      const z = WORLD_MIN_Z + (1 - py / minimapCanvas.height) * (WORLD_MAX_Z - WORLD_MIN_Z);
+      const { sx, sy } = hallScale();
+      const x = WORLD_MAX_X - px / sx;
+      const z = WORLD_MAX_Z - py / sy;
       return new T.Vector3(x, EYE, z);
     }
 
-    function drawWingMap(ctx, w, h){
+    function drawMapRect(ctx, r, inset = 0){
+      const x0 = mapX(r.x0 + inset), x1 = mapX(r.x1 - inset);
+      const y0 = mapY(r.z0 + inset), y1 = mapY(r.z1 - inset);
+      ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+    }
+
+    function drawWingMap(ctx){
       ctx.fillStyle = 'rgba(235,230,220,0.07)';
-      for (const r of WALK_RECTS.slice(1)) {
-        const x0 = mapX(r.x1 + 30), x1 = mapX(r.x0 - 30), y0 = mapY(r.z1 + 30), y1 = mapY(Math.max(r.z0 - 30, Z_START));
-        ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (const r of WING_RECTS) drawMapRect(ctx, r, 4);
+
+      // Stair treads
+      ctx.strokeStyle = 'rgba(235,230,220,0.2)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= STEPS; i += 2) {
+        const y = mapY(WING.stair0 + i * RUN);
+        ctx.beginPath();
+        ctx.moveTo(mapX(DOOR_HALF - 22), y);
+        ctx.lineTo(mapX(-DOOR_HALF + 22), y);
+        ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(235,230,220,0.18)';               // the steps
-      for (let i = 0; i <= STEPS; i += 2) { const y = mapY(WING.stair0 + i * RUN); ctx.beginPath(); ctx.moveTo(mapX(DOOR_HALF), y); ctx.lineTo(mapX(-DOOR_HALF), y); ctx.stroke(); }
+
+      // Room door openings and room centers
       ROOM_SLOTS.forEach(s => {
+        ctx.strokeStyle = s.room.color || '#a9c4ff';
+        ctx.lineWidth = 2;
+        const dx0 = mapX(s.xc - WING.doorW / 2 + 24);
+        const dx1 = mapX(s.xc + WING.doorW / 2 - 24);
+        const dy = mapY(WING.galFar);
+        ctx.beginPath();
+        ctx.moveTo(dx0, dy);
+        ctx.lineTo(dx1, dy);
+        ctx.stroke();
+
         const x = mapX(s.xc), y = mapY(s.bz);
         ctx.fillStyle = s.room.color || '#a9c4ff';
-        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
       });
-      ctx.fillStyle = 'rgba(201,164,106,0.8)';
-      ctx.fillRect(mapX(DOOR_HALF), mapY(Z_START + 20), mapX(-DOOR_HALF) - mapX(DOOR_HALF), 2);
+
+      // Hall doorway threshold
+      ctx.fillStyle = 'rgba(201,164,106,0.85)';
+      const tx0 = mapX(DOOR_HALF - 24), tx1 = mapX(-DOOR_HALF + 24), ty = mapY(Z_START + 20);
+      ctx.fillRect(Math.min(tx0, tx1), ty - 1, Math.abs(tx1 - tx0), 2);
     }
 
     function drawMinimap(){
@@ -2052,36 +2111,53 @@
       const up = upstairsMap();
       if (mapTitleEl) mapTitleEl.textContent = up ? 'Memory Rooms' : 'Hall Map';
       if (up) {
-        ctx.lineWidth = 1;
-        drawWingMap(ctx, w, h);
+        drawWingMap(ctx);
         drawPlayerOnMap(ctx);
         const z = zoneOf(pos);
         if (minimapCoordEl) minimapCoordEl.textContent = z.kind === 'room' ? ROOM_SLOTS[z.k].room.name : z.kind === 'gallery' ? 'Gallery of doors' : 'Stairs';
         return;
       }
 
-      // the doorway to the stairs, at the top edge
-      ctx.fillStyle = 'rgba(201,164,106,0.9)';
-      ctx.beginPath(); ctx.moveTo(w / 2, 3); ctx.lineTo(w / 2 - 6, 11); ctx.lineTo(w / 2 + 6, 11); ctx.closePath(); ctx.fill();
+      // Downstairs: draw walkable hall footprint first.
+      ctx.fillStyle = 'rgba(235,230,220,0.07)';
+      drawMapRect(ctx, HALL_RECT, 3);
 
+      // Doorway to stairs (at the entrance edge of the hall)
+      ctx.fillStyle = 'rgba(201,164,106,0.88)';
+      const doorX0 = mapX(DOOR_HALF - 24), doorX1 = mapX(-DOOR_HALF + 24), doorY = mapY(HALL_RECT.z1);
+      ctx.fillRect(Math.min(doorX0, doorX1), doorY - 1.5, Math.abs(doorX1 - doorX0), 3);
+
+      // Section boundaries along the hall.
       ctx.strokeStyle = 'rgba(235,230,220,0.22)';
       ctx.lineWidth = 1;
       boundaryZs.forEach(z => {
         const y = mapY(z);
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
+        ctx.moveTo(mapX(HALL_RECT.x0), y);
+        ctx.lineTo(mapX(HALL_RECT.x1), y);
         ctx.stroke();
       });
 
-      ctx.fillStyle = 'rgba(169,182,191,0.45)';
+      // Painting markers (small wall ticks rather than center dots).
+      ctx.strokeStyle = 'rgba(169,182,191,0.56)';
+      ctx.lineWidth = 1.4;
       for (const ex of exhibits) {
         if (ex.kind !== 'painting') continue;
-        const x = mapX(ex.center.x), y = mapY(ex.center.z);
-        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        const y = mapY(ex.center.z);
+        if (ex.center.x < -W / 3) {
+          const x0 = mapX(ex.center.x), x1 = mapX(ex.center.x + 18);
+          ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+        } else if (ex.center.x > W / 3) {
+          const x0 = mapX(ex.center.x), x1 = mapX(ex.center.x - 18);
+          ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+        } else {
+          const x = mapX(ex.center.x);
+          ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.stroke();
+        }
       }
 
-      ctx.fillStyle = 'rgba(255, 210, 150, 0.6)';
+      // Blocking objects (plinths, benches)
+      ctx.fillStyle = 'rgba(255,210,150,0.62)';
       for (const o of obstacles) {
         const x0 = mapX(o.x - o.hx), x1 = mapX(o.x + o.hx);
         const y0 = mapY(o.z + o.hz), y1 = mapY(o.z - o.hz);
