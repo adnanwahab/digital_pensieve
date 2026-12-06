@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Veilwarden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sunken desert temple, hushed and then sudden.
+   IDEA: an arcade cabinet set into carved sandstone; the radar is the warden's own eye.
+   PICTURE: the three.js arena itself, large, with a d3 "eye" panel beside it.
+   COLOUR and TYPE: sandstone ground, deep teal, one amber accent for the core; Marcellus over Figtree.
+   LAYOUT: modest title, then game + side panel; below 860px the panel drops under the game. */
+:root{color-scheme:light dark;--bg:light-dark(#ecdcbc,#17120b);--ink:light-dark(#2a1f12,#f1e6cf);--panel:light-dark(#e2cc9f,#221a10);--line:light-dark(#b2925a,#4c3b22);--dim:light-dark(#6b5a3e,#b6a586);--amber:#ffb238;--teal:#1f6f6b;--red:#d8453a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--amber);color:#2a1a04;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px max(4vw,16px) 14px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+header h1{font-size:clamp(32px,4vw,46px)}
+header p{margin:0;color:var(--dim);max-width:62ch}
+</style>
+<header>
+  <h1>The Veilwarden</h1>
+  <p>An invisible stone guardian walks the sunken pit. Watch through its eye, stay out of its sight, and strike the amber core on its back.</p>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;padding:0 max(4vw,16px) 28px}
+.game{position:relative;height:clamp(420px,72vh,780px);border-radius:16px;overflow:hidden;background:#1a1510;border:2px solid var(--line);box-shadow:0 18px 40px -20px #000a;touch-action:none}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:12px 12px auto 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none;color:#f6ead2}
+.hearts{display:flex;gap:4px}
+.hp{width:24px;height:22px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21 2.6 11.6A5.6 5.6 0 0 1 12 3.8a5.6 5.6 0 0 1 9.4 7.8Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21 2.6 11.6A5.6 5.6 0 0 1 12 3.8a5.6 5.6 0 0 1 9.4 7.8Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.h2{background:var(--red)}.h1{background:linear-gradient(90deg,var(--red) 50%,#ffffff33 50%)}.h0{background:#ffffff33}
+.bossbar{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;text-shadow:0 1px 2px #000}
+.segs{display:flex;gap:3px}.segs i{width:22px;height:10px;border-radius:3px;background:#ffffff26}
+.segs i.s{background:#9fb3ba}.segs i.c{background:var(--amber)}
+.banner{position:absolute;left:0;right:0;top:38%;text-align:center;font:clamp(26px,4vw,42px) Marcellus,serif;color:#fff3da;text-shadow:0 2px 14px #000;opacity:0;transition:opacity .4s;pointer-events:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#1f2f2ccc,#0d0a06ee);color:#f6ead2;padding:20px;text-align:center}
+.overlay[hidden]{display:none}
+.overlay .card{max-width:440px;display:grid;gap:14px;justify-items:center}
+.overlay h2{font-size:clamp(32px,5vw,48px)}
+.overlay p{margin:0;color:#d9cbb0}
+#chart{width:min(400px,80vw);height:150px}
+.touch{position:absolute;inset:auto 0 0 0;height:160px;display:none;pointer-events:none}
+.touch .stick{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14;pointer-events:auto}
+.touch .knob{position:absolute;left:38px;top:38px;width:40px;height:40px;border-radius:50%;background:#ffffffaa}
+.touch .btns{position:absolute;right:18px;bottom:22px;display:flex;gap:12px;pointer-events:auto}
+.touch .btns button{width:72px;height:72px;border-radius:50%;padding:0}
+.touch .btns .dash{background:#5fb6ad}
+@media (pointer:coarse){.touch{display:block}}
+</style>
+<section class="stage">
+  <div class="game" id="game" tabindex="0" aria-label="Boss arena">
+    <div class="hud">
+      <div class="hearts" id="hearts"></div>
+      <div class="bossbar"><span id="phaseLabel">Veilwarden · shell intact</span><div class="segs" id="segs"></div></div>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="touch" id="touch">
+      <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+      <div class="btns"><button class="dash" id="tDash">Dash</button><button id="tAtk">Strike</button></div>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h2 id="ovTitle">The Veilwarden</h2>
+        <p id="ovText">It cannot be seen, only followed: by its footprints in the sand, and through its eye on the right. Lure it into a pillar to stun it, then slip behind and strike the core.</p>
+        <svg id="chart" hidden></svg>
+        <button id="startBtn">Enter the pit</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+  aside{display:grid;gap:14px;align-content:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .panel h2{font-size:20px;margin-bottom:8px}
+  .eye{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#0f1d1c}
+  .eye svg{position:absolute;inset:0;width:100%;height:100%}
+  .note{font-size:14px;color:var(--dim);margin:8px 0 0}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:15px}
+  dt{font-weight:600;white-space:nowrap}dd{margin:0;color:var(--dim)}
+  kbd{font:600 13px Figtree,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+  @media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.eye{max-width:300px;margin:auto}}
+  </style>
+  <aside>
+    <div class="panel">
+      <h2>Through the warden's eye</h2>
+      <div class="eye"><svg id="radar" aria-label="Boss line-of-sight radar"></svg></div>
+      <p class="note" id="eyeNote">The warden always faces up here. Stay out of the cone, or put a pillar between you.</p>
+    </div>
+    <div class="panel">
+      <h2>Controls</h2>
+      <dl>
+        <dt><kbd>WASD</kbd> / arrows</dt><dd>Move</dd>
+        <dt><kbd>Space</kbd> / <kbd>J</kbd></dt><dd>Strike with the sword</dd>
+        <dt><kbd>Shift</kbd> / <kbd>K</kbd></dt><dd>Dash, briefly untouchable</dd>
+        <dt><kbd>P</kbd></dt><dd>Pause</dd>
+      </dl>
+      <p class="note">Phase 1: three core strikes crack the veil. Phase 2: it spins, spawns mites, and takes double damage while stunned.</p>
+    </div>
+  </aside>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, wrap = x => Math.atan2(Math.sin(x), Math.cos(x)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ARENA = 18, VR = 15, CONE = 0.6;
+const PILLARS = [0, 1, 2, 3].map(i => ({ x: Math.cos(i * TAU / 4 + Math.PI / 4) * 9, z: Math.sin(i * TAU / 4 + Math.PI / 4) * 9, r: 1.25 }));
+
+// ---------- renderer / scene ----------
+const host = $('game');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+host.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1510);
+scene.fog = new THREE.Fog(0x1a1510, 32, 62);
+const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+const ro = new ResizeObserver(resize); ro.observe(host);
+
+scene.add(new THREE.HemisphereLight(0xffe8c0, 0x2c1f0e, 1.3));
+const sun = new THREE.DirectionalLight(0xffe2b0, 2.2);
+sun.position.set(-12, 26, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24 });
+scene.add(sun);
+
+const sand = new THREE.Mesh(new THREE.CircleGeometry(ARENA + 1, 72), new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 1 }));
+sand.rotation.x = -Math.PI / 2; sand.receiveShadow = true; scene.add(sand);
+[6, 12.5].forEach(r => { const ring = new THREE.Mesh(new THREE.RingGeometry(r - .15, r + .15, 72), new THREE.MeshStandardMaterial({ color: 0x9c7a46 })); ring.rotation.x = -Math.PI / 2; ring.position.y = .01; scene.add(ring); });
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x8a6b43, roughness: .9, side: THREE.BackSide });
+const wall = new THREE.Mesh(new THREE.CylinderGeometry(ARENA + 1, ARENA + 1, 4, 72, 1, true), wallMat); wall.position.y = 2; wall.receiveShadow = true; scene.add(wall);
+for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1, 1.4), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xa3814f : 0x8f6e40 })); b.position.set(Math.cos(a) * (ARENA + 1.4), 4.4, Math.sin(a) * (ARENA + 1.4)); b.rotation.y = -a; scene.add(b); }
+const pillarMat = new THREE.MeshStandardMaterial({ color: 0xb08d5c, roughness: .85 });
+PILLARS.forEach(p => {
+  const g = new THREE.Group();
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r * 1.1, 6, 20), pillarMat); c.position.y = 3; c.castShadow = c.receiveShadow = true;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(3, .6, 3), pillarMat); cap.position.y = 6.2; cap.castShadow = true;
+  g.add(c, cap); g.position.set(p.x, 0, p.z); scene.add(g);
+});
+
+// ---------- the warden (original design: six-legged stone beetle with one eye) ----------
+const mats = [];
+const M = o => { const m = new THREE.MeshStandardMaterial({ transparent: true, ...o }); mats.push(m); return m; };
+const stone = M({ color: 0x6d7f86, roughness: .8 }), shellMat = M({ color: 0x46575e, roughness: .55, metalness: .2 });
+const eyeMat = M({ color: 0x9ff3ff, emissive: 0x52e0ff, emissiveIntensity: 2 }), coreMat = M({ color: 0xffc04a, emissive: 0xff8a00, emissiveIntensity: 1.8 });
+const boss = new THREE.Group(); scene.add(boss);
+const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); boss.add(m); return m; };
+add(new THREE.SphereGeometry(1, 24, 16), stone, 0, 1.4, 0, 2.1, 1, 2.6);
+const shell = add(new THREE.SphereGeometry(1, 24, 14, 0, TAU, 0, Math.PI / 2), shellMat, 0, 1.5, 0, 2.4, 1.5, 2.9);
+[-1, 0, 1].forEach(i => add(new THREE.BoxGeometry(.3, .5, 4.6), shellMat, i * .9, 2.7 - Math.abs(i) * .35, 0).rotation.z = i * .35);
+add(new THREE.SphereGeometry(.95, 20, 14), stone, 0, 1.4, 2.6);
+add(new THREE.SphereGeometry(.42, 20, 14), eyeMat, 0, 1.7, 3.35);
+[-1, 1].forEach(s => add(new THREE.ConeGeometry(.22, 1.3, 8), stone, s * .55, 1, 3.4).rotation.set(Math.PI / 2, 0, s * .4));
+const core = add(new THREE.IcosahedronGeometry(.62, 0), coreMat, 0, 2.05, -2.45);
+const legs = [];
+for (let i = 0; i < 6; i++) {
+  const s = i < 3 ? 1 : -1, piv = new THREE.Group(); piv.position.set(s * 1.8, 1.3, [-1.4, 0, 1.4][i % 3]);
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(.18, .1, 2.6, 8), stone); leg.position.set(s * .85, -.7, 0); leg.rotation.z = s * .95;
+  piv.add(leg); boss.add(piv); legs.push(piv);
+}
+const bossMeshes = []; boss.traverse(o => o.isMesh && bossMeshes.push(o));
+
+// ---------- hero (original: hooded wanderer with lantern) ----------
+const hero = new THREE.Group(); scene.add(hero);
+const robe = new THREE.MeshStandardMaterial({ color: 0x2f6b5e, roughness: .9 });
+[[new THREE.ConeGeometry(.6, 1.5, 14), robe, .75], [new THREE.SphereGeometry(.3, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe6c39a }), 1.62], [new THREE.ConeGeometry(.36, .7, 14), robe, 1.95]]
+  .forEach(([g, m, y]) => { const o = new THREE.Mesh(g, m); o.position.y = y; o.castShadow = true; hero.add(o); });
+const swordPiv = new THREE.Group(); swordPiv.position.set(.45, 1.05, 0); hero.add(swordPiv);
+const blade = new THREE.Mesh(new THREE.BoxGeometry(.1, .08, 1.35), new THREE.MeshStandardMaterial({ color: 0xdfe7ec, metalness: .8, roughness: .25 }));
+blade.position.z = .8; blade.castShadow = true; swordPiv.add(blade);
+const lamp = new THREE.Mesh(new THREE.SphereGeometry(.14, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd27a })); lamp.position.set(-.5, .95, .2); hero.add(lamp);
+const lampLight = new THREE.PointLight(0xffc46b, 18, 11, 2); lampLight.position.copy(lamp.position); hero.add(lampLight);
+
+// ---------- pools: footprints, particles, mites ----------
+const prints = Array.from({ length: 56 }, () => { const m = new THREE.Mesh(new THREE.CircleGeometry(.38, 12), new THREE.MeshBasicMaterial({ color: 0x5a4022, transparent: true, opacity: 0 })); m.rotation.x = -Math.PI / 2; m.position.y = .02; scene.add(m); return { m, life: 0 }; });
+let printIdx = 0;
+const parts = Array.from({ length: 160 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .16), new THREE.MeshBasicMaterial({ transparent: true })); m.visible = false; scene.add(m); return { m, v: new THREE.Vector3(), life: 0, max: 1 }; });
+let partIdx = 0;
+function burst(x, y, z, color, n, spd = 6, life = .8) {
+  for (let i = 0; i < n; i++) { const p = parts[partIdx++ % parts.length]; p.m.visible = true; p.m.position.set(x, y, z); p.m.material.color.setHex(color); p.v.set((Math.random() - .5) * spd, Math.random() * spd * .8, (Math.random() - .5) * spd); p.life = p.max = life * (.6 + Math.random() * .6); }
+}
+const mites = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.42, 14, 10), new THREE.MeshStandardMaterial({ color: 0x2b2238, emissive: 0x7a2cff, emissiveIntensity: .5 })); m.castShadow = true; m.visible = false; scene.add(m); return { m, alive: false, x: 0, z: 0, t: 0 }; });
+
+// ---------- state ----------
+let G, P, B, running = false, paused = false;
+const keys = new Set(), joy = { x: 0, z: 0 };
+let wantAtk = false, wantDash = false;
+function pickTarget() { for (let k = 0; k < 20; k++) { const a = Math.random() * TAU, r = 3 + Math.random() * 10, x = Math.cos(a) * r, z = Math.sin(a) * r; if (PILLARS.every(p => Math.hypot(p.x - x, p.z - z) > 4)) { B.tx = x; B.tz = z; return; } } }
+function reset() {
+  G = { phase: 1, shell: 3, core: 6, t: 0, log: [], logT: 0, shake: 0, radarT: 0 };
+  P = { x: 0, z: 13, a: Math.PI, hp: 8, inv: 0, atk: 0, hit: false, dash: 0, dashCd: 0, dx: 0, dz: 0, kx: 0, kz: 0 };
+  B = { x: 0, z: -6, a: Math.PI, st: 'patrol', t: 0, tx: 0, tz: 0, vis: 0, step: 0, side: 1, spinCd: 4, mCd: 5, cx: 0, cz: 0, stunFor: 3 };
+  pickTarget(); mites.forEach(m => { m.alive = false; m.m.visible = false; });
+  shell.visible = true; bossMeshes.forEach(m => m.castShadow = false);
+  $('phaseLabel').textContent = 'Veilwarden · shell intact'; hud();
+}
+const fwd = a => [Math.sin(a), Math.cos(a)];
+function blocked(x1, z1, x2, z2) {
+  return PILLARS.some(p => { const dx = x2 - x1, dz = z2 - z1, L = dx * dx + dz * dz, t = clamp(((p.x - x1) * dx + (p.z - z1) * dz) / L, 0, 1); return Math.hypot(x1 + dx * t - p.x, z1 + dz * t - p.z) < p.r + .2; });
+}
+function sees() {
+  const dx = P.x - B.x, dz = P.z - B.z, d = Math.hypot(dx, dz);
+  return d < VR && Math.abs(wrap(Math.atan2(dx, dz) - B.a)) < CONE && !blocked(B.x, B.z, P.x, P.z);
+}
+function banner(t) { const b = $('banner'); b.textContent = t; b.style.opacity = 1; clearTimeout(banner.h); banner.h = setTimeout(() => b.style.opacity = 0, 1600); }
+function hurt(n, fx, fz) {
+  if (P.inv > 0 || P.dash > 0) return;
+  P.hp -= n; P.inv = 1.1; G.shake = .4;
+  const dx = P.x - fx, dz = P.z - fz, d = Math.hypot(dx, dz) || 1; P.kx = dx / d * 14; P.kz = dz / d * 14;
+  burst(P.x, 1, P.z, 0xd8453a, 10, 5); hud();
+  if (P.hp <= 0) end(false);
+}
+function corePos() { const [fx, fz] = fwd(B.a); return [B.x - fx * 2.45, B.z - fz * 2.45]; }
+function strike() {
+  const [fx, fz] = fwd(P.a), sx = P.x + fx * 1.35, sz = P.z + fz * 1.35;
+  mites.forEach(m => { if (m.alive && Math.hypot(m.x - sx, m.z - sz) < 1.6) { m.alive = false; m.m.visible = false; burst(m.x, .5, m.z, 0x7a2cff, 10, 5); } });
+  const [cx, cz] = corePos();
+  if (Math.hypot(cx - sx, cz - sz) < 1.5) {
+    burst(cx, 2, cz, 0xffb238, 18, 7); G.shake = .25; B.vis = 1;
+    if (G.phase === 1) {
+      G.shell--;
+      if (G.shell <= 0) { shatter(); }
+      else if (B.st !== 'stun') { B.st = 'windup'; B.t = -.45; }
+    } else {
+      G.core -= B.st === 'stun' ? 2 : 1;
+      if (G.core <= 0) { G.core = 0; hud(); return end(true); }
+      if (B.st !== 'stun') { B.st = 'windup'; B.t = -.25; }
+    }
+    hud();
+  } else if (Math.hypot(B.x - sx, B.z - sz) < 3.2) {
+    burst(sx, 1.2, sz, 0xcfd8dc, 8, 4); B.vis = Math.max(B.vis, .45);
+    if (B.st === 'patrol') { B.st = 'windup'; B.t = -.3; }
+  }
+}
+function shatter() {
+  G.phase = 2; shell.visible = false; bossMeshes.forEach(m => m.castShadow = true);
+  burst(B.x, 2.4, B.z, 0x46575e, 60, 12, 1.4); G.shake = .6;
+  B.st = 'stun'; B.t = 0; B.stunFor = 2.5;
+  $('phaseLabel').textContent = 'Veilwarden · core exposed'; banner('The veil breaks');
+}
+function end(won) {
+  running = false; G.log.push({ t: G.t, b: (G.shell + G.core) / 9, h: Math.max(0, P.hp) / 8 });
+  $('ovTitle').textContent = won ? 'The warden falls' : 'You were seen';
+  $('ovText').textContent = won ? `Cleared in ${G.t.toFixed(1)} seconds with ${Math.max(0, P.hp) / 2} hearts left.` : 'The warden walks on. Keep a pillar between you and its eye, and wait for the charge.';
+  $('startBtn').textContent = 'Fight again'; $('overlay').hidden = false; drawChart();
+}
+
+// ---------- HUD + d3 ----------
+function hud() {
+  $('hearts').innerHTML = [0, 1, 2, 3].map(i => `<i class="hp h${clamp(P.hp - i * 2, 0, 2)}"></i>`).join('');
+  $('segs').innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${i < 3 ? (i < G.shell ? 's' : '') : (i - 3 < G.core ? 'c' : '')}"></i>`).join('');
+}
+const radar = d3.select('#radar');
+const rClip = radar.append('defs').append('clipPath').attr('id', 'rc').append('circle');
+const rg = radar.append('g').attr('clip-path', 'url(#rc)');
+const rArena = rg.append('circle').attr('fill', '#c9a46a22').attr('stroke', '#c9a46a').attr('stroke-width', 2);
+const rCone = rg.append('path');
+const rPil = rg.selectAll('.p').data(PILLARS).join('circle').attr('fill', '#b08d5c');
+const rMites = rg.append('g');
+const rHero = rg.append('circle').attr('r', 6).attr('stroke', '#fff').attr('stroke-width', 2);
+const rBoss = rg.append('path').attr('d', 'M0,-11L8,8L0,4L-8,8Z').attr('fill', '#9ff3ff');
+const rText = radar.append('text').attr('text-anchor', 'middle').attr('fill', '#ffb238').attr('font-size', 13).attr('font-weight', 600);
+function drawRadar(seen) {
+  const W = radar.node().clientWidth || 240, c = W / 2, k = c / 19, cs = Math.cos(B.a), sn = Math.sin(B.a);
+  const to = (x, z) => { const dx = x - B.x, dz = z - B.z; return [c + (-dx * cs + dz * sn) * k, c - (dx * sn + dz * cs) * k]; };
+  rClip.attr('cx', c).attr('cy', c).attr('r', c);
+  const [ax, ay] = to(0, 0); rArena.attr('cx', ax).attr('cy', ay).attr('r', ARENA * k);
+  rCone.attr('transform', `translate(${c},${c})`).attr('d', d3.arc()({ innerRadius: 0, outerRadius: VR * k, startAngle: -CONE, endAngle: CONE }))
+    .attr('fill', seen ? '#ffb23855' : '#5fb6ad33').attr('stroke', seen ? '#ffb238' : '#5fb6ad');
+  rPil.attr('cx', d => to(d.x, d.z)[0]).attr('cy', d => to(d.x, d.z)[1]).attr('r', d => d.r * k);
+  rMites.selectAll('circle').data(mites.filter(m => m.alive)).join('circle').attr('r', 3.5).attr('fill', '#b28cff').attr('cx', d => to(d.x, d.z)[0]).attr('cy', d => to(d.x, d.z)[1]);
+  const [hx, hy] = to(P.x, P.z); rHero.attr('cx', hx).attr('cy', hy).attr('fill', seen ? '#d8453a' : '#2f6b5e');
+  rBoss.attr('transform', `translate(${c},${c})`);
+  rText.attr('x', c).attr('y', W - 18).text(B.st === 'stun' ? 'STUNNED' : seen ? 'IT SEES YOU' : '');
+}
+function drawChart() {
+  const svg = d3.select('#chart').attr('hidden', null); svg.selectAll('*').remove();
+  const W = svg.node().clientWidth || 360, H = 150, L = G.log; if (L.length < 2) return;
+  const x = d3.scaleLinear([0, d3.max(L, d => d.t)], [30, W - 10]), y = d3.scaleLinear([0, 1], [H - 22, 10]);
+  svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(W < 320 ? 3 : 5).tickFormat(d => d + 's')).attr('color', '#d9cbb0');
+  [['b', '#ffb238', 'Warden'], ['h', '#ff6b5e', 'You']].forEach(([key, col, lab], i) => {
+    svg.append('path').datum(L).attr('fill', 'none').attr('stroke', col).attr('stroke-width', 2.5).attr('d', d3.line(d => x(d.t), d => y(d[key])));
+    svg.append('text').attr('x', 34 + i * 80).attr('y', 14).attr('fill', col).attr('font-size', 13).text(lab + ' health');
+  });
+}
+
+// ---------- update ----------
+function update(dt) {
+  G.t += dt;
+  // player
+  let mx = joy.x, mz = joy.z;
+  if (keys.has('a') || keys.has('arrowleft')) mx -= 1; if (keys.has('d') || keys.has('arrowright')) mx += 1;
+  if (keys.has('w') || keys.has('arrowup')) mz -= 1; if (keys.has('s') || keys.has('arrowdown')) mz += 1;
+  const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  if (ml > .1 && P.atk <= 0) P.a = Math.atan2(mx, mz);
+  if (wantDash && P.dash <= 0 && P.dashCd <= 0) { P.dash = .2; P.dashCd = .75; const [fx, fz] = ml > .1 ? [mx / Math.max(ml, 1), mz / Math.max(ml, 1)] : fwd(P.a); const l = Math.hypot(fx, fz); P.dx = fx / l; P.dz = fz / l; burst(P.x, .3, P.z, 0xc9a46a, 6, 3, .5); }
+  if (wantAtk && P.atk <= 0 && P.dash <= 0) { P.atk = .28; P.hit = false; }
+  wantAtk = wantDash = false;
+  P.dash -= dt; P.dashCd -= dt; P.inv -= dt; P.atk -= dt;
+  const spd = P.atk > 0 ? 3 : 7.5;
+  if (P.dash > 0) { P.x += P.dx * 17 * dt; P.z += P.dz * 17 * dt; } else { P.x += mx * spd * dt; P.z += mz * spd * dt; }
+  P.x += P.kx * dt; P.z += P.kz * dt; P.kx *= Math.pow(.02, dt); P.kz *= Math.pow(.02, dt);
+  if (P.atk > 0 && P.atk < .22 && !P.hit) { P.hit = true; strike(); if (!running) return; }
+  // collisions
+  const pr = Math.hypot(P.x, P.z); if (pr > ARENA - .8) { P.x *= (ARENA - .8) / pr; P.z *= (ARENA - .8) / pr; }
+  PILLARS.forEach(p => { const dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), m = p.r + .55; if (d < m) { P.x = p.x + dx / d * m; P.z = p.z + dz / d * m; } });
+  { const dx = P.x - B.x, dz = P.z - B.z, d = Math.hypot(dx, dz) || 1; if (d < 2.5) { P.x = B.x + dx / d * 2.5; P.z = B.z + dz / d * 2.5; } }
+
+  // warden
+  B.t += dt; B.vis = Math.max(0, B.vis - dt * 1.3); B.spinCd -= dt;
+  const p2 = G.phase === 2, seen = sees(), dP = Math.hypot(P.x - B.x, P.z - B.z), toP = Math.atan2(P.x - B.x, P.z - B.z);
+  const turn = (tgt, rate) => { B.a += clamp(wrap(tgt - B.a), -rate * dt, rate * dt); };
+  let moving = 0;
+  if (B.st === 'patrol') {
+    const tg = Math.atan2(B.tx - B.x, B.tz - B.z); turn(tg, p2 ? 2.6 : 2);
+    if (Math.abs(wrap(tg - B.a)) < .6) { const [fx, fz] = fwd(B.a), s = p2 ? 5 : 3.6; B.x += fx * s * dt; B.z += fz * s * dt; moving = s; }
+    if (Math.hypot(B.tx - B.x, B.tz - B.z) < 1.5 || B.t > 7) { pickTarget(); B.t = 0; }
+    if (p2 && dP < 4.6 && B.spinCd <= 0) { B.st = 'spinwind'; B.t = 0; }
+    else if (seen) { B.st = 'windup'; B.t = 0; }
+  } else if (B.st === 'windup') {
+    turn(toP, 3.2); if (Math.random() < .5) burst(B.x + (Math.random() - .5) * 3, .2, B.z + (Math.random() - .5) * 3, 0xc9a46a, 1, 2, .5);
+    if (B.t > (p2 ? .5 : .8)) { B.st = 'charge'; B.t = 0; [B.cx, B.cz] = fwd(B.a); }
+  } else if (B.st === 'charge') {
+    const s = p2 ? 18 : 15; B.x += B.cx * s * dt; B.z += B.cz * s * dt; moving = s;
+    if (dP < 2.8) hurt(2, B.x, B.z);
+    const hitP = PILLARS.find(p => Math.hypot(p.x - B.x, p.z - B.z) < p.r + 2.3 && (p.x - B.x) * B.cx + (p.z - B.z) * B.cz > 0);
+    if (hitP) { B.st = 'stun'; B.t = 0; B.stunFor = p2 ? 2.4 : 3; G.shake = .5; burst(B.x + B.cx * 2.5, 2.5, B.z + B.cz * 2.5, 0xb08d5c, 24, 9); banner(p2 ? '' : 'Stunned! Get behind it'); }
+    else if (Math.hypot(B.x, B.z) > ARENA - 2.6 || B.t > 1.6) { B.st = 'recover'; B.t = 0; G.shake = .2; }
+  } else if (B.st === 'recover') { if (B.t > .9) { B.st = 'patrol'; B.t = 0; pickTarget(); } }
+  else if (B.st === 'stun') { if (B.t > B.stunFor) { B.st = 'patrol'; B.t = 0; pickTarget(); } }
+  else if (B.st === 'spinwind') { if (B.t > .6) { B.st = 'spin'; B.t = 0; } }
+  else if (B.st === 'spin') { B.a += 14 * dt; if (dP < 4.5) hurt(2, B.x, B.z); if (Math.random() < .6) burst(B.x, .3, B.z, 0xc9a46a, 2, 8, .5); if (B.t > 1.2) { B.st = 'recover'; B.t = 0; B.spinCd = 5; } }
+  const br = Math.hypot(B.x, B.z); if (br > ARENA - 2.5) { B.x *= (ARENA - 2.5) / br; B.z *= (ARENA - 2.5) / br; }
+  PILLARS.forEach(p => { const dx = B.x - p.x, dz = B.z - p.z, d = Math.hypot(dx, dz), m = p.r + 2.2; if (d < m) { B.x = p.x + dx / d * m; B.z = p.z + dz / d * m; } });
+  if (B.st === 'patrol' && dP < 2.7) hurt(1, B.x, B.z);
+
+  // footprints
+  if (moving) { B.step -= dt * moving / 3.6; if (B.step <= 0) { B.step = .32; B.side *= -1; const [fx, fz] = fwd(B.a), f = prints[printIdx++ % prints.length]; f.m.position.x = B.x - fz * 1.9 * B.side + fx * (Math.random() - .5) * 2; f.m.position.z = B.z + fx * 1.9 * B.side + fz * (Math.random() - .5) * 2; f.life = 4.5; } }
+  prints.forEach(f => { f.life -= dt; f.m.material.opacity = clamp(f.life / 4.5, 0, 1) * .55; });
+
+  // mites
+  if (p2) { B.mCd -= dt; if (B.mCd <= 0 && mites.filter(m => m.alive).length < 5) { B.mCd = 7; let n = 2; mites.forEach(m => { if (!m.alive && n-- > 0) { m.alive = true; m.m.visible = true; m.x = B.x + (Math.random() - .5) * 2; m.z = B.z + (Math.random() - .5) * 2; m.t = Math.random() * 5; } }); burst(B.x, 2, B.z, 0x7a2cff, 12, 6); } }
+  mites.forEach(m => { if (!m.alive) return; m.t += dt; const dx = P.x - m.x, dz = P.z - m.z, d = Math.hypot(dx, dz) || 1; m.x += dx / d * 4.4 * dt; m.z += dz / d * 4.4 * dt; m.m.position.set(m.x, .42 + Math.abs(Math.sin(m.t * 9)) * .4, m.z); if (d < .95) { hurt(1, m.x, m.z); m.alive = false; m.m.visible = false; burst(m.x, .5, m.z, 0x7a2cff, 8, 4); } });
+
+  // log + radar
+  G.logT -= dt; if (G.logT <= 0) { G.logT = .5; G.log.push({ t: +G.t.toFixed(1), b: (G.shell + G.core) / 9, h: Math.max(0, P.hp) / 8 }); }
+  G.radarT -= dt; if (G.radarT <= 0) { G.radarT = .05; drawRadar(seen); }
+}
+
+function render(dt, time) {
+  // hero
+  hero.position.set(P.x, 0, P.z); hero.rotation.y = P.a;
+  hero.visible = !(P.inv > 0 && Math.floor(time * 18) % 2);
+  swordPiv.rotation.y = P.atk > 0 ? 1.3 - (1 - P.atk / .28) * 2.8 : .35;
+  // warden
+  boss.position.set(B.x, B.st === 'charge' ? Math.abs(Math.sin(time * 30)) * .12 : 0, B.z); boss.rotation.y = B.a;
+  if (B.st === 'windup') boss.position.x += Math.sin(time * 60) * .06;
+  const gait = ['patrol', 'charge'].includes(B.st) ? (B.st === 'charge' ? 26 : 9) : 0;
+  legs.forEach((l, i) => l.rotation.x = gait ? Math.sin(time * gait + i * 2.1) * .45 : l.rotation.x * .9);
+  core.rotation.y += dt * 2; coreMat.emissiveIntensity = 1.6 + Math.sin(time * 5) * .5 + (B.st === 'stun' ? 1.2 : 0);
+  let op = 1;
+  if (G.phase === 1) op = clamp(.035 + B.vis * .9 + (B.st === 'stun' ? .28 + .12 * Math.sin(time * 20) : 0) + (B.st === 'windup' ? .07 : 0), 0, 1);
+  mats.forEach(m => { m.opacity = m === coreMat || m === eyeMat ? Math.min(1, op * 1.4) : op; m.depthWrite = op > .95; });
+  // particles
+  parts.forEach(p => { if (p.life <= 0) return; p.life -= dt; p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); if (p.m.position.y < .05) { p.m.position.y = .05; p.v.multiplyScalar(.5); } p.m.material.opacity = p.life / p.max; p.m.rotation.x += dt * 6; if (p.life <= 0) p.m.visible = false; });
+  // camera
+  G.shake = Math.max(0, G.shake - dt);
+  const sh = G.shake * .9;
+  cam.position.lerp(new THREE.Vector3(P.x * .85, 17, P.z * .85 + 13), 1 - Math.pow(.003, dt));
+  cam.position.x += (Math.random() - .5) * sh; cam.position.y += (Math.random() - .5) * sh;
+  cam.lookAt(P.x * .85, 0, P.z * .85 - 1);
+  renderer.render(scene, cam);
+}
+
+// ---------- input ----------
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+  if (k === ' ' || k === 'j') wantAtk = !e.repeat || wantAtk;
+  if (k === 'shift' || k === 'k') wantDash = true;
+  if (k === 'p' && running) { paused = !paused; banner(paused ? 'Paused' : ''); }
+  keys.add(k);
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+$('tAtk').addEventListener('pointerdown', e => { e.preventDefault(); wantAtk = true; });
+$('tDash').addEventListener('pointerdown', e => { e.preventDefault(); wantDash = true; });
+const stick = $('stick'), knob = $('knob');
+const stickMove = e => { const r = stick.getBoundingClientRect(), dx = e.clientX - r.left - 60, dz = e.clientY - r.top - 60, d = Math.hypot(dx, dz), m = Math.min(d, 44) / (d || 1); joy.x = dx * m / 44; joy.z = dz * m / 44; knob.style.transform = `translate(${dx * m}px,${dz * m}px)`; };
+stick.addEventListener('pointerdown', e => { stick.setPointerCapture(e.pointerId); stickMove(e); });
+stick.addEventListener('pointermove', e => { if (stick.hasPointerCapture(e.pointerId)) stickMove(e); });
+stick.addEventListener('pointerup', () => { joy.x = joy.z = 0; knob.style.transform = ''; });
+$('startBtn').addEventListener('click', () => { reset(); $('overlay').hidden = true; $('chart').setAttribute('hidden', ''); running = true; paused = false; host.focus(); banner('Find it by its footprints'); });
+
+// ---------- loop ----------
+reset(); resize(); drawRadar(false);
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (running && !paused) update(dt);
+  render(running && !paused ? dt : 0, now / 1000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Charmed Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* The Charmed Circle: a ring of boss fights. For now each fight is an iframe of its demo;
+   the fight list below is the single source, so a native three.js / WebGPU fight swaps in by changing its src. */
+:root{color-scheme:dark;--bg:#0c0a14;--ink:#efeaf8;--dim:#a79fbd;--edge:rgba(230,220,255,.14);--panel:#16121f;--gold:#f2c15b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#221a33 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.05;text-wrap:balance}
+a{color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header{padding:24px max(4vw,16px) 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px}
+header h1{font-size:clamp(32px,4.5vw,52px)}
+header p{margin:0;color:var(--dim);max-width:60ch}
+main{padding:0 max(4vw,16px) 32px;display:grid;gap:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{display:grid;text-align:left;gap:2px;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+nav button b{font:600 17px Fraunces,Georgia,serif}
+nav button span{font-size:13px;color:var(--dim)}
+nav button[aria-selected=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.frame{position:relative;height:clamp(460px,78vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--edge);background:#000;box-shadow:0 24px 50px -24px #000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font-size:14px;color:var(--dim)}
+.bar p{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Charmed Circle</h1>
+  <p>A ring of boss fights. Pick a foe, click into the arena to take the controls.</p>
+</header>
+<main>
+  <nav role="tablist" aria-label="Boss fights" id="tabs"></nav>
+  <div class="frame"><iframe id="arena" title="Boss fight" allow="fullscreen; gamepad; autoplay" loading="eager"></iframe></div>
+  <div class="bar"><p id="blurb"></p><a id="solo" target="_blank" rel="noopener">Open this fight on its own page ↗</a></div>
+</main>
+<script>
+// Each fight lives at fights/<id>.html for now. When a fight is rebuilt natively, point src at it.
+const FIGHTS = [
+  { id: 'veilwarden', name: 'The Veilwarden', sub: 'Sunken temple · stealth', src: '/charmed-circle/fights/veilwarden.html',
+    blurb: 'An invisible stone guardian. Track its footprints, bait it into a pillar, strike the core.' },
+  { id: 'pensieve-arena', name: 'Pensieve Arena', sub: 'Memory basin · twin bosses', src: '/charmed-circle/fights/pensieve-arena.html',
+    blurb: 'Two foes in a floating memory: the Unwritten and Rainbow Brain, with the basin between them.' },
+];
+const tabs = document.getElementById('tabs'), arena = document.getElementById('arena');
+tabs.innerHTML = FIGHTS.map(f => `<button role="tab" id="tab-${f.id}" aria-controls="arena"><b>${f.name}</b><span>${f.sub}</span></button>`).join('');
+function show(id, push) {
+  const f = FIGHTS.find(x => x.id === id) || FIGHTS[0];
+  FIGHTS.forEach(x => document.getElementById('tab-' + x.id).setAttribute('aria-selected', x === f));
+  if (arena.getAttribute('src') !== f.src) arena.src = f.src;
+  arena.title = f.name;
+  document.getElementById('blurb').textContent = f.blurb;
+  document.getElementById('solo').href = f.src;
+  if (push) history.replaceState(null, '', '#' + f.id);
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.id.slice(4), true); arena.focus(); } });
+tabs.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const i = FIGHTS.findIndex(f => document.getElementById('tab-' + f.id) === document.activeElement);
+  const n = FIGHTS[(i + (e.key === 'ArrowRight' ? 1 : -1) + FIGHTS.length) % FIGHTS.length];
+  show(n.id, true); document.getElementById('tab-' + n.id).focus();
+});
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
