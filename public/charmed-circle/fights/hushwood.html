@@ -557,7 +557,7 @@ function updateFootprints(dt) {
 /* ---------- game state ---------- */
 const S = { mode: 'title', t: 0, paused: false, shake: 0, endT: 0, result: '', lineT: -99, saidLow: false, titleT: 0 };
 const player = { pos: new THREE.Vector3(0, 0, 82), target: null, speed: 9.2, hp: 520, maxHp: 520, mana: 300, maxMana: 300, rooted: 0, shroud: 0, lastLight: -99, facing: Math.PI, alive: true, visR: PAL.vision, hurtT: 0, walkT: 0, castT: 0, dieT: 0 };
-const boss = { pos: new THREE.Vector3(0, 0, -1.5), hp: 1350, maxHp: 1350, phase: 1, state: 'perch', nest: 0, facing: 0, alpha: 1, alive: true, visible: 2, aim: null, volley: null, lastSeen: null, lastSeenT: -99, dodgeT: -1, fleeT: -1, dieT: 0 };
+const boss = { pos: new THREE.Vector3(0, 0, -1.5), hp: 600, maxHp: 600, /* Charmed Circle tuning: ~60 s fight */ phase: 1, state: 'perch', nest: 0, facing: 0, alpha: 1, alive: true, visible: 2, aim: null, volley: null, lastSeen: null, lastSeenT: -99, dodgeT: -1, fleeT: -1, dieT: 0 };
 const moths = [], projectiles = [], flares = [], wards = [], stars = [], blasts = [], rains = [], echoes = [], snares = [], floaters = [], castLog = [], pings = [], pending = [];
 const stats = { shotsAt: 0, hits: 0, dealt: { lance: 0, star: 0 }, casts: 0, moths: 0, line: [], shots: [], phases: [], sampleT: 0 };
 const vision = [];
@@ -835,6 +835,7 @@ function enterPhase(n) {
 }
 function damagePlayer(n) {
   if (!player.alive || S.endT > 0) return;
+  n *= 0.65; /* Charmed Circle tuning: softer hits */
   player.hp -= n; player.hurtT = 0.5; floatText('-' + Math.round(n), player.pos, 'p'); SFX.hurt(); S.shake = Math.max(S.shake, 0.5);
   if (player.hp <= player.maxHp * 0.25 && !S.saidLow) { S.saidLow = true; say(LINES.low, true); }
   if (player.hp <= 0) { player.hp = 0; playerDie(); }

@@ -262,10 +262,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+/* Charmed Circle tuning: more hearts, softer hits, half the leviathan's health, a shorter lure (~60 s fight) */
 const DIFFS = {
-  calm: { name: 'Calm', hp: 8, dmg: 0.5, tele: 1.3, speed: 0.86, fry: 3, enrage: 0.18, stun: 1.3 },
-  storm: { name: 'Storm', hp: 6, dmg: 1, tele: 1, speed: 1, fry: 4, enrage: 0.25, stun: 1 },
-  tempest: { name: 'Tempest', hp: 5, dmg: 1, tele: 0.78, speed: 1.14, fry: 6, enrage: 0.4, stun: 0.85 },
+  calm: { name: 'Calm', hp: 10, dmg: 0.5, tele: 1.3, speed: 0.86, fry: 3, enrage: 0.18, stun: 1.3 },
+  storm: { name: 'Storm', hp: 8, dmg: 0.75, tele: 1, speed: 1, fry: 4, enrage: 0.25, stun: 1 },
+  tempest: { name: 'Tempest', hp: 6, dmg: 1, tele: 0.78, speed: 1.14, fry: 6, enrage: 0.4, stun: 0.85 },
 };
 const game = { mode: 'title', paused: false, result: null, T: 0, fightT: 0, endTimer: 0, diffKey: 'storm', D: DIFFS.storm, hudClock: 0, sampleClock: 0 };
 const HEAVY_T = 0.55, KEG_R = 4.6, PLAT_R = 7, PLAT_TOP = 1.1;
@@ -798,7 +799,7 @@ const boss = {
   g: new THREE.Group(), head: new THREE.Group(), jawPivot: new THREE.Group(), segs: [], gills: [], fins: [], tail: null,
   pos: v3(0, -6, -16), yaw: 0, yawRate: 0, pitch: 0, roll: 0, speed: 0, targetY: -1, vy: 0, rear: 0,
   path: [], segP: Array.from({ length: SEG_N }, () => v3()), segRaw: Array.from({ length: SEG_N }, () => v3()),
-  hp: 160, maxHp: 160, lure: 6, lureMax: 6, phase: 1, state: 'attract', st: 0, d: {},
+  hp: 80, maxHp: 80, lure: 6, lureMax: 6, phase: 1, state: 'attract', st: 0, d: {},
   dirSign: 1, jaw: 0, float: 0, swim: 1, danger: 0, lureFx: 0, glow: 1, lureOn: 1, lureExposed: false, lureVisible: false, lureOpen: 1, lureWasOpen: true,
   lurePos: v3(), mawPos: v3(), attacks: 0, lastAttack: '', enraged: false, pendingStun: false, contact: false, noKeepOut: false, stuns: 0,
 };
@@ -1263,7 +1264,7 @@ function resetWorld() {
   Object.assign(player, { hp: game.D.hp, maxHp: game.D.hp, state: 'ground', raft: null, inv: 0, dashT: 0, dashCd: 0, fireCd: 0, charge: 0, charging: false, buffered: null, yaw: Math.PI, baseY: PLAT_TOP });
   player.pos.set(0, PLAT_TOP, 3.6); player.vel.set(0, 0, 0); player.knock.set(0, 0, 0);
   keeper.g.visible = true; keeper.light.intensity = 6;
-  Object.assign(boss, { hp: boss.maxHp, phase: 1, lure: 8, lureMax: 8, enraged: false, glow: 1, lureOn: 1, float: 0, swim: 1, danger: 0, jaw: 0, rear: 0, pendingStun: false, attacks: 0, lastAttack: '', stuns: 0, dirSign: 1, speed: 5.5 });
+  Object.assign(boss, { hp: boss.maxHp, phase: 1, lure: 5, lureMax: 5, enraged: false, glow: 1, lureOn: 1, float: 0, swim: 1, danger: 0, jaw: 0, rear: 0, pendingStun: false, attacks: 0, lastAttack: '', stuns: 0, dirSign: 1, speed: 5.5 });
   for (const g of boss.gills) { g.alive = false; g.open = 0; }
   resetBossPath(15, -1.9, -0.6, 1);
   boss.state = 'attract'; boss.st = 0; boss.d = {};

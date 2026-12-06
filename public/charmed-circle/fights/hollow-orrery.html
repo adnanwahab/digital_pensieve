@@ -214,7 +214,7 @@ function main(saved) {
 
   // ---------------------------------------------------------------- tuning
   const ARENA_R = 26, PLAY_R = 24.3, BLOCK_R = 3.3, HIT_R = 3.8, CORE_Y = 7.2, PR = 0.45;
-  const BOSS_MAX = 8500, GAP_W = 0.95, BEAM_W = 1.4, BLINK_CD = 0.95, SUMMON_CD = 7;
+  const BOSS_MAX = 4200, /* Charmed Circle tuning: ~60 s fight */ GAP_W = 0.95, BEAM_W = 1.4, BLINK_CD = 0.95, SUMMON_CD = 7;
   const PHASES = ['', 'Alignment', 'Precession', 'Collapse'];
   const C = { rose: '#ff4766', mint: '#7dffd9', gilt: '#e6c37a', violet: '#a98bff' };
   const COL = {
@@ -1016,7 +1016,7 @@ function main(saved) {
   function hurt(dmg, sx, sz, force = false) {
     if (!player.alive || game.state !== 'playing') return false;
     if (!force && (player.iframes > 0 || player.hurtCD > 0)) return false;
-    player.hp = Math.max(0, player.hp - dmg); player.hurtCD = 0.8; game.hits++;
+    player.hp = Math.max(0, player.hp - dmg * 0.65); /* Charmed Circle tuning: hits land softer */ player.hurtCD = 0.8; game.hits++;
     const dx = player.x - sx, dz = player.z - sz, l = Math.hypot(dx, dz) || 1; player.vx += (dx / l) * 10; player.vz += (dz / l) * 10;
     game.hitstop = 0.05; addShake(0.35); vigV = 1; audio.hurt();
     fx.burst(player.x, 1, player.z, 22, 7, 0.5, 0.6, COL.rose);
@@ -1125,7 +1125,7 @@ function main(saved) {
     banner(PHASES[n], n === 2 ? 'The axis tilts. Its light learns to cut.' : 'Gears shear loose. The heavens come apart.', 2.8);
     if (n === 3) shatter();
     spawnMote(); spawnMote();
-    yield* wait(2.2);
+    yield* wait(1.4);
     const e = new Eclipse(n === 3); hazards.push(e);
     yield* untilDead(e);
     boss.transitioning = false; boss.invuln = false;

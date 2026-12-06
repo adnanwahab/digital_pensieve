@@ -241,7 +241,7 @@ S.shots=S.shots.filter(s=>!s.dead)}
 function hurt(n,force,dir){const p=S.player;if(!force&&(p.inv>0||p.dashT>0))return;
 if(!force&&p.shield>0){p.shield--;p.inv=.6;p.ghost=false;p.sflash=.3;S.shieldT=0;shake(4);sfx('shield');burst(p.x,p.y-22,COL.shield,12);ring(p.x,p.y-p.h/2,COL.shield);popup(p.x,p.y-62,'Shielded','#fff0c8');if(!p.shield)say('Shield down. Avoid hits for a few seconds to recharge it.');return}
 p.hp=Math.max(0,p.hp-n);p.inv=1;p.ghost=true;p.flash=.2;S.shieldT=0;S.stats.hits+=n;shake(9);sfx('hurt');burst(p.x,p.y-22,COL.heart,14);p.vx=(dir||-p.face)*230;if(p.ground){p.vy=-280;p.ground=false}if(p.hp<=0)lose()}
-function dmgBoss(n,x,y){if(S.mode!=='play')return;S.bossHP=Math.max(0,S.bossHP-n);S.und.flash=.14;S.hitstop=Math.max(S.hitstop,.04);popup(x,y-12,'-'+n,'#ffffff');sfx('hit');
+function dmgBoss(n,x,y){if(S.mode!=='play')return;n=Math.round(n*1.6);/* Charmed Circle tuning: your spells hit harder (~60 s fight); you also get 8 hearts */S.bossHP=Math.max(0,S.bossHP-n);S.und.flash=.14;S.hitstop=Math.max(S.hitstop,.04);popup(x,y-12,'-'+n,'#ffffff');sfx('hit');
 const a=ACTS[S.act];if(S.act<2&&S.bossHP<=a.hp[1]){S.bossHP=a.hp[1];nextAct()}else if(S.act===2&&S.bossHP<=0)win()}
 
 /* ---------- acts and curtains ---------- */
@@ -254,8 +254,8 @@ else if(tr.ph==='hold'){if(tr.after!=='play'){S.mode=tr.after;return}if(tr.t>=tr
 else{S.curtain=Math.max(0,1-tr.t/.7);if(tr.t>=.7){S.curtain=0;S.mode='play';status(actLine(S.act))}}}
 function setupAct(i,hp){S.act=i;S.bossHP=ACTS[i].hp[0];S.chip=S.bossHP/120;const p=body(280,1);p.hp=hp;if(i===1){p.shield=p.shieldMax=3;S.shieldT=0}S.player=p;S.und=body(680,-1);S.shots=[];S.tape=[];S.aim=null;S.strike=null;S.learned=null;S.streak={k:null,n:0};S.idleT=0;S.adlibT=3.2;S.banner=null;
 if(i===2){const u=S.und;u.w=39;u.h=66;u.scale=1.5;u.y=176;S.stolen={ember:true,frost:true};S.shroud=true;S.shroudT=0;S.strikeT=2.2;S.castT3=1.4;S.t3=0;S.alt=0}}
-function begin(){curtain(actCard(0),()=>setupAct(0,6));status(actLine(0))}
-function nextAct(){const i=S.act+1,hp=Math.min(6,S.player.hp+2);S.shots=[];curtain(actCard(i),()=>setupAct(i,hp));status(actLine(i))}
+function begin(){curtain(actCard(0),()=>setupAct(0,8));status(actLine(0))}
+function nextAct(){const i=S.act+1,hp=Math.min(8,S.player.hp+2);S.shots=[];curtain(actCard(i),()=>setupAct(i,hp));status(actLine(i))}
 function lose(){S.shots=[];curtain({a:'Upstaged',b:'Your understudy takes the role',c:'Retrying refills your hearts and starts the act over.'},null,'lost');status(`Upstaged in ${ACTS[S.act].n}. Press Enter or tap the stage to retry.`)}
 function win(){S.shots=[];const t=S.clock,nb=!best||t<best;if(nb){best=t;try{localStorage.setItem('understudy-best',String(t))}catch(e){}}sfx('win');
 curtain({a:'Bravo',b:'You took back the role',c:`Clear time ${fmt(t)}${nb?', a new best':`, best ${fmt(best)}`}. Hits taken: ${S.stats.hits}. Lightning returned: ${S.stats.rev}.`},null,'won');status(`Bravo. Clear time ${fmt(t)}.`)}
@@ -293,7 +293,7 @@ function step(){S.time+=DT;if(S.shake>0)S.shake=Math.max(0,S.shake-DT*40);if(S.f
 const go=startHit;startHit=false;
 if(S.mode==='title'){pressed.clear();if(go)begin();return}
 if(S.mode==='curtain'){pressed.clear();updateCurtain(go);return}
-if(S.mode==='won'){pressed.clear();if(go){S=fresh();S.curtain=1;pose();curtain(actCard(0),()=>setupAct(0,6));status(actLine(0))}return}
+if(S.mode==='won'){pressed.clear();if(go){S=fresh();S.curtain=1;pose();curtain(actCard(0),()=>setupAct(0,8));status(actLine(0))}return}
 if(S.mode==='lost'){pressed.clear();if(go)retry();return}
 if(S.paused){pressed.clear();return}
 if(S.hitstop>0){S.hitstop-=DT;return}
@@ -407,7 +407,7 @@ cx.fillStyle='rgba(12,4,8,.8)';rrect(bx-3,by-3,bw+6,bh+6,6);cx.fill();cx.fillSty
 cx.fillStyle=COL.gilt;cx.fillRect(bx+bw/3-1,by-2,2,bh+4);cx.fillRect(bx+bw*2/3-1,by-2,2,bh+4);cx.strokeStyle=COL.gilt;cx.lineWidth=1.5;rrect(bx-3,by-3,bw+6,bh+6,6);cx.stroke();
 cx.font='500 14px Jost, sans-serif';cx.textAlign='left';cx.fillStyle=COL.gilt;cx.fillText(`${ACTS[S.act].n}: ${ACTS[S.act].t}`,bx,by+30);cx.textAlign='right';cx.fillStyle=COL.muted;cx.fillText(fmt(S.clock),bx+bw,by+30);
 if(S.banner){cx.globalAlpha=Math.min(1,S.banner.t*2);cx.font='500 17px Jost, sans-serif';const tw=cx.measureText(S.banner.txt).width;cx.fillStyle='rgba(16,4,9,.85)';rrect(MID-tw/2-14,118,tw+28,30,15);cx.fill();cx.fillStyle=COL.ink;cx.textAlign='center';cx.fillText(S.banner.txt,MID,139);cx.globalAlpha=1}
-for(let i=0;i<6;i++){heartPath(104+i*24,500,9);cx.fillStyle=i<p.hp?COL.heart:'rgba(0,0,0,.45)';cx.fill();cx.strokeStyle=COL.gilt;cx.lineWidth=1.2;cx.stroke()}
+for(let i=0;i<8;i++){heartPath(104+i*24,500,9);cx.fillStyle=i<p.hp?COL.heart:'rgba(0,0,0,.45)';cx.fill();cx.strokeStyle=COL.gilt;cx.lineWidth=1.2;cx.stroke()}
 for(let i=0;i<p.shieldMax;i++){const x=258+i*18,y=500;cx.beginPath();cx.moveTo(x-6,y-7);cx.lineTo(x+6,y-7);cx.lineTo(x+6,y);cx.quadraticCurveTo(x+6,y+6,x,y+9);cx.quadraticCurveTo(x-6,y+6,x-6,y);cx.closePath();cx.fillStyle=i<p.shield?COL.shield:'rgba(0,0,0,.45)';cx.fill();cx.strokeStyle=COL.gilt;cx.lineWidth=1.2;cx.stroke()}
 cx.fillStyle='rgba(0,0,0,.5)';rrect(92,518,150,7,3.5);cx.fill();cx.fillStyle=COL.mana;rrect(92,518,150*p.mana/100,7,3.5);cx.fill();
 const st=k=>({cd:k==='ward'?p.wardCD/.5:p.castCD/.24,dim:k!=='ward'&&p.mana<COST[k],learned:S.act===1&&S.learned===k,stolen:S.act===2&&!!S.stolen[k],pips:S.act===1&&S.streak.k===k&&S.learned!==k?Math.min(2,S.streak.n):0});

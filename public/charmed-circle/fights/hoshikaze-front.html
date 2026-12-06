@@ -1062,6 +1062,7 @@ function raycastWorld(o,d,maxT,opt){
 // ---------- damage ----------
 function damageSoldier(s,amt,by,wname,head){
  if(!s.alive||s.inPod)return false;
+ if(s.isPlayer)amt*=0.6; /* Charmed Circle tuning: you take softer hits */
  if(by&&by.faction===s.faction)return false;
  const g=gateAt(s.pos.x,s.pos.z);if(g&&g.owner===s.faction)return false;
  if(s.over>0)amt*=0.35;
@@ -1618,6 +1619,7 @@ function launchMissile(v){
 // ---------- damage & destruction ----------
 function damageVehicle(v,amt,by,wname,selfInflicted){
  if(!v.alive||amt<=0)return;
+ if(P.myVeh===v)amt*=0.6; /* Charmed Circle tuning */
  if(by&&by.faction===v.faction)return;
  if(!selfInflicted){const g=gateAt(v.pos.x,v.pos.z);if(g&&g.owner===v.faction)return;}
  v.hp-=amt;if(by)v.lastBy=by;
@@ -1899,7 +1901,7 @@ function updateCaptures(dt){
   const C=b.cap;
   if(c1>0&&c1>c2){const slow=c2>0?0.5:1;
    if(f===b.owner){C.p=Math.max(0,C.p-st/8*slow);if(C.p<=0)C.by=-1;}
-   else if(canCapture(b,f)){if(C.by!==f){C.p-=st/6;if(C.p<=0){C.p=0;C.by=f;}}else{C.p+=st/18*slow*(1+0.12*Math.min(c1-c2-1,6));if(C.p>=1)captureBase(b,f);}}
+   else if(canCapture(b,f)){if(C.by!==f){C.p-=st/3;if(C.p<=0){C.p=0;C.by=f;}}else{C.p+=st/9*slow*(1+0.12*Math.min(c1-c2-1,6));if(C.p>=1)captureBase(b,f);}}
   }else if(n===0){C.p=Math.max(0,C.p-st/20);if(C.p<=0)C.by=-1;}
   b.cmat.uniforms.col.value.setHex(ownerCol(b.owner));b.cmat.uniforms.cap.value.setHex(C.by>=0?FACTIONS[C.by].col:0xffffff);b.cmat.uniforms.prog.value=C.by>=0?C.p:0;
  }
