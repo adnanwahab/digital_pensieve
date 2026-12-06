@@ -29,6 +29,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/charmed-circle/voice.js"></script>
 </head>
 <body>
 
@@ -853,6 +854,24 @@ document.addEventListener('keydown',e=>{
  const d=+e.key;if(d>=1&&d<=7)go(TH[d-1]);
 });
 let lq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(lq);lq=requestAnimationFrame(layout);});
+/* Voice commands: see /charmed-circle/voice.js and the plan at the top of README.md */
+CCVoice.commands([
+  { say: ['call out', 'call to everyone'], label: 'Call out', run: () => { if (!S.finale) return false; callOut(); } },
+  { say: ['=1', 'thought 1', 'number 1', 'option 1', '=first'], label: 'Thought 1', run: () => go(TH[0]), final: true },
+  { say: ['=2', 'thought 2', 'number 2', 'option 2', '=second'], label: 'Thought 2', run: () => go(TH[1]), final: true },
+  { say: ['=3', 'thought 3', 'number 3', 'option 3', '=third'], label: 'Thought 3', run: () => go(TH[2]), final: true },
+  { say: ['=4', 'thought 4', 'number 4', 'option 4', '=fourth'], label: 'Thought 4', run: () => go(TH[3]), final: true },
+  { say: ['=5', 'thought 5', 'number 5', 'option 5', '=fifth'], label: 'Thought 5', run: () => go(TH[4]), final: true },
+  { say: ['=6', 'thought 6', 'number 6', 'option 6', '=sixth'], label: 'Thought 6', run: () => go(TH[5]), final: true },
+  { say: ['=7', 'thought 7', 'number 7', 'option 7', '=seventh'], label: 'Thought 7', run: () => go(TH[6]), final: true },
+  { say: ['new fight'], label: 'New fight', run: () => newFight(), final: true },
+  { say: ['autoplay'], label: 'Autoplay', run: () => $('#autoBtn').click(), final: true },
+], {
+  phrases: ['sing', 'fish', 'robot', 'void', 'archon'],
+  hint: "Speak any thought, like 'sing to the void'.",
+  freeText: text => { if (busy || S.done) return false; if (S.finale) { callOut(); return; } go(parseThought(text.slice(0, 90))); },
+});
+
 function boot(){
  layout();renderAll();renderLog();ro.observe(consoleEl);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);

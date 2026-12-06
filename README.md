@@ -1,3 +1,47 @@
+# Charmed Circle voice input
+
+Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P73SFuynQ5ooChp68AVWPL). Code: [`public/charmed-circle/voice.js`](public/charmed-circle/voice.js) plus a command table at the bottom of each fight.
+
+**How to use it.** Open `/charmed-circle/`, then hold <kbd>`</kbd> (the key left of 1) and speak, or click **Voice** in the header to keep listening. Say "voice help" in any fight to see its commands. A fight opened on its own page has a small Voice button in the corner. Keys always work; voice adds to them.
+
+**How it works.**
+
+1. The Charmed Circle page runs one speech recognizer (the browser's Web Speech API), so the mic is asked for once and stays on as you switch fights. It uses on-device recognition where the browser has it (Chrome and Edge 139+, Firefox 160+ desktop) and the browser's own cloud service otherwise (Safari, older Chrome).
+2. The fight's phrases are loaded as recognition hints. Each partial transcript goes into the fight frame, where a matcher fires a command as soon as its word appears, without waiting for the sentence to finish.
+3. A command presses the key the player would press, or calls a small game function. The caption under the header shows what was heard and what it did.
+
+**Defaults chosen** (the plan's open questions; change any of them):
+
+| Question | Default |
+| --- | --- |
+| Push-to-talk or always listening? | Both: hold <kbd>`</kbd> to talk, or click Voice to keep listening. <kbd>V</kbd> was taken by Hoshikaze Front. |
+| Unwritten | Incantation: saying a glyph's name while drawing lets a rougher drawing cast it. No damage bonus yet. |
+| Audio to Google or Apple when on-device is unavailable? | Allowed, since that is the browser's default. On-device is used whenever available. |
+| Hosted speech service (Deepgram, Cartesia, ElevenLabs) | Not now. Add only if the browser engine disappoints. |
+
+**Fights and their commands** (say "voice help" in a fight for the full list):
+
+| Fight | Voice role | Example commands |
+| --- | --- | --- |
+| The Warden | Drives the whole turn | "volt lance on the warden", "restore Lark", "guard", "confirm", "back" |
+| Thousand-Voice Comlink | Your spoken order goes into the vote | "douse the seed vault", "faster", "consensus" |
+| One Million Voices | Your spoken thought goes to the crowd | "sing to the void", "thought 3", "call out" |
+| Shadow Clone Wars | RTS orders | "select all", "summon", "explode", "charge the leader", "end turn" |
+| Meridian | Raid calls | "lance", "sear", "silence", "aegis", "hymn", "target boss" |
+| Hoshikaze Front | Vehicles and kit | "pull Kujira", "give me a tank", "get in", "grenade", "reload", "map" |
+| Hushwood | All six spells | "ember lance", "flare", "blink", "starfall", "stone", "shroud" |
+| The Drowned Mind | Support casts | "sigil", "mend", "bolt" / "stop" |
+| Hollow Orrery, Undertow, Tangle | Abilities and toggles | "blink", "wisp", "auto fire", "dash" |
+| Gull Rock, Veilwarden, Lanternjaw | Slow choices | "tonic", "lock on", "heavy", "harpoon", "dash" |
+| Sky Serpent | Mode switches | "mount", "whistle", "aim", "grip" / "let go" |
+| The Understudy, Mindweaver | Spells only | "ember", "frost", "ward", "cast", "charge" |
+| Unwritten | Incantation | "kindle", "tide", "thunder", "ward" while drawing |
+| Pensieve Arena | Its own voice party controls (PR #117) | |
+
+**Known limits.** Speech takes a few hundred milliseconds, so dodges stay on the keys. Clicking the Voice button moves focus out of the fight, and some fights pause when that happens; hold <kbd>`</kbd> instead mid-fight. Game audio through speakers can trigger commands when always listening, so use headphones or push-to-talk. Firefox on Android has no speech recognition, so the button is disabled there.
+
+---
+
 # Documenting Pensieve : Pensieve arena?
 
 shadows of the collossus / elden ring - 13 boss fights platformer

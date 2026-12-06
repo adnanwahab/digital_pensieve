@@ -20,6 +20,7 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 var(--t);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/charmed-circle/voice.js"></script>
 </head>
 <body>
 
@@ -2619,6 +2620,33 @@ addEventListener('keydown', e => {
     else if (ok) confirmTarget(); else if (esc) back(); else used = false;
   } else used = false;
   if (used) e.preventDefault();
+});
+
+// Voice: name an action, a skill or item, and a target in one phrase ("inferno on the scales", "restore Lark", "guard").
+function voiceOrder(text) {
+  if (!U.m || U.mode === 'off' || !U.mode) return false;
+  const t = CCVoice.norm(text), has = s => !!s && t.includes(CCVoice.norm(s));
+  const m = U.m, sk = m.skills.find(id => has(SK[id].n)), it = !sk && Object.keys(IT).find(id => S.items[id] > 0 && has(IT[id].n));
+  if (sk || it) {
+    openList(sk ? 'skill' : 'item');
+    const i = U.rows.findIndex(r => r.id === (sk || it)); if (i < 0) return false;
+    listPick(i); if (U.mode !== 'target') return true;
+  } else if (/ (guard|defend|block) /.test(t)) { rootPick(3); return true; }
+  else if (/ (attack|hit|strike) /.test(t)) rootPick(0);
+  else if (U.mode !== 'target') return false;
+  if (!U.multi) { const i = U.cands.findIndex(c => has(c.short) || has(c.n) || has(String(c.n).replace(/^The /, '').split(' ')[0])); if (i >= 0) { U.tsel = i; renderTarget(); } }
+  confirmTarget();
+  return true;
+}
+CCVoice.commands([
+  { say: ['confirm', 'go', 'yes', 'ok'], label: 'Confirm', key: 'Enter', final: true },
+  { say: ['back', 'cancel'], label: 'Back', key: 'Escape', final: true },
+  { say: ['fast forward', 'speed up'], label: 'Fast-forward', key: 'KeyF', final: true },
+  { say: ['help'], label: 'Help', key: 'KeyH', final: true },
+], {
+  phrases: [...Object.values(SK).map(x => x.n), ...Object.values(IT).map(x => x.n), 'Lens', 'Scales', 'Gavel', 'Seal', 'Warden', 'Vex', 'Brick', 'Cinder', 'Lark', 'attack', 'guard'],
+  hint: "Name a skill or item and a target, like 'volt lance on the warden', or say attack or guard.",
+  freeText: voiceOrder,
 });
 
 // ---------- resize and render loop ----------
