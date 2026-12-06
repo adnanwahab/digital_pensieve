@@ -2,7 +2,7 @@
 
 Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P73SFuynQ5ooChp68AVWPL). Code: [`public/charmed-circle/voice.js`](public/charmed-circle/voice.js) plus a command table at the bottom of each fight.
 
-**How to use it.** Open `/charmed-circle/`, then hold <kbd>`</kbd> (the key left of 1) and speak, or click **Voice** in the header to keep listening. Say "voice help" in any fight to see its commands. The paragraph under the game lists every voice command for the selected fight. A fight opened on its own page has a small Voice button in the corner. Keys always work; voice adds to them.
+**How to use it.** Open `/charmed-circle/` and allow the microphone when the browser asks (if it waits for you, click the fight or press any key). Voice is on by default, so just speak. **Voice** in the header turns it off, and the page remembers that; with it off, hold <kbd>`</kbd> (the key left of 1) to talk. Say "voice help" in any fight to see its commands. The paragraph under the game lists every voice command for the selected fight. A fight opened on its own page has a small Voice button in the corner. Keys always work; voice adds to them.
 
 **How it works.**
 
@@ -14,7 +14,7 @@ Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P
 
 | Question | Default |
 | --- | --- |
-| Push-to-talk or always listening? | Both: hold <kbd>`</kbd> to talk, or click Voice to keep listening. <kbd>V</kbd> was taken by Hoshikaze Front. |
+| Push-to-talk or always listening? | Always listening by default (asked for 2026-12-06), remembered if turned off. With it off, hold <kbd>`</kbd> to talk. <kbd>V</kbd> was taken by Hoshikaze Front. |
 | Unwritten | Incantation: saying a glyph's name while drawing lets a rougher drawing cast it. No damage bonus yet. |
 | Audio to Google or Apple when on-device is unavailable? | Allowed, since that is the browser's default. On-device is used whenever available. |
 | Hosted speech service (Deepgram, Cartesia, ElevenLabs) | Not now. Add only if the browser engine disappoints. |
@@ -39,7 +39,7 @@ Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P
 | Pensieve Duel | Runes and strikes | "refuge", "stillness", "strike brain", "jump" |
 | Pensieve Arena, Starcrossed | Their own voice controls; the page lists them too | "Ember fireball the brain", "I love you", "shield" |
 
-**Known limits.** Speech takes a few hundred milliseconds, so dodges stay on the keys. Clicking the Voice button moves focus out of the fight, and some fights pause when that happens; hold <kbd>`</kbd> instead mid-fight. Game audio through speakers can trigger commands when always listening, so use headphones or push-to-talk. Firefox on Android has no speech recognition, so the button is disabled there.
+**Known limits.** Speech takes a few hundred milliseconds, so dodges stay on the keys. The Voice button keeps focus in the fight, so clicking it no longer pauses fights that pause on blur. Game audio through speakers can trigger commands when always listening, so use headphones or push-to-talk. Firefox on Android has no speech recognition, so the button is disabled there.
 
 ---
 

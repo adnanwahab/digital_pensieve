@@ -21,7 +21,8 @@
  *
  * Speech: the browser's Web Speech API, on-device (processLocally) where the browser has it, otherwise the
  * browser's own cloud recognizer. No speech API at all: no mic button, keys work as always.
- * Talk: hold ` (the key left of 1) to talk, or click the mic to keep it listening.
+ * Talk: voice is on by default (the browser asks for the mic once); the Voice button turns it off, and that is remembered.
+ * With voice off, hold ` (the key left of 1) to talk.
  */
 (function (root) {
   'use strict';
@@ -60,6 +61,8 @@
   // ---------- recognizer (host, or a fight on its own page)
   function Engine(onText, onState) {
     let rec = null, want = false, ptt = false, sess = 0, phrases = [], local = null, live = false;
+    // active: the open fight uses this recognizer. waiting: the browser wants a click or key press before the mic starts.
+    let active = true, gestured = false, waiting = false;
     const state = (s, note) => onState(s, note);
 
     async function pickLocal() {
@@ -82,10 +85,12 @@
       try { r.phrases = phrases.slice(0, 200).map(p => new window.SpeechRecognitionPhrase(p, 6)); } catch (e) {}
     }
     async function start() {
-      if (!SR || live) return;
+      if (!SR || live || !active || waiting) return;
+      live = true;
       const r = new SR();
       r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
       if (await pickLocal()) { try { r.processLocally = true; } catch (e) {} }
+      if (!active || !(want || ptt)) { live = false; return; }
       if (r.processLocally) applyPhrases(r);
       const id = ++sess;
       r.onresult = ev => {
@@ -96,25 +101,36 @@
       };
       r.onerror = ev => {
         const c = ev.error;
-        if (c === 'not-allowed' || c === 'service-not-allowed' && !r.processLocally) { want = false; ptt = false; state('denied', 'Voice is off: the microphone was not allowed. Keys still work.'); }
+        if ((c === 'not-allowed' || c === 'service-not-allowed' && !r.processLocally) && !gestured) { waiting = true; state('waiting', 'Click the fight or press any key to start listening.'); }
+        else if (c === 'not-allowed' || c === 'service-not-allowed' && !r.processLocally) { want = false; ptt = false; state('denied', 'Voice is off: the microphone was not allowed. Allow it in the address bar to use voice. Keys still work.'); }
         else if (c === 'service-not-allowed' && r.processLocally) { local = false; }
         else if (c === 'phrases-not-supported') { phrases = []; }
         else if (c === 'network') state('error', 'Voice needs a connection in this browser right now.');
         else if (c === 'audio-capture') { want = false; state('error', 'No microphone found.'); }
       };
-      r.onend = () => { live = false; rec = null; if (want || ptt) setTimeout(start, 120); else state('idle'); };
-      try { r.start(); rec = r; live = true; state('listening', r.processLocally ? 'on this device' : 'browser speech service'); }
+      r.onend = () => { live = false; rec = null; if ((want || ptt) && active && !waiting) setTimeout(start, 120); else if (!waiting) state('idle'); };
+      try { r.start(); rec = r; state('listening', r.processLocally ? 'on this device' : 'browser speech service'); }
       catch (e) { live = false; }
     }
     function stop() { if (rec) try { rec.stop(); } catch (e) {} }
     return {
       supported: !!SR,
       get on() { return want; },
-      toggle() { want = !want; if (want) start(); else if (!ptt) stop(); return want; },
+      get waiting() { return waiting; },
+      toggle() { this.setOn(!want); return want; },
+      setOn(v) { want = !!v; if (want) start(); else if (!ptt) stop(); },
+      setActive(a) { active = !!a; if (!active) stop(); else if (want) start(); },
+      // A click or key press: lets a browser that held the mic back start it now.
+      gesture() { gestured = true; if (waiting) { waiting = false; if (want || ptt) start(); } },
       talk(down) { if (want) return; ptt = down; if (down) start(); else stop(); },
       setPhrases(p) { phrases = Array.from(new Set((p || []).map(x => String(x).toLowerCase()))); },
     };
   }
+
+  // Voice is on by default; turning it off with the Voice button is remembered.
+  const PREF = 'charmedCircleVoice';
+  const prefOn = () => { try { return localStorage.getItem(PREF) !== 'off'; } catch (e) { return true; } };
+  const savePref = on => { try { localStorage.setItem(PREF, on ? 'on' : 'off'); } catch (e) {} };
 
   // ---------- small UI: a mic button and a caption line
   const CSS = `.ccv{display:flex;align-items:center;gap:10px;font:14px/1.3 Rubik,system-ui,sans-serif;color:#efeaf8}
@@ -130,14 +146,17 @@
   function ui(mount, floating) {
     if (!document.getElementById('ccv-css')) { const s = document.createElement('style'); s.id = 'ccv-css'; s.textContent = CSS; document.head.appendChild(s); }
     const el = document.createElement('div'); el.className = 'ccv' + (floating ? ' float' : '');
-    el.innerHTML = `<button type="button" aria-pressed="false" title="Click to keep listening, or hold \` to talk">${MIC}<span>Voice</span></button><span class="cap" aria-live="polite"></span>`;
+    el.innerHTML = `<button type="button" aria-pressed="false" title="Turn voice on or off. With it off, hold \` to talk">${MIC}<span>Voice on</span></button><span class="cap" aria-live="polite"></span>`;
     (mount || document.body).appendChild(el);
     const btn = el.querySelector('button'), cap = el.querySelector('.cap');
+    // Keep focus in the fight when the button is clicked: many fights pause when they lose focus.
+    btn.addEventListener('mousedown', e => e.preventDefault());
+    btn.addEventListener('pointerdown', e => e.preventDefault());
     return {
       btn,
       caption(html) { cap.innerHTML = html; },
-      pressed(on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); },
-      enable(on, why) { btn.disabled = !on; btn.title = on ? 'Click to keep listening, or hold ` to talk' : why || ''; },
+      pressed(on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.querySelector('span').textContent = on ? 'Voice on' : 'Voice off'; },
+      enable(on, why) { btn.disabled = !on; btn.title = on ? 'Turn voice on or off. With it off, hold ` to talk' : why || ''; },
     };
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -156,7 +175,7 @@
     const render = html => { if (listEl) listEl.innerHTML = html; };
     const renderCmds = (cmds, hint) => render('<b>Voice commands.</b> ' + (hint ? esc(hint) + ' ' : '') +
       cmds.map(c => `<span class="vc"><b>${esc(c.label || c.say[0])}</b>: ${words(c.say)}</span>`).join(' · ') +
-      ' · <span class="vc">Say “voice help” to see them in the fight.</span> Hold <kbd>`</kbd> to talk, or click Voice to keep listening.');
+      ' · <span class="vc">Say “voice help” to see them in the fight.</span> Voice is on, so just speak once the browser has the mic. Click Voice to turn it off; with it off, hold <kbd>`</kbd> to talk.');
     const renderStatic = () => {
       const v = opts.staticVoice && opts.staticVoice();
       if (v) render('<b>Voice commands.</b> ' + v);
@@ -171,10 +190,12 @@
     }
     const eng = Engine(
       m => { if (ready) try { frame.contentWindow.postMessage({ type: MSG, ...m }, location.origin); } catch (e) {} if (m.final) view.caption(`Heard <b>“${esc(m.text.trim())}”</b>`); },
-      (s, note) => { view.pressed(s === 'listening' && eng && eng.on); if (s === 'denied') view.enable(false, note); if (note && s !== 'listening') view.caption(esc(note)); }
+      (s, note) => { view.pressed(!!(eng && eng.on) && s !== 'denied'); if (s === 'denied') view.enable(false, note); if (note && s !== 'listening') view.caption(esc(note)); else if (s === 'listening') view.caption('Listening. Say “voice help” for this fight’s commands.'); }
     );
-    const sync = () => { view.enable(ready, 'This fight has its own voice controls, or none yet.'); if (!ready) view.caption(''); };
-    view.btn.addEventListener('click', () => { const on = eng.toggle(); view.pressed(on); view.caption(on ? 'Listening. Say “voice help” for this fight’s commands.' : 'Voice off.'); frame.focus(); });
+    const sync = () => { view.enable(ready, 'This fight has its own voice controls, or none yet.'); if (!ready) view.caption(''); eng.setActive(ready); if (ready && eng.waiting) view.caption('Click the fight or press any key to start listening.'); };
+    view.btn.addEventListener('click', () => { eng.gesture(); const on = eng.toggle(); savePref(on); view.pressed(on); if (!on) view.caption('Voice off. Click Voice to turn it back on.'); frame.focus(); });
+    addEventListener('pointerdown', () => eng.gesture(), true);
+    addEventListener('keydown', () => eng.gesture(), true);
     const navigating = () => { ready = false; sync(); const v = opts.staticVoice && opts.staticVoice(); if (v) renderStatic(); else render('<b>Voice commands.</b> Loading…'); };
     new MutationObserver(navigating).observe(frame, { attributes: true, attributeFilter: ['src'] });
     frame.addEventListener('load', () => { if (!ready) renderStatic(); });
@@ -185,10 +206,13 @@
       const d = ev.data || {};
       if (d.type === MSG + '-hello') { ready = true; eng.setPhrases(d.phrases); sync(); if (Array.isArray(d.commands)) renderCmds(d.commands, d.hint); }
       else if (d.type === MSG + '-did') view.caption(d.html);
-      else if (d.type === MSG + '-ptt') eng.talk(!!d.down);
+      else if (d.type === MSG + '-ptt') { eng.gesture(); eng.talk(!!d.down); }
+      else if (d.type === MSG + '-gesture') eng.gesture();
     });
     addEventListener('keydown', e => { if (e.code === PTT && !e.repeat && ready && !isTyping(e.target)) { e.preventDefault(); eng.talk(true); } });
     addEventListener('keyup', e => { if (e.code === PTT) eng.talk(false); });
+    eng.setActive(false);
+    eng.setOn(prefOn()); view.pressed(prefOn());
     sync();
   }
 
@@ -266,6 +290,9 @@
       // Hold ` inside the fight: the key press lands here, so tell the page.
       addEventListener('keydown', e => { if (e.code === PTT && !e.repeat && !isTyping(e.target)) { e.preventDefault(); window.parent.postMessage({ type: MSG + '-ptt', down: true }, location.origin); } }, true);
       addEventListener('keyup', e => { if (e.code === PTT) window.parent.postMessage({ type: MSG + '-ptt', down: false }, location.origin); }, true);
+      // The page may be waiting for a click or key press before the mic can start; clicks in here don't reach it.
+      const gest = e => { if (!e.repeat) try { window.parent.postMessage({ type: MSG + '-gesture' }, location.origin); } catch (er) {} };
+      addEventListener('pointerdown', gest, true); addEventListener('keydown', gest, true);
       const list = CMDS.filter(c => !c.help).map(c => ({ label: c.label || '', say: c.say.map(w => String(w).replace(/^=/, '')) }));
       const hello = () => { try { window.parent.postMessage({ type: MSG + '-hello', phrases, commands: list, hint: OPTS.hint || '' }, location.origin); } catch (e) {} };
       if (document.readyState === 'loading') addEventListener('DOMContentLoaded', hello); else hello();
@@ -273,10 +300,13 @@
       const mountIt = () => {
         const view = ui(document.body, true);
         if (!SR) { view.enable(false, 'This browser has no speech recognition.'); return; }
-        const eng = Engine(m => hear(m), (s, note) => { view.pressed(s === 'listening' && eng.on); if (s === 'denied') view.enable(false, note); if (note && s !== 'listening') view.caption(esc(note)); });
+        const eng = Engine(m => hear(m), (s, note) => { view.pressed(eng.on && s !== 'denied'); if (s === 'denied') view.enable(false, note); if (note && s !== 'listening') view.caption(esc(note)); else if (s === 'listening') view.caption(''); });
         eng.setPhrases(phrases);
         report = html => view.caption(html);
-        view.btn.addEventListener('click', () => { const on = eng.toggle(); view.pressed(on); view.btn.blur(); });
+        view.btn.addEventListener('click', () => { eng.gesture(); const on = eng.toggle(); savePref(on); view.pressed(on); });
+        addEventListener('pointerdown', () => eng.gesture(), true);
+        addEventListener('keydown', () => eng.gesture(), true);
+        eng.setOn(prefOn()); view.pressed(prefOn());
         addEventListener('keydown', e => { if (e.code === PTT && !e.repeat && !isTyping(e.target)) { e.preventDefault(); eng.talk(true); } }, true);
         addEventListener('keyup', e => { if (e.code === PTT) eng.talk(false); }, true);
       };
