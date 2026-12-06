@@ -3,6 +3,7 @@ import { join, normalize, extname } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
+import { decorateGallery } from "./mini-symphony.ts";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -947,6 +948,32 @@ const server = Bun.serve({
       } catch {
         return Response.json({ error: "latest entry lookup failed" }, { status: 502, headers: apiHeaders("no-store") });
       }
+    }
+
+        if (pathname === "/api/gallery-decorator" && req.method === "POST") {
+      let payload: unknown;
+      try {
+        payload = await req.json();
+      } catch {
+        return badRequest("Expected JSON body.");
+      }
+      const command = typeof (payload as any)?.command === "string" ? (payload as any).command.trim() : "";
+      if (!command) return badRequest("Missing command.");
+      try {
+        const result = await decorateGallery(command, ROOT);
+        return Response.json(result, { headers: apiHeaders("no-store") });
+      } catch (err) {
+        console.warn("[gallery-decorator] failed", err);
+        return Response.json({ error: String(err) }, { status: 500, headers: apiHeaders("no-store") });
+      }
+    }
+
+    if (pathname === "/api/gallery-decorator/save" && req.method === "POST") {
+      // Stub for now — full PR creation can reuse the edits.ts GitHub flow later.
+      return Response.json(
+        { error: "Save/PR path not fully wired yet. Proposals are ready in the UI." },
+        { status: 501, headers: apiHeaders("no-store") }
+      );
     }
 
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
