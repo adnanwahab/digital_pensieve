@@ -101,6 +101,15 @@ kbd{font:600 12px/1 Rubik,system-ui,sans-serif;padding:2px 6px;border-radius:5px
 .diff button{min-height:42px;padding:0 14px;border-radius:10px;background:transparent;color:var(--mist);border:1px solid var(--edge);font:600 14px Rubik,system-ui,sans-serif;cursor:pointer}
 .diff button[aria-pressed="true"]{background:rgba(63,208,166,.16);color:var(--ink);border-color:var(--teal)}
 .go{min-height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--teal);color:#05291f;font:600 16px Rubik,system-ui,sans-serif;cursor:pointer}
+.menu.win{border-color:#f4c86a;box-shadow:0 0 0 1px rgba(244,200,106,.4),0 0 60px -10px rgba(244,200,106,.45);background:linear-gradient(180deg,rgba(40,32,10,.95),rgba(5,16,18,.96))}
+.menu.win h1{color:#fff3b0}
+.menu.win .say,.menu.win .keys{display:none}
+.epi{margin:0 0 12px}
+.mvp{margin:0 0 8px;font:500 17px/1.4 Fraunces,Georgia,serif}
+.roll{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.roll li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mist)}
+.roll li b{color:var(--ink);min-width:3.6em}
+.roll .dot{width:18px;height:18px;line-height:18px;font-size:11px}
 .note{margin:10px 0 0;font-size:13px;color:var(--mist)}
 @media (max-height:720px){
   .top{padding:6px 12px 2px}.boss{padding:5px 10px}.cast{min-height:14px;margin-top:3px}.bar{margin-top:4px}
@@ -150,6 +159,7 @@ kbd{font:600 12px/1 Rubik,system-ui,sans-serif;padding:2px 6px;border-radius:5px
         <li><q>Juno inspire</q> · <q>ward Ivy</q> · <q>revive Bram</q></li>
       </ul>
       <p class="keys" id="keysNote">No microphone? Type the same words in the command box, or click: pick a spell on a hero’s card, then click who it’s for. Keys: <kbd>1</kbd>–<kbd>5</kbd> pick a hero, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> cast, arrows move them, <kbd>Enter</kbd> types, <kbd>M</kbd> mic, <kbd>P</kbd> pause.</p>
+      <div class="epi" id="epi" hidden></div>
       <div class="mrow"><div class="diff" role="group" aria-label="Difficulty"><button data-d="story" aria-pressed="false">Story</button><button data-d="normal" aria-pressed="true">Normal</button><button data-d="hard" aria-pressed="false">Hard</button></div><button class="go" id="go">Start the fight</button></div>
       <p class="note" id="best"></p>
       <p class="note" id="micNote"></p>
@@ -270,7 +280,7 @@ const nameOf=id=>id==='all'?'everyone':id==='self'?'yourself':(HEROES.find(h=>h.
 /* ---------- state ---------- */
 let speech=null,state='menu',diff='normal',best={},time=0,rt=0,lastT=performance.now(),party=[],bosses={},hazards=[],fx=[],texts=[],sel=null,picking=null,tips={},winAt=0,shake=0,subQ=[],subUntil=0,heardLog=[],inspireT=0,cinematic=0;
 const D=()=>DIFFS[diff];
-function newHero(h){return {...h,x:h.home[0],y:h.home[1],tx:h.home[0],ty:h.home[1],hp:100,max:100,down:false,cd:Object.fromEntries(h.spells.map(s=>[s,0])),swing:rand(0,1),focus:h.id==='ember'||h.id==='juno'?'brain':'ink',inked:0,shield:0,shieldT:0,ward:0,haste:0,taunt:0,bark:'',barkT:0,flash:0,autoHeal:2}}
+function newHero(h){return {...h,x:h.home[0],y:h.home[1],tx:h.home[0],ty:h.home[1],hp:100,max:100,down:false,cd:Object.fromEntries(h.spells.map(s=>[s,0])),swing:rand(0,1),focus:h.id==='ember'||h.id==='juno'?'brain':'ink',inked:0,shield:0,shieldT:0,ward:0,haste:0,taunt:0,bark:'',barkT:0,flash:0,autoHeal:2,dmg:0,healed:0,orders:0}}
 function newBoss(id){const b=BOSSES[id];const hp=Math.round(BOSS_HP*D().hp);return {id,...b,hp,max:hp,alive:true,mark:0,next:id==='ink'?3.5:6,turn:0,swing:2,cast:null,hit:0,wob:rand(0,9)}}
 function reset(){party=HEROES.map(newHero);bosses={ink:newBoss('ink'),brain:newBoss('brain')};hazards=[];fx=[];texts=[];sel=null;picking=null;tips={};winAt=0;time=0;inspireT=0;subQ=[];subUntil=0;speech=null;$('banner').hidden=true;buildCards()}
 
@@ -293,13 +303,13 @@ function exec(a){
     const who=(a.actors.includes('all')||a.actors.includes('?'))?alive():a.actors.map(hero).filter(Boolean);
     if(!who.length)return {ok:false,msg:'Nobody is standing to do that.'};
     who.forEach((h,i)=>{if(h.down){msgs.push(h.name+' is down');return}
-      if(spell==='attack'){const b=a.boss||defaultBoss(h);if(!bosses[b].alive){msgs.push(bosses[b].name+' is already gone');return}h.focus=b;bark(h,b==='ink'?'On the ink!':'On the brain!');any=true}
+      if(spell==='attack'){const b=a.boss||defaultBoss(h);if(!bosses[b].alive){msgs.push(bosses[b].name+' is already gone');return}h.focus=b;h.orders++;bark(h,b==='ink'?'On the ink!':'On the brain!');any=true}
       else if(spell==='stop'){h.tx=h.x;h.ty=h.y;bark(h,'Holding.');any=true}
       else{let x=h.tx,y=h.ty;
         if(a.toMember&&a.target){const t=hero(a.target);if(t){x=t.x+(h.x<t.x?-55:55);y=t.y+20}}
         for(const z of a.zones){const p=ZONE[z];if(p[0]!=null)x=p[0];if(p[1]!=null)y=p[1]}
         if(who.length>1){const o=spread(i,who.length);x+=o[0];y+=o[1]}else if(a.zones.length&&!a.toMember){const o=spread(HEROES.findIndex(q=>q.id===h.id),5);x+=o[0]*.6;y+=o[1]*.6}
-        h.tx=clamp(x,40,960);h.ty=clamp(y,215,575);bark(h,pick(['Moving!','On my way.','Going.']));any=true}});
+        h.tx=clamp(x,40,960);h.ty=clamp(y,215,575);h.orders++;bark(h,pick(['Moving!','On my way.','Going.']));any=true}});
     return {ok:any,msg:any?describe(a,who):msgs.join('. ')+'.'}}
   const S=SPELL[spell];if(!S)return {ok:false,msg:'No spell called “'+spell+'”.'};
   let casters=a.actors.includes('?')||a.actors.includes('all')?OWNERS[spell].map(hero):a.actors.map(hero).filter(Boolean);
@@ -326,24 +336,24 @@ function describe(a,who){const names=who.length===alive().length&&who.length>1?'
   if(a.spell==='stop')return names+' hold position';
   return names+' → '+(a.toMember&&a.target?nameOf(a.target):a.zones.join(' '))}
 function dmgMul(h){return (inspireT>0?1.5:1)*(h.haste>0?1.25:1)}
-function hurtBoss(id,n,src){const b=bosses[id];if(!b||!b.alive)return;n*=b.mark>0?1.5:1;b.hp=Math.max(0,b.hp-n);b.hit=.25;texts.push({x:b.x+rand(-40,40),y:b.y+40,s:String(Math.round(n)),c:src||'#fff',t:0});if(b.hp<=0)killBoss(b)}
+function hurtBoss(id,n,src,by){const b=bosses[id];if(!b||!b.alive)return;n*=b.mark>0?1.5:1;if(by)by.dmg+=Math.min(n,b.hp);b.hp=Math.max(0,b.hp-n);b.hit=.25;texts.push({x:b.x+rand(-40,40),y:b.y+40,s:String(Math.round(n)),c:src||'#fff',t:0});if(b.hp<=0)killBoss(b)}
 function cast(c,spell,tgt,boss){
-  c.cd[spell]=SPELL[spell].cd;const S=SPELL[spell];
+  c.cd[spell]=SPELL[spell].cd;c.orders++;const S=SPELL[spell];
   switch(spell){
     case 'taunt':c.taunt=6;bark(c,'Eyes on me!');ring(c.x,c.y,'#f4c86a',90);break;
     case 'shield':tgt.shield=40;tgt.shieldT=8;bark(c,'Shield on '+(tgt===c?'me':tgt.name)+'!');beam(c,tgt,'#f4c86a');break;
-    case 'heal':heal(tgt,42);bark(c,'Healing '+(tgt===c?'myself':tgt.name)+'.');beam(c,tgt,'#7fe0a0');break;
-    case 'mend':for(const h of alive())heal(h,20);bark(c,'Everyone, breathe.');ring(c.x,c.y,'#7fe0a0',220);break;
+    case 'heal':heal(tgt,42,c);bark(c,'Healing '+(tgt===c?'myself':tgt.name)+'.');beam(c,tgt,'#7fe0a0');break;
+    case 'mend':for(const h of alive())heal(h,20,c);bark(c,'Everyone, breathe.');ring(c.x,c.y,'#7fe0a0',220);break;
     case 'cleanse':tgt.inked=0;bark(c,'Ink, begone!');beam(c,tgt,'#e8f2ef');break;
     case 'revive':tgt.down=false;tgt.hp=55;tgt.inked=0;bark(c,'Up you get, '+tgt.name+'!');beam(c,tgt,'#fff3b0');ring(tgt.x,tgt.y,'#fff3b0',60);break;
-    case 'fireball':shot(c,boss,'#ff8a5c',12,()=>hurtBoss(boss,32*dmgMul(c),'#ffb58c'));bark(c,'Fireball!');break;
+    case 'fireball':shot(c,boss,'#ff8a5c',12,()=>hurtBoss(boss,32*dmgMul(c),'#ffb58c',c));bark(c,'Fireball!');break;
     case 'haste':tgt.haste=8;bark(c,'Faster, '+(tgt===c?'me':tgt.name)+'!');beam(c,tgt,'#ffd27a');break;
-    case 'volley':for(let k=0;k<5;k++)shot(c,boss,'#7fb2ee',4,()=>hurtBoss(boss,5*dmgMul(c),'#bcd8ff'),k*.08);bark(c,'Loose!');break;
+    case 'volley':for(let k=0;k<5;k++)shot(c,boss,'#7fb2ee',4,()=>hurtBoss(boss,5*dmgMul(c),'#bcd8ff',c),k*.08);bark(c,'Loose!');break;
     case 'mark':bosses[boss].mark=8;bark(c,'Marked!');shot(c,boss,'#7fb2ee',5,()=>{});break;
     case 'inspire':inspireT=8;bark(c,'♪ Strike together! ♪');ring(c.x,c.y,'#f08fb6',260);break;
     case 'ward':tgt.ward=6;bark(c,'Ward on '+(tgt===c?'me':tgt.name)+'.');beam(c,tgt,'#f08fb6');break}
   c.flash=.3}
-function heal(h,n){if(h.down)return;const g=Math.min(n,h.max-h.hp);h.hp+=g;if(g>0)texts.push({x:h.x,y:h.y-30,s:'+'+Math.round(g),c:'#7fe0a0',t:0})}
+function heal(h,n,by){if(h.down)return;const g=Math.min(n,h.max-h.hp);h.hp+=g;if(by)by.healed+=g;if(g>0)texts.push({x:h.x,y:h.y-30,s:'+'+Math.round(g),c:'#7fe0a0',t:0})}
 function hurt(h,n,why){if(h.down)return 0;n*=D().dmg;if(h.ward>0)n*=.4;if(h.shield>0){const s=Math.min(h.shield,n);h.shield-=s;n-=s}
   n=Math.round(n);if(n<=0){texts.push({x:h.x,y:h.y-30,s:'blocked',c:'#f4c86a',t:0});return 0}
   h.hp-=n;h.flash=.25;texts.push({x:h.x,y:h.y-30,s:'-'+n,c:'#ff9d86',t:0});
@@ -409,14 +419,14 @@ function update(dt){
     const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy),sp=240*(h.haste>0?1.4:1)*(h.inked>0?.7:1);
     if(d>1){const m=Math.min(d,sp*dt);h.x+=dx/d*m;h.y+=dy/d*m}
     h.swing-=dt*(h.haste>0?2:1);
-    if(h.swing<=0&&d<4){h.swing=h.rate;const b=defaultBoss(h);if(bosses[b].alive){const n=h.atk*dmgMul(h)*(h.inked>0?.5:1);shot(h,b,h.col,3,()=>hurtBoss(b,n))}}
-    if(h.id==='ivy'&&!h.inked){h.autoHeal-=dt;if(h.autoHeal<=0){const t=lowest(q=>q.hp<(diff==='story'?72:55));if(t){heal(t,diff==='story'?16:12);beam(h,t,'#7fe0a0');h.autoHeal=2.6}else h.autoHeal=.5}}}
+    if(h.swing<=0&&d<4){h.swing=h.rate;const b=defaultBoss(h);if(bosses[b].alive){const n=h.atk*dmgMul(h)*(h.inked>0?.5:1);shot(h,b,h.col,3,()=>hurtBoss(b,n,undefined,h))}}
+    if(h.id==='ivy'&&!h.inked){h.autoHeal-=dt;if(h.autoHeal<=0){const t=lowest(q=>q.hp<(diff==='story'?72:55));if(t){heal(t,diff==='story'?16:12,h);beam(h,t,'#7fe0a0');h.autoHeal=2.6}else h.autoHeal=.5}}}
   bossAct(bosses.ink,dt);bossAct(bosses.brain,dt);
   for(let i=hazards.length-1;i>=0;i--){const z=hazards[i];z.t+=dt;if(z.tgt&&z.kind==='erase'&&z.tgt.down){hazards.splice(i,1);continue}if(z.t>=z.dur){hazards.splice(i,1);resolve(z)}}
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.k==='shot'&&f.t>=f.d&&f.onHit){f.onHit();f.onHit=null}if(f.t>(f.d||.7)+(f.k==='tide'?.6:0))fx.splice(i,1)}
   for(let i=texts.length-1;i>=0;i--){texts[i].t+=dt;if(texts[i].t>1)texts.splice(i,1)}
   shake=Math.max(0,shake-dt);
-  if(winAt&&time>=winAt)endGame(true)}
+  if(winAt&&time>=winAt)startVictory()}
 
 /* ---------- render ---------- */
 const canvas=$('c'),ctx=canvas.getContext('2d');let S=1,OX=0,OY=0,dpr=1;
@@ -448,7 +458,7 @@ function draw(){
       c.strokeStyle='rgba(140,240,220,'+(.4+.5*Math.sin(time*8)**2)+')';c.lineWidth=4;c.beginPath();c.ellipse(500,420,BASIN.r+8,(BASIN.r+8)*.62,0,0,TAU);c.stroke()}}
   for(const f of fx)if(f.k==='tide'){const [a,b]=LANES[f.lane];c.fillStyle='rgba(20,8,30,'+Math.max(0,.8-f.t*.6)+')';c.fillRect(a,215,b-a,375)}
   // bosses
-  drawInk(c,bosses.ink);drawBrain(c,bosses.brain);
+  if(state==='victory'||state==='won')drawVictory(c);else{drawInk(c,bosses.ink);drawBrain(c,bosses.brain)}
   // party
   for(const h of party)drawHero(c,h);
   // fx
@@ -544,14 +554,47 @@ function voice(alts){if(state!=='play'){if(/\b(start|begin|fight|go)\b/i.test(al
   for(const t of alts){const acts=parse(t);if(acts.length&&acts.some(a=>!a.error)){command(t);return}}command(alts[0])}
 
 /* ---------- flow ---------- */
-function startGame(){reset();state='play';$('menu').hidden=true;say('ink',LINES.ink.open);say('brain',LINES.brain.open);
+function startGame(){reset();state='play';$('menu').hidden=true;$('menu').classList.remove('win');$('epi').hidden=true;say('ink',LINES.ink.open);say('brain',LINES.brain.open);
   banner('','Give orders out loud. Try <em>“everyone attack the brain”</em> or <em>“Wren mark the ink”</em>.',5);if(SR&&!micErr&&!micWant)micStart();renderHeard()}
-function endGame(won){if(state!=='play')return;state=won?'won':'over';picking=null;
+function endGame(won){if(state!=='play'&&state!=='victory')return;state=won?'won':'over';picking=null;
   if(won&&(!best[diff]||time<best[diff])){best[diff]=time;save()}
-  const up=alive().length;
-  $('mt').textContent=won?'The basin is quiet':'The party fell';
-  $('mp').textContent=won?'Both foes broke in '+fmt(time)+' on '+D().name+', with '+up+' of 5 still standing. They listened well.':'Ink and color took all five. Watch the telegraphs, keep Bram in front, and lean on Juno and Ivy.';
-  $('go').textContent='Fight again';$('menu').hidden=false;showBest()}
+  $('menu').classList.toggle('win',won);
+  if(won){showVictory();return}
+  $('mt').textContent='The party fell';
+  $('mp').textContent='Ink and color took all five. Watch the telegraphs, keep Bram in front, and lean on Juno and Ivy.';
+  $('epi').hidden=true;$('go').textContent='Fight again';$('menu').hidden=false;showBest()}
+/* ---------- victory: a scene of its own, then an epilogue ---------- */
+let vCap=null,vt=0,motes=[],vFallen=[],vLines=[];
+const VLINE={bram:'Shield’s dented. Worth it.',ivy:'Nobody stays down on my watch.',ember:'Did you see that last fireball? Tell me you saw it.',wren:'Two foes, one memory, zero misses. Almost.',juno:'I’m writing a song about you. It has a lot of shouting in it.'};
+function startVictory(){if(state!=='play')return;state='victory';vt=0;hazards=[];picking=null;sel=null;$('banner').hidden=true;subQ=[];speech=null;
+  vFallen=party.filter(h=>h.down).map(h=>h.id);vWinTime=time;
+  if(!best[diff]||time<best[diff]){best[diff]=time;save()}
+  motes=[];for(const id of ['ink','brain']){const b=bosses[id];for(let k=0;k<70;k++)motes.push({i:k%6,x:b.x+rand(-60,60),y:b.y+rand(-50,60),c:id==='ink'?'#2a1a40':RB[k%6],d:rand(0,1.2),s:rand(2,5),a:rand(0,TAU)})}
+  const order=party.slice();vLines=order.map((h,i)=>[1.3+i*1.05,h.id]);vCap=null;
+  party.forEach((h,i)=>{const a=-Math.PI/2+i/5*TAU;h.tx=BASIN.x+Math.cos(a)*120;h.ty=BASIN.y+Math.sin(a)*72;h.inked=0;h.taunt=0;h.ward=0;h.shield=0;h.haste=0})}
+let vWinTime=0;
+function vupdate(dt){vt+=dt;rt+=0;
+  for(const h of party){h.barkT=Math.max(0,h.barkT-dt);h.flash=Math.max(0,h.flash-dt);
+    if(h.down&&vt>1.1&&vFallen.includes(h.id)){h.down=false;h.hp=1;h.flash=.5;ring(h.x,h.y,'#fff3b0',70)}
+    if(!h.down){h.hp=Math.min(h.max,h.hp+dt*60);const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy);if(d>1){const m=Math.min(d,150*dt);h.x+=dx/d*m;h.y+=dy/d*m}}}
+  for(const [at,id] of vLines)if(vt>=at&&vt-dt<at){const h=hero(id);vCap=[h,vt];h.flash=.3}
+  for(const m of motes){if(vt<m.d)continue;const k=Math.min(1,(vt-m.d)*.55);const rr2=(70-40*k)*(.6+.4*Math.sin(m.i+m.a));m.x+=(BASIN.x+Math.cos(m.a)*rr2-m.x)*dt*2;m.y+=(BASIN.y+Math.sin(m.a)*rr2*.62-m.y)*dt*2;m.a+=dt*3}
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.t>(f.d||.7))fx.splice(i,1)}
+  if(vt>=7.6)endGame(true)}
+function drawVictory(c){const k=clamp(vt/4,0,1);
+  const g=c.createRadialGradient(BASIN.x,BASIN.y,4,BASIN.x,BASIN.y,BASIN.r*(1+k*1.6));g.addColorStop(0,'rgba(255,243,176,'+(.25+.5*k)+')');g.addColorStop(.5,'rgba(140,240,220,'+(.25*k)+')');g.addColorStop(1,'rgba(140,240,220,0)');
+  c.fillStyle=g;c.beginPath();c.ellipse(BASIN.x,BASIN.y,BASIN.r*(1+k*1.6),BASIN.r*(1+k*1.6)*.62,0,0,TAU);c.fill();
+  for(const m of motes){const t=clamp((vt-m.d)*.5,0,1);c.fillStyle=t<.5?m.c:RB[m.i];c.globalAlpha=Math.max(0,1-Math.max(0,vt-4.6));c.beginPath();c.arc(m.x,m.y,m.s,0,TAU);c.fill()}c.globalAlpha=1;
+  if(vCap&&state==='victory'){const [h,at]=vCap;const a=clamp(Math.min((vt-at)*4,(at+1.05-vt)*4),0,1);if(a>0){c.globalAlpha=a;c.textAlign='center';c.font='500 22px Fraunces,Georgia,serif';const line=h.name+': '+VLINE[h.id];const w=c.measureText(line).width+32;c.fillStyle='rgba(5,17,19,.9)';rr(c,500-w/2,532,w,40,12);c.fill();c.strokeStyle=h.col;c.lineWidth=2;c.stroke();c.fillStyle='#e8f2ef';c.fillText(line,500,559);c.globalAlpha=1}
+    c.strokeStyle=h.col;c.lineWidth=3;c.beginPath();c.arc(h.x,h.y,30+Math.sin(vt*8)*3,0,TAU);c.stroke()}
+  if(vt>6.2){c.globalAlpha=clamp((vt-6.2)*1.5,0,1);c.fillStyle='#fff3b0';c.font='700 40px Fraunces,Georgia,serif';c.textAlign='center';c.fillText('The memory is yours.',500,150);c.globalAlpha=1}}
+function showVictory(){const up=party.filter(h=>!vFallen.includes(h.id)).length;
+  const mvp=party.slice().sort((a,b)=>(b.dmg+b.healed*1.2)-(a.dmg+a.healed*1.2))[0];
+  const orders=party.reduce((s,h)=>s+h.orders,0);
+  $('mt').textContent=up===5?'Not a page lost':'The memory is yours';
+  $('mp').textContent=(up===5?'All five walked out of the basin together. ':vFallen.map(nameOf).join(' and ')+' fell, and the basin gave '+'them'+' back. ')+'The Unwritten’s ink and the Brain’s colors sank into the pensieve, and now it holds one new memory: the day five heroes listened to one voice. Cleared in '+fmt(vWinTime)+' on '+D().name+(vWinTime<=best[diff]?', your best yet.':'.');
+  $('epi').innerHTML='<p class="mvp"><b style="color:'+mvp.col+'">'+mvp.name+'</b> carried the day. '+orders+' orders given, every one obeyed.</p><ul class="roll">'+party.map(h=>'<li><span class="dot" style="background:'+h.col+'">'+h.name[0]+'</span><b>'+h.name+'</b><span>'+Math.round(h.dmg)+' damage'+(h.healed>0?' · '+Math.round(h.healed)+' healed':'')+' · '+h.orders+' orders'+(vFallen.includes(h.id)?' · fell and rose':'')+'</span></li>').join('')+'</ul>';
+  $('epi').hidden=false;$('go').textContent='Fight again';$('menu').hidden=false;showBest()}
 function togglePause(){if(state==='play'){state='pause';$('mt').textContent='Paused';$('mp').textContent='The party holds still. Press P or the button to carry on.';$('go').textContent='Carry on';$('menu').hidden=false}
   else if(state==='pause'){state='play';$('menu').hidden=true}}
 function showBest(){const ks=Object.keys(DIFFS).filter(k=>best[k]);$('best').textContent=ks.length?'Best clears: '+ks.map(k=>DIFFS[k].name+' '+fmt(best[k])).join(', ')+'.':'Your best clear for each difficulty will show here.'}
@@ -560,7 +603,7 @@ function save(){try{localStorage.setItem('pensieve-party',JSON.stringify({diff,b
 
 let acc=0;
 function loop(ts){const dt=Math.min(.1,Math.max(0,(ts-lastT)/1000));lastT=ts;rt+=dt;
-  if(state==='play'){acc+=dt;while(acc>=1/60){update(1/60);acc-=1/60}}else{acc=0;if(state==='menu')time+=dt*.3}
+  if(state==='play'){acc+=dt;while(acc>=1/60){update(1/60);acc-=1/60}}else if(state==='victory'){time+=0;vupdate(dt)}else{acc=0;if(state==='menu')time+=dt*.3}
   draw();if(ts>=hudAt||state==='play'){hud();hudAt=ts+100}requestAnimationFrame(loop)}
 
 /* ---------- input ---------- */
@@ -570,7 +613,7 @@ $('mic').addEventListener('click',()=>{micWant?micStop():micStart()});
 document.querySelectorAll('.diff button').forEach(b=>b.addEventListener('click',()=>{setDiff(b.dataset.d);save()}));
 $('cmd').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const v=$('cmd').value.trim();if(v){if(state==='play')command(v);else if(state==='menu'||state==='over'||state==='won')startGame()}$('cmd').value=''}if(e.key==='Escape'){$('cmd').blur()}});
 for(const id of ['ink','brain'])$('bk-'+id).addEventListener('click',()=>{if(picking&&picking.tgt==='boss')finishPick(id);else if(sel&&state==='play')run({spell:'attack',actors:[sel],boss:id,zones:[]},nameOf(sel)+' attack')});
-canvas.addEventListener('pointerdown',e=>{if(state!=='play')return;const [x,y]=toWorld(e.clientX,e.clientY);
+canvas.addEventListener('pointerdown',e=>{if(state==='victory'){endGame(true);return}if(state!=='play')return;const [x,y]=toWorld(e.clientX,e.clientY);
   const hit=party.find(h=>Math.hypot(h.x-x,h.y-y)<30);const bh=Object.values(bosses).find(b=>Math.hypot(b.x-x,b.y-y)<75);
   if(picking){if(picking.tgt==='ally'&&hit)finishPick(hit.id);else if(picking.tgt==='boss'&&bh)finishPick(bh.id);else picking=null;return}
   if(hit){select(hit.id);return}
@@ -579,6 +622,7 @@ canvas.addEventListener('pointerdown',e=>{if(state!=='play')return;const [x,y]=t
 addEventListener('keydown',e=>{if(e.target===$('cmd'))return;
   if((e.key==='p'||e.key==='P')&&!e.repeat){togglePause();return}
   if(e.key==='Escape'){if(picking)picking=null;else if(state==='play'||state==='pause')togglePause();return}
+  if(state==='victory'&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();endGame(true);return}
   if(e.key==='Enter'){e.preventDefault();if(state==='play')$('cmd').focus();else if(state!=='pause')startGame();return}
   if((e.key==='m'||e.key==='M')&&!e.repeat){micWant?micStop():micStart();return}
   if(state!=='play')return;
@@ -591,7 +635,7 @@ addEventListener('keydown',e=>{if(e.target===$('cmd'))return;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 
 /* test hook: drive the fight without a mic or a clock */
-window.__arena={parse,say:t=>command(t),ff(sec){for(let i=0;i<sec*60&&state==='play';i++)update(1/60);hud()},start:d=>{if(d)setDiff(d);startGame();micStop()},get state(){return {state,time,diff,bosses:Object.fromEntries(Object.entries(bosses).map(([k,b])=>[k,{hp:b.hp,max:b.max,alive:b.alive}])),party:party.map(h=>({id:h.id,hp:h.hp,down:h.down,inked:h.inked,x:h.x,y:h.y,cd:h.cd})),hazards:hazards.map(z=>({kind:z.kind,lane:z.lane,tgt:z.tgt&&z.tgt.id,left:z.dur-z.t}))}}};
+window.__arena={parse,say:t=>command(t),ff(sec){for(let i=0;i<sec*60&&(state==='play'||state==='victory');i++){if(state==='play')update(1/60);else vupdate(1/60)}hud()},start:d=>{if(d)setDiff(d);startGame();micStop()},get state(){return {state,time,diff,bosses:Object.fromEntries(Object.entries(bosses).map(([k,b])=>[k,{hp:b.hp,max:b.max,alive:b.alive}])),party:party.map(h=>({id:h.id,hp:h.hp,down:h.down,inked:h.inked,x:h.x,y:h.y,cd:h.cd})),hazards:hazards.map(z=>({kind:z.kind,lane:z.lane,tgt:z.tgt&&z.tgt.id,left:z.dur-z.t}))}}};
 
 function boot(){try{const d=JSON.parse(localStorage.getItem('pensieve-party')||'{}');if(DIFFS[d.diff])diff=d.diff;if(d.best)for(const k in DIFFS)if(typeof d.best[k]==='number')best[k]=d.best[k]}catch(e){}
   setDiff(diff);reset();showBest();renderHeard();micUi();resize();
