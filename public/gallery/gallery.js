@@ -30,12 +30,34 @@ async function copyLink(path,button) {
     const field=make('input');field.value=url;field.readOnly=true;field.setAttribute('aria-label','Permanent museum link');$('notice').append(field);field.focus();field.select();
   }
 }
+let livePreview = localStorage.getItem('gallery-live-preview') === '1';
+function setLivePreview(on) {
+  livePreview = on;
+  localStorage.setItem('gallery-live-preview', on ? '1' : '0');
+  const btn = $('liveToggle');
+  if (btn) {
+    btn.textContent = on ? 'Live iframes on' : 'Illustrated thumbnails';
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  render();
+}
+
 function render() {
   const matches=filterCollection(items,$('search').value,category);
   const fragment=document.createDocumentFragment();
   for(const item of matches) {
     const card=make('article','card'),preview=make('a','thumbnail');preview.href=museumUrl(item.path);preview.setAttribute('aria-label',`Visit ${item.title} in the museum`);
-    const img=make('img');img.alt=item.image?item.title:'';img.loading='lazy';img.decoding='async';img.src=item.image?artworkUrl(item.path):illustratedThumbnail(item);img.onerror=()=>{img.onerror=null;img.src=illustratedThumbnail(item);};preview.append(img,make('span','kind',item.image?'IMAGE':'LIVE EXHIBIT · ILLUSTRATED THUMBNAIL'));
+    const isHtml = /\.html?$/i.test(item.path) && !item.image;
+    if (livePreview && isHtml) {
+      const frame = make('iframe');
+      frame.src = artworkUrl(item.path);
+      frame.loading = 'lazy';
+      frame.setAttribute('title', item.title);
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      preview.append(frame, make('span','kind','LIVE EXHIBIT · IFRAME'));
+    } else {
+      const img=make('img');img.alt=item.image?item.title:'';img.loading='lazy';img.decoding='async';img.src=item.image?artworkUrl(item.path):illustratedThumbnail(item);img.onerror=()=>{img.onerror=null;img.src=illustratedThumbnail(item);};preview.append(img,make('span','kind',item.image?'IMAGE':'LIVE EXHIBIT · ILLUSTRATED THUMBNAIL'));
+    }
     const body=make('div','card-body'),title=make('h2'),titleLink=make('a','',item.title);titleLink.href=museumUrl(item.path);title.append(titleLink);
     const actions=make('div','actions'),visit=make('a','visit','Visit in museum');visit.href=museumUrl(item.path);
     const copy=make('button','','Copy Link');copy.type='button';copy.setAttribute('aria-label',`Copy museum link for ${item.title}`);copy.onclick=()=>copyLink(item.path,copy);
@@ -56,6 +78,14 @@ async function refresh() {
     $('error').textContent='The collection could not be loaded. Please try Refresh collection.';$('error').hidden=false;if(!loaded)$('count').textContent='Collection unavailable';
   } finally {$('refresh').disabled=false;}
 }
+const liveToggle = make('button','','');
+liveToggle.id = 'liveToggle';
+liveToggle.type = 'button';
+liveToggle.setAttribute('aria-pressed', String(livePreview));
+liveToggle.textContent = livePreview ? 'Live iframes on' : 'Illustrated thumbnails';
+liveToggle.onclick = () => setLivePreview(!livePreview);
+$('search').parentElement.append(liveToggle);
+
 $('search').addEventListener('input',render);$('refresh').onclick=refresh;
 await refresh();
 // Discover additions without requiring a gallery edit or a page reload.
