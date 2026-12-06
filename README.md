@@ -1,4 +1,26 @@
-# Documenting Pensieve 
+# Documenting Pensieve : Pensieve arena?
+
+shadows of the collossus / elden ring - 13 boss fights platformer
+
+bossfights, story, minigames
+story: defeat the bosses to get your ex back?
+bosses may represent concepts to learn to get her back.
+or each boss may have a concept.
+
+
+1. voice boss fights?
+2. voice puzzles
+3. voice conversational puzzles / etc
+penseive in each bossfight, or each bossfight a memory/dream??
+
+analyze pensieve memories -> figure which dream to send? 
+graviy platformer - gravity wells
+pensieve of puzzles?
+
+platformer rpg ..?
+have all seeing eye observe you fight bosses and learn from you and then you fight mirror clones
+spell casting combos like dota
+crypt of necrodancer
 
 You most likely need something like unanimous consensus or helios to expedtite approvals of yhings like pensieve.
 
