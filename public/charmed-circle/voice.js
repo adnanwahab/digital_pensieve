@@ -149,19 +149,41 @@
     const mount = document.getElementById(opts.mount || 'cc-voice');
     if (!frame || !mount) return;
     const view = ui(mount, false);
+    const listEl = opts.list && document.getElementById(opts.list);
     let ready = false;
-    if (!SR) { view.enable(false, 'This browser has no speech recognition. Keys still work.'); view.caption('Voice needs Chrome, Edge or Safari.'); return; }
+    // The paragraph under the frame: every voice command for the open fight.
+    const words = a => a.map(w => `“${esc(w)}”`).join(', ');
+    const render = html => { if (listEl) listEl.innerHTML = html; };
+    const renderCmds = (cmds, hint) => render('<b>Voice commands.</b> ' + (hint ? esc(hint) + ' ' : '') +
+      cmds.map(c => `<span class="vc"><b>${esc(c.label || c.say[0])}</b>: ${words(c.say)}</span>`).join(' · ') +
+      ' · <span class="vc">Say “voice help” to see them in the fight.</span> Hold <kbd>`</kbd> to talk, or click Voice to keep listening.');
+    const renderStatic = () => {
+      const v = opts.staticVoice && opts.staticVoice();
+      if (v) render('<b>Voice commands.</b> ' + v);
+      else render('<b>Voice commands.</b> This fight has no voice commands yet.');
+    };
+    if (!SR) {
+      view.enable(false, 'This browser has no speech recognition. Keys still work.'); view.caption('Voice needs Chrome, Edge or Safari.');
+      addEventListener('message', ev => { const d = ev.data || {}; if (ev.origin === location.origin && ev.source === frame.contentWindow && d.type === MSG + '-hello' && Array.isArray(d.commands)) renderCmds(d.commands, d.hint); });
+      new MutationObserver(() => renderStatic()).observe(frame, { attributes: true, attributeFilter: ['src'] }); renderStatic();
+      try { frame.contentWindow.postMessage({ type: MSG + '-ping' }, location.origin); } catch (e) {}
+      return;
+    }
     const eng = Engine(
       m => { if (ready) try { frame.contentWindow.postMessage({ type: MSG, ...m }, location.origin); } catch (e) {} if (m.final) view.caption(`Heard <b>“${esc(m.text.trim())}”</b>`); },
       (s, note) => { view.pressed(s === 'listening' && eng && eng.on); if (s === 'denied') view.enable(false, note); if (note && s !== 'listening') view.caption(esc(note)); }
     );
     const sync = () => { view.enable(ready, 'This fight has its own voice controls, or none yet.'); if (!ready) view.caption(''); };
     view.btn.addEventListener('click', () => { const on = eng.toggle(); view.pressed(on); view.caption(on ? 'Listening. Say “voice help” for this fight’s commands.' : 'Voice off.'); frame.focus(); });
-    frame.addEventListener('load', () => { ready = false; sync(); });
+    const navigating = () => { ready = false; sync(); const v = opts.staticVoice && opts.staticVoice(); if (v) renderStatic(); else render('<b>Voice commands.</b> Loading…'); };
+    new MutationObserver(navigating).observe(frame, { attributes: true, attributeFilter: ['src'] });
+    frame.addEventListener('load', () => { if (!ready) renderStatic(); });
+    if (frame.getAttribute('src')) navigating();
+    try { frame.contentWindow.postMessage({ type: MSG + '-ping' }, location.origin); } catch (e) {}
     addEventListener('message', ev => {
       if (ev.origin !== location.origin || ev.source !== frame.contentWindow) return;
       const d = ev.data || {};
-      if (d.type === MSG + '-hello') { ready = true; eng.setPhrases(d.phrases); sync(); }
+      if (d.type === MSG + '-hello') { ready = true; eng.setPhrases(d.phrases); sync(); if (Array.isArray(d.commands)) renderCmds(d.commands, d.hint); }
       else if (d.type === MSG + '-did') view.caption(d.html);
       else if (d.type === MSG + '-ptt') eng.talk(!!d.down);
     });
@@ -240,11 +262,12 @@
     const phrases = CMDS.flatMap(c => c.say).map(p => String(p).replace(/^=/, '')).concat(OPTS.phrases || []);
     if (inFrame) {
       report = html => { try { window.parent.postMessage({ type: MSG + '-did', html }, location.origin); } catch (e) {} };
-      addEventListener('message', ev => { if (ev.origin === location.origin && ev.source === window.parent && ev.data && ev.data.type === MSG) hear(ev.data); });
+      addEventListener('message', ev => { if (ev.origin !== location.origin || ev.source !== window.parent || !ev.data) return; if (ev.data.type === MSG) hear(ev.data); else if (ev.data.type === MSG + '-ping') hello(); });
       // Hold ` inside the fight: the key press lands here, so tell the page.
       addEventListener('keydown', e => { if (e.code === PTT && !e.repeat && !isTyping(e.target)) { e.preventDefault(); window.parent.postMessage({ type: MSG + '-ptt', down: true }, location.origin); } }, true);
       addEventListener('keyup', e => { if (e.code === PTT) window.parent.postMessage({ type: MSG + '-ptt', down: false }, location.origin); }, true);
-      const hello = () => { try { window.parent.postMessage({ type: MSG + '-hello', phrases }, location.origin); } catch (e) {} };
+      const list = CMDS.filter(c => !c.help).map(c => ({ label: c.label || '', say: c.say.map(w => String(w).replace(/^=/, '')) }));
+      const hello = () => { try { window.parent.postMessage({ type: MSG + '-hello', phrases, commands: list, hint: OPTS.hint || '' }, location.origin); } catch (e) {} };
       if (document.readyState === 'loading') addEventListener('DOMContentLoaded', hello); else hello();
     } else {
       const mountIt = () => {

@@ -2,7 +2,7 @@
 
 Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P73SFuynQ5ooChp68AVWPL). Code: [`public/charmed-circle/voice.js`](public/charmed-circle/voice.js) plus a command table at the bottom of each fight.
 
-**How to use it.** Open `/charmed-circle/`, then hold <kbd>`</kbd> (the key left of 1) and speak, or click **Voice** in the header to keep listening. Say "voice help" in any fight to see its commands. A fight opened on its own page has a small Voice button in the corner. Keys always work; voice adds to them.
+**How to use it.** Open `/charmed-circle/`, then hold <kbd>`</kbd> (the key left of 1) and speak, or click **Voice** in the header to keep listening. Say "voice help" in any fight to see its commands. The paragraph under the game lists every voice command for the selected fight. A fight opened on its own page has a small Voice button in the corner. Keys always work; voice adds to them.
 
 **How it works.**
 
@@ -36,7 +36,8 @@ Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P
 | Sky Serpent | Mode switches | "mount", "whistle", "aim", "grip" / "let go" |
 | The Understudy, Mindweaver | Spells only | "ember", "frost", "ward", "cast", "charge" |
 | Unwritten | Incantation | "kindle", "tide", "thunder", "ward" while drawing |
-| Pensieve Arena | Its own voice party controls (PR #117) | |
+| Pensieve Duel | Runes and strikes | "refuge", "stillness", "strike brain", "jump" |
+| Pensieve Arena, Starcrossed | Their own voice controls; the page lists them too | "Ember fireball the brain", "I love you", "shield" |
 
 **Known limits.** Speech takes a few hundred milliseconds, so dodges stay on the keys. Clicking the Voice button moves focus out of the fight, and some fights pause when that happens; hold <kbd>`</kbd> instead mid-fight. Game audio through speakers can trigger commands when always listening, so use headphones or push-to-talk. Firefox on Android has no speech recognition, so the button is disabled there.
 

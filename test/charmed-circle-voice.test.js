@@ -21,9 +21,10 @@ test('voice matcher respects word boundaries and whole-utterance phrases', () =>
   expect(norm('Won’t  you, Blink?')).toBe(' wont you blink ');
 });
 test('every Charmed Circle fight loads the voice layer and registers commands', () => {
-  // Pensieve Arena runs its own voice controls (PR #117), so it is left alone here.
-  const files = readdirSync(FIGHTS).filter(f => f.endsWith('.html') && !f.startsWith('pensieve-'));
-  expect(files.length).toBeGreaterThanOrEqual(18);
+  // Pensieve Arena and Starcrossed run their own voice controls; the page lists theirs from FIGHTS[].voice.
+  const own = ['pensieve-arena.html', 'starcrossed.html'];
+  const files = readdirSync(FIGHTS).filter(f => f.endsWith('.html') && !own.includes(f));
+  expect(files.length).toBeGreaterThanOrEqual(19);
   for (const f of files) {
     const html = readFileSync(new URL(f, FIGHTS), 'utf8');
     expect(html, f).toContain('<script src="/charmed-circle/voice.js"></script>');
@@ -34,5 +35,7 @@ test('every Charmed Circle fight loads the voice layer and registers commands', 
 test('the Charmed Circle page hosts the recognizer and lets fights use the mic', () => {
   const html = readFileSync(new URL('../public/charmed-circle/index.html', import.meta.url), 'utf8');
   expect(html).toContain('allow="fullscreen; gamepad; autoplay; microphone"');
-  expect(html).toContain("CCVoice.host({ frame: 'arena', mount: 'cc-voice' })");
+  expect(html).toContain('<p id="voice-cmds"');
+  expect(html).toContain("list: 'voice-cmds'");
+  for (const id of ['starcrossed', 'pensieve-arena']) expect(html).toMatch(new RegExp(`id: '${id}'[^\\n]*\\n[^\\n]*\\n\\s*voice: '`));
 });
