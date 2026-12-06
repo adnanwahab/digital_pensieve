@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thousand-Voice Comlink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Overpass+Mono:wght@400;600&family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a live toy you steer, read like a field chronicle
+   IDEA a dispatcher's map table: four survey sheets under a radio transcript marked with highlighter, and a logbook
+   PICTURE four live survey maps of the MMO shards (2x2), fed by a rose of 1,000 dots that light up when they talk
+   COLOUR sea-chart blue table, paper sheets, contour brown, magenta for orders and routes, one ink per shard
+   TYPE Overpass 800 for titles and map lettering, Overpass Mono for the transcript, Newsreader for the story
+   LAYOUT laptop: crowd + comlink | maps + floor | story; 720px: maps first, then crowd and comlink, floor, story; phone: stacked */
+:root{color-scheme:light dark;
+  --bg:light-dark(#bfe3ee,#0c1b23);--paper:light-dark(#fbfbf2,#11252f);--paper2:light-dark(#f1f0e4,#0e2029);
+  --ink:light-dark(#13242e,#e6f0f2);--muted:light-dark(#4b6370,#9fb4be);--line:light-dark(rgba(19,36,46,.16),rgba(230,240,242,.15));
+  --contour:light-dark(#a8551b,#c98a52);--route:light-dark(#c8106f,#ff5aa8);--fire:light-dark(#e8590c,#ff8a3d);
+  --kelp:light-dark(#0b7285,#4cc3d9);--verdant:light-dark(#2b8a3e,#69db7c);--dune:light-dark(#9a6200,#f5c04a);--cryo:light-dark(#5f3dc4,#b197fc);
+  --hlv:light-dark(#ffd0e7,#5e1c3d);--hlt:light-dark(#fff0a0,#4a4113);--swarm:light-dark(#3b2a63,#e9d8ff);--night:light-dark(#0d1c3a,#000a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px max(16px,1.4vw) 10px}
+.brand{flex:1 1 380px;display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap}
+.brand h1{margin:0;font-weight:800;font-size:32px;line-height:1.05;letter-spacing:-.02em}
+.brand p{margin:0;color:var(--muted);font-size:14px;line-height:1.35;max-width:52ch;flex:1 1 260px;text-wrap:balance}
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.clock{display:flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock svg{width:20px;height:20px}
+.clock .season{font-weight:400;color:var(--muted)}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{min-height:44px;min-width:44px;border:0;background:none;cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.rng{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.rng output{color:var(--ink);font-weight:600;min-width:3.2em;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:44px;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--route),var(--line))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+
+/* layout */
+.grid{flex:1;display:grid;gap:12px;padding:0 max(16px,1.4vw) 14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"worlds" "comlink" "floor" "story" "crowd"}
+.col{display:contents}
+.worlds{grid-area:worlds}.crowd{grid-area:crowd}.comlink{grid-area:comlink}.floor{grid-area:floor}.story{grid-area:story}
+@media(min-width:720px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"worlds worlds" "comlink crowd" "floor floor" "story story"}}
+@media(min-width:1200px){html,body{height:100%}body{overflow:hidden}.grid{min-height:0;grid-template-columns:minmax(250px,290px) minmax(0,1fr) minmax(300px,370px);grid-template-rows:minmax(0,1fr);grid-template-areas:none}.col{display:flex;flex-direction:column;gap:12px;min-height:0}.col>.story,.col>.comlink{min-height:0}.comlink .feed{min-height:70px}.crowd{flex:none}.comlink{flex:1;min-height:0}.worlds{flex:1;min-height:0}.floor{flex:none;max-height:42%}.story{flex:1;min-height:0}}
+@media(max-width:1199px){html,body{height:auto}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+.ph{display:flex;align-items:baseline;gap:10px;padding:10px 14px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
+.ph h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.ph .sub{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph .end{margin-left:auto}
+.note{margin:0;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Comlink</h1>
+    <p>1,000 people talk into one comlink. Their votes steer four MMO shards, and the story writes itself.</p>
+  </div>
+  <div class="ctrls">
+    <div class="clock" id="clock" aria-live="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle id="sun" cx="12" cy="12" r="5" fill="currentColor"/></svg><span id="time">Day 1, 06:00</span></div>
+    <button class="btn" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+    <button class="btn" id="reseed">New world</button>
+    <div class="seg" role="group" aria-label="Speed" id="speed"><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button><button data-sp="8" aria-pressed="false">8×</button></div>
+    <label class="rng" for="cons">Anarchy <input type="range" id="cons" min="0" max="100" value="50"> Consensus</label>
+  </div>
+</header>
+
+<style>
+.worlds{display:flex;flex-direction:column;gap:12px;min-height:0}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;margin-inline:auto}
+@media(min-width:1200px){.maps{max-width:calc(160vh - 700px);max-width:calc(160svh - 700px)}}
+.maps.focus .map:not(.on){display:none}
+.maps.focus .map.on{grid-column:1/-1}
+.map{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.map figcaption{display:flex;align-items:center;gap:8px;padding:6px 10px 5px;flex-wrap:nowrap;min-height:36px;white-space:nowrap;overflow:hidden}
+.map .nm{font-weight:800;font-size:17px;color:var(--c);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex:none}
+.map .nm:hover{text-decoration:underline}
+.map .nm i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.map .bl{color:var(--muted);font-size:13px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.map .pop{margin-left:auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.map .pop b{color:var(--ink);font-weight:600}
+.mv .tags{position:absolute;top:6px;right:6px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:75%;pointer-events:none;z-index:1}
+.tag{font-size:13px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);white-space:nowrap}
+.tag.fire{background:var(--fire);color:#fff;border-color:transparent}
+.tag.swarm{background:var(--swarm);color:var(--paper);border-color:transparent}
+.tag.sig{border-color:var(--route);color:var(--route)}
+.mv{position:relative;aspect-ratio:64/40;background:var(--paper2);cursor:crosshair}
+.mv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;padding:5px 10px 7px;font-size:13px;border-top:1px solid var(--line)}
+.meters div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px}
+.meters span{color:var(--muted)}
+.meters b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meters u{flex-basis:100%;display:block;height:3px;border-radius:2px;background:var(--line);margin-top:2px;text-decoration:none;overflow:hidden}
+.meters u i{display:block;height:100%;background:var(--c)}
+@media(max-width:520px){.map .bl{display:none}}
+</style>
+<main class="grid">
+<div class="col c2" style="order:2">
+<section class="worlds" aria-label="Shards">
+  <div class="maps" id="maps"></div>
+<style>
+.signal{flex:1;min-height:96px}
+.sigb{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px;padding:10px 14px 12px;align-content:center;flex:1}
+@media(min-width:720px){.sigb{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.sigmsg{margin:0;font:600 17px/1.35 'Overpass Mono',ui-monospace,monospace;letter-spacing:.02em;text-wrap:balance}
+.sigmsg .hid{color:transparent;background:repeating-linear-gradient(90deg,var(--ink) 0 9px,transparent 9px 11px);opacity:.75;border-radius:2px}
+.sigmsg .lead{display:block;font:400 13px Overpass,system-ui,sans-serif;color:var(--muted);letter-spacing:0;margin-bottom:2px}
+.frags{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px}
+.frags li{display:flex;flex-direction:column;gap:2px}
+.frags b{color:var(--c);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frags span{color:var(--muted)}
+.frags u{display:block;height:4px;border-radius:2px;background:var(--line);text-decoration:none;overflow:hidden}
+.frags u i{display:block;height:100%;background:var(--route)}
+.figs:empty{display:none}
+.figs{grid-column:1/-1;font-size:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr));gap:4px 12px;border-top:1px solid var(--line);padding-top:8px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--muted);white-space:nowrap}
+@media(max-width:520px){.frags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <section class="signal panel" aria-label="The signal">
+    <div class="ph"><h2>The signal</h2><span class="sub" id="sigSub">Season 1</span></div>
+    <div class="sigb"><p class="sigmsg" id="sigMsg"></p><div id="sigR"></div><div class="figs" id="figs"></div></div>
+  </section>
+</section>
+</div>
+<div class="col c3" style="order:3">
+
+
+<style>
+.floor ol{list-style:none;margin:0;padding:6px 14px 10px;display:flex;flex-direction:column;gap:7px;overflow:auto;flex:1;min-height:60px}
+.mo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:15px}
+.mo .mn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo .mn em{font-style:normal;color:var(--c);font-weight:800}
+.mo .mc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mo .bar{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--paper2);border:1px solid var(--line);overflow:hidden}
+.mo .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--c)}
+.mo .bar s{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.55}
+.mo .bar b{position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--ink)}
+.mo.closing .mc{color:var(--route);font-weight:600}
+.mo.done{opacity:.7}
+.mo.done .mn{font-weight:400}
+.vote{border:1px solid var(--route);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.vote h3{margin:0;font-size:15px;font-weight:800;line-height:1.2}
+.vote .btn{min-height:40px}
+.vote .vb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px}
+.vote .vb u{height:10px;border-radius:5px;background:var(--paper2);overflow:hidden;text-decoration:none;display:block}
+.vote .vb u i{display:block;height:100%;background:var(--route)}
+.vote .vb u.s i{background:var(--ink)}
+.vote .va{display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:var(--muted);font-size:13px}
+</style>
+  <section class="floor panel" aria-label="Motions on the floor">
+    <div class="ph"><h2>On the floor</h2><span class="sub" id="thr">Orders pass at 25 voices</span></div>
+    <ol id="motions"><li class="empty">Waiting for the first motion.</li></ol>
+  </section>
+<style>
+.story{min-height:420px}
+@media(max-width:1199px){.story{max-height:none}.chron{max-height:640px}}
+.chron{overflow:auto;flex:1;padding:4px 16px 16px;font-family:Newsreader,Georgia,serif;font-size:16px;line-height:1.5}
+.chap{padding-top:10px}
+.chap h3{font:800 17px/1.2 Overpass,system-ui,sans-serif;margin:8px 0 6px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.chap h3 .no{color:var(--muted);font-weight:600;min-width:2.2em}
+.chap h3 button{margin-left:auto;font:600 13px Overpass,system-ui,sans-serif;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:none;cursor:pointer}
+.chap h3 button:hover{border-color:var(--route);color:var(--route)}
+.retold{margin:4px 0 10px;padding:10px 12px;border-left:3px solid var(--route);background:var(--paper2);font-style:italic;white-space:pre-wrap}
+.retold:empty{display:none}
+.beat{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:0 10px;padding:5px 0}
+.beat .bt{font:600 13px/1.6 Overpass,system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.beat p{margin:0}
+.beat .sh{font:800 13px Overpass,system-ui,sans-serif;color:var(--c);margin-right:6px;white-space:nowrap}
+.beat .bv{grid-column:2;display:flex;gap:4px 10px;flex-wrap:wrap;font:13px Overpass,system-ui,sans-serif;color:var(--muted);margin-top:2px}
+.beat .bv button{all:unset;cursor:pointer;color:var(--c);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.beat .bv button:focus-visible{outline:3px solid var(--route)}
+.beat.you p{background:linear-gradient(transparent 60%,var(--hlv) 60%)}
+.beat.big p{font-size:17px}
+.beat.fresh{animation:in 1.2s ease-out}
+.latest{position:sticky;bottom:8px;align-self:center;margin:-52px auto 8px;z-index:2;box-shadow:0 2px 0 var(--line)}
+.warm{color:var(--muted);font:13px Overpass,system-ui,sans-serif;padding:16px 0}
+</style>
+<section class="story panel" aria-label="The story so far">
+  <div class="ph"><h2>The story so far</h2><span class="sub" id="beatsN">0 beats</span><button class="btn end" id="read" aria-pressed="false" hidden>Read aloud</button></div>
+  <div class="chron" id="chron"><p class="warm" id="warm">Tuning in…</p></div>
+  <button class="btn latest" id="latest" hidden>Jump to latest</button>
+</section>
+</div>
+<div class="col c1" style="order:1">
+<style>
+.crowd .ph{padding-block:2px;align-items:center}
+.crowd .rng input{width:80px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rose{position:relative;aspect-ratio:1;margin:6px auto 0;width:calc(100% - 20px)}
+@media(min-width:1200px){.rose{width:min(calc(100% - 20px),28vh)}}
+@media(min-width:1200px) and (max-height:760px){.rose{width:min(calc(100% - 20px),25vh)}}
+@media(min-width:1200px) and (max-height:740px){.figs{display:none}}
+.rose canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.legend{list-style:none;margin:0;padding:6px 14px 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-size:13px}
+.legend button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;min-height:28px;border-radius:6px;padding:0 4px}
+.legend button:hover,.legend button[aria-pressed=true]{background:var(--paper2)}
+.legend button:focus-visible{outline:3px solid var(--route)}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.legend b{font-weight:600;font-variant-numeric:tabular-nums}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:7px 9px;border-radius:6px;max-width:240px}
+.tip b{display:block}
+.prof{margin:0 10px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--paper2);position:relative}
+.prof h3{margin:0 0 2px;font-size:15px;font-weight:800}
+.prof p{margin:2px 0}
+.prof ol{margin:6px 0 0;padding-left:18px;font-family:'Overpass Mono',ui-monospace,monospace;font-size:13px}
+.prof .x{position:absolute;top:4px;right:4px;min-height:36px;min-width:36px}
+</style>
+<section class="crowd panel" aria-label="The crowd">
+  <div class="ph"><h2>The crowd</h2><label class="rng end" for="voices"><span class="sr">Number of voices</span><input type="range" id="voices" min="50" max="1000" step="50" value="1000"><output id="voicesOut" for="voices">1,000</output></label></div>
+  <div class="rose" id="roseBox"><canvas id="rose" aria-label="A thousand voices, coloured by the shard each is tuned to"></canvas><div class="tip" id="tip" hidden></div></div>
+  <ul class="legend" id="legend"></ul>
+  <div class="prof" id="prof" hidden></div>
+</section>
+
+<style>
+.comlink{min-height:340px}
+@media(min-width:1200px){.say{padding-top:8px}}
+.scope{width:96px;height:24px;align-self:center}
+.feed{list-style:none;margin:0;padding:4px 0;overflow:auto;flex:1;min-height:180px;font-family:'Overpass Mono',ui-monospace,monospace;font-size:13px;line-height:1.4}
+@media(max-width:1199px){.feed{max-height:340px}}
+.tx{padding:5px 14px 6px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+.tx .who{font-weight:600;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx time{color:var(--muted);font-variant-numeric:tabular-nums}
+.tx q{grid-column:1/-1;quotes:none;overflow-wrap:anywhere}
+.tx mark{background:var(--hlt);color:inherit;border-radius:2px;padding:0 1px}
+.tx mark.v{background:var(--hlv)}
+.tx mark.n{background:none;text-decoration:line-through;text-decoration-thickness:2px}
+.tx mark.s{background:none;color:var(--c);font-weight:600}
+.tx .cmd{grid-column:1/-1;font-family:Overpass,system-ui,sans-serif;font-size:13px;color:var(--muted)}
+.tx .cmd b{color:var(--route);font-weight:600}
+.tx.you{background:color-mix(in srgb,var(--route) 9%,transparent);border-left:3px solid var(--route)}
+.tx.new{animation:in .5s ease-out}
+@keyframes in{from{background:color-mix(in srgb,var(--route) 16%,transparent)}}
+.say{display:flex;gap:8px;padding:10px 14px 6px;border-top:1px solid var(--line);flex:none}
+.say input{flex:1;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper2)}
+.say input::placeholder{color:var(--muted)}
+.say .send{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#mic[aria-pressed=true]{background:var(--route);color:#fff;border-color:var(--route)}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:2px 14px 6px;scrollbar-width:none;flex:none}
+.chips .chip{flex:none}
+.chip{font-size:13px;min-height:32px;padding:0 10px;border:1px dashed var(--line);border-radius:999px;background:none;cursor:pointer;font-family:'Overpass Mono',ui-monospace,monospace}
+.chip:hover{border-color:var(--route);color:var(--route)}
+.status{padding:0 14px 10px;min-height:1.4em;flex:none}
+.status b{color:var(--route)}
+</style>
+<section class="comlink panel" aria-label="Comlink">
+  <div class="ph"><h2>Comlink</h2><canvas class="scope" id="scope" aria-hidden="true"></canvas><span class="sub end" id="rate">0 a second</span></div>
+  <ol class="feed" id="feed" aria-live="off"></ol>
+  <form class="say" id="say" autocomplete="off">
+    <button type="button" class="btn" id="mic" aria-pressed="false" aria-label="Talk into the comlink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm-6 9h2a4 4 0 0 0 8 0h2a6 6 0 0 1-5 5.9V21h-2v-3.1A6 6 0 0 1 6 12z" fill="currentColor"/></svg></button>
+    <input id="msg" name="msg" placeholder="Type an order" aria-label="Your transmission" enterkeyhint="send">
+    <button class="btn send" id="send">Send</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <p class="note status" id="status">The 1,000 voices are simulated. Yours is real.</p>
+</section>
+
+</div>
+</main>
+
+<style>
+#fly{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+.menu{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--ink);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:220px;box-shadow:0 3px 0 var(--line)}
+.menu h4{margin:2px 6px 4px;font-size:15px;font-weight:800}
+.menu h4 span{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.menu button{all:unset;cursor:pointer;min-height:40px;padding:0 10px;border-radius:6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.menu button:hover,.menu button:focus-visible{background:var(--paper2);outline:none}
+.menu button small{color:var(--muted);font-family:'Overpass Mono',ui-monospace,monospace;font-size:13px}
+.menu button.bad{color:var(--fire)}
+#probe{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+<canvas id="fly" aria-hidden="true"></canvas>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div id="probe" aria-hidden="true"><i data-k="bg" style="color:var(--bg)"></i><i data-k="paper" style="color:var(--paper)"></i><i data-k="paper2" style="color:var(--paper2)"></i><i data-k="ink" style="color:var(--ink)"></i><i data-k="muted" style="color:var(--muted)"></i><i data-k="line" style="color:var(--line)"></i><i data-k="contour" style="color:var(--contour)"></i><i data-k="route" style="color:var(--route)"></i><i data-k="fire" style="color:var(--fire)"></i><i data-k="kelp" style="color:var(--kelp)"></i><i data-k="verdant" style="color:var(--verdant)"></i><i data-k="dune" style="color:var(--dune)"></i><i data-k="cryo" style="color:var(--cryo)"></i><i data-k="swarm" style="color:var(--swarm)"></i><i data-k="night" style="color:var(--night)"></i></div>
+<script>
+{
+// ===== data.js: world definition, vocabulary and text banks (no DOM) =====
+const W = 64, H = 40, TPS = 10, MIN_PER_TICK = 0.5;
+const N4 = [[1,0],[-1,0],[0,1],[0,-1]];
+
+// Terrain classes shared by every biome
+const T_WATER = 0, T_SHALLOW = 1, T_LOW = 2, T_MID = 3, T_HIGH = 4, T_PAVED = 5;
+
+const BIOMES = {
+  ocean:  { names:['open water','shallows','deck','kelp bed','rock','deck'],
+            fuel:[0,0,0.15,0.5,0,0.1], pass:[0,0,1,0,1,1],
+            col:['#9ccfe0','#c2e5ee','#ebe7dc','#a7d3b8','#d6cfbf','#e3ded1'] },
+  jungle: { names:['river','marsh','grassland','forest','rock','clearing'],
+            fuel:[0,0.2,0.5,1,0.05,0.2], pass:[0,1,1,1,0,1],
+            col:['#9ccfe0','#cfe5cc','#e5eecf','#a6cf8a','#d7d0c0','#f1ede0'] },
+  desert: { names:['oasis','salt flat','sand','dunes','mesa','pad'],
+            fuel:[0,0,0.03,0.02,0,0.08], pass:[0,1,1,1,0,1],
+            col:['#9ccfe0','#f0ebdf','#f3e5c4','#e8d09b','#d3b685','#eee4cf'] },
+  ice:    { names:['meltwater','ice sheet','snowfield','blue ice','ridge','pad'],
+            fuel:[0,0,0.02,0,0,0.08], pass:[0,1,1,1,0,1],
+            col:['#a6d4e6','#e1edf6','#f8f8f1','#cbdff1','#d5d1cb','#ebe9e2'] },
+};
+
+const SHARDS = [
+  { id:'kelp', name:'Kelp-7', blurb:'Ocean platform', biome:'ocean', col:0, row:0,
+    keys:['kelp-7','kelp 7','kelp7','@kelp','kelp'],
+    swarm:'eels', storm:'squall', swarmKeys:['eels','eel'],
+    lms:[ ['habs','Hab ring',['hab ring','habs','hab']],
+          ['dock','Dock',['dock','docks','pier']],
+          ['reactor','Reactor',['reactor','core']],
+          ['farm','Kelp farm',['kelp farm','farm']],
+          ['beacon','Beacon',['beacon','lighthouse']],
+          ['desal','Desalinator',['desalinator','desal']],
+          ['subbay','Sub bay',['sub bay','sub pen','subs']] ],
+    port:'dock', decode:'beacon', fun:'habs', med:'habs',
+    pois:[ ['Trench vault','fragment'], ['Old wreck','cache'] ] },
+  { id:'verdant', name:'Verdant', blurb:'Jungle research dome', biome:'jungle', col:1, row:0,
+    keys:['verdant','@verdant','jungle'],
+    swarm:'spore-moths', storm:'monsoon', swarmKeys:['spore-moths','spore moths','moths','moth'],
+    lms:[ ['habs','Habs',['habs','hab']],
+          ['dome','Greenhouse dome',['greenhouse dome','greenhouse','dome']],
+          ['lab','Lab',['laboratory','lab']],
+          ['vault','Seed vault',['seed vault','vault','seeds']],
+          ['lift','Canopy lift',['canopy lift','canopy','lift']],
+          ['medbay','Med bay',['med bay','medbay','clinic']],
+          ['pad','Landing pad',['landing pad','pad']] ],
+    port:'pad', decode:'lab', fun:'dome', med:'medbay',
+    pois:[ ['Overgrown ruins','fragment'], ['Old grove','cache'] ] },
+  { id:'dune', name:'Dune-9', blurb:'Desert mining outpost', biome:'desert', col:0, row:1,
+    keys:['dune-9','dune 9','dune9','@dune','dune','desert'],
+    swarm:'burrowers', storm:'dust storm', swarmKeys:['burrowers','burrower','sandworms'],
+    lms:[ ['habs','Barracks',['barracks','habs']],
+          ['mine','Mine shaft',['mine shaft','mine','shaft']],
+          ['refinery','Refinery',['refinery']],
+          ['rail','Rail yard',['rail yard','rail','train']],
+          ['tower','Water tower',['water tower','tower']],
+          ['mast','Comms mast',['comms mast','mast','antenna']],
+          ['market','Market',['market','bazaar']] ],
+    port:'rail', decode:'mast', fun:'market', med:'habs',
+    pois:[ ['Deep seam','fragment'], ['Crash site','cache'] ] },
+  { id:'cryo', name:'Cryo Ridge', blurb:'Ice observatory', biome:'ice', col:1, row:1,
+    keys:['cryo ridge','cryo','@cryo','ridge'],
+    swarm:'ice crawlers', storm:'blizzard', swarmKeys:['ice crawlers','crawlers','crawler'],
+    lms:[ ['habs','Hab pods',['hab pods','pods','habs']],
+          ['obs','Observatory',['observatory','telescope']],
+          ['drill','Ice drill',['ice drill','drill']],
+          ['vent','Geothermal vent',['geothermal vent','geothermal','vent']],
+          ['hangar','Hangar',['hangar']],
+          ['archive','Archive',['archives','archive']],
+          ['array','Signal array',['signal array','array']] ],
+    port:'hangar', decode:'array', fun:'habs', med:'habs',
+    pois:[ ['Blue cavern','fragment'], ['Fallen probe','cache'] ] },
+];
+
+const FACTIONS = [
+  { id:'wardens', name:'Wardens', share:.26, vote:.3,
+    likes:{build:3,douse:3,defend:3,heal:2,hunt:2,evac:1,supply:1,rally:.5}, hates:['ignite','swarm','storm'] },
+  { id:'prospectors', name:'Prospectors', share:.24, vote:.5,
+    likes:{build:3,supply:3,scout:1.5,defend:1,douse:1,rally:1,party:.5}, hates:['ignite','evac','swarm'] },
+  { id:'signal', name:'Free Signal', share:.20, vote:.88,
+    likes:{decode:4,scout:2.5,rally:1,party:1,heal:.5}, hates:['evac','swarm'] },
+  { id:'choir', name:'Choir', share:.17, vote:.55,
+    likes:{party:3,heal:3,rally:2,supply:1,douse:1}, hates:['ignite','swarm','hunt'] },
+  { id:'static', name:'Static', share:.13, vote:.65,
+    likes:{ignite:4,swarm:3,storm:3,party:1,evac:.5}, hates:['douse','defend','build'] },
+];
+
+// Command vocabulary. tgt says how a target is resolved when none is named.
+const VERBS = {
+  build:  { kw:['reinforce','reinforcing','rebuild','repair','fortify','shore up','patch','fix','wall','build','construct'], base:'build at', ing:'building at', label:'Build', tgt:'lm' },
+  ignite: { kw:['set fire','light up','on fire','ignite','torch','burn','firebomb'], base:'burn', ing:'burning', label:'Burn', tgt:'lm', chaos:1 },
+  douse:  { kw:['put out','extinguish','douse','dousing','foam','hose','water on'], base:'douse', ing:'dousing', label:'Douse', tgt:'fire' },
+  defend: { kw:['defend','guard','protect','shield','hold the','man the'], base:'defend', ing:'defending', label:'Defend', tgt:'lm' },
+  hunt:   { kw:['hunt','drive off','drive back','push back','clear'], base:'hunt', ing:'hunting', label:'Hunt', tgt:'swarm' },
+  storm:  { kw:['seed the clouds','make it rain','storm','rain','squall','monsoon','blizzard','snowstorm','dust'], base:'call a storm on', ing:'storming', label:'Storm', tgt:'sky', chaos:1 },
+  scout:  { kw:['scout','survey','explore','rovers','recon','frontier','map the'], base:'scout', ing:'scouting', label:'Scout', tgt:'frontier' },
+  decode: { kw:['decode','decoding','translate','analyze','analyse','listen','tune','trace','signal'], base:'decode', ing:'decoding', label:'Decode', tgt:'decode' },
+  supply: { kw:['convoy','supplies','supply','airdrop','trade run','ship parts','send food','food'], base:'send supplies to', ing:'supplying', label:'Supply', tgt:'port' },
+  heal:   { kw:['medics','medic','heal','triage','doctor','treat','wounded','injured'], base:'heal', ing:'healing', label:'Heal', tgt:'hurt' },
+  party:  { kw:['festival','fireworks','celebrate','celebrating','party','music','feast','dance'], base:'party at', ing:'partying at', label:'Celebrate', tgt:'fun' },
+  rally:  { kw:['everyone to','rally','gather','assemble','regroup'], base:'rally at', ing:'rallying at', label:'Rally', tgt:'lm' },
+  evac:   { kw:['evacuate','evacuating','fall back','get out','retreat','evac'], base:'evacuate', ing:'evacuating', label:'Evacuate', tgt:'hazard' },
+  swarm:  { kw:['unleash','release','wake','waking','bait','lure'], base:'wake the swarm at', ing:'waking the swarm at', label:'Wake swarm', tgt:'lm', chaos:1 },
+  answer: { kw:['answer','reply','respond'], label:'Answer', vote:1 },
+  silence:{ kw:['silence','silent','quiet'], label:'Stay silent', vote:1 },
+};
+const VERB_IDS = Object.keys(VERBS);
+const ACT_VERBS = VERB_IDS.filter(v => !VERBS[v].vote);
+const NEG = ["don't","dont","do not","never","stop","belay","abort","negative","cancel","hold off","hold fire","no more","leave the"];
+const FIRE_N = ['fires','fire','flames','smoke','blaze'];
+const SUFFIX = ['s','es','ed','d','ing','er'];
+
+// Imperative phrases the simulated crowd uses
+const VP = {
+  build:  ['reinforce the {t}','patch up the {t}','repair crews to the {t}','build a wall around the {t}','fix the {t}','shore up the {t}','rebuild the {t}','fortify the {t}'],
+  ignite: ['burn the {t}','torch the {t}','light up the {t}','set fire to the {t}','let the {t} burn','burn it, burn the {t}'],
+  douse:  ['douse the {t}','put out the fire at the {t}','foam crews to the {t}','hose down the {t}','extinguish the {t}','get water on the {t}'],
+  defend: ['defend the {t}','guard the {t}','hold the {t}','protect the {t}','shield the {t}','man the {t}'],
+  hunt:   ['hunt the {sw}','clear the {sw} out','push the {sw} back','drive off the {sw}','hunt them down, the {sw}'],
+  storm:  ['call a {st} over {S}','make it rain on {S}','bring the {st}','seed the clouds over {S}','{st} on {S}, now'],
+  scout:  ['scout past the survey line','send rovers to the frontier','survey the frontier','explore the frontier','recon the frontier on {S}'],
+  decode: ['decode the signal at the {t}','tune the {t} to the pulse','listen at the {t}','analyze the signal at the {t}','trace the signal from the {t}'],
+  supply: ['send a convoy to {S}','supplies to {S}','airdrop food to {S}','trade run to {S}','ship parts to {S}'],
+  heal:   ['medics to the {t}','heal the wounded at the {t}','triage at the {t}','get a doctor to the {t}','treat the injured at the {t}'],
+  party:  ['throw a festival at the {t}','fireworks over the {t}','party at the {t}','celebrate at the {t}','music at the {t} tonight','feast at the {t}'],
+  rally:  ['rally at the {t}','everyone to the {t}','gather at the {t}','assemble at the {t}','regroup at the {t}'],
+  evac:   ['evacuate the {t}','evac {S} now','fall back from the {t}','get out of the {t}','retreat from the {t}'],
+  swarm:  ['wake the {sw} under the {t}','unleash the {sw} on the {t}','release the {sw} at the {t}','bait the {sw} to the {t}'],
+};
+const NEGP = {
+  build:  ["don't build at the {t}","stop reinforcing the {t}","do not rebuild the {t}"],
+  ignite: ["don't burn the {t}","do not torch the {t}","never burn the {t}","abort burning the {t}","belay that, no burning the {t}"],
+  douse:  ["don't douse the {t}","let it go, stop dousing the {t}","do not hose the {t}"],
+  defend: ["don't defend the {t}","stop guarding the {t}"],
+  hunt:   ["don't hunt the {sw}","leave the {sw} alone, no hunting"],
+  storm:  ["don't bring the {st} to {S}","no more {st} on {S}, stop","do not call the {st} on {S}"],
+  scout:  ["don't scout the frontier","stop scouting the frontier on {S}"],
+  decode: ["don't decode that signal","stop decoding at the {t}","never decode the {t}"],
+  supply: ["don't send a convoy to {S}","stop the supplies to {S}"],
+  heal:   ["don't send medics to the {t}"],
+  party:  ["cancel the festival at the {t}","don't celebrate at the {t} yet","stop the party at the {t}"],
+  rally:  ["don't rally at the {t}","cancel the rally at the {t}"],
+  evac:   ["don't evacuate the {t}","stop evacuating the {t}","never retreat from the {t}"],
+  swarm:  ["don't wake the {sw} at the {t}","do not release the {sw} at the {t}","never unleash the {sw} on the {t}"],
+};
+const VOTE_P = {
+  answer: ['answer the signal','answer it','we answer','reply to the signal','send the reply','answer. answer. answer.'],
+  silence:['stay silent','go silent','do not answer','stay quiet','silence the array','keep quiet, all of us'],
+};
+const STYLE = [
+  [ (c,S,me)=>`${S} control, ${c}, over.`, c=>`Requesting: ${c}. Over.`, (c,S,me)=>`${me} here. ${cap(c)}, over.`, c=>`${cap(c)}, how copy?`, (c,S)=>`Comlink, ${c} on ${S}. Over.` ],
+  [ c=>`${c} pls`, c=>`ok can we ${c}`, c=>`${c}?? anyone??`, c=>`honestly just ${c}`, c=>`${c} lol`, c=>`yo ${c}`, c=>`we should ${c}`, c=>`can someone ${c}` ],
+  [ c=>`${c.toUpperCase()}!!`, c=>`${c.toUpperCase()} NOW`, c=>`${c.toUpperCase()}!!!`, c=>`${c}!! ${c}!!` ],
+  [ c=>`${c}.`, (c,S)=>`${S}: ${c}.`, c=>`${c}. now.`, c=>`${c}, quick` ],
+];
+const ECHO = [ c=>`+1 ${c}`, c=>`seconded, ${c}`, c=>`copy. ${c}`, c=>`agreed: ${c}`, c=>`yes, ${c}`, (c,lead)=>`what ${lead} said, ${c}`, c=>`${c}!`, c=>`${c}, ${c}`, c=>`backing this: ${c}` ];
+const NOISE = ['anyone else hearing that hum?','first night on the comlink, hi all','who is running this channel','o7','lol this crowd','my buggy is stuck again','coffee, back in five','this is the best night','that was close','gg','wait what happened on {S}','can someone recap','love you all','too fast to read','static on my end','is it night on {S} already','testing, one two','okay okay okay','hello from the back of the room','what are we doing','trust the process','we are so back','it is so over','nobody panic','everybody panic','the view from {S} tonight','{S} looks beautiful from up here','how many of us are there','a thousand of us, wild','did anyone else see that','i have no idea what i am doing','following {lead}','{lead} for mayor','respect to the night crew','this is history','my cat walked on the keyboard','hi mom','is this live','who named it {S}','brb','long live {S}'];
+const REACT = {
+  fire:  ['smoke over the {t}!!','{t}... oh no','we are losing the {t}','{S} is having a night','pray for {S}'],
+  swarm: ['the {sw} are in the {t}??','something is moving near the {t}','{S} is having a night','i hate the {sw}'],
+  storm: ["can't see anything on {S}",'{S} is having a night','that sky on {S}...'],
+};
+
+const CALLWORDS = ['KESTREL','ORCA','VEGA','FINCH','ATLAS','NOVA','EMBER','RAVEN','LYNX','COBALT','JUNO','HALO','DRIFT','SABLE','MANTA','PIKE','ROOK','ECHO','TALON','ONYX','IBIS','QUILL','RUNE','ZEPHYR','CIRRUS','DELTA','FABLE','HEX','IRIS','JADE','KITE','LUMEN','NADIR','OPAL','PRISM','QUARTZ','SIGMA','TUNDRA','UMBRA','VOLT','WREN','XENON','YARROW','ZINC','BRAMBLE','CINDER','FERN','GLINT','HAVEN','INDIGO','JUNIPER','LOTUS','MOSAIC','NIMBUS','PEBBLE','QUASAR','SOLACE','THISTLE','UPLINK','VESPER','WILLOW','YONDER','ZENITH','MAGPIE','HERON','OTTER','BADGER','SPARROW','CORVID','MARLIN','CONDOR','GECKO'];
+const FIRST = ['Noor','Mateo','Aiko','Sven','Amara','Luca','Priya','Kofi','Elena','Tariq','Mei','Jonas','Zara','Diego','Ines','Ravi','Hana','Omar','Freya','Kenji','Lina','Bruno','Yara','Felix','Sana','Pablo','Ada','Idris','Mila','Theo','Leila','Arjun','Nia','Hugo','Sofia','Emeka','Rosa','Kai','Anya','Malik','Juno','Tomas','Laila','Oskar','Wren','Chen','Esme','Dev','Ayla','Marco','Nadia','Rafael','Signe','Tunde','Vera','Yusuf','Clara','Ezra','Lior','Maya','Bea','Cyrus','Dalia','Femi','Gus','Halima','Ilya','Jun','Kemal','Lupe'];
+const SURN = ['Okafor','Lindqvist','Haddad','Moreau','Tanaka','Silva','Novak','Mensah','Reyes','Kowalski','Ivanova','Nakamura','Osei','Rossi','Bauer','Chen','Dubois','Farah','Grant','Hale','Ito','Jensen','Kaur','Laine','Mbeki','Nunes','Park','Quinn','Rahman','Sato','Torres','Ueda','Varga','Walsh','Yilmaz','Zhou','Abbas','Brandt','Costa','Diaz','Achebe','Lund','Petrov','Amari','Soto'];
+const ROLES = [['engineer',.22],['medic',.12],['guard',.2],['scout',.12],['citizen',.34]];
+const CARGO = ['clean water','seed stock','reactor parts','medicine','kelp flour','spare rovers','ice cores','fuel cells','a piano'];
+const FEATURES = ['a second floor','a blast wall','a solar roof','a taller mast','a mural of the crowd','floodlights','a garden on the roof'];
+const SIGNALS = [
+  ['YOU ARE NOT','THE FIRST','THOUSAND','TO SPEAK HERE'],
+  ['EVERY STORY','YOU TELL','IS HEARD','DOWN HERE'],
+  ['WE KEPT','YOUR VOICES','WARM','FOR YOU'],
+];
+const ORD = ['first','second','third','fourth'];
+
+function cap(s){ return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function roman(n){ const r=[['M',1000],['CM',900],['D',500],['CD',400],['C',100],['XC',90],['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]]; let o=''; for(const [k,v] of r) while(n>=v){o+=k;n-=v;} return o; }
+
+// ===== core.js: the simulation (no DOM) =====
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let R = mulberry32(1);
+const rnd=(a,b)=>a+(b-a)*R();
+const ri=(a,b)=>Math.floor(a+(b-a+1)*R());
+const pick=a=>a[Math.floor(R()*a.length)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+function wpick(items,wf){ let tot=0; const ws=new Array(items.length); for(let i=0;i<items.length;i++){ const w=Math.max(0,wf(items[i],i)||0); ws[i]=w; tot+=w; } if(tot<=0) return null; let r=R()*tot; for(let i=0;i<items.length;i++){ r-=ws[i]; if(r<=0) return items[i]; } return items[items.length-1]; }
+function poisson(l){ const L=Math.exp(-l); let k=0,p=1; do{k++;p*=R();}while(p>L && k<60); return k-1; }
+function hash2(x,y,s){ let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1442695041))|0; h=Math.imul(h^(h>>>13),1274126177); h^=h>>>16; return (h>>>0)/4294967296; }
+function vnoise(x,y,s){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf); return lerp(lerp(hash2(xi,yi,s),hash2(xi+1,yi,s),u), lerp(hash2(xi,yi+1,s),hash2(xi+1,yi+1,s),u), v); }
+function fbm(x,y,s){ let t=0,a=.5,f=1,n=0; for(let o=0;o<4;o++){ t+=a*vnoise(x*f,y*f,s+o*101); n+=a; a*=.5; f*=2; } return t/n; }
+const art = r => (/^[aeiou]/.test(r)?'an ':'a ')+r;
+function affinity(f,v){ if(!f) return 0; return f.likes[v] ? f.likes[v] : (f.hates.includes(v) ? -1 : 0); }
+function daypart(h){ return h<5?'small hours':h<8?'dawn':h<12?'morning':h<17?'afternoon':h<20?'evening':'night'; }
+function fmtDur(ticks){ const m=Math.round(ticks*MIN_PER_TICK); if(m<60) return `${Math.max(1,m)} minutes`; const h=Math.round(m/6)/10; return `${h} hour${h===1?'':'s'}`; }
+function short(s,n=64){ s=String(s); if(s.length<=n) return s; const c=s.slice(0,n); return c.slice(0,c.lastIndexOf(' ')>20?c.lastIndexOf(' '):n)+'…'; }
+
+// ---------- parser: the comlink's listener ----------
+const isW = ch => (ch>='a'&&ch<='z')||(ch>='0'&&ch<='9');
+function findKw(s, kw){
+  let i=s.indexOf(kw);
+  while(i>=0){
+    const a = i>0 ? s[i-1] : ' ';
+    if(!isW(a)){
+      const j=i+kw.length; let k=j; while(k<s.length && isW(s[k])) k++;
+      const rest=s.slice(j,k);
+      if(rest==='' || SUFFIX.includes(rest)) return i;
+    }
+    i=s.indexOf(kw,i+1);
+  }
+  return -1;
+}
+const STORMK = {'dust storm':2,'squall':0,'monsoon':1,'dust':2,'blizzard':3,'snowstorm':3};
+function parse(text, ch, w){
+  const s=String(text).toLowerCase().replace(/[’‘]/g,"'");
+  const hits=[];
+  SHARDS.forEach((d,si)=>d.lms.forEach((L,li)=>{ for(const k of L[2]){ const i=findKw(s,k); if(i>=0){ hits.push({s:si,l:li,i,len:k.length}); break; } } }));
+  const inHit = i => hits.some(h=>i>=h.i && i<h.i+h.len);
+  let vb=null, vi=1e9, vl=0;
+  for(const v of VERB_IDS){ for(const k of VERBS[v].kw){ const i=findKw(s,k); if(i>=0 && !inHit(i) && (i<vi || (i===vi && k.length>vl))){ vb=v; vi=i; vl=k.length; } } }
+  let ni=-1, nl=0;
+  for(const k of NEG){ const i=findKw(s,k); if(i>=0 && (ni<0 || i<ni)){ ni=i; nl=k.length; } }
+  let haz=null, hzs=-1;
+  for(const k of FIRE_N){ if(findKw(s,k)>=0){ haz='fire'; break; } }
+  if(!haz) SHARDS.forEach((d,si)=>{ if(haz) return; for(const k of d.swarmKeys){ if(findKw(s,k)>=0){ haz='swarm'; hzs=si; break; } } });
+  if(!haz && findKw(s,'swarm')>=0) haz='swarm';
+  if(!vb && haz && ni>=0){ vb = haz==='fire'?'douse':'hunt'; vi=ni; vl=nl; ni=-1; }
+  if(!vb) return null;
+  let sh=-1, shi=-1, shl=0;
+  SHARDS.forEach((d,si)=>{ for(const k of d.keys){ const i=findKw(s,k); if(i>=0){ if(shi<0||i<shi){ sh=si; shi=i; shl=k.length; } break; } } });
+  const uniq = hits.filter(h=>!hits.some(o=>o!==h && o.i===h.i));
+  let S=sh;
+  if(uniq.length && (S<0 || !hits.some(h=>h.s===S))) S=uniq[0].s;
+  if(S<0 && hzs>=0) S=hzs;
+  if(S<0 && vb==='storm'){ for(const k in STORMK) if(findKw(s,k)>=0){ S=STORMK[k]; break; } }
+  if(S<0) S = ch>=0 ? ch : 1;
+  const d=SHARDS[S], def=VERBS[vb], spans=[[vi,vi+vl,'v']];
+  if(shi>=0) spans.push([shi,shi+shl,'s']);
+  if(ni>=0) spans.push([ni,ni+nl,'n']);
+  const stance = ni>=0 ? -1 : 1;
+  const mine = hits.filter(h=>h.s===S).sort((a,b)=>a.i-b.i);
+  if(mine.length && !spans.some(sp=>mine[0].i<sp[1] && mine[0].i+mine[0].len>sp[0])) spans.push([mine[0].i, mine[0].i+mine[0].len, 't']);
+  if(def.vote) return { vote:true, choice: (vb==='answer')===(stance>0) ? 'answer':'silence', verb:vb, s:S, lm:-1, stance:1, spans, conf:1, key:'vote' };
+  const idx = id => d.lms.findIndex(L=>L[0]===id);
+  const sim = w ? w.shards[S] : null;
+  let lm = mine.length ? mine[0].l : -1, conf = mine.length ? 1 : 0.7;
+  switch(def.tgt){
+    case 'sky': case 'frontier': lm=-1; conf=1; break;
+    case 'decode': lm=idx(d.decode); break;
+    case 'port': lm=idx(d.port); break;
+    case 'swarm': lm = sim && sim.hz.swarm ? sim.swarmLm() : (lm>=0?lm:0); break;
+    case 'fire': if(sim && sim.hz.fire) lm=sim.fireLm(); else if(lm<0) lm=0; break;
+    case 'hazard': if(lm<0) lm = sim ? sim.hazardLm() : 0; break;
+    case 'hurt': if(lm<0) lm = idx(d.med); break;
+    case 'fun': if(lm<0) lm = idx(d.fun); break;
+    default: if(lm<0) lm = sim ? sim.pickTarget(vb) : 1;
+  }
+  return { verb:vb, s:S, lm, stance, spans, conf, key:`${S}:${vb}:${lm}` };
+}
+
+// ---------- text generation for the simulated crowd ----------
+const mentions = (txt,d) => { const l=txt.toLowerCase(); return d.keys.some(k=>findKw(l,k)>=0); };
+const TG = {
+  fill(ph, si, lm){ const d=SHARDS[si]; return ph.replace(/\{t\}/g, lm>=0 ? d.lms[lm][1].toLowerCase() : 'base').replace(/\{S\}/g, d.name).replace(/\{sw\}/g, d.swarm).replace(/\{st\}/g, d.storm); },
+  wrap(p, c, si){
+    const d=SHARDS[si], need = p.ch!==si;
+    let txt = pick(STYLE[p.style])(c, d.name, p.call);
+    if((need || R()<0.25) && !mentions(txt,d)) txt = (R()<0.6?'@'+d.id:d.name)+' '+txt;
+    return txt;
+  },
+  cmd(p, v, si, lm){ return this.wrap(p, this.fill(pick(VP[v]), si, lm), si); },
+  echo(p, m, st){
+    const d=SHARDS[m.s];
+    let txt = st>0 ? pick(ECHO)(this.fill(pick(VP[m.verb]), m.s, m.lm), m.by ? m.by.call : 'them') : this.fill(pick(NEGP[m.verb]), m.s, m.lm);
+    if(p.ch!==m.s && !mentions(txt,d)) txt='@'+d.id+' '+txt;
+    return p.style===2 ? txt.toUpperCase() : txt;
+  },
+  vote(p, choice){ const c=pick(VOTE_P[choice]); return p.style===2 ? c.toUpperCase()+'!!' : p.style===0 ? `${cap(c)}, over.` : c; },
+  noise(p, s, w){ return pick(NOISE).replace(/\{S\}/g, s.d.name).replace(/\{lead\}/g, w.crowd.star().call); },
+  react(p, s, hz){ return pick(REACT[hz.kind]).replace(/\{t\}/g, s.d.lms[hz.lm][1].toLowerCase()).replace(/\{S\}/g, s.d.name).replace(/\{sw\}/g, s.d.swarm); },
+};
+
+// ---------- the thousand ----------
+class Person {
+  constructor(id){
+    this.id=id;
+    this.call=`${pick(CALLWORDS)}-${String(id).padStart(4,'0')}`;
+    this.name=`${pick(FIRST)} ${pick(SURN)}`;
+    this.fac=FACTIONS.indexOf(wpick(FACTIONS,f=>f.share));
+    this.ch=ri(0,3);
+    this.talk=Math.exp(rnd(-1.3,1.3));
+    this.conf=R()**0.8; this.crea=R()**1.5; this.curio=R();
+    this.style=wpick([0,1,2,3],s=>[.25,.4,.12,.23][s]);
+    if(FACTIONS[this.fac].id==='static' && R()<.4) this.style=2;
+    if(FACTIONS[this.fac].id==='wardens' && R()<.4) this.style=0;
+    this.infl=0; this.n=0; this.backed=0; this.credited=0; this.hist=[]; this.last=null;
+  }
+}
+class Crowd {
+  constructor(w){
+    this.w=w; this.people=[];
+    for(let i=0;i<1000;i++) this.people.push(new Person(i));
+    this.cdf=new Float64Array(1000); let c=0;
+    for(let i=0;i<1000;i++){ c+=this.people[i].talk; this.cdf[i]=c; }
+    this.switchLog=[0,0,0,0];
+  }
+  sample(N){ const r=R()*this.cdf[N-1]; let lo=0,hi=N-1; while(lo<hi){ const m=(lo+hi)>>1; if(this.cdf[m]<r) lo=m+1; else hi=m; } return this.people[lo]; }
+  star(){ if(this._st && this.w.t-this._stT<50) return this._st; let b=this.people[0]; for(let i=0;i<this.w.active;i++){ const p=this.people[i]; if(p.infl>b.infl) b=p; } this._st=b; this._stT=this.w.t; return b; }
+  starIn(si){ let b=null; for(let i=0;i<this.w.active;i++){ const p=this.people[i]; if(p.ch===si && (!b || p.infl+p.backed*.05>b.infl+b.backed*.05)) b=p; } return b||this.people[0]; }
+  listeners(){ const c=[0,0,0,0]; for(let i=0;i<this.w.active;i++) c[this.people[i].ch]++; return c; }
+  tick(){
+    const w=this.w, N=w.active;
+    const k=poisson(2.9*(N/1000)*(1-0.3*w.night()));
+    for(let i=0;i<k;i++){ const p=this.sample(N); if(R()<0.72+0.28*Math.min(1,w.shards[p.ch].drama())) this.speak(p); }
+    for(let i=0;i<3;i++) this.maybeSwitch(this.people[Math.floor(R()*N)]);
+    if(w.t%10===0) for(let i=0;i<4;i++) this.switchLog[i]*=0.97;
+    if(!this.lis || w.t%20===0) this.lis=this.listeners();
+  }
+  maybeSwitch(p){ if(R()>p.curio*0.35) return; const s=wpick(this.w.shards, s=>s.attention()+(s.i===p.ch?1.5:0)); if(s && s.i!==p.ch){ p.ch=s.i; this.switchLog[s.i]++; } }
+  burst(si,n){ const N=this.w.active; for(let i=0;i<n;i++){ const p=this.people[Math.floor(R()*N)]; if(p.ch!==si && R()<p.curio*0.8){ p.ch=si; this.switchLog[si]++; } } }
+  speak(p){
+    const w=this.w, s=w.shards[p.ch], f=FACTIONS[p.fac];
+    if(w.director.voting && R()<0.8){ const pa=clamp(f.vote*0.6+w.director.lean()*0.4*p.conf+(1-p.conf)*0.15,0.05,0.95); return w.transmit(p, TG.vote(p, R()<pa?'answer':'silence')); }
+    const hz=s.hazard();
+    if(hz && R()<0.42+0.35*p.conf){
+      if(R()<0.12) return w.transmit(p, TG.react(p,s,hz));
+      let v;
+      if(hz.kind==='fire') v = f.id==='static'&&R()<0.6 ? 'ignite' : (R()<0.78?'douse':pick(['evac','heal','build']));
+      else if(hz.kind==='swarm') v = f.id==='static'&&R()<0.5 ? 'swarm' : pick(['hunt','hunt','defend','heal','evac']);
+      else v = pick(['build','heal','evac','rally']);
+      return this.propose(p, v, s, (v==='build'||v==='rally'||v==='party'||v==='heal') ? -1 : hz.lm);
+    }
+    const m=this.hot(p);
+    if(m && R()<0.25+0.55*p.conf){
+      const a=affinity(f,m.verb), ms=w.shards[m.s], busy=ms.hz.fire||ms.hz.swarm; let st=0;
+      if(a>0) st=1; else if(a<0) st=R()<0.65?-1:0; else st=R()<p.conf?1:0;
+      if(busy && ['party','rally','scout','decode'].includes(m.verb) && (f.id==='wardens'||f.id==='prospectors') && R()<0.45) st=-1;
+      if(!busy && m.verb==='evac' && R()<0.5) st=-1;
+      if(st) return w.transmit(p, TG.echo(p,m,st));
+    }
+    if(R()<0.3+0.55*p.crea){
+      const v=this.chooseVerb(p,s);
+      if(v) return this.propose(p, v, v==='supply' ? w.neediest() : s, -1);
+    }
+    return w.transmit(p, TG.noise(p,s,w));
+  }
+  propose(p, v, s, lm){ if(lm<0) lm=s.pickTarget(v); return this.w.transmit(p, TG.cmd(p,v,s.i,lm)); }
+  hot(p){ const hot=this.w.motions.hot; if(!hot.length) return null; return wpick(hot, m=>m.heat*(m.s===p.ch?3:0.6)); }
+  chooseVerb(p,s){
+    const f=FACTIONS[p.fac], need=s.needs(), busy=s.hz.fire||s.hz.swarm, down=need.heal>1;
+    return wpick(ACT_VERBS, v=>{
+      if(f.hates.includes(v)) return 0;
+      if((v==='douse'&&!s.hz.fire)||(v==='hunt'&&!s.hz.swarm)||(v==='evac'&&!busy)) return 0;
+      let k=(f.likes[v]||(VERBS[v].chaos?0.04:0.25))*(1+(need[v]||0));
+      if(v==='heal'&&!down) k*=0.08;
+      if(v==='party'&&s.w.t-s.lastParty<1200) k*=0.12;
+      if(v==='supply') k*=this.w.shards.some(x=>x.supplies<55)?1:0.2;
+      return k;
+    });
+  }
+}
+
+// ---------- consensus: motions on the floor ----------
+class Motions {
+  constructor(w){ this.w=w; this.map=new Map(); this.hot=[]; this.cool=new Map(); this.seq=0; }
+  T(si){ const w=this.w, l=w.crowd.lis?w.crowd.lis[si]:250; return Math.max(3, Math.round(lerp(5,44,w.cons)*Math.sqrt(w.active/1000)*(si==null?1:clamp(Math.sqrt(l/(w.active/4||1)),0.75,1.3)))); }
+  vote(p, cmd, tx){
+    const w=this.w; let m=this.map.get(cmd.key);
+    if(!m){
+      if(cmd.stance<0 || (this.cool.get(cmd.key)||0)>w.t) return null;
+      m={key:cmd.key, s:cmd.s, verb:cmd.verb, lm:cmd.lm, voters:new Map(), yes:0, no:0, t0:w.t, last:w.t, by:p, quote:tx.text, you:false, heat:0, id:++this.seq};
+      this.map.set(cmd.key,m);
+    }
+    const prev=m.voters.get(p.id);
+    if(!prev){ if(cmd.stance>0) m.yes++; else m.no++; }
+    m.voters.set(p.id,{st:cmd.stance,t:w.t,p});
+    m.last=w.t; if(p.id<0) m.you=true;
+    return m;
+  }
+  tick(){
+    const w=this.w; if(w.t%5) return;
+    const hot=[], Ts=[0,1,2,3].map(i=>this.T(i));
+    for(const m of this.map.values()){
+      let y=0,n=0;
+      for(const [id,v] of m.voters){ if(w.t-v.t>300) m.voters.delete(id); else if(v.st>0) y++; else n++; }
+      m.yes=y; m.no=n; const T=m.T=Ts[m.s];
+      if(y+n===0){ this.map.delete(m.key); continue; }
+      if(y>=T && y>=n*1.5){ if(!m.closeAt) m.closeAt=w.t+45; else if(w.t>=m.closeAt){ this.pass(m); continue; } }
+      else if(m.closeAt) m.closeAt=0;
+      if(n>=T && n>y*1.2 && y>=2){ this.reject(m); continue; }
+      m.heat=(y+n)/T*(w.t-m.last<60?1:0.5);
+      hot.push(m);
+    }
+    hot.sort((a,b)=>(b.closeAt?1e4:0)+(b.yes+b.no)-(a.closeAt?1e4:0)-(a.yes+a.no));
+    this.hot=hot.slice(0,8);
+    if(w.t%500===0) for(const [k,t] of this.cool) if(t<w.t) this.cool.delete(k);
+  }
+  summary(m){ const ids=[]; for(const [id,v] of m.voters) if(v.st>0) ids.push(id); return {s:m.s, verb:m.verb, lm:m.lm, yes:m.yes, no:m.no, ids, by:m.by, quote:m.quote, you:m.you, key:m.key}; }
+  pass(m){
+    const w=this.w; this.map.delete(m.key); this.cool.set(m.key, w.t+350); w.stats.passed++;
+    const sm=this.summary(m);
+    for(const [,v] of m.voters) if(v.st>0) v.p.backed++;
+    if(m.by) m.by.infl+=1;
+    const info=w.shards[m.s].exec(m)||{};
+    const base={build:2,ignite:4,douse:3,defend:2,hunt:3,storm:3,scout:2,decode:3,supply:2,heal:2,party:3,rally:1,evac:2,swarm:4}[m.verb]||2;
+    const ev={type:'pass', s:m.s, m:sm, info, imp: sm.by===w.me ? 6 : base+(m.yes>=60?1:0)};
+    w.story.push(ev); w.emit('pass',ev);
+  }
+  reject(m){
+    const w=this.w; this.map.delete(m.key); this.cool.set(m.key, w.t+250); w.stats.failed++;
+    const sm=this.summary(m);
+    const ev={type:'reject', s:m.s, m:sm, imp: VERBS[m.verb].chaos ? 3 : 2};
+    w.story.push(ev); w.emit('reject',ev);
+  }
+}
+
+// ---------- a shard: one MMO world sim ----------
+class Shard {
+  constructor(w,d,i){
+    this.w=w; this.d=d; this.i=i; this.B=BIOMES[d.biome];
+    const N=W*H;
+    this.ter=new Uint8Array(N); this.hgt=new Float32Array(N); this.fuel=new Float32Array(N);
+    this.burn=new Float32Array(N); this.ash=new Uint8Array(N); this.seen=new Uint8Array(N); this.wet=new Int32Array(N);
+    this.burning=[]; this.lms=[]; this.pois=[]; this.npcs=[]; this.crs=[]; this.convoys=[];
+    this.wx={kind:null,inten:0,left:0,dur:0}; this.charge=0;
+    this.morale=62; this.supplies=70; this.frag={state:0,prog:0}; this.fragWait=0;
+    this.hz={fire:null,swarm:null,storm:null};
+    this.heroes=[]; this.lost=0; this.burntTotal=0; this.dirty=1; this.recentEv=0; this.fireworks=0;
+    this.fx=[]; this.lastParty=-9999; this.seedN=(w.seed*7+i*131)|0; this._fl=0; this._fc=-99; this._sl=0; this._sc=-99;
+    this.gen();
+  }
+  lmIdx(id){ return this.lms.findIndex(L=>L.id===id); }
+  line(x0,y0,x1,y1,f){ let dx=Math.abs(x1-x0), sx=x0<x1?1:-1, dy=-Math.abs(y1-y0), sy=y0<y1?1:-1, e=dx+dy; for(;;){ f(x0,y0); if(x0===x1&&y0===y1) break; const e2=2*e; if(e2>=dy){e+=dy;x0+=sx;} if(e2<=dx){e+=dx;y0+=sy;} } }
+  gen(){
+    const d=this.d, B=this.B, sd=this.seedN, cx=W/2, cy=H/2, ox=R()*100, oy=R()*100;
+    const k=d.lms.length-1, a0=R()*Math.PI*2;
+    this.lms=d.lms.map((L,li)=>{ let x=cx,y=cy; if(li>0){ const a=a0+(li-1)/k*Math.PI*2+rnd(-.25,.25), rr=rnd(.78,1.05); x=Math.round(cx+Math.cos(a)*13*rr); y=Math.round(cy+Math.sin(a)*8.6*rr); } return {li, id:L[0], name:L[1], x, y, hp:100, lvl:1, build:0, shield:0, ruined:false}; });
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      const i=y*W+x, n=fbm(x*.085+ox, y*.085+oy, sd); this.hgt[i]=n; let t;
+      if(d.biome==='ocean') t = n<.46?T_WATER : n<.56?T_SHALLOW : n<.67?T_MID : T_HIGH;
+      else if(d.biome==='jungle'){ const ry=cy+Math.sin(x*.16+ox)*6+(fbm(x*.05,oy,sd+9)-.5)*8; t = Math.abs(y-ry)<1.3 ? T_WATER : n<.33?T_SHALLOW : n<.47?T_LOW : n<.76?T_MID : T_HIGH; }
+      else if(d.biome==='desert') t = n<.24?T_SHALLOW : n<.55?T_LOW : n<.73?T_MID : T_HIGH;
+      else t = n<.27?T_SHALLOW : n<.55?T_LOW : n<.71?T_MID : T_HIGH;
+      this.ter[i]=t;
+    }
+    if(d.biome==='desert'||d.biome==='ice'){ const px=ri(8,W-9), py=ri(6,H-7); for(let y=py-3;y<=py+3;y++) for(let x=px-3;x<=px+3;x++) if(dist(x,y,px,py)<2.4) this.ter[y*W+x]=T_WATER; }
+    const hub=this.lms[0], pave=(x,y)=>{ if(x>=0&&y>=0&&x<W&&y<H) this.ter[y*W+x]=T_PAVED; };
+    for(const L of this.lms) if(L!==hub) this.line(hub.x,hub.y,L.x,L.y,(x,y)=>{ pave(x,y); pave(x+1,y); pave(x,y+1); });
+    for(const L of this.lms){ const r=L===hub?2.7:1.9; for(let y=L.y-3;y<=L.y+3;y++) for(let x=L.x-3;x<=L.x+3;x++) if(dist(x,y,L.x,L.y)<r) pave(x,y); }
+    for(let i=0;i<W*H;i++) this.fuel[i]=B.fuel[this.ter[i]]*(0.7+0.6*hash2(i,7,sd));
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const dx=(x-cx)/21, dy=(y-cy)/13.5; if(dx*dx+dy*dy<1) this.seen[y*W+x]=1; }
+    this.pois=[]; for(const [name,kind] of d.pois) this.pois.push(this.placePoi(name,kind));
+    for(let k2=0;k2<38;k2++) this.addNpc();
+  }
+  placePoi(name,kind){
+    const cx=W/2, cy=H/2; let x=0,y=0;
+    for(let t=0;t<60;t++){ const a=R()*Math.PI*2; x=Math.round(cx+Math.cos(a)*rnd(24,29)); y=Math.round(cy+Math.sin(a)*rnd(15,18)); if(x>=3&&y>=3&&x<=W-4&&y<=H-4&&!this.seen[y*W+x]&&!this.pois?.some(p=>dist(p.x,p.y,x,y)<10)) break; }
+    return {name, kind, x:clamp(x,3,W-4), y:clamp(y,3,H-4), found:false};
+  }
+  addNpc(at){
+    const role=wpick(ROLES,r=>r[1])[0], home=ri(0,this.lms.length-1), L=at||this.lms[home];
+    const n={id:this.w.npcSeq++, name:`${pick(FIRST)} ${pick(SURN)}`, role, x:L.x+rnd(-1.5,1.5), y:L.y+rnd(-1.5,1.5), path:[], off:false, task:'idle', next:null, tl:null, tt:0, tlen:150, hp:100, down:0, alive:true, spd:rnd(.07,.11)*(role==='scout'?1.4:1), home, work:ri(0,this.lms.length-1), st:{fires:0,healed:0,fought:0,built:0,found:0}, hero:false, left:0, victim:null};
+    this.npcs.push(n); return n;
+  }
+  pass(x,y){ const xi=x|0, yi=y|0; if(xi<0||yi<0||xi>=W||yi>=H) return false; return this.B.pass[this.ter[yi*W+xi]]===1; }
+  nearestLm(x,y){ let b=this.lms[0],bd=1e9; for(const L of this.lms){ const dd=(L.x-x)**2+(L.y-y)**2; if(dd<bd){bd=dd;b=L;} } return b; }
+  route(n,x,y,off){
+    const hub=this.lms[0], a=this.nearestLm(n.x,n.y), b=this.nearestLm(x,y);
+    n.path=[]; n.off=!!off || n.role==='scout';
+    if(a!==b){ if(dist(n.x,n.y,a.x,a.y)>1.5) n.path.push({x:a.x,y:a.y}); if(a!==hub&&b!==hub) n.path.push({x:hub.x,y:hub.y}); n.path.push({x:b.x,y:b.y}); }
+    n.path.push({x,y});
+  }
+  sendTo(n,x,y,task,L,off,len){ this.route(n,x,y,off); n.task='goto'; n.next=task; n.tl=L; n.tt=0; n.tlen=len||150; }
+  move(n){
+    if(!n.path.length) return true;
+    const wp=n.path[0], dx=wp.x-n.x, dy=wp.y-n.y, dd=Math.hypot(dx,dy);
+    const sp=n.spd*(1-0.45*(this.wx.left>0?this.wx.inten:0));
+    if(dd<=sp){ n.x=wp.x; n.y=wp.y; n.path.shift(); return !n.path.length; }
+    const nx=n.x+dx/dd*sp, ny=n.y+dy/dd*sp;
+    if(n.off || this.pass(nx,ny) || !this.pass(n.x,n.y)){ n.x=nx; n.y=ny; }
+    else if(this.pass(nx,n.y)) n.x=nx; else if(this.pass(n.x,ny)) n.y=ny; else n.path.shift();
+    return false;
+  }
+  // ---- queries used by the crowd and parser
+  fireLm(){ if(this.w.t-this._fc>20){ this._fc=this.w.t; if(this.burning.length){ let sx=0,sy=0; for(const i of this.burning){ sx+=i%W; sy+=(i/W)|0; } this._fl=this.nearestLm(sx/this.burning.length, sy/this.burning.length).li; } } return this._fl; }
+  swarmLm(){ if(this.w.t-this._sc>20){ this._sc=this.w.t; if(this.crs.length){ let sx=0,sy=0; for(const c of this.crs){ sx+=c.x; sy+=c.y; } this._sl=this.nearestLm(sx/this.crs.length, sy/this.crs.length).li; } } return this._sl; }
+  hazardLm(){ return this.hz.fire ? this.fireLm() : this.hz.swarm ? this.swarmLm() : 0; }
+  hazard(){ if(this.hz.fire) return {kind:'fire', lm:this.fireLm()}; if(this.hz.swarm) return {kind:'swarm', lm:this.swarmLm()}; if(this.hz.storm) return {kind:'storm', lm:0}; return null; }
+  drama(){ return (this.hz.fire?1:0)+(this.hz.swarm?1:0)+(this.hz.storm?.5:0); }
+  attention(){ return 0.8+2.4*(this.hz.fire?1:0)+2.4*(this.hz.swarm?1:0)+1.3*(this.hz.storm?1:0)+((this.frag.state===1||this.frag.state===2)?1:0)+this.recentEv*0.25; }
+  integrity(){ let s=0; for(const L of this.lms) s+=L.hp; return s/this.lms.length; }
+  alive(){ let c=0; for(const n of this.npcs) if(n.alive) c++; return c; }
+  needs(){
+    const st=this.w.director.stage, down=this.npcs.some(n=>n.alive&&n.task==='down');
+    return { build:(100-this.integrity())/22+(this.lms.some(L=>L.ruined)?2:0), douse:this.hz.fire?5:0, hunt:this.hz.swarm?4:0, defend:this.hz.swarm?2:.2,
+      heal:down?3:.1, party:this.morale<45?2:.4, supply:this.supplies<40?2.5:.2,
+      scout: st>=1&&this.frag.state===0 ? 2.2 : .5, decode: st>=1&&(this.frag.state===1||this.frag.state===2) ? 3.5 : .1,
+      evac:(this.hz.fire||this.hz.swarm)?.8:.02, rally:.3, storm:.4, ignite:.4, swarm:.3 };
+  }
+  pickTarget(v){
+    const idx=id=>this.lmIdx(id);
+    switch(VERBS[v].tgt){
+      case 'decode': return idx(this.d.decode);
+      case 'port': return idx(this.d.port);
+      case 'fun': return idx(this.d.fun);
+      case 'hurt': return idx(this.d.med);
+      case 'fire': return this.hz.fire ? this.fireLm() : ri(0,this.lms.length-1);
+      case 'swarm': return this.hz.swarm ? this.swarmLm() : 0;
+      case 'hazard': return this.hazardLm();
+      case 'sky': case 'frontier': return -1;
+      default:
+        if(v==='build'){ let b=0; for(const L of this.lms) if(L.hp<this.lms[b].hp) b=L.li; return R()<.6 ? b : ri(0,this.lms.length-1); }
+        if(v==='ignite'||v==='swarm') return ri(1,this.lms.length-1);
+        return ri(0,this.lms.length-1);
+    }
+  }
+  event(type,data){ const ev={type, s:this.i, ...data}; ev.imp=ev.imp||({hazard:4,hazardEnd:3,built:data.lvl>=3?3:2,ruined:4,restored:3,found:data.poi&&data.poi.kind==='fragment'?4:2,decoded:5,convoy:2,hero:3,lost:3}[type]||2); this.recentEv+=1; this.w.story.push(ev); this.w.emit('event',ev); }
+  // ---- commands
+  micro(cmd){
+    const a=1-this.w.cons; if(a<=0.02 || cmd.stance<0) return;
+    const L=cmd.lm>=0 ? this.lms[cmd.lm] : null;
+    switch(cmd.verb){
+      case 'ignite': if(L && R()<0.08*a) this.ignite(L,2,false,'anarchy'); break;
+      case 'swarm': if(L && R()<0.035*a) this.spawnSwarm(L,3,false,'anarchy'); break;
+      case 'storm': this.charge+=0.03*a; if(this.charge>1){ this.charge=0; this.startStorm(false,'anarchy'); } break;
+      case 'build': if(L){ L.hp=Math.min(100,L.hp+0.5*a); L.build+=0.1*a; if(L.build>=100) this.levelUp(L); } break;
+      case 'douse': if(L) this.douseNear(L.x,L.y,4,0.2*a); break;
+      case 'party': this.morale=Math.min(100,this.morale+0.15*a); break;
+      case 'heal': { const v=this.npcs.find(n=>n.alive&&n.task==='down'); if(v&&R()<0.2*a){ v.task='idle'; v.hp=35; v.down=0; } break; }
+      case 'scout': if(R()<0.15*a){ const f=this.frontier(); this.reveal(f.x,f.y,3); } break;
+      case 'decode': if(this.frag.state===1||this.frag.state===2){ this.frag.state=2; this.frag.prog+=0.3*a; } break;
+      case 'supply': this.supplies=Math.min(100,this.supplies+0.05*a); break;
+      case 'hunt': case 'defend': if(this.crs.length) this.crs[Math.floor(R()*this.crs.length)].hp-=1.2*a; break;
+      case 'rally': this.morale=Math.min(100,this.morale+0.05*a); break;
+    }
+  }
+  addFx(f){ f.t0=this.w.t; this.fx.push(f); if(this.fx.length>40) this.fx.shift(); }
+  waterDrop(){
+    if(!this.burning.length) return;
+    let sx=0,sy=0; for(const i of this.burning){ sx+=i%W; sy+=(i/W)|0; }
+    const cx=sx/this.burning.length+.5, cy=sy/this.burning.length+.5, r=5+Math.sqrt(this.burning.length)*0.9;
+    const t=this.w.t;
+    for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(H-1,Math.ceil(cy+r));y++) for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(W-1,Math.ceil(cx+r));x++){ if((x-cx)**2+(y-cy)**2>r*r) continue; const i=y*W+x; this.wet[i]=t+320; if(this.burn[i]>0 && R()<0.72) this.burn[i]=0; }
+    this.addFx({kind:'drop',x:cx,y:cy,r});
+  }
+  exec(m){
+    const L=m.lm>=0 ? this.lms[m.lm] : null, info={}; this.recentEv+=1;
+    this.addFx({kind:'order', x:L?L.x:W/2, y:L?L.y:H/2, verb:m.verb});
+    switch(m.verb){
+      case 'build': info.crew=this.assign(L,['engineer','citizen'],8,'build',140); break;
+      case 'ignite': this.ignite(L,3+Math.min(6,Math.round(m.yes/12)),true); break;
+      case 'douse': info.calm=!this.hz.fire; if(this.hz.fire) this.waterDrop(); else this.douseNear(L.x,L.y,4,0.35); info.crew=this.assign(this.hz.fire?this.lms[this.fireLm()]:L,null,12,'douse',220); break;
+      case 'defend': L.shield=600; info.crew=this.assign(L,['guard'],9,'guard',400); break;
+      case 'hunt': info.crew=this.assign(this.lms[this.hz.swarm?this.swarmLm():(L?L.li:0)],['guard','citizen','engineer'],10,'hunt',300); break;
+      case 'storm': this.startStorm(true); break;
+      case 'scout': info.crew=this.sendScouts(2); break;
+      case 'decode': { const D=this.lms[this.lmIdx(this.d.decode)]; info.crew=this.assign(D,['engineer','scout','citizen'],5,'decode',170); if(this.frag.state===1||this.frag.state===2){ this.frag.state=2; this.frag.prog+=10; } break; }
+      case 'supply': Object.assign(info, this.w.sendConvoy(this.i)); break;
+      case 'heal': info.crew=this.assign(L,['medic'],6,'heal',200); break;
+      case 'party': this.lastParty=this.w.t; info.crew=this.assign(L,null,22,'party',170); this.morale=Math.min(100,this.morale+6); this.fireworks=240; info.during=this.hz.fire?'fire':this.hz.swarm?'swarm':null; break;
+      case 'rally': this.assign(L,null,16,'rally',120); this.morale=Math.min(100,this.morale+3); break;
+      case 'evac': info.calm=!this.hz.fire&&!this.hz.swarm; info.crew=this.evacuate(); break;
+      case 'swarm': this.spawnSwarm(L,6+Math.min(8,Math.round(m.yes/10)),true); break;
+    }
+    return info;
+  }
+  assign(L,roles,k,task,len){
+    if(!L) L=this.lms[0];
+    const c=this.npcs.filter(n=>n.alive&&n.task!=='down'&&n.task!=='scout');
+    const has=n=>roles&&roles.includes(n.role)?1:0;
+    c.sort((a,b)=>(has(b)-has(a)) || (dist(a.x,a.y,L.x,L.y)-dist(b.x,b.y,L.x,L.y)));
+    const out=c.slice(0,k);
+    for(const n of out) this.sendTo(n, L.x+rnd(-1.8,1.8), L.y+rnd(-1.8,1.8), task, L, task==='douse'||task==='hunt', len);
+    return out[0]||null;
+  }
+  sendScouts(k){
+    const c=this.npcs.filter(n=>n.alive&&n.task!=='down').sort((a,b)=>(b.role==='scout')-(a.role==='scout')).slice(0,k);
+    for(const n of c){ n.task='scout'; n.left=3; n.off=true; n.path=[this.frontier()]; }
+    return c[0]||null;
+  }
+  guideScouts(p){ const c=this.npcs.filter(n=>n.alive&&n.task!=='down').sort((a,b)=>(b.role==='scout')-(a.role==='scout')).slice(0,2); for(const n of c){ n.task='scout'; n.left=1; n.off=true; n.path=[{x:p.x+rnd(-1,1),y:p.y+rnd(-1,1)}]; } }
+  frontier(){
+    const st=this.w.director.stage, tg=this.pois.find(p=>!p.found&&(p.kind!=='fragment'||st>=1));
+    if(tg && R()<(st>=1?.28:.2)) return {x:clamp(tg.x+rnd(-5,5),1,W-2), y:clamp(tg.y+rnd(-4,4),1,H-2)};
+    for(let k=0;k<40;k++){ const x=ri(1,W-2), y=ri(1,H-2); if(!this.seen[y*W+x]) return {x,y}; }
+    return {x:ri(1,W-2), y:ri(1,H-2)};
+  }
+  reveal(x,y,r){ let c=0; for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(H-1,Math.ceil(y+r));yy++) for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(W-1,Math.ceil(x+r));xx++){ if((xx-x)**2+(yy-y)**2<=r*r){ const i=yy*W+xx; if(!this.seen[i]){ this.seen[i]=1; c++; } } } if(c) this.dirty=1; return c; }
+  evacuate(){
+    const h=this.lms[this.hazardLm()]; let far=this.lms[0], fd=-1;
+    for(const L of this.lms){ const dd=dist(L.x,L.y,h.x,h.y); if(dd>fd){ fd=dd; far=L; } }
+    let last=null;
+    for(const n of this.npcs) if(n.alive&&n.task!=='down'&&dist(n.x,n.y,h.x,h.y)<14){ this.sendTo(n, far.x+rnd(-2,2), far.y+rnd(-2,2), 'idle', far, false, 60); last=n; }
+    this.morale=Math.max(0,this.morale-2); return last;
+  }
+  ignite(L,k,voted,cause){
+    let lit=0;
+    for(let j=0;j<k*5&&lit<k;j++){ const a=R()*6.283, r=rnd(1.5,4.2), x=clamp(Math.round(L.x+Math.cos(a)*r),0,W-1), y=clamp(Math.round(L.y+Math.sin(a)*r),0,H-1), i=y*W+x; if(this.ter[i]===T_WATER||this.burn[i]>0) continue; this.fuel[i]=Math.max(this.fuel[i],0.55); this.ash[i]=0; this.burn[i]=0.35; this.burning.push(i); lit++; }
+    if(lit && !this.hz.fire) this.startHazard('fire',L,voted,{cause});
+  }
+  douseNear(x,y,r,amt){ for(const i of this.burning){ if(dist(i%W,(i/W)|0,x,y)<=r) this.burn[i]=Math.max(0,this.burn[i]-amt); } }
+  nearFire(x,y,r){ let b=null,bd=r*r; for(const i of this.burning){ if(this.burn[i]<=0) continue; const dd=(i%W-x)**2+(((i/W)|0)-y)**2; if(dd<bd){bd=dd;b=i;} } return b; }
+  fireTick(){
+    const rain=(this.wx.left>0&&(this.d.biome==='ocean'||this.d.biome==='jungle'))?this.wx.inten:0, next=[], t=this.w.t;
+    for(const i of this.burning){
+      let b=this.burn[i]; if(b<=0) continue;
+      const f=this.fuel[i];
+      if(f>0.05){ this.fuel[i]=Math.max(0,f-0.035*b); b=Math.min(1,b+0.08); } else b-=0.15;
+      b-=rain*0.09+(this.wet[i]>t?0.2:0);
+      if(b<=0){ this.burn[i]=0; if(this.fuel[i]<=0.05){ this.ash[i]=1; this.burntTotal++; this.dirty=1; } continue; }
+      this.burn[i]=b; next.push(i);
+      const x=i%W, y=(i/W)|0;
+      for(const [dx,dy] of N4){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=W||ny>=H) continue; const j=ny*W+nx; if(this.burn[j]>0||this.ash[j]||this.fuel[j]<0.05||this.wet[j]>t) continue; if(R()<0.075*b*this.fuel[j]*(1-rain)){ this.burn[j]=0.25; next.push(j); } }
+      for(const L of this.lms) if(dist(x,y,L.x,L.y)<2.3) this.hurtLm(L,0.09*b);
+    }
+    this.burning=next;
+    if(this.hz.fire) this.hz.fire.peak=Math.max(this.hz.fire.peak,next.length);
+    if(!next.length && this.hz.fire) this.endHazard('fire');
+  }
+  hurtLm(L,dmg){ if(L.ruined) return; L.hp-=dmg; if(L.hp<=0){ L.hp=0; L.ruined=true; L.lvl=Math.max(1,L.lvl-1); L.build=0; this.dirty=1; this.event('ruined',{lm:L}); } }
+  levelUp(L){ L.build=0; if(L.ruined) return; L.lvl++; this.morale=Math.min(100,this.morale+5); this.dirty=1; this.event('built',{lm:L, lvl:L.lvl, feat:pick(FEATURES)}); }
+  startStorm(voted,cause){
+    if(this.hz.storm){ this.wx.left+=200; return; }
+    this.wx={kind:this.d.storm, inten:0, left:ri(420,700), dur:0};
+    this.startHazard('storm',null,voted,{cause});
+  }
+  spawnSwarm(L,k,voted,cause){
+    const ex=L.x<W/2?1:W-2, ey=L.y<H/2?1:H-2;
+    const o=R()<.5 ? {x:ex, y:clamp(L.y+rnd(-6,6),1,H-2)} : {x:clamp(L.x+rnd(-8,8),1,W-2), y:ey};
+    for(let j=0;j<k;j++) this.crs.push({x:o.x+rnd(-1.5,1.5), y:o.y+rnd(-1.5,1.5), hp:rnd(30,44), lm:L.li, tg:null, ph:R()*6});
+    if(!this.hz.swarm) this.startHazard('swarm',L,voted,{k,cause}); else this.hz.swarm.peak+=k;
+  }
+  startHazard(kind,L,voted,extra){
+    this.w.stats[kind+'s']=(this.w.stats[kind+'s']||0)+1;
+    this.hz[kind]={kind, lm:L?L.li:0, t0:this.w.t, voted, peak:extra&&extra.k||0, lost0:this.lost, burnt0:this.burntTotal};
+    this.w.crowd.burst(this.i,70);
+    this.event('hazard',{kind, lm:L||this.lms[0], voted, ...(extra||{}), imp: voted?1:4});
+  }
+  endHazard(kind){
+    const h=this.hz[kind]; if(!h) return; this.hz[kind]=null;
+    const stat={fire:'fires',swarm:'fought',storm:'healed'}[kind];
+    let hero=null; for(const n of this.npcs) if(n.alive && n.st[stat]>0 && (!hero || n.st[stat]>hero.st[stat])) hero=n;
+    this.event('hazardEnd',{kind, lm:this.lms[h.lm], dur:this.w.t-h.t0, burnt:this.burntTotal-h.burnt0, lost:this.lost-h.lost0, hero, k:hero?hero.st[stat]:0, voted:h.voted, imp: (this.lost-h.lost0)>0||(this.burntTotal-h.burnt0)>60 ? 4 : 3});
+  }
+  // ---- per tick
+  tick(){
+    const t=this.w.t;
+    for(const n of this.npcs) this.npcTick(n);
+    if(this.crs.length) this.crTick();
+    if(t%2===0 && this.burning.length) this.fireTick();
+    if(this.wx.left>0) this.weatherTick();
+    if(this.convoys.length) this.convoyTick();
+    if(this.fireworks>0) this.fireworks--;
+    if(t%10===0) this.slowTick();
+  }
+  slowTick(){
+    const alive=this.alive();
+    this.supplies=Math.max(0,this.supplies-0.02*alive/38);
+    if(this.supplies<15) this.morale-=0.06;
+    this.morale=clamp(this.morale+(58-this.morale)*0.008-(this.hz.fire||this.hz.swarm?0.15:0),0,100);
+    this.recentEv*=0.96;
+    for(const L of this.lms){ if(L.shield>0) L.shield-=10; if(L.ruined && L.hp>=60){ L.ruined=false; this.dirty=1; this.event('restored',{lm:L}); } }
+    for(const p of this.pois){ if(!p.found && this.seen[p.y*W+p.x] && (p.kind!=='fragment' || (this.w.director.stage>=1 && this.npcs.some(n=>n.alive&&n.task==='scout'&&dist(n.x,n.y,p.x,p.y)<3.5)))){ p.found=true; this.dirty=1; let sc=null,bd=1e9; for(const n of this.npcs){ if(!n.alive) continue; const dd=dist(n.x,n.y,p.x,p.y); if(dd<bd){bd=dd;sc=n;} } if(sc) sc.st.found++; if(p.kind==='fragment'){ if(this.frag.state===0) this.frag.state=1; } else { this.supplies=Math.min(100,this.supplies+30); this.morale=Math.min(100,this.morale+4); } this.event('found',{poi:p, scout:sc, cargo:pick(CARGO)}); } }
+    if(this.frag.state===2 && this.frag.prog>=100){ this.frag.state=3; this.dirty=1; this.event('decoded',{idx:this.i, words:this.w.signal()[this.i], lm:this.lms[this.lmIdx(this.d.decode)]}); }
+    if(this.w.t%30===0) this.heroCheck();
+    if(alive<30 && this.supplies>45 && R()<0.03){ this.addNpc(this.lms[this.lmIdx(this.d.port)]); }
+  }
+  heroCheck(){
+    for(const n of this.npcs){
+      if(n.hero||!n.alive) continue; let feat=null;
+      if(n.st.fires>=8) feat=['fires',n.st.fires]; else if(n.st.healed>=3) feat=['healed',n.st.healed]; else if(n.st.fought>=3) feat=['fought',n.st.fought]; else if(n.st.built>=500) feat=['built',0];
+      if(feat){ n.hero=true; this.heroes.push(n); this.event('hero',{npc:n, feat:feat[0], k:feat[1]}); }
+    }
+  }
+  npcTick(n){
+    if(!n.alive) return;
+    const xi=n.x|0, yi=n.y|0, ti=yi*W+xi, inMap=xi>=0&&yi>=0&&xi<W&&yi<H;
+    if(n.task==='down'){ n.down++; if(n.down>620){ n.alive=false; this.lost++; this.w.stats.lost=(this.w.stats.lost||0)+1; this.event('lost',{npc:n, lm:this.nearestLm(n.x,n.y)}); } return; }
+    if(inMap && this.burn[ti]>0.05){ n.hp-=3.2*this.burn[ti]; if(n.task!=='douse') this.flee(n); }
+    if(this.d.biome==='ice' && this.wx.left>0 && inMap && this.ter[ti]!==T_PAVED) n.hp-=0.035*this.wx.inten;
+    if(n.hp<=0){ n.hp=0; n.task='down'; n.down=0; n.path=[]; return; }
+    if(n.hp<100) n.hp=Math.min(100,n.hp+0.01);
+    const arrived=this.move(n);
+    switch(n.task){
+      case 'idle':
+        if(arrived && R()<0.012){ const night=this.w.night()>.5, li=night&&R()<.7 ? n.home : (R()<.5 ? n.work : ri(0,this.lms.length-1)), L=this.lms[li]; this.route(n, L.x+rnd(-1.7,1.7), L.y+rnd(-1.7,1.7)); }
+        if(n.role==='medic' && R()<0.012){ const v=this.findDown(n,16); if(v){ n.victim=v; this.sendTo(n,v.x,v.y,'heal',null,true,200); } }
+        else if(n.role==='guard' && this.crs.length && R()<0.04){ n.task='hunt'; n.tt=0; n.tlen=250; }
+        else if(this.burning.length && (n.role==='engineer'||n.role==='guard') && R()<0.004){ const f=this.nearFire(n.x,n.y,10); if(f!==null) this.sendTo(n,f%W,(f/W)|0,'douse',null,true,200); }
+        break;
+      case 'goto': if(arrived){ n.task=n.next||'idle'; n.tt=0; } break;
+      case 'flee': if(arrived){ n.task='idle'; } break;
+      case 'build': if(this.work(n)){ const L=n.tl; if(L){ L.build+=n.role==='engineer'?0.1:0.05; L.hp=Math.min(100,L.hp+0.12); n.st.built++; this.supplies=Math.max(0,this.supplies-0.004); if(L.build>=100) this.levelUp(L); } } break;
+      case 'douse': {
+        if(++n.tt>n.tlen){ n.task='idle'; break; }
+        const f=this.nearFire(n.x,n.y,7); if(f===null){ n.task='idle'; break; }
+        const fx=f%W+.5, fy=((f/W)|0)+.5;
+        if(dist(n.x,n.y,fx,fy)>2 && !n.path.length) n.path=[{x:fx,y:fy}], n.off=true;
+        for(const i of this.burning){ if(this.burn[i]>0 && dist(i%W+.5,((i/W)|0)+.5,n.x,n.y)<1.9){ this.burn[i]-=0.03; if(this.burn[i]<=0){ this.burn[i]=0; this.wet[i]=this.w.t+200; n.st.fires++; } } }
+        break; }
+      case 'guard': case 'rally': this.work(n); break;
+      case 'hunt': {
+        if(++n.tt>n.tlen || !this.crs.length){ n.task='idle'; break; }
+        if(!n.path.length){ const c=this.nearestCr(n.x,n.y,40); if(c){ n.path=[{x:c.x,y:c.y}]; n.off=true; } }
+        if(n.tt%15===0) n.path=[];
+        break; }
+      case 'heal': {
+        const v=n.victim && n.victim.alive && n.victim.task==='down' ? n.victim : null;
+        if(v && dist(n.x,n.y,v.x,v.y)<1.2){ v.task='idle'; v.hp=45; v.down=0; n.st.healed++; n.victim=null; }
+        if(!n.victim || !n.victim.alive || n.victim.task!=='down'){ const nv=this.findDown(n,12); if(nv){ n.victim=nv; n.path=[{x:nv.x,y:nv.y}]; n.off=true; } else if(++n.tt>n.tlen || !nv){ if(n.tl) this.morale=Math.min(100,this.morale+0.05); n.task='idle'; } }
+        break; }
+      case 'party': if(this.work(n)){ const L=n.tl||this.lms[0], a=this.w.t*0.05+n.id; n.x=L.x+Math.cos(a)*2.2; n.y=L.y+Math.sin(a)*1.5; this.morale=Math.min(100,this.morale+0.002); } break;
+      case 'decode': if(this.work(n) && (this.frag.state===1||this.frag.state===2)){ this.frag.state=2; this.frag.prog+=0.05; } break;
+      case 'scout': {
+        if(this.w.t%2===0) this.reveal(n.x,n.y,3.1);
+        if(arrived){ if(--n.left>0) n.path=[this.frontier()]; else { const h=this.lms[0]; this.sendTo(n,h.x+rnd(-2,2),h.y+rnd(-2,2),'idle',h,true,10); } }
+        break; }
+    }
+  }
+  work(n){ if(++n.tt>n.tlen){ n.task='idle'; return false; } if(R()<0.05 && n.tl){ n.path=[{x:n.tl.x+rnd(-1.8,1.8), y:n.tl.y+rnd(-1.8,1.8)}]; } return true; }
+  flee(n){ const h=this.nearestLm(n.x,n.y); let far=this.lms[0],fd=-1; for(const L of this.lms){ const dd=dist(L.x,L.y,h.x,h.y); if(dd>fd&&dd<30){fd=dd;far=L;} } this.sendTo(n,far.x+rnd(-1.5,1.5),far.y+rnd(-1.5,1.5),'flee',far,false,60); }
+  findDown(n,r){ let b=null,bd=r; for(const v of this.npcs){ if(v.alive&&v.task==='down'){ const dd=dist(v.x,v.y,n.x,n.y); if(dd<bd){bd=dd;b=v;} } } return b; }
+  nearestCr(x,y,r){ let b=null,bd=r; for(const c of this.crs){ if(c.hp<=0) continue; const dd=dist(c.x,c.y,x,y); if(dd<bd){bd=dd;b=c;} } return b; }
+  nearestNpc(x,y,r){ let b=null,bd=r; for(const n of this.npcs){ if(!n.alive||n.task==='down') continue; const dd=dist(n.x,n.y,x,y); if(dd<bd){bd=dd;b=n;} } return b; }
+  crTick(){
+    const t=this.w.t;
+    for(const c of this.crs){
+      if(t%8===0 || !c.tg || !c.tg.alive || c.tg.task==='down') c.tg=this.nearestNpc(c.x,c.y,9);
+      const L=this.lms[c.lm], tx=c.tg?c.tg.x:L.x, ty=c.tg?c.tg.y:L.y, dx=tx-c.x, dy=ty-c.y, dd=Math.hypot(dx,dy)||1;
+      if(dd>0.7){ c.x+=dx/dd*0.085; c.y+=dy/dd*0.085; }
+      else if(c.tg){ c.tg.hp-=1.3; c.hp-=c.tg.role==='guard'?0:0.12; }
+      const nl=this.nearestLm(c.x,c.y); if(dist(c.x,c.y,nl.x,nl.y)<2) this.hurtLm(nl, nl.shield>0?0.025:0.07);
+    }
+    for(const n of this.npcs){
+      if(!n.alive||n.task==='down') continue;
+      const g=n.role==='guard', h=n.task==='hunt';
+      if(!g&&!h) continue;
+      const c=this.nearestCr(n.x,n.y,g?2.6:1.3); if(!c) continue;
+      c.hp-=g?0.5:0.22; if(c.hp<=0){ n.st.fought++; }
+    }
+    this.crs=this.crs.filter(c=>c.hp>0);
+    if(!this.crs.length && this.hz.swarm) this.endHazard('swarm');
+  }
+  weatherTick(){
+    const wx=this.wx; wx.left--; wx.dur++;
+    wx.inten=Math.min(1,wx.dur/80)*Math.min(1,wx.left/80);
+    if(this.w.t%10===0){ for(const L of this.lms) this.hurtLm(L,(this.d.biome==='ocean'&&(L.id==='dock'||L.id==='beacon')?0.12:0.04)*wx.inten); this.morale=Math.max(0,this.morale-0.08*wx.inten); }
+    if(wx.left<=0){ wx.left=0; wx.inten=0; this.endHazard('storm'); }
+  }
+  launchConvoy(dest){
+    const P=this.lms[this.lmIdx(this.d.port)], D=SHARDS[dest], dx=D.col-this.d.col, dy=D.row-this.d.row;
+    const ex=dx>0?W-1:dx<0?0:clamp(P.x,2,W-3), ey=dy>0?H-1:dy<0?0:clamp(P.y,2,H-3), cargo=pick(CARGO);
+    this.convoys.push({dest, from:this.i, x:P.x, y:P.y, tx:ex, ty:ey, phase:'out', cargo});
+    return cargo;
+  }
+  convoyTick(){
+    for(const c of this.convoys){
+      const dx=c.tx-c.x, dy=c.ty-c.y, dd=Math.hypot(dx,dy);
+      if(dd>0.25){ c.x+=dx/dd*0.22; c.y+=dy/dd*0.22; continue; }
+      c.done=true;
+      if(c.phase==='out') this.w.transit.push({dest:c.dest, from:c.from, cargo:c.cargo, at:this.w.t+50});
+      else { this.supplies=Math.min(100,this.supplies+28); this.morale=Math.min(100,this.morale+6); if(this.alive()<36) this.addNpc(this.lms[this.lmIdx(this.d.port)]); this.w.stats.convoys=(this.w.stats.convoys||0)+1; this.event('convoy',{from:c.from, cargo:c.cargo}); }
+    }
+    this.convoys=this.convoys.filter(c=>!c.done);
+  }
+}
+
+// ---------- the director: pacing and the signal arc ----------
+class Director {
+  constructor(w){ this.w=w; this.stage=0; this.pulseAt=300; this.calm=230; this.lastInc=-999; this.voting=false; this.votes=new Map(); this.voteEnd=0; this.mig=[0,0,0,0]; }
+  tick(){
+    const w=this.w, t=w.t;
+    if(this.stage===0 && t>=this.pulseAt){ this.stage=1; w.story.push({type:'pulse', s:-1, imp:5, chapter:true}); w.emit('pulse',{}); for(const s of w.shards) s.recentEv+=2; }
+    let hz=0; for(const s of w.shards) hz+=(s.hz.fire?1:0)+(s.hz.swarm?1:0);
+    this.calm = hz ? 0 : this.calm+1;
+    if(this.calm>260 && t-this.lastInc>420 && !this.voting) this.incident();
+    if(t%20===0) w.shards.forEach((s,i)=>{ if(w.crowd.switchLog[i]>70 && t>this.mig[i]){ this.mig[i]=t+1500; w.story.push({type:'migration', s:i, k:Math.round(w.crowd.switchLog[i]), imp:3}); } });
+    if(this.stage===1 && !this.voting && !this.openAt && w.shards.every(s=>s.frag.state===3)) this.openAt=t+70;
+    if(this.openAt && t>=this.openAt){ this.openAt=0; this.openVote(); }
+    if(this.voting && t>=this.voteEnd) this.closeVote();
+    if(this.stage===1 && t%600===0) for(const s of w.shards){
+      if(s.frag.state===0 && ++s.fragWait>=2){ const p=s.pois.find(p=>p.kind==='fragment'&&!p.found); if(p) s.guideScouts(p); }
+      if(s.frag.state===2){ if(s.frag.prog-(s._lastProg||0)<12) s.assign(s.lms[s.lmIdx(s.d.decode)],['engineer','scout','citizen'],4,'decode',170); s._lastProg=s.frag.prog; }
+    }
+  }
+  incident(){
+    const w=this.w; this.lastInc=w.t; this.calm=0;
+    const s=wpick(w.shards, s=>1/(1+s.recentEv));
+    const k=pick(s.d.biome==='jungle'?['fire','fire','swarm']:s.d.biome==='desert'?['fire','swarm','storm']:s.d.biome==='ice'?['swarm','swarm','storm']:['swarm','fire','storm']);
+    const L=s.lms[ri(1,s.lms.length-1)];
+    if(k==='fire') s.ignite(L,4,false,'director'); else if(k==='swarm') s.spawnSwarm(L,ri(6,10),false,'director'); else s.startStorm(false,'director');
+  }
+  openVote(){ const w=this.w; this.voting=true; this.voteEnd=w.t+650; this.votes.clear(); w.story.push({type:'voteOpen', s:-1, imp:6, chapter:true}); w.emit('vote',{open:true}); }
+  cast(p,choice){ if(!this.voting) return false; this.votes.set(p.id,choice); return true; }
+  tally(){ let a=0,s=0; for(const v of this.votes.values()) v==='answer'?a++:s++; return {a,s}; }
+  lean(){ const {a,s}=this.tally(); return (a+1)/(a+s+2); }
+  closeVote(){
+    const w=this.w; this.voting=false; const {a,s}=this.tally(), out=a>=s?'answer':'silence';
+    w.story.push({type:'voteClose', s:-1, a, sil:s, out, imp:7, chapter:true}); w.emit('vote',{open:false,out,a,s});
+    w.newSeason(out); this.stage=0; this.pulseAt=w.t+500;
+  }
+  onHazard(){}
+}
+
+// ---------- the story writer ----------
+const T = {
+  pass:{
+    build:[ c=>`${c.n} voices asked for the ${c.lm} to be reinforced${c.no?`, and ${c.no} said not to bother`:''}. ${c.crew?`${c.crew} led the first crew in`:'Crews were moving'} before the vote had finished counting.`,
+            c=>`${c.lead} said “${c.quote}”, and ${c.n} people repeated it until it became an order. Engineers on ${c.S} went to the ${c.lm}.`,
+            c=>`The ${c.lm} got its repair crew, ${c.n} to ${c.no}. On ${c.S}, that counts as a landslide.` ],
+    ignite:[ c=>`${c.fac==='Static'?'The Static got its way.':'Nobody thought it would pass.'} ${c.n} voices sent fire to the ${c.lm} on ${c.S}, and ${c.no} could not talk them out of it.`,
+             c=>`Nobody will admit to starting it. The log says ${c.lead} did, with “${c.quote}”, and ${c.n} others agreed. The ${c.lm} caught at ${c.time}.`,
+             c=>`It passed ${c.n} to ${c.no}. At ${c.time}, someone on ${c.S} lit the ${c.lm}.` ],
+    douse:[ c=>c.calm ? `${c.n} voices called for foam crews at the ${c.lm}, which was no longer on fire. The crews hosed it down anyway.` : `${c.n} voices called for foam crews. ${c.crew?`${c.crew}, ${art(c.role)}, was first into the smoke at the ${c.lm}.`:`Crews ran for the ${c.lm}.`}`,
+            c=>`The crowd turned on the fire together: ${c.n} for, ${c.no} against. Water reached the ${c.lm} a minute later.`,
+            c=>`“${c.quote}” went out from ${c.lead}, and ${c.n} people backed it. Hoses came out at the ${c.lm}.` ],
+    defend:[ c=>`${c.n} voices said hold the ${c.lm}, so ${c.S}'s guards dug in around it with lamps and shields.`,
+             c=>`The order to defend the ${c.lm} passed ${c.n} to ${c.no}.${c.crew?` ${c.crew} took the first watch.`:''}`,
+             c=>`${c.lead} asked the channel to protect the ${c.lm}. ${c.n} listeners agreed it was worth protecting.` ],
+    hunt:[ c=>`The vote to drive back the ${c.sw} passed ${c.n} to ${c.no}. Guards went out past the ${c.lm} with work lamps.`,
+           c=>`${c.n} voices wanted the ${c.sw} gone. ${c.crew?`${c.crew} led the hunt`:'The hunt went out'} at ${c.time}.`,
+           c=>`“${c.quote}” was the whole plan. ${c.n} people thought it was a good one.` ],
+    storm:[ c=>`Someone asked the sky over ${c.S} for a ${c.st}. ${c.n} people agreed, and the sky obliged.`,
+            c=>`${c.fac==='Static'?'The Static':'The crowd'} called down a ${c.st} on ${c.S}, ${c.n} to ${c.no}. By ${c.time}, nobody there could see their own boots.`,
+            c=>`${c.n} voices voted for weather. ${c.S} got a ${c.st}, which was more weather than anyone wanted.` ],
+    scout:[ c=>`${c.n} voices wanted to know what was past the survey line. ${c.crew?`${c.crew} took the first rover out`:'Rovers left'} at ${c.time}.`,
+            c=>`The crowd sent scouts past the edge of ${c.S}'s map, ${c.n} to ${c.no}. The blank parts of the survey started filling in.`,
+            c=>`${c.lead} said “${c.quote}”. ${c.n} people agreed that the unmapped parts of ${c.S} had been unmapped long enough.` ],
+    decode:[ c=>`${c.n} voices crowded onto the ${c.lm}'s frequency, listening for the pattern under the static.`,
+             c=>`The ${c.lm} on ${c.S} spent the ${c.part} decoding. ${c.n} people voted to keep it listening.`,
+             c=>`“${c.quote}”, said ${c.lead}. ${c.n} others leaned in to hear.` ],
+    supply:[ c=>`${c.n} voices voted to send a convoy to ${c.S}. It left ${c.from} carrying ${c.cargo}.`,
+             c=>`${c.S} asked for supplies and ${c.n} people answered. ${c.from} loaded ${c.cargo} and pointed it at the horizon.`,
+             c=>`A trade run to ${c.S} passed ${c.n} to ${c.no}. The convoy out of ${c.from} carried ${c.cargo}.` ],
+    heal:[ c=>`${c.n} voices asked for medics. ${c.crew?`${c.crew} opened the ${c.lm} and kept it open.`:`The ${c.lm} opened its doors.`}`,
+           c=>`The channel went quiet long enough to vote: medics to the ${c.lm}, ${c.n} for, ${c.no} against.`,
+           c=>`${c.lead} said “${c.quote}”. ${c.n} people said yes before anyone could argue.` ],
+    party:[ c=>c.during ? `${c.n} people voted for a festival at the ${c.lm} while ${c.during==='fire'?'the fire was still burning':`the ${c.sw} were still out there`}. ${c.no} said it was a bad time. The festival won.` : `${c.n} people wanted a festival on ${c.S}. Fireworks went up over the ${c.lm} at ${c.time}.`,
+            c=>`${c.lead} said “${c.quote}”. ${c.n} voices agreed, and ${c.S} spent the ${c.part} dancing at the ${c.lm}.`,
+            c=>`The ${c.fac||'crowd'} carried the vote, ${c.n} to ${c.no}: lanterns, music and a long table at the ${c.lm}.` ],
+    rally:[ c=>`${c.n} voices called everyone to the ${c.lm}. They came, mostly to see who else would.`,
+            c=>`${c.S} gathered at the ${c.lm}, ${c.n} to ${c.no}. Nobody was sure what for, which is often how it starts.` ],
+    evac:[ c=>c.calm ? `${c.n} voices voted to evacuate ${c.S}, though nobody could later say from what. Everyone walked to the far side of the map and back.` : `${c.n} voices said get out. ${c.S} emptied toward the far side of the map in four minutes.`,
+           c=>c.calm ? `The evacuation passed ${c.n} to ${c.no}, against ${c.no} people asking what the emergency was.` : `The evacuation passed ${c.n} to ${c.no}.${c.crew?` ${c.crew} was the last one out.`:''}` ],
+    swarm:[ c=>`It should not have passed. It passed: ${c.n} voices woke the ${c.sw} under the ${c.lm}.`,
+            c=>`${c.lead} said “${c.quote}”, and ${c.n} people thought that was funny. The ${c.sw} did not.`,
+            c=>`${c.fac==='Static'?'The Static':'Somebody'} woke the ${c.sw} near the ${c.lm}, ${c.n} to ${c.no}. ${c.S}'s guards found out at ${c.time}.` ],
+  },
+  you:[ c=>`You keyed the comlink: “${c.quote}”. ${c.n} voices took it up, and ${c.S} did as you asked.`,
+        c=>`An operator nobody had heard before said “${c.quote}”. That was you. ${c.n} people agreed, and it happened.`,
+        c=>`Your transmission reached the ${c.S} channel. ${c.n} listeners repeated it until it was real.` ],
+  reject:[ c=>c.chaos&&c.fac==='Static' ? `The Static wanted to ${c.vb} ${c.tp}. ${c.no} voices shouted it down, ${c.no} to ${c.n}.` : `A motion to ${c.vb} ${c.tp} died on the floor, ${c.n} for and ${c.no} against.`,
+           c=>`${c.lead} tried “${c.quote}”. The crowd said no, ${c.no} times.`,
+           c=>`${c.S} voted not to ${c.vb} ${c.tp}. It wasn't close: ${c.no} to ${c.n}.` ],
+  hazard:{
+    fire:[ c=>c.cause==='anarchy' ? `In all the noise, one order to burn the ${c.lm} slipped through on its own. ${c.S} had a fire.` : `Nobody voted for this one. Fire broke out near the ${c.lm} on ${c.S} at ${c.time}.`,
+           c=>`At ${c.time}, the ${c.lm} on ${c.S} caught fire. The first transmission about it was all capital letters.`,
+           c=>`Smoke over the ${c.lm}. ${c.S} had a fire, and it was spreading.` ],
+    swarm:[ c=>`The ${c.sw} came up near the ${c.lm} in the ${c.part}. ${c.k} of them, then more.`,
+            c=>c.cause==='anarchy' ? `A few voices kept calling for the ${c.sw}. Eventually something heard them, out past the ${c.lm}.` : `Something moved at the edge of ${c.S}'s map. By ${c.time} it was ${c.k} ${c.sw}, heading for the ${c.lm}.` ],
+    storm:[ c=>c.cause==='anarchy' ? `Enough people asked for a ${c.st} on ${c.S} that one arrived, without anyone voting for it.` : `A ${c.st} rolled over ${c.S} without asking anyone.`,
+            c=>`At ${c.time} the barometers on ${c.S} dropped all at once. ${cap(c.st)}.` ],
+  },
+  end:{
+    fire:[ c=>c.burnt>40 ? `When the smoke cleared, ${c.burnt} squares of ${c.S} were ash${c.lost?` and ${c.lost} ${c.lost>1?'people':'person'} had not come back`:''}. The ${c.lm} stood at ${c.hp} percent.` : `The fire at the ${c.lm} was out in ${c.dur}.${c.hero&&c.k>=3?` ${c.hero} put out ${c.k} of the flames personally.`:''}`,
+           c=>`${c.S}'s fire burned out after ${c.dur}. ${c.hero&&c.k>=3?`Ask anyone who held the line and they'll name ${c.hero}.`:'Nobody could say who had held the line.'}` ],
+    swarm:[ c=>`The last of the ${c.sw} went back into the dark after ${c.dur}.${c.hero&&c.k>=2?` ${c.hero} turned back ${c.k} of them.`:''}`,
+            c=>`${c.S} was quiet again by ${c.time}.${c.lost?` It cost ${c.lost} ${c.lost>1?'people':'person'}.`:' Nobody was lost.'}` ],
+    storm:[ c=>`The ${c.st} blew itself out over ${c.S} after ${c.dur}. The ${c.lm} needed paint, and a few other things.`,
+            c=>`By ${c.time} the ${c.st} had passed. ${c.S} came out of the habs and counted the damage.` ],
+  },
+  built:[ c=>`${c.S} raised the ${c.lm} to level ${c.lvl}, with ${c.feat}. Someone painted ${c.lead}'s callsign on it.`,
+          c=>`The ${c.lm} on ${c.S} got ${c.feat}. It took a crew of engineers most of the ${c.part}.`,
+          c=>`Level ${c.lvl} for the ${c.lm}. ${c.S} celebrated by not setting anything on fire for an hour.` ],
+  ruined:[ c=>`The ${c.lm} on ${c.S} is gone. What was left of it was still warm at ${c.time}.`,
+           c=>`${c.S} lost the ${c.lm}. The channel did not say anything for a while.` ],
+  restored:[ c=>`The ${c.lm} on ${c.S} stands again, rebuilt plate by plate.`, c=>`${c.S} rebuilt the ${c.lm}. It looks almost the same as before.` ],
+  found:{
+    fragment:[ c=>`Scouts out of ${c.S} found the ${c.poi}: a carved panel, humming at the same pitch as the comlink.${c.scout?` ${c.scout} saw it first.`:''}`,
+               c=>`${c.scout||'A scout'} radioed in from the ${c.poi} on ${c.S}: “There's something down here, and it's broadcasting.”` ],
+    cache:[ c=>`${c.scout||'A scout'} found the ${c.poi} on ${c.S}, with the supplies still inside it.`,
+            c=>`The survey line on ${c.S} moved past the ${c.poi}. Inside, someone had left ${c.cargo}.` ],
+  },
+  decoded:[ c=>`The ${c.ord} fragment came through clean on ${c.S}: “${c.words}”.${c.all?` Put together, the four read: “${c.msg}”.`:''}`,
+            c=>`The ${c.lm} on ${c.S} finished its decode at ${c.time}. The words were “${c.words}”.${c.all?` All four together: “${c.msg}”.`:''}` ],
+  convoy:[ c=>`The convoy from ${c.from} reached ${c.S} with ${c.cargo}.`, c=>`${cap(c.cargo)} arrived on ${c.S} by convoy from ${c.from}. Morale rose, as morale does when supplies arrive.` ],
+  hero:{
+    fires:c=>`Keep an eye on ${c.hero}, ${art(c.role)} on ${c.S}, who has put out ${c.k} fires and shows no sign of stopping.`,
+    healed:c=>`${c.hero}, ${art(c.role)} on ${c.S}, has now carried ${c.k} people out of trouble.`,
+    fought:c=>`${c.hero} has turned back ${c.k} ${c.sw} on ${c.S} with nothing but a work lamp.`,
+    built:c=>`${c.hero} has rebuilt more of ${c.S} than anyone alive.`,
+    found:c=>`${c.hero}, ${art(c.role)}, is now the most famous scout on ${c.S}.`,
+  },
+  lost:[ c=>`${c.S} lost ${c.name}, ${art(c.role)}, near the ${c.lm}. For a few seconds nobody on the channel said anything.`,
+         c=>`${c.name} did not make it back to the ${c.lm}. ${c.S} sent the news over the comlink, and a thousand people read it.` ],
+  migration:[ c=>`In under a minute, ${c.k} listeners switched to ${c.S}'s channel. Whatever was happening there, they wanted to be part of it.`,
+              c=>`The crowd moved. ${c.k} people retuned to ${c.S}, and the other shards went noticeably quiet.` ],
+};
+class Story {
+  constructor(w){ this.w=w; this.chapters=[]; this.q=[]; this.last=-999; this.cur=null; this.cursor={}; this.beatSeq=0; this.newChapter('Landfall',-1); }
+  push(ev){ ev.t=this.w.t; this.q.push(ev); }
+  pickT(key,arr){ let c=this.cursor[key]; if(!c||!c.length){ c=arr.map((_,i)=>i); for(let i=c.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [c[i],c[j]]=[c[j],c[i]]; } this.cursor[key]=c; } return arr[c.pop()]; }
+  tick(){
+    const t=this.w.t;
+    if(this.q.length>40 || t%25===0) this.q=this.q.filter(e=>e.imp>=4||t-e.t<260);
+    if(!this.q.length || t-this.last<22*Math.max(1,this.w.speed/2)) return;
+    let bi=0; for(let i=1;i<this.q.length;i++) if(this.q[i].imp>this.q[bi].imp) bi=i;
+    const ev=this.q.splice(bi,1)[0];
+    if(ev.imp<=1) return;
+    const b=this.compose(ev); if(!b) return;
+    b.text=b.text.replace(/([^.])\.\.(?!\.)/g,'$1.').replace(/\s{2,}/g,' ').trim();
+    this.last=t; this.add(b,ev);
+  }
+  add(b,ev){
+    let ch=this.cur;
+    if(ev.chapter || (ev.imp>=4 && ch.beats.length>=6) || ch.beats.length>=12) ch=this.newChapter(this.title(ev), ev.s);
+    b.ch=ch.n; ch.beats.push(b); this.w.stats.beats++; this.w.emit('beat',{beat:b,ch});
+  }
+  newChapter(title,s){ const ch={n:this.chapters.length+1, title, s, beats:[], t:this.w.t, season:this.w.season}; this.chapters.push(ch); this.cur=ch; this.w.emit('chapter',ch); return ch; }
+  base(ev){ const w=this.w, ck=w.clock(), d=ev.s>=0?SHARDS[ev.s]:null; return {S:d?d.name:'', sw:d?d.swarm:'', st:d?d.storm:'', time:ck.str, day:ck.day, part:daypart(ck.h)}; }
+  title(ev){
+    const c=this.base(ev), L=ev.lm?ev.lm.name:(ev.m&&ev.m.lm>=0?SHARDS[ev.m.s].lms[ev.m.lm][1]:''), night=this.w.night()>.5;
+    const kind = ev.type==='hazard'?ev.kind : ev.type==='pass'?({ignite:'fire',swarm:'swarm',storm:'storm'}[ev.m.verb]||ev.m.verb) : ev.type;
+    const opts = {
+      fire:[`The ${night?'night':'day'} the ${L} burned`,`Smoke over ${c.S}`,`Fire at the ${L}`],
+      swarm:[`The ${c.sw} of ${c.S}`,`Something under the ${L}`],
+      storm:[`${cap(c.st)} over ${c.S}`,`The ${c.st}`],
+      found:[`What the scouts found`, ev.poi?`Under the ${ev.poi.name}`:'What the scouts found'],
+      decoded:[`The ${ORD[(this.w.shards.filter(s=>s.frag.state===3).length-1+4)%4]} fragment`],
+      pulse:[this.w.season>1?'The pulse returns':'The pulse'],
+      voteOpen:['Answer or silence'], voteClose:[ev.out==='answer'?'The reply':'Silence'], season:[`Season ${this.w.season}`],
+      migration:[`Everyone tuned to ${c.S}`], ruined:[`The fall of the ${L}`], party:[`Lanterns on ${c.S}`], build:[`Raising the ${L}`],
+      convoy:[`The road to ${c.S}`], decode:[`Listening at the ${L}`], scout:[`Past the survey line`],
+    }[kind] || [`Day ${c.day}, ${c.part}`];
+    return pick(opts);
+  }
+  compose(ev){
+    const w=this.w, c=this.base(ev), b={id:++this.beatSeq, t:w.t, day:c.day, time:c.time, s:ev.s, kind:ev.type, imp:ev.imp, voices:null, yes:0, no:0, lead:null, text:''};
+    const lmName = (s,li)=> li>=0 ? SHARDS[s].lms[li][1] : SHARDS[s].name;
+    switch(ev.type){
+      case 'pass': case 'reject': {
+        const m=ev.m, by=m.by;
+        Object.assign(c,{n:m.yes, no:m.no, lm:lmName(m.s,m.lm), lead:by===w.me?'you':by.call, fac:by.fac>=0?FACTIONS[by.fac].name:'', quote:short(m.quote).replace(/[\s.,!?:;…]+$/,''), vb:VERBS[m.verb].base, tp:['sky','frontier','port'].includes(VERBS[m.verb].tgt)?SHARDS[m.s].name:`the ${lmName(m.s,m.lm)}`, chaos:VERBS[m.verb].chaos});
+        if(ev.info){ const cr=ev.info.crew; if(cr){ c.crew=cr.name; c.role=cr.role; } if(ev.info.from!=null){ c.from=SHARDS[ev.info.from].name; c.cargo=ev.info.cargo; } c.during=ev.info.during; c.calm=ev.info.calm; }
+        if(ev.type==='reject') b.text=this.pickT('reject',T.reject)(c);
+        else if(by===w.me) b.text=this.pickT('you',T.you)(c);
+        else { b.text=this.pickT('p'+m.verb,T.pass[m.verb])(c); if(m.you) b.text+=' You were one of them.'; }
+        b.voices=m.ids; b.yes=m.yes; b.no=m.no; b.lead=by===w.me?'you':by.call; b.verb=m.verb; b.you=m.you;
+        if(ev.type==='pass'){ for(const id of m.ids){ const p=id>=0?w.crowd.people[id]:null; if(p) p.credited++; } }
+        break; }
+      case 'hazard': Object.assign(c,{lm:ev.lm.name, k:ev.k||'a dozen', cause:ev.cause}); b.text=this.pickT('hz'+ev.kind,T.hazard[ev.kind])(c); break;
+      case 'hazardEnd': Object.assign(c,{lm:ev.lm.name, dur:fmtDur(ev.dur), burnt:ev.burnt, lost:ev.lost, hero:ev.hero?ev.hero.name:null, k:ev.k, hp:Math.round(ev.lm.hp)}); b.text=this.pickT('end'+ev.kind,T.end[ev.kind])(c); break;
+      case 'built': Object.assign(c,{lm:ev.lm.name, lvl:ev.lvl, feat:ev.feat, lead:w.crowd.starIn(ev.s).call}); b.text=this.pickT('built',T.built)(c); break;
+      case 'ruined': c.lm=ev.lm.name; b.text=this.pickT('ruined',T.ruined)(c); break;
+      case 'restored': c.lm=ev.lm.name; b.text=this.pickT('restored',T.restored)(c); break;
+      case 'found': Object.assign(c,{poi:ev.poi.name, scout:ev.scout?ev.scout.name:null, cargo:ev.cargo}); b.text=this.pickT('f'+ev.poi.kind,T.found[ev.poi.kind])(c); break;
+      case 'decoded': { const done=w.shards.filter(s=>s.frag.state===3).length; Object.assign(c,{ord:ORD[Math.max(0,done-1)], words:ev.words, lm:ev.lm.name, all:done===4, msg:w.signal().join(' ')}); b.text=this.pickT('decoded',T.decoded)(c); break; }
+      case 'convoy': Object.assign(c,{from:SHARDS[ev.from].name, cargo:ev.cargo}); b.text=this.pickT('convoy',T.convoy)(c); break;
+      case 'hero': Object.assign(c,{hero:ev.npc.name, role:ev.npc.role, k:ev.k}); b.text=T.hero[ev.feat](c); break;
+      case 'lost': Object.assign(c,{name:ev.npc.name, role:ev.npc.role, lm:ev.lm.name}); b.text=this.pickT('lost',T.lost)(c); break;
+      case 'migration': c.k=ev.k; b.text=this.pickT('mig',T.migration)(c); break;
+      case 'pulse': b.text = w.season>1 ? `The pulse came back at ${c.time}. Same frequency, different pattern. Somewhere past the survey lines, four new panels had started to hum.` : `At ${c.time}, every comlink on every shard went silent for exactly one second. Then came the pulse, low and patient, from somewhere under the ground.`; break;
+      case 'voteOpen': b.text=`With all four fragments read, the question went to the floor: answer the signal, or stay silent? The vote stays open until ${w.clock(w.director.voteEnd).str}.`; break;
+      case 'voteClose': b.text = ev.out==='answer' ? `The vote closed ${ev.a} to ${ev.sil}. The crowd chose to answer. The array at Cryo Ridge sent the reply at ${c.time}, and for eleven minutes nothing happened. Then every comlink on every shard played back the same transmission: a thousand voices, all of them theirs.` : `The vote closed ${ev.sil} to ${ev.a} for silence. The arrays went dark one by one. Under the ground the signal kept pulsing, patient, as if it had heard that answer before.`; b.yes=Math.max(ev.a,ev.sil); b.no=Math.min(ev.a,ev.sil); break;
+      case 'season': b.text=`Season ${w.season} began. Overnight the survey maps redrew themselves, and the edges of every shard were blank again.`; break;
+      default: return null;
+    }
+    return b;
+  }
+}
+
+// ---------- the world ----------
+class World {
+  constructor(seed){
+    R=mulberry32(seed>>>0); this.seed=seed>>>0;
+    this.t=0; this.speed=1; this.cons=0.5; this.active=1000; this.minute0=6*60; this.season=1;
+    this.stats={tx:0,parsed:0,passed:0,failed:0,beats:0}; this.txSeq=0; this.npcSeq=0;
+    this.listeners=[]; this.sched=[]; this.transit=[];
+    this.me={id:-1, call:'YOU', name:'You', fac:-1, ch:1, hist:[], n:0, backed:0, credited:0, infl:0, conf:1, crea:1, curio:0, style:1, last:null};
+    this.director=new Director(this);
+    this.crowd=new Crowd(this);
+    this.motions=new Motions(this);
+    this.story=new Story(this);
+    this.shards=SHARDS.map((d,i)=>new Shard(this,d,i));
+  }
+  on(f){ this.listeners.push(f); }
+  emit(type,data){ for(const f of this.listeners) f(type,data); }
+  minutes(t){ return this.minute0+(t==null?this.t:t)*MIN_PER_TICK; }
+  clock(t){ const m=this.minutes(t), mm=Math.floor(m%1440), h=Math.floor(mm/60); return {day:Math.floor(m/1440)+1, h, m:mm%60, str:`${String(h).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}`}; }
+  night(){ const h=(this.minutes()%1440)/60; if(h>=7&&h<=17) return 0; if(h>=20||h<=5) return 1; return h>17 ? (h-17)/3 : 1-(h-5)/2; }
+  signal(){ return SIGNALS[(this.season-1)%SIGNALS.length]; }
+  neediest(){ return wpick(this.shards, s=>Math.max(0.05,(100-s.supplies)/100)**2); }
+  sendConvoy(dest){ const o=this.shards.filter(s=>s.i!==dest).sort((a,b)=>b.supplies-a.supplies)[0]; o.supplies=Math.max(0,o.supplies-12); const cargo=o.launchConvoy(dest); return {from:o.i, cargo}; }
+  transmit(p,text,live){
+    this.stats.tx++;
+    const cmd=parse(text,p.ch,this);
+    const tx={id:++this.txSeq, t:this.t, p, text, cmd, live:!!live, m:null};
+    p.n++; p.last=tx; p.hist.push(tx); if(p.hist.length>6) p.hist.shift();
+    if(cmd){
+      this.stats.parsed++;
+      if(cmd.vote) tx.ok=this.director.cast(p,cmd.choice);
+      else { tx.m=this.motions.vote(p,cmd,tx); this.shards[cmd.s].micro(cmd); }
+    }
+    this.emit('tx',tx); return tx;
+  }
+  you(text){
+    const tx=this.transmit(this.me,text,true);
+    tx.echoes=0;
+    if(tx.cmd){
+      const c=tx.cmd, N=this.active;
+      for(let i=0;i<N;i++){
+        const p=this.crowd.people[i], f=FACTIONS[p.fac];
+        if(c.vote){ if(R()<0.12+0.2*p.conf){ this.sched.push({at:this.t+ri(3,45), p, vote:c.choice}); tx.echoes++; } continue; }
+        const a=affinity(f,c.verb), near=p.ch===c.s?1:0.35;
+        const pe=near*(0.05+0.25*p.conf+(a>0?0.12:0)-(a<0?0.1:0));
+        if(R()<pe){ const st=a<0&&R()<0.5?-c.stance:c.stance; this.sched.push({at:this.t+ri(3,45), p, m:{s:c.s, verb:c.verb, lm:c.lm, by:this.me}, st}); tx.echoes++; }
+      }
+      this.sched.sort((a,b)=>a.at-b.at);
+    }
+    return tx;
+  }
+  newSeason(out){
+    this.season++;
+    for(const s of this.shards){
+      s.frag={state:0,prog:0}; s.fragWait=0;
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const dx=(x-W/2)/21, dy=(y-H/2)/13.5; if(dx*dx+dy*dy>1) s.seen[y*W+x]=0; }
+      s.pois=[]; for(const [n,k] of s.d.pois) s.pois.push(s.placePoi(n,k)); s.dirty=1;
+    }
+    this.story.push({type:'season', s:-1, imp:6, chapter:true});
+  }
+  tick(){
+    this.t++;
+    this.crowd.tick();
+    while(this.sched.length && this.sched[0].at<=this.t){
+      const e=this.sched.shift();
+      if(e.vote) this.transmit(e.p, TG.vote(e.p,e.vote)); else this.transmit(e.p, TG.echo(e.p,e.m,e.st));
+    }
+    while(this.transit.length && this.transit[0].at<=this.t){
+      const c=this.transit.shift(), s=this.shards[c.dest], F=SHARDS[c.from], dx=s.d.col-F.col, dy=s.d.row-F.row, P=s.lms[s.lmIdx(s.d.port)];
+      s.convoys.push({dest:s.i, from:c.from, x:dx>0?0:dx<0?W-1:P.x, y:dy>0?0:dy<0?H-1:P.y, tx:P.x, ty:P.y, phase:'in', cargo:c.cargo});
+    }
+    this.motions.tick();
+    for(const s of this.shards) s.tick();
+    this.director.tick();
+    this.story.tick();
+  }
+}
+
+// ===== ui.js: rendering and interaction =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN=n=>Math.round(n).toLocaleString('en-US');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const DPR=()=>Math.min(2,window.devicePixelRatio||1);
+const SV=['kelp','verdant','dune','cryo'];
+const DEFAULT_SEED=1, PREROLL=900;
+
+// ---------- colours (resolved from CSS so both themes work)
+const COL={}; let DARK=false, INK=[], PAL={};
+function parseCol(c){ const m=String(c).match(/-?[\d.]+/g)||['0','0','0']; let v=m.map(Number); if(/^color\(/.test(c)) v=[v[0]*255,v[1]*255,v[2]*255,v[3]]; return [v[0]||0,v[1]||0,v[2]||0,(v.length>3&&!isNaN(v[3]))?v[3]:1]; }
+const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mixC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const css=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a==null?(c[3]==null?1:c[3]):a})`;
+function resolveColors(){
+  for(const el of $('probe').children) COL[el.dataset.k]=parseCol(getComputedStyle(el).color);
+  const b=COL.bg; DARK=(0.2126*b[0]+0.7152*b[1]+0.0722*b[2])/255<0.45;
+  INK=SV.map(k=>COL[k]);
+  for(const k in BIOMES) PAL[k]=BIOMES[k].col.map(h=>{ const c=hexRgb(h); return DARK?mixC(c,[12,27,35],0.64):c; });
+  for(const m of maps) m.dirty=true;
+}
+
+// ---------- state
+let world=null, maps=[], rose=null, paused=false, ready=false, focus=-1;
+let sample=null, tts=null, dict=null, readOn=false, ttsPending=0, micState='idle';
+let txWin=[], feedTokens=6, decided=[], lastSlow=0, lastMid=0, legendSel=-1, lastDay=0, chipsKey='';
+const chapEls=new Map(), beatsById=new Map(), htmlCache={};
+const setHTML=(el,h,key)=>{ if(htmlCache[key]!==h){ htmlCache[key]=h; el.innerHTML=h; } };
+
+// ---------- maps
+const mapsEl=$('maps');
+mapsEl.innerHTML=SHARDS.map((d,i)=>`<figure class="map" data-i="${i}" style="--c:var(--${SV[i]})"><figcaption><button class="nm" data-focus="${i}" title="Focus this shard"><i></i>${d.name}</button><span class="bl">${d.blurb}</span><span class="pop" id="pop${i}"></span></figcaption><div class="mv"><canvas aria-label="Live map of ${d.name}"></canvas><span class="tags" id="tags${i}"></span></div><div class="meters" id="met${i}"></div></figure>`).join('');
+class MapView{
+  constructor(i,fig){
+    this.i=i; this.fig=fig; this.box=fig.querySelector('.mv'); this.cv=fig.querySelector('canvas'); this.g=this.cv.getContext('2d');
+    this.base=document.createElement('canvas'); this.dirty=true; this.lastBase=0; this.hover=-1; this.fxT=new WeakMap(); this.parts=[]; this.sparks=[]; this.lastFw=0;
+    for(let k=0;k<80;k++) this.parts.push({x:Math.random(),y:Math.random(),v:.6+Math.random()*.8});
+    this.ro=new ResizeObserver(()=>this.resize()); this.ro.observe(this.box);
+    this.cv.addEventListener('mousemove',e=>this.move(e));
+    this.cv.addEventListener('mouseleave',()=>{ this.hover=-1; });
+    this.cv.addEventListener('click',e=>{ if(!ready) return; this.move(e); openMenu(this.i,this.hover,e.clientX,e.clientY); });
+  }
+  get s(){ return world.shards[this.i]; }
+  resize(){ const r=this.box.getBoundingClientRect(), d=DPR(); if(!r.width) return; this.cv.width=Math.round(r.width*d); this.cv.height=Math.round(r.height*d); this.dirty=true; this.lastBase=0; }
+  lmAt(L){ const r=this.cv.getBoundingClientRect(); return {x:r.left+(L.x+.5)/W*r.width, y:r.top+(L.y+.5)/H*r.height}; }
+  move(e){ if(!world) return; const r=this.cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H; let b=-1,bd=2.6; for(const L of this.s.lms){ const dd=Math.hypot(L.x+.5-x,L.y+.5-y); if(dd<bd){bd=dd;b=L.li;} } this.hover=b; this.cv.style.cursor=b>=0?'pointer':'crosshair'; }
+  renderBase(){
+    const s=this.s, cw=this.cv.width, ch=this.cv.height; if(!cw) return;
+    const b=this.base; b.width=cw; b.height=ch; const g=b.getContext('2d'), tx=cw/W, ty=ch/H, d=DPR(), pal=PAL[s.d.biome];
+    const fog=DARK?mixC(COL.paper,[0,0,0],.18):COL.paper, ash=DARK?[38,34,32]:[96,88,80];
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      const i=y*W+x; let c;
+      if(!s.seen[i]) c=fog;
+      else { c=pal[s.ter[i]]; const k=(s.hgt[i]-.5)*.16; c=k>0?mixC(c,[255,255,255],k*(DARK?.25:.6)):mixC(c,[0,0,0],-k*.6); if(s.ash[i]) c=mixC(c,ash,.58); }
+      g.fillStyle=css(c,1); g.fillRect(Math.floor(x*tx),Math.floor(y*ty),Math.ceil(tx)+1,Math.ceil(ty)+1);
+    }
+    g.fillStyle=css(COL.contour,.22);
+    for(let y=1;y<H;y+=3) for(let x=1;x<W;x+=3) if(!s.seen[y*W+x]) g.fillRect(x*tx+tx/2-d,y*ty+ty/2-d,2*d,2*d);
+    const q=v=>Math.floor(v*12), edge=(fn)=>{ for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x; if(x<W-1&&fn(i,i+1)){ g.moveTo((x+1)*tx,y*ty); g.lineTo((x+1)*tx,(y+1)*ty); } if(y<H-1&&fn(i,i+W)){ g.moveTo(x*tx,(y+1)*ty); g.lineTo((x+1)*tx,(y+1)*ty); } } };
+    const land=i=>s.seen[i]&&s.ter[i]!==T_WATER;
+    g.lineWidth=Math.max(1,d*.8); g.strokeStyle=css(COL.contour,DARK?.5:.42); g.beginPath(); edge((i,j)=>land(i)&&land(j)&&q(s.hgt[i])!==q(s.hgt[j])); g.stroke();
+    g.lineWidth=Math.max(1,d*1.2); g.strokeStyle=DARK?'rgba(120,190,214,.7)':'rgba(40,112,146,.65)'; g.beginPath(); edge((i,j)=>s.seen[i]&&s.seen[j]&&((s.ter[i]===T_WATER)!==(s.ter[j]===T_WATER))); g.stroke();
+    g.setLineDash([3*d,3*d]); g.lineWidth=Math.max(1,d); g.strokeStyle=css(COL.contour,.85); g.beginPath(); edge((i,j)=>s.seen[i]!==s.seen[j]); g.stroke(); g.setLineDash([]);
+    const hub=s.lms[0]; g.strokeStyle=css(COL.ink,DARK?.35:.5); g.lineWidth=Math.max(1,tx*.2); g.beginPath();
+    for(const L of s.lms) if(L!==hub){ g.moveTo((hub.x+.5)*tx,(hub.y+.5)*ty); g.lineTo((L.x+.5)*tx,(L.y+.5)*ty); } g.stroke();
+    for(const p of s.pois){ if(!p.found) continue; const cx=(p.x+.5)*tx, cy=(p.y+.5)*ty, r=tx*1.15; g.lineWidth=Math.max(1.5,d*1.5);
+      if(p.kind==='fragment'){ g.beginPath(); g.moveTo(cx,cy-r); g.lineTo(cx+r,cy); g.lineTo(cx,cy+r); g.lineTo(cx-r,cy); g.closePath(); g.fillStyle=s.frag.state===3?css(COL.route,1):css(COL.paper,1); g.fill(); g.strokeStyle=css(COL.route,1); g.stroke(); }
+      else { const k=r*.7; g.fillStyle=css(COL.paper,1); g.strokeStyle=css(COL.ink,.8); g.fillRect(cx-k,cy-k,2*k,2*k); g.strokeRect(cx-k,cy-k,2*k,2*k); g.beginPath(); g.moveTo(cx-k,cy-k); g.lineTo(cx+k,cy+k); g.stroke(); } }
+    for(const L of s.lms){ const cx=(L.x+.5)*tx, cy=(L.y+.5)*ty, r=tx*(L.li===0?1.25:1);
+      g.lineWidth=Math.max(1.2,d*1.3); g.strokeStyle=css(COL.ink,1); g.fillStyle=css(COL.paper,1);
+      if(L.li===0){ g.beginPath(); g.arc(cx,cy,r,0,7); g.fill(); g.stroke(); } else { g.fillRect(cx-r,cy-r,2*r,2*r); g.strokeRect(cx-r,cy-r,2*r,2*r); }
+      if(L.ruined){ g.strokeStyle=css(COL.fire,1); g.beginPath(); g.moveTo(cx-r,cy-r); g.lineTo(cx+r,cy+r); g.moveTo(cx+r,cy-r); g.lineTo(cx-r,cy+r); g.stroke(); }
+      else if(L.lvl>1){ const k=Math.min(.78,.3+.12*L.lvl); g.fillStyle=css(INK[this.i],1); if(L.li===0){ g.beginPath(); g.arc(cx,cy,r*k,0,7); g.fill(); } else g.fillRect(cx-r*k,cy-r*k,2*r*k,2*r*k); } }
+  }
+  draw(now,dt){
+    const s=this.s, g=this.g, cw=this.cv.width, ch=this.cv.height; if(!cw) return;
+    if((this.dirty||s.dirty) && now-this.lastBase>200){ this.dirty=false; s.dirty=0; this.renderBase(); this.lastBase=now; }
+    g.drawImage(this.base,0,0);
+    const tx=cw/W, ty=ch/H, d=DPR(), night=world.night(), ink=INK[this.i];
+    if(night>0){ g.fillStyle=css(COL.night,night*(DARK?.32:.3)); g.fillRect(0,0,cw,ch); }
+    for(const i of s.burning){ const b=s.burn[i]; if(b<=0) continue; const x=i%W, y=(i/W)|0, f=.72+.28*Math.sin(now*.018+i*1.7);
+      g.fillStyle=css(COL.fire,Math.min(1,(.35+.6*b)*f)); g.fillRect(x*tx,y*ty,tx+.5,ty+.5);
+      if(b>.55){ g.fillStyle=`rgba(255,214,92,${.9*f})`; g.fillRect(x*tx+tx*.3,y*ty+ty*.3,tx*.4,ty*.4); } }
+    if(night>.2){ g.globalCompositeOperation='lighter'; for(const L of s.lms){ if(L.ruined) continue; const cx=(L.x+.5)*tx, cy=(L.y+.5)*ty, r=tx*3.4, gr=g.createRadialGradient(cx,cy,0,cx,cy,r); gr.addColorStop(0,`rgba(255,196,110,${.32*night})`); gr.addColorStop(1,'rgba(255,196,110,0)'); g.fillStyle=gr; g.fillRect(cx-r,cy-r,2*r,2*r); } g.globalCompositeOperation='source-over'; }
+    for(const c of s.convoys){ const cx=(c.x+.5)*tx, cy=(c.y+.5)*ty; g.setLineDash([2*d,3*d]); g.lineWidth=Math.max(1,d); g.strokeStyle=css(COL.route,.75); g.beginPath(); g.moveTo(cx,cy); g.lineTo((c.tx+.5)*tx,(c.ty+.5)*ty); g.stroke(); g.setLineDash([]); g.fillStyle=css(COL.route,1); g.fillRect(cx-tx*.8,cy-ty*.5,tx*1.6,ty); }
+    const rr=Math.max(1.3*d,tx*.3);
+    for(const n of s.npcs){ if(!n.alive) continue; const cx=(n.x+.5)*tx, cy=(n.y+.5)*ty;
+      if(n.task==='down'){ g.strokeStyle=css(COL.fire,1); g.lineWidth=Math.max(1,d); g.beginPath(); g.arc(cx,cy,rr*1.5,0,7); g.stroke(); continue; }
+      g.fillStyle=night>.5?'rgba(255,228,170,.95)':css(n.role==='scout'?ink:COL.ink,.9); g.beginPath(); g.arc(cx,cy,rr,0,7); g.fill();
+      if(n.hero){ g.strokeStyle=css(COL.route,.9); g.lineWidth=Math.max(1,d); g.beginPath(); g.arc(cx,cy,rr*2.1,0,7); g.stroke(); } }
+    for(const c of s.crs){ const cx=(c.x+.5)*tx, cy=(c.y+.5)*ty, r=Math.max(2.4*d,tx*.62), a=now*.004+c.ph; g.fillStyle=css(COL.swarm,1); g.beginPath(); g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); g.lineTo(cx+Math.cos(a+2.4)*r,cy+Math.sin(a+2.4)*r); g.lineTo(cx+Math.cos(a-2.4)*r,cy+Math.sin(a-2.4)*r); g.closePath(); g.fill(); }
+    if(s.wx.left>0 && s.wx.inten>.02) this.weather(g,cw,ch,dt,d);
+    if(s.fireworks>0 && !RM.matches && now-this.lastFw>420){ this.lastFw=now; const L=s.lms[s.lmIdx(s.d.fun)], cols=[COL.route,ink,[255,214,92],COL.fire]; const ox=(L.x+.5+(Math.random()-.5)*6)/W, oy=(L.y+.5-2-Math.random()*4)/H, c=cols[(Math.random()*cols.length)|0]; for(let k=0;k<16;k++){ const a=k/16*6.283; this.sparks.push({x:ox,y:oy,vx:Math.cos(a)*.08,vy:Math.sin(a)*.12,l:1,c}); } }
+    if(this.sparks.length){ for(const p of this.sparks){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=.06*dt; p.l-=dt*.9; } this.sparks=this.sparks.filter(p=>p.l>0); for(const p of this.sparks){ g.fillStyle=css(p.c,Math.max(0,p.l)); g.fillRect(p.x*cw-d,p.y*ch-d,2.2*d,2.2*d); } }
+    for(const f of s.fx){ let t0=this.fxT.get(f); if(t0==null){ t0=now; this.fxT.set(f,t0); } const age=(now-t0)/1000; if(age>1.8) continue;
+      if(f.kind==='order'){ const k=age/1.2; if(k>1) continue; g.strokeStyle=css(COL.route,1-k); g.lineWidth=Math.max(1.5,2*d); g.beginPath(); g.arc((f.x+.5)*tx,(f.y+.5)*ty,tx*(1.2+4*k),0,7); g.stroke(); }
+      else if(f.kind==='drop'){ const k=age/1.8, col=DARK?[120,196,232]:[46,128,190]; g.fillStyle=css(col,.32*(1-k)); g.beginPath(); g.arc(f.x*tx,f.y*ty,f.r*tx*(.55+.45*k),0,7); g.fill(); g.strokeStyle=css(col,.85*(1-k)); g.lineWidth=Math.max(1,1.5*d); g.stroke(); } }
+    const cssW=cw/d, fpx=Math.max(10.5,Math.min(12.5,cssW/28)), small=cssW<300;
+    g.font=`600 ${(fpx*d).toFixed(1)}px Overpass, system-ui, sans-serif`; g.textBaseline='middle'; g.lineJoin='round'; g.textAlign='center';
+    const boxes=[], lh=(fpx+2.5)*d;
+    const place=(t,cands,col)=>{ const w=g.measureText(t).width+6*d;
+      for(const [x0,y0] of cands){ const x=Math.max(w/2,Math.min(cw-w/2,x0)), y=Math.max(lh/2+2*d,Math.min(ch-lh/2-2*d,y0)), b=[x-w/2,y-lh/2,x+w/2,y+lh/2];
+        if(boxes.some(o=>o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1])) continue;
+        boxes.push(b); g.lineWidth=3.2*d; g.strokeStyle=css(COL.paper,.92); g.strokeText(t,x,y); g.fillStyle=col; g.fillText(t,x,y); return true; }
+      return false; };
+    const around=(x,y,r)=>[[x,y-r],[x,y+r],[x,y-r-lh],[x,y+r+lh],[x+r*2.2,y],[x-r*2.2,y]];
+    if(s.burning.length){ let sx=0,sy=0,n=0; for(const i of s.burning){ if(s.burn[i]>0){ sx+=i%W; sy+=(i/W)|0; n++; } } if(n) place(n>12?'Wildfire':'Fire',around((sx/n+.5)*tx,(sy/n+.5)*ty,2*ty),css(COL.fire,1)); }
+    if(s.crs.length){ let sx=0,sy=0; for(const c of s.crs){ sx+=c.x; sy+=c.y; } place(`${s.crs.length} ${s.d.swarm}`,around((sx/s.crs.length+.5)*tx,(sy/s.crs.length+.5)*ty,2*ty),css(COL.swarm,1)); }
+    const hot=world.motions.hot.filter(m=>m.s===this.i&&m.lm>=0).sort((a,b)=>(b.closeAt?1:0)-(a.closeAt?1:0)).slice(0,small?1:3), pulse=.5+.5*Math.sin(now*.006);
+    for(const m of hot){ const L=s.lms[m.lm], cx=(L.x+.5)*tx, cy=(L.y+.5)*ty, col=m.closeAt?COL.route:ink; g.strokeStyle=css(col,.5+.5*pulse); g.lineWidth=Math.max(1.5,2*d); g.beginPath(); g.arc(cx,cy,tx*(2+pulse*.6),0,7); g.stroke(); place(`${VERBS[m.verb].label}? ${m.yes}/${m.T||'?'}`,around(cx,cy,tx*3.4),css(col,1)); }
+    const named=focus===this.i ? s.lms : (this.hover>=0?[s.lms[this.hover]]:[]);
+    for(const L of named) place(focus===this.i&&L.li!==this.hover?L.name:`${L.name}, ${Math.round(L.hp)}%`,around((L.x+.5)*tx,(L.y+.5)*ty,tx*2.2),css(COL.ink,1));
+    if(focus===this.i) for(const p of s.pois) if(p.found) place(p.name,around((p.x+.5)*tx,(p.y+.5)*ty,tx*2.3),css(p.kind==='fragment'?COL.route:COL.muted,1));
+  }
+  weather(g,cw,ch,dt,d){
+    const s=this.s, k=s.wx.inten, b=s.d.biome;
+    if(b==='desert'){ g.fillStyle=`rgba(196,150,82,${.28*k})`; g.fillRect(0,0,cw,ch); }
+    if(b==='ice'){ g.fillStyle=`rgba(236,244,252,${.18*k})`; g.fillRect(0,0,cw,ch); }
+    g.lineWidth=Math.max(1,d);
+    for(const p of this.parts){
+      if(b==='ocean'||b==='jungle'){ p.y+=dt*1.3*p.v; p.x-=dt*.35*p.v; g.strokeStyle=DARK?`rgba(160,210,240,${.55*k})`:`rgba(40,96,140,${.5*k})`; g.beginPath(); g.moveTo(p.x*cw,p.y*ch); g.lineTo(p.x*cw+6*d,p.y*ch-16*d); g.stroke(); }
+      else if(b==='desert'){ p.x+=dt*.3*p.v; p.y+=Math.sin(p.x*9+p.v)*dt*.05; g.fillStyle=`rgba(150,104,40,${.6*k})`; g.fillRect(p.x*cw,p.y*ch,2*d,2*d); }
+      else { p.y+=dt*.16*p.v; p.x+=Math.sin(p.y*12+p.v*5)*dt*.03; g.fillStyle=DARK?`rgba(255,255,255,${.85*k})`:`rgba(120,140,170,${.75*k})`; g.beginPath(); g.arc(p.x*cw,p.y*ch,1.6*d,0,7); g.fill(); }
+      if(p.y>1.05){ p.y=-.05; p.x=Math.random()*1.1; } if(p.x<-.05) p.x=1.05; if(p.x>1.05) p.x=-.05;
+    }
+  }
+}
+for(const fig of mapsEl.querySelectorAll('.map')) maps.push(new MapView(+fig.dataset.i,fig));
+mapsEl.addEventListener('click',e=>{ const b=e.target.closest('[data-focus]'); if(!b) return; setFocus(focus===+b.dataset.focus?-1:+b.dataset.focus); });
+function setFocus(i){ focus=i; mapsEl.classList.toggle('focus',i>=0); for(const m of maps) m.fig.classList.toggle('on',m.i===i); }
+
+// ---------- the crowd rose
+class Rose{
+  constructor(cv){
+    this.cv=cv; this.g=cv.getContext('2d'); this.flash=new Float32Array(1000); this.px=new Float32Array(1000); this.py=new Float32Array(1000);
+    this.hl=null; this.hlT=0; this.rip=[]; this.hover=-1; this.S=0; this.dot=3;
+    this.ro=new ResizeObserver(()=>this.resize()); this.ro.observe(cv.parentElement);
+    cv.addEventListener('mousemove',e=>this.move(e)); cv.addEventListener('mouseleave',()=>{ this.hover=-1; $('tip').hidden=true; });
+    cv.addEventListener('click',e=>{ this.move(e); if(this.hover>=0) showProfile(this.hover); });
+  }
+  resize(){ const r=this.cv.parentElement.getBoundingClientRect(), d=DPR(); if(!r.width) return; this.S=r.width; this.cv.width=Math.round(r.width*d); this.cv.height=Math.round(r.width*d); const R0=r.width/2-5; this.R0=R0; for(let i=0;i<1000;i++){ const rr=R0*Math.sqrt((i+16)/1016), a=i*2.399963; this.px[i]=r.width/2+Math.cos(a)*rr; this.py[i]=r.width/2+Math.sin(a)*rr; } this.dot=Math.max(1.4,R0*.024); }
+  at(i){ const r=this.cv.getBoundingClientRect(); return i<0?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:r.left+this.px[i],y:r.top+this.py[i]}; }
+  highlight(set,ms){ this.hl=set; this.hlT=performance.now()+ms; }
+  ripple(){ if(!RM.matches) this.rip.push(performance.now()); }
+  move(e){ if(!world) return; const r=this.cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let b=-1,bd=(this.dot*2.6)**2; for(let i=0;i<world.active;i++){ const dd=(this.px[i]-x)**2+(this.py[i]-y)**2; if(dd<bd){bd=dd;b=i;} } this.hover=b; const tip=$('tip');
+    if(b<0){ tip.hidden=true; return; } const p=world.crowd.people[b];
+    tip.innerHTML=`<b>${esc(p.call)}</b>${esc(p.name)}, ${esc(FACTIONS[p.fac].name)}<br>Tuned to ${esc(SHARDS[p.ch].name)}${p.last?`<br>“${esc(short(p.last.text,70))}”`:''}`;
+    tip.hidden=false; const tw=tip.offsetWidth, th=tip.offsetHeight; tip.style.left=Math.min(r.width-tw,Math.max(0,x+12))+'px'; tip.style.top=(y+12+th>r.height?y-th-10:y+12)+'px'; }
+  draw(now,dt){
+    const g=this.g, d=DPR(), S=this.cv.width; if(!S) return; g.clearRect(0,0,S,S);
+    const P=world.crowd.people, N=world.active, hl=this.hl&&now<this.hlT?this.hl:null;
+    for(let i=0;i<1000;i++){ let f=this.flash[i]; if(f>0){ f=Math.max(0,f-dt*1.5); this.flash[i]=f; }
+      const x=this.px[i]*d, y=this.py[i]*d;
+      if(i>=N){ g.fillStyle=css(COL.line); g.beginPath(); g.arc(x,y,this.dot*d*.55,0,7); g.fill(); continue; }
+      const on=hl?hl.has(i):true; g.fillStyle=css(INK[P[i].ch],hl?(on?1:.13):.4+.6*f);
+      g.beginPath(); g.arc(x,y,(this.dot+f*1.7+(hl&&on?.7:0))*d,0,7); g.fill(); }
+    if(this.hover>=0){ g.strokeStyle=css(COL.ink,1); g.lineWidth=1.5*d; g.beginPath(); g.arc(this.px[this.hover]*d,this.py[this.hover]*d,(this.dot+3)*d,0,7); g.stroke(); }
+    const c=S/2; g.fillStyle=css(COL.route,1); g.beginPath(); g.arc(c,c,4.5*d,0,7); g.fill(); g.strokeStyle=css(COL.route,.6); g.lineWidth=1.5*d; g.beginPath(); g.arc(c,c,9*d,0,7); g.stroke();
+    this.rip=this.rip.filter(t=>now-t<1500);
+    for(const t of this.rip){ const k=(now-t)/1500; g.strokeStyle=css(COL.route,1-k); g.lineWidth=2.5*d; g.beginPath(); g.arc(c,c,(9+k*this.R0)*d,0,7); g.stroke(); }
+  }
+}
+rose=new Rose($('rose'));
+const legend=$('legend');
+legend.addEventListener('click',e=>{ const b=e.target.closest('[data-ch]'); if(!b) return; const ch=+b.dataset.ch; if(legendSel===ch){ legendSel=-1; rose.hl=null; } else { legendSel=ch; const s=new Set(); for(let i=0;i<world.active;i++) if(world.crowd.people[i].ch===ch) s.add(i); rose.highlight(s,8000); setTimeout(()=>{ if(legendSel===ch) legendSel=-1; },8000); } htmlCache.legend=''; });
+function showProfile(i){ const p=world.crowd.people[i], f=FACTIONS[p.fac], prof=$('prof'); prof.hidden=false;
+  prof.innerHTML=`<button class="btn x" aria-label="Close">×</button><h3 style="color:var(--${SV[p.ch]})">${esc(p.call)}</h3><p>${esc(p.name)}, ${esc(f.name)}. Tuned to ${esc(SHARDS[p.ch].name)}.</p><p>${fmtN(p.n)} transmissions, backed ${fmtN(p.backed)} passed orders, named in the story ${fmtN(p.credited)} times.</p>${p.hist.length?`<ol reversed>${p.hist.slice().reverse().map(t=>`<li>${esc(t.text)}</li>`).join('')}</ol>`:''}`;
+  rose.highlight(new Set([i]),5000); }
+$('prof').addEventListener('click',e=>{ if(e.target.closest('.x')) $('prof').hidden=true; });
+
+// ---------- comlink feed
+const feed=$('feed'), msg=$('msg');
+function hl(tx){ const t=String(tx.text); if(!tx.cmd||t.toLowerCase().length!==t.length) return esc(t); const sp=tx.cmd.spans.slice().sort((a,b)=>a[0]-b[0]); let o='',k=0; for(const [a,b,kind] of sp){ if(a<k) continue; o+=esc(t.slice(k,a))+`<mark class="${kind}">${esc(t.slice(a,b))}</mark>`; k=b; } return o+esc(t.slice(k)); }
+function target(c){ const d=SHARDS[c.s]; return c.verb==='scout'?'the frontier':c.verb==='storm'?`a ${d.storm}`:c.verb==='supply'?'a convoy':c.verb==='hunt'?`the ${d.swarm}`:`the ${d.lms[c.lm][1]}`; }
+function cmdText(tx){ const c=tx.cmd; if(!c) return 'chatter, no order'; if(c.vote) return `<b>Vote</b> ${c.choice==='answer'?'answer the signal':'stay silent'}`; return `<b>${c.stance<0?'Against':VERBS[c.verb].label}</b> ${c.stance<0?VERBS[c.verb].label.toLowerCase()+' ':''}${esc(target(c))}, ${esc(SHARDS[c.s].name)}`; }
+function addFeed(tx,quiet){
+  const you=tx.p===world.me, ch=tx.cmd?tx.cmd.s:Math.max(0,tx.p.ch), li=document.createElement('li');
+  li.className='tx'+(you?' you':'')+(quiet?'':' new'); li.style.setProperty('--c',`var(--${SV[ch]})`);
+  li.innerHTML=`<span class="who">${you?'You':esc(tx.p.call)}</span><time>${world.clock(tx.t).str}</time><q>${hl(tx)}</q><span class="cmd">${cmdText(tx)}</span>`;
+  feed.prepend(li); while(feed.children.length>36) feed.lastElementChild.remove();
+  if(!quiet){ const a=you?rose.at(-1):rose.at(tx.p.id), r=feed.getBoundingClientRect(); fly(a.x,a.y,r.left+36,r.top+14,you?COL.route:INK[ch],you?'you':'tx'); }
+  return li;
+}
+function status(h){ $('status').innerHTML=h; }
+function busiest(){ let b=1,bs=-1; for(const s of world.shards){ const a=s.drama()*10+s.attention(); if(a>bs){bs=a;b=s.i;} } return b; }
+function say(text){
+  text=String(text).trim().slice(0,160); if(!text||!ready) return;
+  world.me.ch=focus>=0?focus:busiest();
+  const tx=world.you(text); addFeed(tx,false); rose.ripple(); feed.scrollTop=0;
+  if(!tx.cmd){ status(sample?'The comlink didn’t hear an order in that. Asking Claude to listen…':'The comlink didn’t hear an order in that. Try a verb like <b>douse</b>, <b>build</b>, <b>scout</b> or <b>decode</b>.'); if(sample) claudeListen(text); return; }
+  if(tx.cmd.vote){ status(tx.ok?`Your vote is in: <b>${tx.cmd.choice==='answer'?'answer the signal':'stay silent'}</b>. ${fmtN(tx.echoes)} listeners are following you.`:'No vote is open right now. The question comes once all four fragments are decoded.'); return; }
+  status(`Heard: <b>${esc(VERBS[tx.cmd.verb].label)} ${esc(target(tx.cmd))}</b> on ${esc(SHARDS[tx.cmd.s].name)}. ${fmtN(tx.echoes)} listeners picked it up. Watch the floor.`);
+}
+$('say').addEventListener('submit',e=>{ e.preventDefault(); const t=msg.value; msg.value=''; say(t); });
+$('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b) say(b.dataset.say); });
+function renderChips(){
+  const out=[];
+  if(world.director.voting) out.push('answer the signal','stay silent');
+  for(const s of world.shards){ if(s.hz.fire) out.push(`@${s.d.id} douse the fire`); if(s.hz.swarm) out.push(`@${s.d.id} hunt the ${s.d.swarm}`); }
+  const dec=world.shards.find(s=>s.frag.state===1||s.frag.state===2); if(dec) out.push(`@${dec.d.id} decode the signal at the ${dec.lms[dec.lmIdx(dec.d.decode)].name.toLowerCase()}`);
+  out.push('@verdant throw a festival at the dome','send a convoy to Cryo Ridge','@kelp scout the frontier','wake the burrowers under the mine');
+  const list=[...new Set(out)].slice(0,4), key=list.join('|'); if(key===chipsKey) return; chipsKey=key;
+  $('chips').innerHTML=list.map(t=>`<button class="chip" type="button" data-say="${esc(t)}">${esc(t)}</button>`).join('');
+}
+
+// ---------- the floor
+const motionsEl=$('motions');
+function mName(m){ const d=SHARDS[m.s], L=m.lm>=0?d.lms[m.lm][1]:''; return {build:`Reinforce the ${L}`,ignite:`Burn the ${L}`,douse:`Douse the ${L}`,defend:`Defend the ${L}`,hunt:`Hunt the ${d.swarm}`,storm:`Call a ${d.storm}`,scout:'Scout the frontier',decode:`Decode at the ${L}`,supply:'Send a convoy',heal:`Medics to the ${L}`,party:`Festival at the ${L}`,rally:`Rally at the ${L}`,evac:`Evacuate the ${L}`,swarm:`Wake the ${d.swarm} at the ${L}`}[m.verb]; }
+function renderFloor(now){
+  let h='';
+  for(const m of world.motions.hot.slice(0,4)){ const T=m.T||world.motions.T(m.s), max=Math.max(T*1.3,m.yes+m.no,1);
+    h+=`<li class="mo${m.closeAt?' closing':''}" style="--c:var(--${SV[m.s]})"><span class="mn">${esc(mName(m))} <em>${esc(SHARDS[m.s].name)}</em></span><span class="mc">${m.closeAt?'closing, ':''}${m.yes} for${m.no?`, ${m.no} against`:''}</span><span class="bar"><i style="width:${(m.yes/max*100).toFixed(1)}%"></i><s style="left:${(m.yes/max*100).toFixed(1)}%;width:${(m.no/max*100).toFixed(1)}%"></s><b style="left:${(T/max*100).toFixed(1)}%"></b></span></li>`; }
+  decided=decided.filter(x=>now-x.at<7000);
+  for(const x of decided.slice(-3).reverse()){ const m=x.ev.m; h+=`<li class="mo done" style="--c:var(--${SV[m.s]})"><span class="mn">${x.ev.type==='pass'?'Passed':'Voted down'}: ${esc(mName(m))} <em>${esc(SHARDS[m.s].name)}</em></span><span class="mc">${m.yes} to ${m.no}</span></li>`; }
+  setHTML(motionsEl,h||'<li class="empty">Quiet on the floor.</li>','floor');
+}
+function renderSignal(){
+  const dir=world.director, sig=world.signal(), found=world.shards.some(s=>s.frag.state>0), st=dir.stage;
+  $('sigSub').textContent=dir.voting?`Season ${world.season}. The vote closes at ${world.clock(dir.voteEnd).str}`:`Season ${world.season}`;
+  const words=sig.map((w,i)=>world.shards[i].frag.state===3?`<span>${esc(w)}</span>`:`<span class="hid" aria-label="not yet decoded">${'x'.repeat(w.length)}</span>`).join(' ');
+  const lead=dir.voting?'Decoded. The crowd is voting on what to do about it.':(st===0&&!found)?(world.season>1?'Between seasons. The edges of every map are blank again.':'No signal yet. The scouts are still mapping the edges.'):'The message so far, one fragment per shard';
+  setHTML($('sigMsg'),`<span class="lead">${lead}</span>${words}`,'sigmsg');
+  const frags=`<ol class="frags">${world.shards.map((s,i)=>{ const f=s.frag, t=f.state===0?(st>=1?'Searching':'Hidden'):(f.state===1||(f.state===2&&f.prog<1))?'Found':f.state===2?`Decoding ${Math.min(99,Math.round(f.prog))}%`:'Decoded', pct=f.state===3?100:f.state===2?Math.min(99,f.prog):f.state===1?4:0; return `<li style="--c:var(--${SV[i]})"><b>${s.d.name}</b><span>${t}</span><u><i style="width:${pct.toFixed(0)}%"></i></u></li>`; }).join('')}</ol>`;
+  if(dir.voting){ const {a,s}=dir.tally(), tot=Math.max(1,a+s);
+    setHTML($('sigR'),`<div class="vote"><h3>Answer the signal, or stay silent?</h3><div class="vb"><span>Answer</span><u><i style="width:${(a/tot*100).toFixed(1)}%"></i></u><b>${fmtN(a)}</b><span>Silence</span><u class="s"><i style="width:${(s/tot*100).toFixed(1)}%"></i></u><b>${fmtN(s)}</b></div><div class="va"><button class="btn" type="button" data-vote="answer the signal">Answer</button><button class="btn" type="button" data-vote="stay silent">Stay silent</button></div></div>`,'sigR');
+    setHTML($('figs'),'','figs'); return; }
+  setHTML($('sigR'),frags,'sigR');
+  const S=world.stats; setHTML($('figs'),[[S.passed,'orders passed'],[S.failed,'voted down'],[S.fires||0,'fires'],[S.swarms||0,'swarms'],[S.convoys||0,'convoys'],[S.lost||0,'people lost']].map(([n,l])=>`<div><b>${fmtN(n)}</b><span>${l}</span></div>`).join(''),'figs');
+}
+$('sigR').addEventListener('click',e=>{ const b=e.target.closest('[data-vote]'); if(b) say(b.dataset.vote); });
+
+
+// ---------- the chronicle
+const chron=$('chron');
+function addChapter(ch){
+  const sec=document.createElement('section'); sec.className='chap'; sec.dataset.n=ch.n;
+  sec.innerHTML=`<h3><span class="no">${roman(ch.n)}</span><span>${esc(ch.title)}</span>${sample?'<button type="button" data-retell>Retell with Claude</button>':''}</h3><div class="retold"></div>`;
+  chron.appendChild(sec); chapEls.set(ch.n,sec);
+  while(chapEls.size>40){ const k=chapEls.keys().next().value; chapEls.get(k).remove(); chapEls.delete(k); }
+  return sec;
+}
+function addBeat(b,ch,fresh){
+  const sec=chapEls.get(ch.n)||addChapter(ch);
+  if(b.day!==lastDay){ lastDay=b.day; const dv=document.createElement('div'); dv.className='warm'; dv.style.padding='4px 0 0'; dv.textContent=`Day ${b.day}`; sec.appendChild(dv); }
+  const el=document.createElement('article'); el.className='beat'+(b.you?' you':'')+(b.imp>=5?' big':'')+(fresh?' fresh':'');
+  el.style.setProperty('--c',`var(--${b.s>=0?SV[b.s]:'route'})`);
+  el.innerHTML=`<time class="bt">${b.time}</time><p>${b.s>=0?`<span class="sh">${esc(SHARDS[b.s].name)}</span>`:''}${esc(b.text)}</p>${b.voices&&b.voices.length?`<div class="bv"><button type="button" data-beat="${b.id}" title="Show these voices in the crowd">${fmtN(b.yes)} voices</button>${b.lead?`<span>led by ${esc(b.lead)}</span>`:''}${b.no?`<span>${fmtN(b.no)} against</span>`:''}</div>`:''}`;
+  const near=chron.scrollHeight-chron.scrollTop-chron.clientHeight<140;
+  sec.appendChild(el); beatsById.set(b.id,b); if(beatsById.size>600) beatsById.delete(beatsById.keys().next().value);
+  if(fresh){ if(near) chron.scrollTop=chron.scrollHeight; else $('latest').hidden=false; }
+}
+chron.addEventListener('scroll',()=>{ if(chron.scrollHeight-chron.scrollTop-chron.clientHeight<60) $('latest').hidden=true; });
+$('latest').addEventListener('click',()=>{ chron.scrollTop=chron.scrollHeight; $('latest').hidden=true; });
+chron.addEventListener('click',e=>{
+  const r=e.target.closest('[data-retell]'); if(r){ retell(+r.closest('.chap').dataset.n,r); return; }
+  const v=e.target.closest('[data-beat]'); if(v){ const b=beatsById.get(+v.dataset.beat); if(b&&b.voices){ rose.highlight(new Set(b.voices.filter(x=>x>=0)),8000); const rb=$('roseBox').getBoundingClientRect(); if(rb.bottom<0||rb.top>innerHeight) $('roseBox').scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'}); } }
+});
+
+// ---------- flying routes between panels
+const flyCv=$('fly'), flyG=flyCv.getContext('2d'), flies=[];
+function fly(x0,y0,x1,y1,c,kind){ if(RM.matches||flies.length>160) return; if((y0<-20&&y1<-20)||(y0>innerHeight+20&&y1>innerHeight+20)) return; flies.push({x0,y0,x1,y1,c,kind,t:0,dur:kind==='order'?1:kind==='beat'?.9:.7,bend:(Math.random()-.5)*.6}); }
+function flyDraw(dt){
+  const d=DPR(), w=innerWidth, h=innerHeight; if(flyCv.width!==Math.round(w*d)||flyCv.height!==Math.round(h*d)){ flyCv.width=Math.round(w*d); flyCv.height=Math.round(h*d); }
+  flyG.clearRect(0,0,flyCv.width,flyCv.height); if(!flies.length) return;
+  for(const f of flies) f.t+=dt/f.dur;
+  for(let k=flies.length-1;k>=0;k--) if(flies[k].t>=1) flies.splice(k,1);
+  for(const f of flies){ const dx=f.x1-f.x0, dy=f.y1-f.y0, cx=(f.x0+f.x1)/2-dy*f.bend, cy=(f.y0+f.y1)/2+dx*f.bend;
+    const P=t=>{ const u=1-t; return [u*u*f.x0+2*u*t*cx+t*t*f.x1, u*u*f.y0+2*u*t*cy+t*t*f.y1]; };
+    const t1=f.t, t0=Math.max(0,t1-.22), big=f.kind==='order'||f.kind==='you';
+    flyG.strokeStyle=css(f.c,.75); flyG.lineWidth=(big?2.6:1.4)*d; flyG.lineCap='round'; flyG.beginPath();
+    for(let k=0;k<=8;k++){ const [x,y]=P(t0+(t1-t0)*k/8); k?flyG.lineTo(x*d,y*d):flyG.moveTo(x*d,y*d); } flyG.stroke();
+    const [hx,hy]=P(t1); flyG.fillStyle=css(f.c,1); flyG.beginPath(); flyG.arc(hx*d,hy*d,(big?3.6:2.2)*d,0,7); flyG.fill(); }
+}
+
+// ---------- the scope in the comlink header
+const scope=$('scope'), sg=scope.getContext('2d'), amp=new Float32Array(48); let ampT=0, txSince=0;
+function scopeDraw(now){
+  const d=DPR(), w=scope.clientWidth, h=scope.clientHeight; if(!w) return; if(scope.width!==Math.round(w*d)){ scope.width=Math.round(w*d); scope.height=Math.round(h*d); }
+  if(now-ampT>100){ ampT=now; amp.copyWithin(0,1); amp[47]=Math.min(1,txSince/(4*world.speed)); txSince=0; }
+  sg.clearRect(0,0,scope.width,scope.height); sg.strokeStyle=css(COL.route,1); sg.lineWidth=1.5*d; sg.beginPath();
+  for(let x=0;x<=w;x+=2){ const a=amp[Math.min(47,(x/w*48)|0)], y=h/2+Math.sin(x*.9+now*.02)*a*(h/2-2)+Math.sin(x*2.3)*.6; x?sg.lineTo(x*d,y*d):sg.moveTo(x*d,y*d); } sg.stroke();
+}
+
+// ---------- order menu on the maps
+const menu=$('menu'); let menuItems=[];
+function openMenu(si,li,px,py){
+  const d=SHARDS[si], s=world.shards[si], tag='@'+d.id, it=[];
+  if(li>=0){ const L=s.lms[li], t=L.name.toLowerCase();
+    if(s.hz.fire) it.push(['Douse the fire',`${tag} douse the fire`]);
+    if(s.hz.swarm) it.push([`Hunt the ${d.swarm}`,`${tag} hunt the ${d.swarm}`]);
+    it.push(['Reinforce it',`${tag} reinforce the ${t}`],['Defend it',`${tag} defend the ${t}`],['Throw a festival here',`${tag} throw a festival at the ${t}`]);
+    if(L.id===d.decode) it.push(['Decode the signal here',`${tag} decode the signal at the ${t}`]);
+    it.push(['Burn it',`${tag} burn the ${t}`,1],[`Wake the ${d.swarm} here`,`${tag} wake the ${d.swarm} under the ${t}`,1]);
+  } else {
+    if(s.hz.fire) it.push(['Douse the fire',`${tag} douse the fire`]);
+    it.push(['Scout the frontier',`${tag} scout the frontier`],[`Send a convoy to ${d.name}`,`send a convoy to ${d.name}`],[`Call a ${d.storm}`,`${tag} call a ${d.storm} over ${d.name}`,1]);
+  }
+  menuItems=it;
+  menu.innerHTML=`<h4>${esc(li>=0?s.lms[li].name:d.name)}<span>${li>=0?`${esc(d.name)}, integrity ${Math.round(s.lms[li].hp)}%`:'Orders for the whole shard'}</span></h4>`+it.map(([l,t,bad],k)=>`<button role="menuitem" data-k="${k}" class="${bad?'bad':''}" title="${esc(t)}">${esc(l)}${bad?'<small>chaos</small>':''}</button>`).join('');
+  menu.hidden=false; const mw=menu.offsetWidth, mh=menu.offsetHeight;
+  menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,px+8))+'px'; menu.style.top=Math.max(8,Math.min(innerHeight-mh-8,py+8))+'px';
+  menu.querySelector('button')?.focus({preventScroll:true});
+}
+function closeMenu(){ menu.hidden=true; }
+menu.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const t=menuItems[+b.dataset.k]; closeMenu(); if(t) say(t[1]); });
+document.addEventListener('pointerdown',e=>{ if(!menu.hidden && !menu.contains(e.target) && !e.target.closest('.mv')) closeMenu(); });
+
+// ---------- controls
+const playBtn=$('play');
+function setPaused(p){ paused=p; $('playIcon').setAttribute('d',p?'M8 5v14l11-7z':'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'); playBtn.setAttribute('aria-label',p?'Play':'Pause'); }
+playBtn.addEventListener('click',()=>setPaused(!paused));
+$('speed').addEventListener('click',e=>{ const b=e.target.closest('[data-sp]'); if(!b) return; world.speed=+b.dataset.sp; for(const x of $('speed').children) x.setAttribute('aria-pressed',x===b?'true':'false'); });
+$('cons').addEventListener('input',e=>{ world.cons=+e.target.value/100; });
+$('voices').addEventListener('input',e=>{ world.active=+e.target.value; $('voicesOut').textContent=fmtN(world.active); });
+$('reseed').addEventListener('click',()=>boot((Math.random()*1e9)>>>0));
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+  if(e.key==='Escape'){ closeMenu(); $('prof').hidden=true; if(focus>=0) setFocus(-1); if(typing) document.activeElement.blur(); return; }
+  if(typing) return;
+  if(e.key===' '&&!/^(BUTTON|A)$/.test(document.activeElement?.tagName||'')){ e.preventDefault(); setPaused(!paused); }
+  if(e.key==='/'){ e.preventDefault(); msg.focus(); }
+});
+
+// ---------- capabilities that light up when the viewer has them
+function useCap(n){ try{ return (window.claude&&typeof window.claude.use==='function')?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null); }catch(e){ return Promise.resolve(null); } }
+function narrate(text,force){
+  if(!readOn||!tts) return; if(ttsPending>=3&&!force) return; ttsPending++;
+  Promise.resolve(tts.add([{text}])).catch(e=>{ const c=e&&e.code; if(c!=='busy'&&c!=='rate_limited'){ readOn=false; $('read').setAttribute('aria-pressed','false'); } }).finally(()=>{ ttsPending=Math.max(0,ttsPending-1); });
+}
+$('read').addEventListener('click',()=>{
+  if(!tts) return; readOn=!readOn; $('read').setAttribute('aria-pressed',readOn?'true':'false');
+  if(readOn){ ttsPending=0; const ch=world.story.cur; narrate(`Chapter ${ch.n}. ${ch.title}.`,true); }
+  else { try{ tts.stop(); }catch(e){} ttsPending=0; }
+});
+$('mic').addEventListener('click',()=>{
+  if(!dict) return;
+  if(micState==='listening'){ Promise.resolve(dict.stop()).catch(()=>{}); return; }
+  let p; try{ p=dict.start(); }catch(e){ p=Promise.reject(e); }
+  Promise.resolve(p).catch(e=>{ const c=(e&&(e.code||e.message))||String(e); if(/not_granted/.test(c)){ $('mic').hidden=true; status('Microphone access was declined, so the comlink takes typing only.'); } else status('The microphone isn’t available right now. Type into the comlink instead.'); });
+});
+async function claudeListen(text){
+  const lms=SHARDS.map(d=>`${d.id} (${d.name}): ${d.lms.map(L=>L[1].toLowerCase()).join(', ')}`).join('\n');
+  const prompt=`You turn one radio message into one order for a game with four shards. Shards and their landmarks:\n${lms}\nVerbs: build, burn, douse, defend, hunt, storm, scout, decode, supply, heal, celebrate, rally, evacuate, wake, answer, silence.\nMessage: ${JSON.stringify(text)}\nReply with JSON only, for example {"verb":"douse","shard":"verdant","landmark":"seed vault"}. Reply {"verb":null} if the message holds no order.`;
+  try{
+    const r=await sample(prompt,{modelTier:'quick'}); const m=String(r&&r.text||'').match(/\{[\s\S]*\}/); const o=m?JSON.parse(m[0]):{};
+    const map={build:'reinforce the {t}',burn:'burn the {t}',douse:'douse the {t}',defend:'defend the {t}',hunt:'hunt the {sw}',storm:'call a {st} over {S}',scout:'scout the frontier',decode:'decode the signal at the {t}',supply:'send a convoy to {S}',heal:'medics to the {t}',celebrate:'throw a festival at the {t}',rally:'rally at the {t}',evacuate:'evacuate the {t}',wake:'wake the {sw} under the {t}',answer:'answer the signal',silence:'stay silent'};
+    const ph=map[String(o.verb||'').toLowerCase()]; if(!ph){ status('Claude listened too and didn’t hear an order. Try naming a place and a verb.'); return; }
+    let si=SHARDS.findIndex(d=>d.id===String(o.shard||'').toLowerCase()||d.name.toLowerCase()===String(o.shard||'').toLowerCase()); if(si<0) si=world.me.ch;
+    const d=SHARDS[si]; let li=d.lms.findIndex(L=>L[1].toLowerCase()===String(o.landmark||'').toLowerCase()); if(li<0) li=d.lms.findIndex(L=>L[0]===d.fun);
+    const line=(ph.startsWith('answer')||ph.startsWith('stay')?'':'@'+d.id+' ')+TG.fill(ph,si,li);
+    status(`Claude heard <b>${esc(line)}</b> in that. Sending it.`); setTimeout(()=>say(line),500);
+  }catch(e){ const c=e&&e.code; if(c==='not_granted'){ sample=null; document.querySelectorAll('[data-retell]').forEach(b=>b.remove()); } status('Couldn’t reach Claude just now. Try a verb like <b>douse</b>, <b>build</b> or <b>scout</b>.'); }
+}
+async function retell(n,btn){
+  const ch=world.story.chapters.find(c=>c.n===n), sec=chapEls.get(n); if(!ch||!sec||!sample) return;
+  const out=sec.querySelector('.retold');
+  if(btn._ac){ btn._ac.abort(); btn._ac=null; btn.textContent='Retell with Claude'; return; }
+  const ac=new AbortController(); btn._ac=ac; btn.textContent='Stop'; out.textContent='Thinking…';
+  const log=ch.beats.map(b=>`${b.time} ${b.s>=0?SHARDS[b.s].name:'All shards'}: ${b.text}`).join('\n');
+  const prompt=`You narrate a live, crowd-steered science-fiction serial. A thousand people talk into one radio channel called the comlink; their orders are voted on and carried out in four MMO world shards: Kelp-7 (an ocean platform), Verdant (a jungle research dome), Dune-9 (a desert mining outpost) and Cryo Ridge (an ice observatory).\n\nRetell the chapter below, titled "${ch.title}", as one or two short paragraphs of vivid, plain prose, at most 130 words. Keep the names, callsigns, places and vote counts you use exactly as written. Do not invent events that are not in the log. Past tense. No title, no preamble, no markdown.\n\nLog:\n${log}`;
+  try{ const r=await sample(prompt,{signal:ac.signal,onText:({text})=>{ out.textContent=text; }}); out.textContent=(r&&r.text)||out.textContent; }
+  catch(e){ const c=e&&e.code; if(c==='not_granted'){ sample=null; document.querySelectorAll('[data-retell]').forEach(b=>b.remove()); out.textContent=''; } else if(ac.signal.aborted) out.textContent=''; else out.textContent=c==='rate_limited'?'Claude is busy. Try again in a moment.':'Couldn’t retell this chapter just now.'; }
+  btn._ac=null; if(sample) btn.textContent='Retell again';
+}
+function lightUp(){
+  useCap('dictation').then(d=>{ if(!d) return; dict=d; $('mic').hidden=false; msg.placeholder='Talk or type an order';
+    try{ d.onPartial?.(({text})=>{ msg.value=text||''; }); d.onFinal?.(({text})=>{ const t=(text||'').trim(); msg.value=''; if(t) say(t); }); d.onState?.(({state})=>{ micState=state; $('mic').setAttribute('aria-pressed',state==='listening'?'true':'false'); }); }catch(e){} });
+  useCap('tts').then(t=>{ if(!t) return; tts=t; $('read').hidden=false; try{ t.onState?.(({state,reason})=>{ if(state==='idle'&&reason==='viewer_stopped'){ readOn=false; $('read').setAttribute('aria-pressed','false'); } }); }catch(e){} });
+  useCap('sample').then(s=>{ if(!s) return; sample=s; for(const sec of chapEls.values()){ const h=sec.querySelector('h3'); if(h&&!h.querySelector('[data-retell]')) h.insertAdjacentHTML('beforeend','<button type="button" data-retell>Retell with Claude</button>'); } });
+}
+
+// ---------- world events -> UI
+function onWorld(type,d){
+  const now=performance.now();
+  if(type==='tx'){ txSince++; txWin.push(now); if(d.p.id>=0) rose.flash[d.p.id]=1;
+    if(d.p!==world.me && (d.cmd||Math.random()<.3) && feedTokens>=1){ feedTokens--; addFeed(d,false); } return; }
+  if(type==='pass'||type==='reject'){ decided.push({ev:d,at:now}); if(type==='pass'){ const m=d.m, mv=maps[m.s], fr=motionsEl.getBoundingClientRect(), to=m.lm>=0?mv.lmAt(world.shards[m.s].lms[m.lm]):(()=>{ const r=mv.cv.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })(); fly(fr.left+40,fr.top+16,to.x,to.y,COL.route,'order'); } return; }
+  if(type==='chapter'){ addChapter(d); narrate(`Chapter ${d.n}. ${d.title}.`,true); return; }
+  if(type==='beat'){ addBeat(d.beat,d.ch,true); const b=d.beat, src=b.s>=0?maps[b.s].cv.getBoundingClientRect():motionsEl.getBoundingClientRect(), cr=chron.getBoundingClientRect(); fly(src.left+src.width/2,src.top+src.height/2,cr.left+40,Math.min(cr.bottom-24,innerHeight-24),b.s>=0?INK[b.s]:COL.route,'beat'); if(b.imp>=3) narrate(`${b.s>=0?SHARDS[b.s].name+'. ':''}${b.text}`); return; }
+}
+
+// ---------- periodic panel updates
+function slowUI(now){
+  const ck=world.clock(), night=world.night();
+  $('time').textContent=`Day ${ck.day}, ${ck.str}`;
+  setHTML($('clock').querySelector('svg'),night>.5?'<path d="M15.5 4.5a8 8 0 1 0 4 13.8 6.6 6.6 0 0 1-4-13.8z" fill="currentColor"/>':'<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2"/>','sun');
+  txWin=txWin.filter(t=>now-t<1000); $('rate').textContent=`${fmtN(txWin.length)} a second`;
+  $('thr').textContent=`Orders pass at about ${world.motions.T()} voices`;
+  $('beatsN').textContent=`${fmtN(world.stats.beats)} beats`;
+  renderFloor(now); renderSignal();
+}
+function midUI(){
+  const lis=world.crowd.lis||world.crowd.listeners();
+  setHTML(legend,SHARDS.map((d,i)=>`<li><button type="button" data-ch="${i}" aria-pressed="${legendSel===i}" style="--c:var(--${SV[i]})"><i></i><span>${d.name}</span><b>${fmtN(lis[i])}</b></button></li>`).join(''),'legend');
+  for(let i=0;i<4;i++){ const s=world.shards[i], st=world.director.stage, f=s.frag;
+    setHTML($('pop'+i),`<b>${s.alive()}</b> people`,'pop'+i);
+    setHTML($('met'+i),`<div><span>Morale</span><b>${Math.round(s.morale)}</b><u><i style="width:${s.morale.toFixed(0)}%"></i></u></div><div><span>Supplies</span><b>${Math.round(s.supplies)}</b><u><i style="width:${s.supplies.toFixed(0)}%"></i></u></div>`,'met'+i);
+    const tags=[]; if(s.hz.fire) tags.push('<span class="tag fire">Fire</span>'); if(s.hz.swarm) tags.push(`<span class="tag swarm">${s.crs.length} ${esc(s.d.swarm)}</span>`); if(s.hz.storm) tags.push(`<span class="tag">${esc(cap(s.d.storm))}</span>`);
+    if(st>=1||f.state===3){ if(f.state===1) tags.push('<span class="tag sig">Fragment found</span>'); else if(f.state===2) tags.push(f.prog<1?'<span class="tag sig">Fragment found</span>':`<span class="tag sig">Decoding ${Math.min(99,Math.round(f.prog))}%</span>`); else if(f.state===3) tags.push('<span class="tag sig">Decoded</span>'); }
+    setHTML($('tags'+i),tags.join(''),'tags'+i); }
+  renderChips();
+}
+
+// ---------- main loop
+let last=performance.now(), acc=0;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(ready){
+    if(!paused){ acc+=dt*TPS*world.speed; let n=0; while(acc>=1&&n<120){ world.tick(); acc-=1; n++; } if(acc>4) acc=0; }
+    feedTokens=Math.min(6,feedTokens+dt*6);
+    for(const m of maps) m.draw(now,dt); rose.draw(now,dt); flyDraw(dt); scopeDraw(now);
+    if(now-lastSlow>250){ lastSlow=now; slowUI(now); }
+    if(now-lastMid>600){ lastMid=now; midUI(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- boot
+function boot(seed,init){
+  ready=false; const keep=init||(world?{speed:world.speed,cons:world.cons,active:world.active}:null);
+  world=new World(seed); if(keep) Object.assign(world,keep);
+  const sp=world.speed; world.speed=1;
+  feed.innerHTML=''; chron.innerHTML='<p class="warm" id="warm">Tuning in…</p>'; chapEls.clear(); beatsById.clear(); decided=[]; lastDay=0; chipsKey=''; for(const k in htmlCache) delete htmlCache[k];
+  rose.flash.fill(0); rose.hl=null; $('prof').hidden=true; for(const m of maps){ m.dirty=true; m.sparks=[]; }
+  const ring=[]; world.listeners=[(t,d)=>{ if(t==='tx'&&(d.cmd||ring.length%3===0)){ ring.push(d); if(ring.length>24) ring.shift(); } }];
+  let done=0;
+  const step=()=>{ const n=Math.min(150,PREROLL-done); for(let i=0;i<n;i++) world.tick(); done+=n;
+    if(done<PREROLL){ const w=$('warm'); if(w) w.textContent=`Tuning in… ${Math.round(done/PREROLL*100)}%`; requestAnimationFrame(step); return; }
+    world.speed=sp; world.listeners=[onWorld]; chron.innerHTML='';
+    for(const ch of world.story.chapters){ addChapter(ch); for(const b of ch.beats) addBeat(b,ch,false); }
+    for(const tx of ring) addFeed(tx,true);
+    chron.scrollTop=chron.scrollHeight; ready=true; slowUI(performance.now()); midUI();
+    try{ window.claude?.hot?.snapshot?.(()=>({seed:world.seed,speed:world.speed,cons:world.cons,active:world.active})); }catch(e){}
+  };
+  requestAnimationFrame(step);
+}
+function start(data){
+  data=data||{}; resolveColors();
+  const sd=Number.isFinite(data.seed)?data.seed:DEFAULT_SEED, init={speed:[1,2,4,8].includes(data.speed)?data.speed:1, cons:Number.isFinite(data.cons)?clamp(data.cons,0,1):0.5, active:Number.isFinite(data.active)?clamp(Math.round(data.active),50,1000):1000};
+  for(const x of $('speed').children) x.setAttribute('aria-pressed',+x.dataset.sp===init.speed?'true':'false');
+  $('cons').value=Math.round(init.cons*100); $('voices').value=init.active; $('voicesOut').textContent=fmtN(init.active);
+  boot(sd,init);
+  requestAnimationFrame(frame); setTimeout(lightUp,0);
+}
+new MutationObserver(resolveColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',resolveColors);
+try{ if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data??{}); }catch(e){ start({}); }
+
+}
+</script>
+</body>
+</html>
