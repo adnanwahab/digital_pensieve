@@ -1,6 +1,6 @@
 FROM oven/bun:1.2-alpine
 WORKDIR /app
-COPY server.ts edits.ts ./
+COPY server.ts edits.ts mini-symphony.ts ./
 COPY public ./public
 ENV PORT=8080 NODE_ENV=production
 EXPOSE 8080
