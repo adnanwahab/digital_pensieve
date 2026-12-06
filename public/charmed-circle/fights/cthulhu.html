@@ -51,7 +51,7 @@ button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 #bossFill{background:linear-gradient(#45c494,#1b6a4e)}
 #bossBar.pips #bossFill{background:linear-gradient(#e6dcff,#8b74d6)}
 #bossMark{position:absolute;top:0;bottom:0;left:30%;width:2px;background:var(--gold);opacity:.9}
-#bossPips{position:absolute;inset:0;display:none;grid-template-columns:repeat(8,1fr)}
+#bossPips{position:absolute;inset:0;display:none;grid-template-columns:repeat(4,1fr)}
 #bossPips u{border-right:2px solid rgba(0,0,0,.75)}
 #bossBar.pips #bossPips{display:grid}
 #bossBar.pips #bossMark{display:none}
@@ -110,7 +110,7 @@ body.touch #abil{display:none}
   </div>
   <div id="bossf">
     <div id="bossName" class="d">Lethe, the Lullaby</div>
-    <div id="bossBar" class="bar"><i id="bossFill"></i><div id="bossPips"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></div><b id="bossMark"></b><span id="bossPct">100%</span></div>
+    <div id="bossBar" class="bar"><i id="bossFill"></i><div id="bossPips"><u></u><u></u><u></u><u></u></div><b id="bossMark"></b><span id="bossPct">100%</span></div>
     <div id="castRow" class="bar" hidden><i id="castFill"></i><span id="castName"></span></div>
     <div id="madRow" class="bar" hidden><i id="madFill"></i><span id="madText"></span></div>
     <svg id="eye" viewBox="0 0 70 30" aria-hidden="true"><path d="M3 15C15 2 55 2 67 15C55 28 15 28 3 15Z" fill="#1a0f05" stroke="#e8ff7a" stroke-width="2"/><ellipse id="eyePupil" cx="35" cy="15" rx="3" ry="10" fill="#e8ff7a"/></svg>
@@ -811,7 +811,8 @@ const BRAIN={};
 })();
 
 // ---------- tuning ----------
-const BOSS_HP=10000,ENRAGE=11*60,MADNESS=50,PORTAL_INT=55,PORTAL_FIRST=20;
+/* Charmed Circle tuning: easier and much shorter (fewer pips, less health, portals open sooner) */
+const BOSS_HP=3000,ENRAGE=11*60,MADNESS=35,PORTAL_INT=30,PORTAL_FIRST=6;
 const C3=(r,g,b)=>new THREE.Color(r,g,b);
 const COL={bolt:C3(.6,2.6,3),psych:C3(1.6,.7,3.2),volley:C3(1.3,.5,2.8),curse:C3(2.6,.5,2),nova:C3(1.1,.4,2.4),crush:C3(1.7,.95,.22),constrict:C3(.9,2,.4),ray:C3(.6,2.8,.9),slam:C3(1.5,.42,.18),well:C3(.8,2.3,2),ink:C3(.02,.05,.04),mend:C3(2.6,1.8,.7),zap:C3(1.6,2.2,3),gold:C3(2.6,2,.6),blood:C3(2,.2,.25)};
 const WHISPERS=['it knows your name','sleep','the stars are almost right','let go of the lantern','fhtagn','you were always here','look at me','the water is warm','your mother is calling from below','stop counting','we remember you'];
@@ -845,14 +846,14 @@ const POST={mad:0,hurt:0,gaze:0,mem:0,flash:0};
 function hurtPlayer(dmg,src,o={}){
   const p=PL;if(!S||S.mode!=='play'||p.dead||(window.__dm&&window.__dm.god))return;
   if(!o.unavoidable&&p.iframe>0)return;if(p.iceT>0)return;
-  const d=dmg*(p.fervorT>0?2:1)*(S.w.frost?.8:1);p.hp-=d;S.stats.taken+=d;p.lastHit=S.t;
+  const d=dmg*.6*(p.fervorT>0?2:1)*(S.w.frost?.8:1);p.hp-=d;S.stats.taken+=d;p.lastHit=S.t;
   if(!o.silent){POST.hurt=Math.min(1,POST.hurt+.25+d/40);floater(p.x,2.2,p.z,'-'+Math.round(d),'#ff8a7a');SFX.hurt();p.coatFlash=.12}
   if(p.hp<=0){
     if(S.w.frost&&S.frostCd<=0){p.hp=p.maxHp*.4;p.iceT=1.6;S.frostCd=90;PM.ice.visible=true;banner('Frost Vigil','The Warden of Frost keeps you from death',2.2);SFX.zap();flashScreen(.5,0xbfe8ff)}
     else{p.hp=0;defeat('slain',src)}
   }
 }
-function loseSanity(n,src){const p=PL;if(!S||S.mode!=='play'||p.dead||p.iceT>0||(window.__dm&&window.__dm.god))return;p.san=Math.max(0,p.san-n);S.stats.san+=n;if(p.san<=0)defeat('insane',src)}
+function loseSanity(n,src){const p=PL;if(!S||S.mode!=='play'||p.dead||p.iceT>0||(window.__dm&&window.__dm.god))return;n*=.6;p.san=Math.max(0,p.san-n);S.stats.san+=n;if(p.san<=0)defeat('insane',src)}
 function isFacing(tx,tz,half){return Math.abs(angDiff(PL.fa,Math.atan2(tz-PL.z,tx-PL.x)))<half}
 function outMul(){const p=PL;return S.dmgMul*(p.fervorT>0?1.2:1)*(p.inWell?.5:1)*(1-p.dimin)}
 
@@ -1021,7 +1022,7 @@ function thrallDeath(u){
     if(dst(x,z,PL.x,PL.z)<7+PL.r*.5){hurtPlayer(16,'Shadow Nova');loseSanity(3,'Shadow Nova')}
     for(const o of U)if(o.alive&&o.kind==='thrall'&&o.rise<=0&&dst(o.x,o.z,x,z)<7)damageUnit(o,o.maxHp*.4);
     if(S.phase===1&&S.pips>0&&dst(x,z,LETHE.x,LETHE.z)<=7.6){S.pips--;LETHE.hurt=1;flashScreen(.25,0xd6c8ff);floater(LETHE.x,LETHE.y+2,LETHE.z,'Wounded','#e6dcff');
-      if(S.pips<=0){say(letheSpeaker,'Lethe','Enough. Let him see you.',3.6);phase2Begin(false)}else if(Math.random()<.75)say(letheSpeaker,'Lethe',LETHE_PIP[(8-S.pips-1)%LETHE_PIP.length],3)}
+      if(S.pips<=0){say(letheSpeaker,'Lethe','Enough. Let him see you.',3.6);phase2Begin(false)}else if(Math.random()<.75)say(letheSpeaker,'Lethe',LETHE_PIP[(4-S.pips-1)%LETHE_PIP.length],3)}
     else if(S.phase===1)floater(x,2.5,z,'Too far from Lethe','#a7b9af');
   }});
 }
@@ -1247,8 +1248,8 @@ function clearWorld(){for(const u of U.slice())removeUnit(u);U.length=0;clearPrj
   for(const f of CTH.fts){f.reach=0;f.slamming=0;f.retract=0}}
 function startFight(cfg){
   clearWorld();titleDecor(false);
-  S={mode:'play',paused:false,t:0,phase:0,loc:'arena',startAt:cfg.startAt,practice:cfg.startAt>1,w:Object.assign({},cfg.w),dmgMul:1,nW:0,bossHp:BOSS_HP,pips:8,trans:0,cast:null,
-    p1:{ang:Math.PI*.5,spawnT:7,spawnInt:22,castT:5},p2:{t:0,tentT:3,portalAt:0,cycles:0,psychT:5,maladyT:14,linkT:24,rayT:33,stun:0},
+  S={mode:'play',paused:false,t:0,phase:0,loc:'arena',startAt:cfg.startAt,practice:cfg.startAt>1,w:Object.assign({},cfg.w),dmgMul:1,nW:0,bossHp:BOSS_HP,pips:4,trans:0,cast:null,
+    p1:{ang:Math.PI*.5,spawnT:3,spawnInt:22,castT:5},p2:{t:0,tentT:3,portalAt:0,cycles:0,psychT:5,maladyT:14,linkT:24,rayT:33,stun:0},
     mind:{active:false,t:0,dur:MADNESS,mem:-1,entered:false,shattered:false,ex:0,ez:18,order:shuffle([0,1,2]),oi:0},memo:null,brainPulseT:4,
     p3:{t:0,gaze:0,gazeT:7,gazeLeft:0,spawnT:3,beaconT:20,roarT:15,roarWarn:0,slamT:5},wellT:12,gearT:9,frostCd:0,
     stats:{dmg:0,taken:0,san:0,trips:0,shattered:0},skullGaze:false,gazing:false,endT:0,endShown:false};
@@ -1311,7 +1312,7 @@ function hudUpdate(dt){
   hText(H.clock,'clk',fmt(S.t));const left=ENRAGE-S.t;hText(H.enr,'enr',left<180?'Extinguish All Life in '+fmt(left):'');
   const fb=H.ward.querySelector('[data-k=frost]');if(fb)fb.classList.toggle('spent',S.frostCd>0);
   let name,fill,pct,pips=false;
-  if(S.phase===1){name='Lethe, the Lullaby';fill=S.pips/8;pct=S.pips+' of 8';pips=true}
+  if(S.phase===1){name='Lethe, the Lullaby';fill=S.pips/4;pct=S.pips+' of 4';pips=true}
   else if(inMem){name=MEM[S.mind.mem].name;const n=S.memo?S.memo.left:0;fill=n/5;pct=n+' possessed'}
   else{name=inBrain?'Mind of Cthulhu':'Cthulhu, the Dreamer';fill=S.bossHp/BOSS_HP;pct=(S.phase===2&&!inBrain?'Shielded ':'')+(S.bossHp/BOSS_HP*100).toFixed(1)+'%'}
   hText(H.bossName,'bn',name);hScale(H.bossFill,'bf',fill);hText(H.bossPct,'bp',pct);if(HC.pips!==pips){HC.pips=pips;H.bossBar.classList.toggle('pips',pips)}

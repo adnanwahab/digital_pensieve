@@ -200,11 +200,12 @@ function fail(msg) {
    Each member owns one stem of the song, one lane on the desk,
    and every attack that her own notes trigger.
    ================================================================ */
+/* Charmed Circle tuning: band health trimmed so the fight lasts about one pass of the song (~60 s). */
 const MEMBERS = [
-  { id: 'marea', name: 'Marea', role: 'vocals', hex: '#ff5d8f', x: 0, z: -5.2, riser: 0.55, platR: 2.3, hitR: 1.55, maxHp: 240, scale: 1.15, mix: 0.9, rev: 0.42, dly: 0.3, does: 'While she sings you drift toward her. Long high notes fire a beam.' },
-  { id: 'glass', name: 'Glass', role: 'keys', hex: '#3ff0d0', x: 9.2, z: -6.8, riser: 0.45, platR: 2.2, hitR: 1.4, maxHp: 160, scale: 1, mix: 0.78, rev: 0.32, dly: 0.22, does: 'Every arpeggio note is a shard; bridge chords burst in rings.' },
-  { id: 'coil', name: 'Coil', role: 'bass', hex: '#9b7dff', x: -9.2, z: -6.8, riser: 0.45, platR: 2.2, hitR: 1.4, maxHp: 160, scale: 1, mix: 0.85, rev: 0.04, dly: 0, does: 'Downbeat bass notes roll out slow, heavy orbs.' },
-  { id: 'brine', name: 'Brine', role: 'drums', hex: '#ffa23a', x: 0, z: -12, riser: 1.5, platR: 2.6, hitR: 1.6, maxHp: 180, scale: 0.95, mix: 0.95, rev: 0.1, dly: 0, does: 'Kicks send rings with gaps in them; snares slam where you stand.' },
+  { id: 'marea', name: 'Marea', role: 'vocals', hex: '#ff5d8f', x: 0, z: -5.2, riser: 0.55, platR: 2.3, hitR: 1.55, maxHp: 130, scale: 1.15, mix: 0.9, rev: 0.42, dly: 0.3, does: 'While she sings you drift toward her. Long high notes fire a beam.' },
+  { id: 'glass', name: 'Glass', role: 'keys', hex: '#3ff0d0', x: 9.2, z: -6.8, riser: 0.45, platR: 2.2, hitR: 1.4, maxHp: 90, scale: 1, mix: 0.78, rev: 0.32, dly: 0.22, does: 'Every arpeggio note is a shard; bridge chords burst in rings.' },
+  { id: 'coil', name: 'Coil', role: 'bass', hex: '#9b7dff', x: -9.2, z: -6.8, riser: 0.45, platR: 2.2, hitR: 1.4, maxHp: 90, scale: 1, mix: 0.85, rev: 0.04, dly: 0, does: 'Downbeat bass notes roll out slow, heavy orbs.' },
+  { id: 'brine', name: 'Brine', role: 'drums', hex: '#ffa23a', x: 0, z: -12, riser: 1.5, platR: 2.6, hitR: 1.6, maxHp: 100, scale: 0.95, mix: 0.95, rev: 0.1, dly: 0, does: 'Kicks send rings with gaps in them; snares slam where you stand.' },
 ];
 MEMBERS.forEach((m, i) => { m.mi = i; });
 const BY = Object.fromEntries(MEMBERS.map(m => [m.id, m]));
@@ -914,7 +915,7 @@ function main(saved) {
     if (state.mode !== 'fight' || player.inv > 0 || player.dashT > 0 || player.dead) return false;
     state.hits++; player.inv = 1; shake(0.45); thump();
     emit(player.x, 1, player.z, HURT, 26, 6, 0.6, 0.3, 3);
-    if (!prefs.jam) { player.hp -= d * (prefs.easy ? 0.5 : 1); if (player.hp <= 0) { player.hp = 0; lose(); } }
+    if (!prefs.jam) { player.hp -= d * (prefs.easy ? 0.35 : 0.65); /* Charmed Circle tuning: hits land softer */ if (player.hp <= 0) { player.hp = 0; lose(); } }
     return true;
   }
   function defeat(m) {

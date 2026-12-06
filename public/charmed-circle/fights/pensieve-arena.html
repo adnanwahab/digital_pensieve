@@ -157,7 +157,8 @@ if(!window.THREE){$('best').textContent='The 3D library could not load. Check yo
 else{
 const N=13,C=6,STEP=.75,BASE=-1.6,PR=.28,GRAV=25,JUMP=9.6,SPEED=5.2,TAU=Math.PI*2;
 const RB=['#ff5d5d','#ffa33d','#a6d84f','#2fc7a1','#4f9cf0','#a58bff'];
-const DIFFS={story:{dmg:.55,gap:1.25,unw:12,name:'Story'},normal:{dmg:1,gap:1,unw:10,name:'Normal'},hard:{dmg:1.3,gap:.85,unw:9,name:'Hard'}};
+/* Charmed Circle tuning: softer hits and less boss health (~60 s fight) */
+const DIFFS={story:{dmg:.4,gap:1.25,unw:12,name:'Story'},normal:{dmg:.65,gap:1,unw:10,name:'Normal'},hard:{dmg:.9,gap:.85,unw:9,name:'Hard'}};
 const RUNE={refuge:{name:'Refuge',col:'#f4c86a',tip:'untouchable for 5 seconds, your only way through Unwrite'},still:{name:'Stillness',col:'#7fb2ee',tip:'both foes slow down for 6 seconds'},sight:{name:'Foresight',col:'#f08fb6',tip:'their next spells show for 14 seconds'}};
 const SP={inkRain:{label:'Ink rain',dur:1.6},lances:{label:'Erasure lances',dur:1.8},inkTide:{label:'Ink tide',dur:2.4},unwrite:{label:'Unwrite',dur:10},lock:{label:'Chroma lock',dur:2.2},ripple:{label:'Psychic ripple',dur:.9},prism:{label:'Prism bolts',dur:.8}};
 const LINES={
@@ -310,7 +311,7 @@ function updBolts(dt){for(let k=bolts.length-1;k>=0;k--){const o=bolts[k],tg=(o.
   if(d<.7||!o.b.alive){if(o.b.alive){hitBoss(o.b,1.5);burst(o.m.position.x,o.m.position.y,o.m.position.z,o.b===bossL?'#ffd9c9':pick(RB),5,2)}scene.remove(o.m);bolts.splice(k,1);continue}
   o.m.position.addScaledVector(V1.multiplyScalar(1/d),Math.min(d,16*dt))}}
 
-function newBoss(key,t0){return {key,hp:150,max:150,alive:true,queue:[],cur:null,p2:false,last:null,nextUnw:38*D().gap,quipAt:0,flash:0,death:0,t0}}
+function newBoss(key,t0){return {key,hp:90,max:90,alive:true,queue:[],cur:null,p2:false,last:null,nextUnw:38*D().gap,quipAt:0,flash:0,death:0,t0}}
 function lastEnd(b){const q=b.queue;if(q.length){const s=q[q.length-1];return s.at+s.dur}if(b.cur)return b.cur.at+b.cur.dur;return Math.max(et,b.t0)}
 function mk(name,at,b){const s={name,at,dur:name==='unwrite'?D().unw:SP[name].dur,data:{}};
   if(name==='inkRain'){s.data.spots=[];for(let k=0;k<(b.p2?6:4);k++){const t=pick(tiles);s.data.spots.push([t.x+rand(-.3,.3),t.z+rand(-.3,.3)])}}

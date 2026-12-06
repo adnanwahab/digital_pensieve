@@ -220,7 +220,7 @@ function sees() {
 function banner(t) { const b = $('banner'); b.textContent = t; b.style.opacity = 1; clearTimeout(banner.h); banner.h = setTimeout(() => b.style.opacity = 0, 1600); }
 function hurt(n, fx, fz) {
   if (P.inv > 0 || P.dash > 0) return;
-  P.hp -= n; P.inv = 1.1; G.shake = .4;
+  P.hp -= Math.max(1, Math.round(n * 0.6)); P.inv = 1.4; G.shake = .4; /* Charmed Circle tuning: softer hits */
   const dx = P.x - fx, dz = P.z - fz, d = Math.hypot(dx, dz) || 1; P.kx = dx / d * 14; P.kz = dz / d * 14;
   burst(P.x, 1, P.z, 0xd8453a, 10, 5); hud();
   if (P.hp <= 0) end(false);
@@ -233,11 +233,11 @@ function strike() {
   if (Math.hypot(cx - sx, cz - sz) < 1.5) {
     burst(cx, 2, cz, 0xffb238, 18, 7); G.shake = .25; B.vis = 1;
     if (G.phase === 1) {
-      G.shell--;
+      G.shell = Math.max(0, G.shell - 1.5); /* Charmed Circle tuning: two pillar slams break the shell */
       if (G.shell <= 0) { shatter(); }
       else if (B.st !== 'stun') { B.st = 'windup'; B.t = -.45; }
     } else {
-      G.core -= B.st === 'stun' ? 2 : 1;
+      G.core -= B.st === 'stun' ? 3 : 2; /* Charmed Circle tuning: the core breaks faster */
       if (G.core <= 0) { G.core = 0; hud(); return end(true); }
       if (B.st !== 'stun') { B.st = 'windup'; B.t = -.25; }
     }

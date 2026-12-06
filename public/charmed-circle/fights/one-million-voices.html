@@ -273,7 +273,7 @@ const ECOL={cogito:'#f58a2e',bahamut:'#4fb3d0',gap:'#b9a7ff'};
 const colOf=a=>a.type==='archon'?G[a.g].c:ECOL[a.type];
 const nameOf=(a,cap)=>[(a.type==='archon'||a.type==='gap'?(cap?'The ':'the '):'')+ENT[a.type].name(a),colOf(a)];
 const NEED={archon:120000,cogito:150000,bahamut:300000,gap:100000},LIFE={archon:3,cogito:4,bahamut:2,gap:3};
-const MAXH=28000,REACH=[.06,.19,.41,.72,1];
+const MAXH=13000/* Charmed Circle tuning: less silence to break, a shorter fight */,REACH=[.06,.19,.41,.72,1];
 const CALLS=['If anyone can hear this, we are still here.','We can’t fix this alone. Please.','Whoever you are, say something. Anything.','Hold on with us. Just for a second.','Everyone. Right now. All at once.'];
 const ANSW=['The Hush leans in. The lights go out one by one, but not all of them.','The Hush tries to unsay Otto’s name. Thousands of people say it back.','The Hush presses down on everything. Nobody falls.','The Hush is shaking. It has never been this loud in here.'];
 const cutList=()=>S.sev.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
@@ -682,7 +682,7 @@ async function strike(from,d,color,parts){
 }
 function healAll(a,rev){S.party=S.party.map((h,i)=>{if(h>0||rev){floatNum('#pm'+i,'+'+a,50,6,'heal');return h>0?Math.min(120,h+a):30;}return 0;});renderParty();}
 function hurt(i,d){
- if(S.party[i]<=0)return 0;const e=S.immune?0:Math.round(d*(1-S.shield));S.party[i]=Math.max(0,S.party[i]-e);
+ if(S.party[i]<=0)return 0;const e=S.immune?0:Math.round(d*.65*(1-S.shield)); /* Charmed Circle tuning: softer hits */S.party[i]=Math.max(0,S.party[i]-e);
  floatNum('#pm'+i,'−'+e,50,6,'hurt');const el=$('#pm'+i);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
  if(S.party[i]===0)log([[P[i].n,'b'],' goes quiet.']);return e;
 }

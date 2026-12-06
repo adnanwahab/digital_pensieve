@@ -417,7 +417,7 @@ const debris=[],debrisG=new THREE.BoxGeometry(1,1,1);
 
 /* ---------- game state ---------- */
 const G={mode:'boot',phase:1,t:0,full:true,start:1,slow:1,slowT:0,shake:0,lock:0,hits:0,duel:false,bannerT:0,fx:0,flashP:0};
-const T={y:-5,v:1.2};
+const T={y:-5,v:0.95};
 const run={samples:[],hits:[],sT:0};
 const beam={on:false,x0:0,y0:0,x1:0,y1:0,w:1.0,logged:false};
 let boss=null,BEST=null,muted=false,T0=0;
@@ -538,7 +538,7 @@ function moveActor(a,dx,dy){
 function segDist(px,py,b){const dx=b.x1-b.x0,dy=b.y1-b.y0,L2=dx*dx+dy*dy||1,t=clamp(((px-b.x0)*dx+(py-b.y0)*dy)/L2,0,1);return Math.hypot(px-(b.x0+dx*t),py-(b.y0+dy*t));}
 
 /* ---------- Wren, the player ---------- */
-const P={W:0.7,H:1.45,WALK:6.2,DASH:13.5,DASH_T:0.42,AIR_T:0.26,JUMP:19.2,G:56,FALL:21,SLIDE:6.5,KICK:6.5,KICK_T:0.12,COYOTE:0.08,BUF:0.11,HP:32,INV:1.25,HURT:0.3};
+const P={W:0.7,H:1.45,WALK:6.2,DASH:13.5,DASH_T:0.42,AIR_T:0.26,JUMP:19.2,G:56,FALL:21,SLIDE:6.5,KICK:6.5,KICK_T:0.12,COYOTE:0.08,BUF:0.11,HP:48,INV:1.25,HURT:0.3};
 const CH1=0.4,CH2=1.2,STEP=1/120;
 const player={w:P.W,h:P.H};
 function resetPlayer(x,y){Object.assign(player,{x,y,vx:0,vy:0,face:1,onGround:true,wall:0,slide:false,dashT:0,dashDir:1,airT:0,airUsed:false,mom:false,kickT:0,kickDir:0,coyote:0,buf:0,charge:0,charging:false,hp:P.HP,inv:0,hurt:0,poss:0,dead:false,deadT:0,shootT:0,drainT:0});for(const s of VWr.scarf){s.x=x;s.y=y+1;}}
@@ -641,7 +641,8 @@ function stepFoes(dt){
 }
 
 /* ---------- form one: the Mindweaver ---------- */
-const weaver={name:'The Mindweaver',maxHp:40,
+/* Charmed Circle tuning: bosses ~40% less health and the player has 50% more (~60 s, easier) */
+const weaver={name:'The Mindweaver',maxHp:24,
   init(x=7){Object.assign(this,{hp:this.maxHp,x,y:10,vx:0,vy:0,face:-1,st:'enter',t:0,fresh:true,inv:0,flash:0,cast:0,n:0,hov:false,dead:false,wait:1,x0:0,tx:0,svx:0});
     this.ward={mode:'held',x,y:11,t:0,kind:'',dur:0,loops:1,dir:-1,x0:0,y0:0,reach:0,spin:0,hx:0,hy:0,rx:0,ry:0};VW.root.visible=true;VW.ward.visible=true;},
   go(s){this.st=s;this.t=0;this.fresh=true;},
@@ -712,7 +713,7 @@ const weaver={name:'The Mindweaver',maxHp:40,
 };
 
 /* ---------- form two: the Colossus ---------- */
-const colossus={name:'The Colossus',maxHp:36,
+const colossus={name:'The Colossus',maxHp:22,
   init(){Object.assign(this,{hp:this.maxHp,cx:0,by:-12,st:'rise',t:0,fresh:true,inv:0,flash:0,seq:0,side:1,aim:0,n:0,tx:0,dead:false,wait:1,mside:1,by0:0});VC.root.visible=true;},
   go(s){this.st=s;this.t=0;this.fresh=true;},
   parts(){const c=this.cx,b=this.by;return [{x0:c-1.0,x1:c+1.0,y0:b+7.9,y1:b+10.0},{x0:c-3.7,x1:c+3.7,y0:b+1.5,y1:b+7.6},{x0:c-2.2,x1:c+2.2,y0:b,y1:b+1.5}];},
@@ -779,7 +780,7 @@ const colossus={name:'The Colossus',maxHp:36,
 function beamLine(B){const m=B.muzzle(),dx=B.side*Math.cos(B.aim),dy=Math.sin(B.aim);let L=dx>0?(11-m.x)/dx:(-11-m.x)/dx;if(dy<0)L=Math.min(L,(0-m.y)/dy);if(dy>0)L=Math.min(L,(14-m.y)/dy);L=Math.max(0.5,L);return {x0:m.x,y0:m.y,x1:m.x+dx*L,y1:m.y+dy*L};}
 
 /* ---------- form three: the Unbound Mind ---------- */
-const mind={name:'The Unbound Mind',maxHp:28,
+const mind={name:'The Unbound Mind',maxHp:17,
   init(x=0,y=9){Object.assign(this,{hp:this.maxHp,x,y,vx:0,vy:0,st:'emerge',t:0,fresh:true,inv:0,flash:0,vuln:false,next:2.6,side:1,n:0,dead:false,dv:{x:0,y:0},seq:0,ph:0});VM.root.visible=true;},
   go(s){this.st=s;this.t=0;this.fresh=true;},
   toward(tx,ty,sp,dt){const dx=tx-this.x,dy=ty-this.y,L=Math.hypot(dx,dy);if(L<1e-4)return;const s=Math.min(L,sp*dt*clamp(L/2,0.2,1));this.x+=dx/L*s;this.y+=dy/L*s;},
@@ -823,7 +824,7 @@ const mind={name:'The Unbound Mind',maxHp:28,
 };
 function stepTide(dt){
   if(G.phase!==3)return;
-  if(!G.duel){T.v=Math.min(2.1,T.v+dt*0.025);T.y=Math.min(51,T.y+T.v*dt);if(player.onGround&&player.y>=53.9&&!player.dead){G.duel=true;}}
+  if(!G.duel){T.v=Math.min(1.7,T.v+dt*0.02);T.y=Math.min(51,T.y+T.v*dt);if(player.onGround&&player.y>=53.9&&!player.dead){G.duel=true;}}
   if(!player.dead&&player.y<T.y-0.3){if(player.inv<=0)hurtPlayer(6,null,{noKnock:true});player.vy=20;player.onGround=false;player.mom=false;player.airUsed=false;puff(player.x,T.y,10,COL.mind);}
 }
 
@@ -852,7 +853,7 @@ function updateBossMeter(){
 }
 function startPhase(n){
   clearAll();hideBosses();resetPlayer(n===1?-7:-8,0);
-  G.phase=n;G.lock=0;setCeiling(n===3);T.y=-5;T.v=1.2;
+  G.phase=n;G.lock=0;setCeiling(n===3);T.y=-5;T.v=0.95;
   if(n===1){boss=weaver;weaver.init();banner('The Mindweaver','Its ward turns aside any bolt from the front');}
   if(n===2){boss=colossus;colossus.init();banner('The Colossus','Only charged bolts to the head get through');}
   if(n===3){boss=mind;mind.init();banner('The Unbound Mind','Climb. The tide is rising');}
@@ -861,7 +862,7 @@ function startPhase(n){
 function refill(){player.hp=P.HP;player.poss=0;sfx.heal();puff(player.x,player.y+0.8,24,COL.cyan,{max:3,life:0.9});}
 function nextPhase(){
   if(G.phase===1){G.phase=2;boss=colossus;colossus.init();banner('The Colossus','Only charged bolts to the head get through');}
-  else if(G.phase===2){G.phase=3;boss=mind;mind.init(colossus.cx,9.5);breakCeiling();T.y=-5;T.v=1.2;banner('Escape the tide','The mind fled upward. Climb after it');}
+  else if(G.phase===2){G.phase=3;boss=mind;mind.init(colossus.cx,9.5);breakCeiling();T.y=-5;T.v=0.95;banner('Escape the tide','The mind fled upward. Climb after it');}
   refill();updateBossMeter();
 }
 function beginRun(n){

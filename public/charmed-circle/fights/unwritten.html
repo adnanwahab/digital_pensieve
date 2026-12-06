@@ -1619,11 +1619,11 @@ const guarded = p => { const tok = Director.token; return p.then(v => { if (tok 
 const boss = new Boss();
 const Game = {
   state: 'title', practice: false, paused: false,
-  hp: 8, hpMax: 8, ink: 6, inkMax: 6, _inkShown: -1, invuln: 0,
+  hp: 12, hpMax: 12, ink: 6, /* Charmed Circle tuning: more petals */ inkMax: 6, _inkShown: -1, invuln: 0,
   owned: new Set(), formIndex: -1, form: null, formHP: 0, inFinale: false, trialIndex: 0, trialDone: false, trialT: 0,
   combat: false, combatCfg: null, exposedT: 0, regrowT: 0, stagger: 0, attackT: 0, phaseT: 0, beam: { phase: 'idle', t: 3, dur: 3.4 },
   projectiles: [], timeScale: 1, hitStop: 0, stillT: 0, freeze: false, drawing: false,
-  input: { enabled: false, mode: 'fight', target: null, leniency: 0.7 },
+  input: { enabled: false, mode: 'fight', target: null, leniency: 0.64 },
   sealObj: null, sealScreen: { x: 0, y: 0, r: 40 }, sealCut: false, traced: false, traceFails: 0, dawnPainted: false, dawnAt: null,
   checkpoint: 0, stats: {}, pausedAt: 0, seen: {},
 };
@@ -1714,7 +1714,7 @@ function damageBoss(n, spell) {
   boss.hitFlash = 1.2; shake(0.45); Game.hitStop = 0.07;
   burst(boss.group.position, 0xffd28a, 80, 9, 0.35, 0.8, { k: 2.2 }); Sfx.hit();
   if (Game.inFinale) return;
-  Game.formHP -= n; HUD.setBossHP(bossFrac());
+  Game.formHP -= n * 1.6; /* Charmed Circle tuning: spells hit harder (~60 s fight) */ HUD.setBossHP(bossFrac());
 }
 function strikeBoss(spell) {
   if (!Game.combat) return false;
@@ -1747,7 +1747,8 @@ function strikeBoss(spell) {
 }
 function hurt(n) {
   if (Game.invuln > 0 || Game.state !== 'play') return;
-  Game.hp = Math.max(0, Game.hp - n); Game.stats.hurt += n; Game.invuln = 0.4;
+  n *= 0.6; /* Charmed Circle tuning: softer hits */
+  Game.hp = Math.max(0, Game.hp - n); Game.stats.hurt += n; Game.invuln = 0.6;
   HUD.setVitality(Game.hp, Game.hpMax); HUD.hurtFlash(); GRADE.tint = 0.65; shake(0.7); Sfx.hurt();
   if (Game.hp <= 0) gameOver();
 }

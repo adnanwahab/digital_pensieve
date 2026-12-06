@@ -683,7 +683,7 @@ class Motions {
       for(const [id,v] of m.voters){ if(w.t-v.t>300) m.voters.delete(id); else if(v.st>0) y++; else n++; }
       m.yes=y; m.no=n; const T=m.T=Ts[m.s];
       if(y+n===0){ this.map.delete(m.key); continue; }
-      if(y>=T && y>=n*1.5){ if(!m.closeAt) m.closeAt=w.t+45; else if(w.t>=m.closeAt){ this.pass(m); continue; } }
+      if(y>=T && y>=n*1.5){ if(!m.closeAt) m.closeAt=w.t+25; else if(w.t>=m.closeAt){ this.pass(m); continue; } }
       else if(m.closeAt) m.closeAt=0;
       if(n>=T && n>y*1.2 && y>=2){ this.reject(m); continue; }
       m.heat=(y+n)/T*(w.t-m.last<60?1:0.5);
@@ -1065,7 +1065,7 @@ class Shard {
 
 // ---------- the director: pacing and the signal arc ----------
 class Director {
-  constructor(w){ this.w=w; this.stage=0; this.pulseAt=300; this.calm=230; this.lastInc=-999; this.voting=false; this.votes=new Map(); this.voteEnd=0; this.mig=[0,0,0,0]; }
+  constructor(w){ this.w=w; this.stage=0; this.pulseAt=80; /* Charmed Circle tuning: a faster signal arc, about a minute per season */ this.calm=230; this.lastInc=-999; this.voting=false; this.votes=new Map(); this.voteEnd=0; this.mig=[0,0,0,0]; }
   tick(){
     const w=this.w, t=w.t;
     if(this.stage===0 && t>=this.pulseAt){ this.stage=1; w.story.push({type:'pulse', s:-1, imp:5, chapter:true}); w.emit('pulse',{}); for(const s of w.shards) s.recentEv+=2; }
@@ -1073,10 +1073,10 @@ class Director {
     this.calm = hz ? 0 : this.calm+1;
     if(this.calm>260 && t-this.lastInc>420 && !this.voting) this.incident();
     if(t%20===0) w.shards.forEach((s,i)=>{ if(w.crowd.switchLog[i]>70 && t>this.mig[i]){ this.mig[i]=t+1500; w.story.push({type:'migration', s:i, k:Math.round(w.crowd.switchLog[i]), imp:3}); } });
-    if(this.stage===1 && !this.voting && !this.openAt && w.shards.every(s=>s.frag.state===3)) this.openAt=t+70;
+    if(this.stage===1 && !this.voting && !this.openAt && w.shards.every(s=>s.frag.state===3)) this.openAt=t+30;
     if(this.openAt && t>=this.openAt){ this.openAt=0; this.openVote(); }
     if(this.voting && t>=this.voteEnd) this.closeVote();
-    if(this.stage===1 && t%600===0) for(const s of w.shards){
+    if(this.stage===1 && t%200===0) for(const s of w.shards){
       if(s.frag.state===0 && ++s.fragWait>=2){ const p=s.pois.find(p=>p.kind==='fragment'&&!p.found); if(p) s.guideScouts(p); }
       if(s.frag.state===2){ if(s.frag.prog-(s._lastProg||0)<12) s.assign(s.lms[s.lmIdx(s.d.decode)],['engineer','scout','citizen'],4,'decode',170); s._lastProg=s.frag.prog; }
     }
@@ -1088,14 +1088,14 @@ class Director {
     const L=s.lms[ri(1,s.lms.length-1)];
     if(k==='fire') s.ignite(L,4,false,'director'); else if(k==='swarm') s.spawnSwarm(L,ri(6,10),false,'director'); else s.startStorm(false,'director');
   }
-  openVote(){ const w=this.w; this.voting=true; this.voteEnd=w.t+650; this.votes.clear(); w.story.push({type:'voteOpen', s:-1, imp:6, chapter:true}); w.emit('vote',{open:true}); }
+  openVote(){ const w=this.w; this.voting=true; this.voteEnd=w.t+250; this.votes.clear(); w.story.push({type:'voteOpen', s:-1, imp:6, chapter:true}); w.emit('vote',{open:true}); }
   cast(p,choice){ if(!this.voting) return false; this.votes.set(p.id,choice); return true; }
   tally(){ let a=0,s=0; for(const v of this.votes.values()) v==='answer'?a++:s++; return {a,s}; }
   lean(){ const {a,s}=this.tally(); return (a+1)/(a+s+2); }
   closeVote(){
     const w=this.w; this.voting=false; const {a,s}=this.tally(), out=a>=s?'answer':'silence';
     w.story.push({type:'voteClose', s:-1, a, sil:s, out, imp:7, chapter:true}); w.emit('vote',{open:false,out,a,s});
-    w.newSeason(out); this.stage=0; this.pulseAt=w.t+500;
+    w.newSeason(out); this.stage=0; this.pulseAt=w.t+150;
   }
   onHazard(){}
 }

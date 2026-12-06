@@ -437,7 +437,7 @@ class Serpent{
   for(let k=0;k<14;k++)emit(dust,p.x,p.y,p.z,(rnd()-.5)*8,(rnd()-.5)*8,(rnd()-.5)*8,2.4,1.6,.35,PALE,0,1.2,1.5);
   this.flinch(.35); stats.hits++; const left=this.sacs.filter(x=>x.alive).length;
   toast(left?`Bladder burst · ${left} left`:'All three burst — it’s sinking!'); if(left)sfx.roar(.45)}
- hitSeal(i,dmg){const s=this.seals[i];if(s.hp<=0)return;s.hp=Math.max(0,s.hp-dmg);const p=s.mesh.position;
+ hitSeal(i,dmg){const s=this.seals[i];if(s.hp<=0)return;dmg*=1.7;/* Charmed Circle tuning: seals break faster (~60 s fight) */s.hp=Math.max(0,s.hp-dmg);const p=s.mesh.position;
   for(let k=0;k<26+dmg;k++)emit(sparks,p.x,p.y+.3,p.z,(rnd()-.5)*9,3+rnd()*10,(rnd()-.5)*9,.45,1.1,1,rnd()<.5?CY:GOLD,9,1,.3);
   this.flinch(.2+dmg/150);
   if(s.hp<=0){sfx.burst();s.mesh.material=this.scarMat;s.halo.visible=false;cam.shake+=.6;for(let k=0;k<80;k++)emit(sparks,p.x,p.y+.3,p.z,(rnd()-.5)*16,4+rnd()*16,(rnd()-.5)*16,.7,1.6,1,CY,7,.8,.5);
@@ -619,7 +619,7 @@ const stats={t0:0,arrows:0,hits:0,leaps:0,falls:0};
 const serp=new Serpent();
 const camF=new V3(),camR=new V3(),mdir=new V3(),PF=mkF(),_pn=new V3(),_pl=new V3(),_pt=new V3(),_pv=new V3();
 function moveDir(){camF.set(-Math.sin(cam.yaw),0,-Math.cos(cam.yaw));camR.set(Math.cos(cam.yaw),0,-Math.sin(cam.yaw));mdir.set(0,0,0).addScaledVector(camF,inp.mz).addScaledVector(camR,inp.mx);if(mdir.lengthSq()>1)mdir.normalize();return mdir}
-function hurt(d){const p=player;p.hp=Math.max(0,p.hp-d);p.hurtT=0;cam.shake+=Math.min(.8,d/40)}
+function hurt(d){d*=.6;/* Charmed Circle tuning: softer hits */const p=player;p.hp=Math.max(0,p.hp-d);p.hurtT=0;cam.shake+=Math.min(.8,d/40)}
 function playerUpdate(dt){
  const p=player; p.noGrab=Math.max(0,p.noGrab-dt); p.hurtT+=dt; p.stab=Math.max(0,p.stab-dt);
  if(p.state!=='down'&&p.hurtT>4)p.hp=Math.min(100,p.hp+3*dt);
