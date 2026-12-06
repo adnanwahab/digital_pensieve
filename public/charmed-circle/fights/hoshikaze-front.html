@@ -19,6 +19,7 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#2a66dc;color:var(--ink);font:500 15px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/charmed-circle/voice.js"></script>
 </head>
 <body>
 <style>
@@ -2127,6 +2128,31 @@ function pullVehicle(type,base){
  showBanner(v.def.jp+'　'+v.def.name,v.def.role,FACTIONS[P.s.faction].css,1.4);return true;
 }
 function friendlyBaseNear(p){let best=null,bd=1e9;for(const b of BASES){if(b.owner!==P.s.faction)continue;const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<b.r+8&&d<bd){bd=d;best=b;}}return best;}
+/* Voice commands: see /charmed-circle/voice.js and the plan at the top of README.md */
+CCVoice.commands([
+  { say: ['pull', 'give me', 'spawn', 'call in'], label: 'Pull a vehicle', run: voicePull, final: true },
+  { say: ['get in', 'get out', 'enter', 'exit', 'leave'], label: 'Enter or leave', key: 'KeyE' },
+  { say: ['grenade'], label: 'Grenade', key: 'KeyG' },
+  { say: ['reload'], label: 'Reload', key: 'KeyR' },
+  { say: ['ability', 'deploy'], label: 'Ability', key: 'KeyF' },
+  { say: ['map'], label: 'Map', key: 'KeyM' },
+  { say: ['terminal', 'vehicles'], label: 'Vehicle terminal', key: 'KeyB' },
+  { say: ['primary', 'rifle'], label: 'Primary', key: 'Digit1' },
+  { say: ['secondary', 'pistol'], label: 'Secondary', key: 'Digit2' },
+  { say: ['switch weapon', 'swap weapon'], label: 'Switch weapon', key: 'KeyQ' },
+  { say: ['swap shoulder'], label: 'Swap shoulder', key: 'KeyV' },
+], { hint: "Say 'pull' and a vehicle, like 'pull Kujira' or 'give me a tank', inside a friendly base.", phrases: VORDER.flatMap(t => [VDEFS[t].name, VDEFS[t].role]) });
+function voicePull(text) {
+  const n = CCVoice.norm(text), plain = s => CCVoice.norm(String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const alias = { tank: 'Battle tank', jet: 'VTOL fighter', fighter: 'VTOL fighter', mech: 'Battle frame', whale: 'Heavy gunship', gunship: 'Heavy gunship', bike: 'Hover bike', buggy: 'Assault buggy', carrier: 'Spawn carrier' };
+  let t = VORDER.find(t => n.includes(plain(VDEFS[t].name)) || n.includes(plain(VDEFS[t].role)));
+  if (!t) for (const k in alias) if (n.includes(' ' + k + ' ')) { t = VORDER.find(x => VDEFS[x].role === alias[k]); break; }
+  if (!t || STATE !== 'play' || !P.s.alive) return false;
+  const b = friendlyBaseNear(P.s.pos);
+  if (!b) { toast('Vehicle terminals work inside friendly bases.'); return false; }
+  return pullVehicle(t, b);
+}
+
 function openTerminal(){
  if(STATE!=='play'||!P.s.alive)return;const b=friendlyBaseNear(P.s.pos);if(!b||P.s.vehicle){sfx('deny');toast(P.s.vehicle?'Leave your vehicle first (E).':'Vehicle terminals work inside friendly bases.');return;}
  UI.termBase=b;renderTerminal();show(UI.term,true);UI.noPause=true;if(document.exitPointerLock&&LOCKED)document.exitPointerLock();sfx('ui');

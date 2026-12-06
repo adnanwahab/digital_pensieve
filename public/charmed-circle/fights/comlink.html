@@ -67,6 +67,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .ph .end{margin-left:auto}
 .note{margin:0;color:var(--muted);font-size:13px}
 </style>
+<script src="/charmed-circle/voice.js"></script>
 </head>
 <body>
 <header class="top">
@@ -1709,8 +1710,23 @@ async function retell(n,btn){
   catch(e){ const c=e&&e.code; if(c==='not_granted'){ sample=null; document.querySelectorAll('[data-retell]').forEach(b=>b.remove()); out.textContent=''; } else if(ac.signal.aborted) out.textContent=''; else out.textContent=c==='rate_limited'?'Claude is busy. Try again in a moment.':'Couldn’t retell this chapter just now.'; }
   btn._ac=null; if(sample) btn.textContent='Retell again';
 }
+/* Voice commands: see /charmed-circle/voice.js and the plan at the top of README.md */
+CCVoice.commands([
+  { say: ['faster', 'speed up'], label: 'Faster', run: () => speedStep(1) },
+  { say: ['slower', 'slow down'], label: 'Slower', run: () => speedStep(-1) },
+  { say: ['anarchy'], label: 'Anarchy', run: () => setCons(0), final: true },
+  { say: ['consensus'], label: 'Consensus', run: () => setCons(100), final: true },
+  { say: ['read aloud', 'stop reading'], label: 'Read aloud', run: () => { const b = $('read'); if (b.hidden) return false; b.click(); }, final: true },
+], {
+  phrases: SHARDS.flatMap(d => [d.name].concat(d.lms.map(L => L[1]))).concat(['build', 'burn', 'douse', 'defend', 'hunt', 'storm', 'scout', 'decode', 'supply', 'heal', 'celebrate', 'rally', 'evacuate', 'wake', 'answer', 'silence']),
+  hint: "Speak any order, like 'douse the seed vault on Verdant'.",
+  freeText: text => { say(text); },
+});
+function speedStep(d) { const bs = [...document.querySelectorAll('#speed [data-sp]')], i = bs.findIndex(b => b.getAttribute('aria-pressed') === 'true'); const n = bs[Math.max(0, Math.min(bs.length - 1, i + d))]; if (n) n.click(); }
+function setCons(v) { const r = $('cons'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); }
+
 function lightUp(){
-  useCap('dictation').then(d=>{ if(!d) return; dict=d; $('mic').hidden=false; msg.placeholder='Talk or type an order';
+  if(!(window.CCVoice&&CCVoice.supported)) useCap('dictation').then(d=>{ if(!d) return; dict=d; $('mic').hidden=false; msg.placeholder='Talk or type an order';
     try{ d.onPartial?.(({text})=>{ msg.value=text||''; }); d.onFinal?.(({text})=>{ const t=(text||'').trim(); msg.value=''; if(t) say(t); }); d.onState?.(({state})=>{ micState=state; $('mic').setAttribute('aria-pressed',state==='listening'?'true':'false'); }); }catch(e){} });
   useCap('tts').then(t=>{ if(!t) return; tts=t; $('read').hidden=false; try{ t.onState?.(({state,reason})=>{ if(state==='idle'&&reason==='viewer_stopped'){ readOn=false; $('read').setAttribute('aria-pressed','false'); } }); }catch(e){} });
   useCap('sample').then(s=>{ if(!s) return; sample=s; for(const sec of chapEls.values()){ const h=sec.querySelector('h3'); if(h&&!h.querySelector('[data-retell]')) h.insertAdjacentHTML('beforeend','<button type="button" data-retell>Retell with Claude</button>'); } });

@@ -25,6 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/charmed-circle/voice.js"></script>
 </head>
 <body>
 <canvas id="gl" tabindex="0" aria-label="Boss arena"></canvas>
@@ -1358,6 +1359,16 @@ addEventListener('keydown',e=>{const c=e.code;
   if(e.repeat)return;IN.keys.add(c);
   if(c==='Space'||c==='ShiftLeft'||c==='ShiftRight')IN.dashQ=true;if(c==='KeyQ')IN.blastQ=true;if(c==='KeyE'||c==='KeyR')IN.mendQ=true});
 addEventListener('keyup',e=>IN.keys.delete(e.code));
+/* Voice commands: see /charmed-circle/voice.js and the plan at the top of README.md */
+CCVoice.commands([
+  { say: ['sigil', 'interrupt', 'burst'], label: 'Elder Sigil', key: 'KeyQ' },
+  { say: ['mend', 'heal', 'cleanse'], label: 'Mend', key: 'KeyE' },
+  { say: ['dash'], label: 'Dash', key: 'Space' },
+  { say: ['bolt', 'fire', 'shoot'], label: 'Elder Bolt on', run: () => { if (!playing()) return false; IN.fire = true; } },
+  { say: ['stop', 'hold fire', 'cease fire'], label: 'Elder Bolt off', run: () => { IN.fire = false; } },
+  { say: ['pause', 'resume'], label: 'Pause', key: 'Escape', final: true },
+]);
+
 addEventListener('blur',()=>{IN.keys.clear();IN.fire=false;if(playing())togglePause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())togglePause()});
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touchDown(e);return}IN.hasMouse=true;IN.mX=e.clientX;IN.mY=e.clientY;if(!playing())return;canvas.focus();if(e.button===0)IN.fire=true;if(e.button===2)IN.blastQ=true;e.preventDefault()});

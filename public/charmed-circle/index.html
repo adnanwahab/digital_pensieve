@@ -18,6 +18,7 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.
 a{color:var(--gold)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 header{padding:24px max(4vw,16px) 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px}
+#cc-voice{margin-left:auto;align-self:center}
 header h1{font-size:clamp(32px,4.5vw,52px)}
 header p{margin:0;color:var(--dim);max-width:60ch}
 main{padding:0 max(4vw,16px) 32px;display:grid;gap:14px}
@@ -30,6 +31,10 @@ nav button[aria-selected=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font-size:14px;color:var(--dim)}
 .bar p{margin:0}
+.voicecmds{margin:0;font-size:14px;line-height:1.7;color:var(--dim);max-width:120ch}
+.voicecmds b{color:var(--ink);font-weight:600}
+.voicecmds .vc{white-space:nowrap}
+.voicecmds kbd{font:12px ui-monospace,monospace;border:1px solid var(--edge);border-radius:4px;padding:0 4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -37,11 +42,13 @@ nav button[aria-selected=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1
 <header>
   <h1>The Charmed Circle</h1>
   <p>A ring of boss fights. Pick a foe, click into the arena to take the controls.</p>
+  <div id="cc-voice" aria-label="Voice commands"></div>
 </header>
 <main>
   <nav role="tablist" aria-label="Boss fights" id="tabs"></nav>
   <div class="frame"><iframe id="arena" title="Boss fight" allow="fullscreen; gamepad; autoplay; microphone" loading="eager"></iframe></div>
   <div class="bar"><p id="blurb"></p><a id="solo" target="_blank" rel="noopener">Open this fight on its own page ↗</a></div>
+  <p id="voice-cmds" class="voicecmds" aria-live="polite"></p>
 </main>
 <script>
 // Each fight lives at fights/<id>.html for now. When a fight is rebuilt natively, point src at it.
@@ -49,9 +56,11 @@ const FIGHTS = [
   { id: 'veilwarden', name: 'The Veilwarden', sub: 'Sunken temple · stealth', src: '/charmed-circle/fights/veilwarden.html',
     blurb: 'An invisible stone guardian. Track its footprints, bait it into a pillar, strike the core.' },
   { id: 'starcrossed', name: 'Starcrossed', sub: 'Rainbow nebula · rom-com hallucinations', src: '/charmed-circle/fights/starcrossed.html',
-    blurb: 'Deliver a love letter past Mooncake, a lovesick moon. The more you swoon, the more the screen lies to you, and every lie is a delightful one.' },
+    blurb: 'Deliver a love letter past Mooncake, a lovesick moon. The more you swoon, the more the screen lies to you, and every lie is a delightful one.',
+    voice: '<b>Turn on 🎤 Voice in the fight.</b> <span class="vc"><b>Love beam</b>: “I love you”, “love you”, “sweet nothing”, “beam”, “compliment”, “you’re beautiful”, “you’re cute”, “you’re lovely”</span> · <span class="vc"><b>Dash</b>: “dash”, “dodge”, “zoom”, “whoosh”</span> · <span class="vc"><b>Shield</b>: “shield”, “block”, “protect”, “guard”</span> · <span class="vc"><b>Focus</b>: “focus”, “snap out of it”, “calm down”, “breathe”, “reality check”, “wake up”</span> · <span class="vc"><b>Pause</b>: “pause”, “hold on”, “wait”</span> · <span class="vc"><b>Resume</b>: “resume”, “continue”, “carry on”, “unpause”</span> · <span class="vc"><b>Start</b>: “start”, “begin”, “again”, “let’s go”, “fly”</span>' },
   { id: 'pensieve-arena', name: 'Pensieve Arena', sub: 'Memory basin · voice-led party of five', src: '/charmed-circle/fights/pensieve-arena.html',
-    blurb: 'Lead five heroes by voice: tell them where to move and which spells to cast on the foes and on each other.' },
+    blurb: 'Lead five heroes by voice: tell them where to move and which spells to cast on the foes and on each other.',
+    voice: '<b>Press M or the mic in the fight to start listening.</b> Speak a hero, a spell and a target, or a hero and a place. <span class="vc"><b>Bram</b>: “taunt”, “shield ‹ally›”</span> · <span class="vc"><b>Ivy</b>: “heal ‹ally›”, “group heal”, “cleanse ‹ally›”, “revive ‹ally›”</span> · <span class="vc"><b>Ember</b>: “fireball ‹foe›”, “haste ‹ally›”</span> · <span class="vc"><b>Wren</b>: “volley ‹foe›”, “mark ‹foe›”</span> · <span class="vc"><b>Juno</b>: “inspire”, “ward ‹ally›”, “revive ‹ally›”</span> · <span class="vc"><b>Foes</b>: “the ink” (the Unwritten), “the brain”</span> · <span class="vc"><b>Move</b>: “everyone left”, “Ivy to the basin” (left, center, right, back, front, mid, basin)</span> · Examples: “Bram shield Ember”, “Ember fireball the brain”, “Juno inspire”.' },
   { id: 'pensieve-duel', name: 'Pensieve Duel', sub: 'Memory basin · twin bosses', src: '/charmed-circle/fights/pensieve-duel.html',
     blurb: 'Two foes in a floating memory: the Unwritten and Rainbow Brain, with the basin between them.' },
   { id: 'sky-serpent', name: 'Sky Serpent', sub: 'Dune sea · climb the colossus', src: '/charmed-circle/fights/sky-serpent.html',
@@ -110,5 +119,7 @@ tabs.addEventListener('keydown', e => {
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
 </script>
+<script src="/charmed-circle/voice.js"></script>
+<script>CCVoice.host({ frame: 'arena', mount: 'cc-voice', list: 'voice-cmds', staticVoice: () => (FIGHTS.find(f => f.src === arena.getAttribute('src')) || {}).voice });</script>
 </body>
 </html>

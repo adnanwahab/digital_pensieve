@@ -26,6 +26,7 @@ button.primary{background:var(--paper);color:var(--ink);border-color:var(--paper
 button:disabled{opacity:.6;cursor:progress}
 [hidden]{display:none!important}
 </style>
+<script src="/charmed-circle/voice.js"></script>
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -1897,6 +1898,8 @@ function cast(id, info, pts) {
 }
 
 // ── strokes → glyphs ──
+let voiceGlyph = null;
+const VOICE_THRESH = 0.55; // a spoken name accepts a rougher drawing than THRESH
 function finishStroke(pts) {
   const info = Recognizer.recognize(pts), mode = Game.input.mode;
   if (mode === 'practice') return practiceResult(info, pts);
@@ -1907,6 +1910,9 @@ function finishStroke(pts) {
     const s = info.ranked.find(r => r.glyph === target)?.score ?? 0;
     if (s >= Game.input.leniency) pick = target;
   }
+  // Incantation: a glyph you own, spoken in the last few seconds, wins a close or messy drawing.
+  const spoken = voiceGlyph && performance.now() - voiceGlyph.t < 3000 ? voiceGlyph.id : null;
+  if (!pick && spoken && mode !== 'seal' && Game.owned.has(spoken) && (info.line ? spoken === 'cleave' : (info.ranked.find(r => r.glyph === spoken)?.score ?? 0) >= VOICE_THRESH)) { pick = spoken; voiceGlyph = null; }
   if (!pick && info.ranked.length) {
     const own = info.ranked.find(r => Game.owned.has(r.glyph)), top = info.ranked[0];
     // a clearly better match on a glyph you don't have yet reads as "sealed", not as the runner-up
@@ -2332,6 +2338,16 @@ window.__unwritten = { Game, boss, HUD, Recognizer, GLYPHS, FORMS, TRIALS, finis
 d3.select('#titleGlyphs').selectAll('svg').data(GLYPH_ORDER).join('svg').attr('viewBox', '0 0 40 40')
   .append('path').attr('d', id => glyphLine(id, 26, 7, 7)).attr('stroke', id => GLYPHS[id].color);
 
+
+// Voice: say a glyph's name while you draw it. The drawing still casts; the word only rescues a rough one.
+CCVoice.commands(GLYPH_ORDER.map(id => ({
+  say: [GLYPHS[id].name.toLowerCase()].concat(id === 'still' ? ['still'] : id === 'starfall' ? ['star fall'] : []),
+  label: GLYPHS[id].name + ' (incantation)',
+  run: () => { voiceGlyph = { id, t: performance.now() }; },
+})).concat([
+  { say: ['pause', 'resume'], label: 'Pause', key: 'Escape', final: true },
+  { say: ['mute', 'unmute'], label: 'Mute', key: 'KeyM', final: true },
+]));
 }
 </script>
 </body>
