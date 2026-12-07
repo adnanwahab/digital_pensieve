@@ -157,12 +157,12 @@ export class TwoPhotoSceneViewer {
 
 export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}}={}){
   const dialog=$('openai-scene-dialog'), status=$('openai-scene-status');
-  let scene=null, viewer=null, busy=false, images=[null,null], sourceMode='frames';
+  let scene=null, viewer=null, busy=false, images=[null,null], sourceMode='frames', apiAvailable=true, requestController=null;
   const ids=['openai-photo-a','openai-photo-b'];
   const controls=['openai-run','openai-use-scene','openai-download-glb'];
   const setStatus=t=>{status.textContent=t;};
   const updateButtons=()=>{
-    $('openai-run').disabled=busy||images.some(x=>!x)||!$('openai-consent').checked;
+    $('openai-run').disabled=busy||!apiAvailable||images.some(x=>!x)||!$('openai-consent').checked;
     $('openai-use-scene').disabled=busy||!scene;
     $('openai-download-glb').disabled=busy||!scene;
     $('openai-run').textContent=busy?'Reconstructing with OpenAI…':'Scene reconstruction w/ OpenAI';
@@ -208,7 +208,7 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
     if(busy||images.some(x=>!x)||!$('openai-consent').checked)return;
     busy=true;scene=null;updateButtons();
     setStatus('Sending only these two photos to OpenAI. This estimates an illustrative 3D scene, not measured geometry…');
-    const controller=new AbortController();
+    const controller=new AbortController(); requestController=controller;
     const timeout=setTimeout(()=>controller.abort(),75000);
     try{
       const res=await fetch('/api/braindance/openai-scene',{
@@ -221,11 +221,13 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
       });
       const payload=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(payload.error||'The API could not reconstruct the room.');
+      if(!dialog.open) return;
       if(!payload.scene?.objects?.length)throw new Error('The response contained no geometry.');
       if(!viewer) viewer=new TwoPhotoSceneViewer($('openai-scene-viewport'), item=>{
         $('openai-object-detail').textContent=item.label+' · '+item.description+' · '+item.evidence+' photo evidence · confidence '+Math.round(item.confidence*100)+'%';
       });
       viewer.populate(payload.scene);scene=payload.scene;
+      $('openai-viewer-empty').hidden=true;
       $('openai-scene-note-list').replaceChildren();
       for(const [title,notes] of [['Observed or reasonably matched',scene.observations],['Uncertain or inferred',scene.uncertainties]]){
         const h=document.createElement('strong');h.textContent=title;$('openai-scene-note-list').append(h);
@@ -241,7 +243,7 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
       setStatus('Generated '+scene.objects.length+' editable Three.js objects. Approximate inference, not a surveyed room. Select an object to inspect it.');
     }catch(err){
       setStatus(err.name==='AbortError'?'Request timed out. No new scene was created.':err.message);
-    }finally{clearTimeout(timeout);busy=false;updateButtons();}
+    }finally{clearTimeout(timeout);requestController=null;busy=false;updateButtons();}
   }
   async function toGlb(name){
     if(!scene||!viewer)throw Error('Generate the scene first.');
@@ -271,8 +273,10 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
     try{
       const res=await fetch('/api/braindance/openai-scene/status',{cache:'no-store'});
       const data=await res.json();
+      apiAvailable=Boolean(data.available);
       if(!data.available)setStatus('OpenAI scene reconstruction is not configured on this Fly server yet (OPENAI_API_KEY is required). You can still capture, compare and use the regular GPU photogrammetry workflow.');
       $('openai-access-code-wrap').hidden=!data.accessCodeRequired;
+      updateButtons();
     }catch{setStatus('Could not verify the server. Try the button after selecting photos.');}
     requestAnimationFrame(()=>viewer?.resize());
   }
@@ -284,6 +288,6 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
   $('openai-download-glb').addEventListener('click',exportGLB);
   $('openai-use-scene').addEventListener('click',useScene);
   $('openai-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{viewer?.dispose();viewer=null;scene=null;updateButtons();});
+  dialog.addEventListener('close',()=>{requestController?.abort();viewer?.dispose();viewer=null;scene=null;$('openai-viewer-empty').hidden=false;updateButtons();});
   return {open};
 }
