@@ -7,6 +7,7 @@ import { decorateGallery, galleryDecoratorHealth, GalleryDecoratorError } from "
 import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
 import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
+import { createLivingPensieveHandler } from "./living-pensieve/server.mjs";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -45,6 +46,7 @@ const PORT = Number(process.env.PORT ?? 8080);
 const echoSwarm = createEchoSwarmHandler({ env: process.env });
 const battlegrounds = createBattlegroundsHandler({ env: process.env });
 const kantoVoice = createKantoVoiceHandler({ env: process.env });
+const livingPensieve = createLivingPensieveHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
 const gzCache = new Map<string, ArrayBuffer>();
@@ -106,6 +108,7 @@ const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
+  if (path.startsWith("/living-pensieve/")) return "no-cache";
   if (path.startsWith("/voice-sorcerer/")) return "no-cache"; // keep spell modules and the exhibit in sync
   if (path.startsWith("/voice-decorator/") || path === "/mueseum-mode/painting-links.js" || path === "/mueseum-mode/decorator-bridge.js") return "no-cache";
   if (path.startsWith("/aurora-karaoke/")) return "no-cache"; // keep the game and detector in sync after a deploy
@@ -705,7 +708,7 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Access-Control-Allow-Origin": "*",
     Vary: "Accept-Encoding",
   });
-  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html") {
+  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html" || urlPath === "/visualizations/living-pensieve.html") {
     headers.set("Permissions-Policy", "microphone=(self)");
   }
 
@@ -782,6 +785,8 @@ const server = Bun.serve({
     }
 
     // Keep the voice game's paid API isolated from existing museum routes.
+    const pensieveResponse = await livingPensieve(req, { clientIp: clientIp(req, server) });
+    if (pensieveResponse) return pensieveResponse;
     const swarmResponse = await echoSwarm(req, { clientIp: clientIp(req, server) });
     if (swarmResponse) return swarmResponse;
     const kantoResponse = await kantoVoice(req, { clientIp: clientIp(req, server) });
