@@ -1,4 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
+import {assessExtra} from './particle-universe-extra-invariants.mjs';
 import {modes} from '../public/particle-universe/extra-modes.js';
 import {initialState,validatedControls} from '../public/particle-compute-atlas/registry.js';
 test('twenty extra systems have distinct executable governing rules and explicit controls',()=>{
@@ -14,3 +15,5 @@ test('every parameter affects an explicit kernel or seeded initialization',()=>{
 test('binary automata and exclusion systems begin with valid conserved discrete state',()=>{
  for(const id of ['margolus-gas','traffic-flow','conway-life']){const m=modes.find(x=>x.id===id),field=initialState(m,64,42,validatedControls(m)).field;let occupied=0;for(let k=0;k<field.length;k+=4){assert.ok(field[k]===0||field[k]===1);occupied+=field[k];}assert.ok(occupied>0&&occupied<16384);}
 });
+
+test('unchanged field readbacks cannot pass any mechanism outcome assessment',()=>{for(const m of modes){const controls=validatedControls(m),state=initialState(m,4096,42,controls).field;assert.equal(assessExtra(m.id,{initial:state,final:state,following:state,controls,steps:600}).passed,false,m.id);}});

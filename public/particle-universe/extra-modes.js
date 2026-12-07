@@ -123,8 +123,8 @@ const quantum=mode('schrodinger-packet','Schrödinger wave packet','Complex wave
  ['complex amplitude real','complex amplitude imaginary','potential barrier','probability density'], 'A coherent packet spreads, reflects and transmits while represented probability remains bounded.',{
  fieldInit:(x,y,r,a)=>{const amp=Math.exp(-((x-30)**2+(y-64)**2)/(2*a[3]**2)),phase=a[2]*x;return [amp*Math.cos(phase),amp*Math.sin(phase),Math.exp(-((x-66)**2)/12)*a[1],amp*amp];},
  field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{let phase=p.frame%4u;let shift=i32(phase&1u);var offset=vec2i(0);if(phase<2u){offset.x=select(1,-1,((xy.x+shift)&1)==1);}else{offset.y=select(1,-1,((xy.y+shift)&1)==1);}let other=universeAt(xy+offset).xy;let h=clamp(p.dt*60.,0.,1.);let theta=p.controls.x*h;let mixed=cos(theta)*f.xy+sin(theta)*vec2f(other.y,-other.x);let phi=f.z*h*.08;let amplitude=vec2f(mixed.x*cos(phi)+mixed.y*sin(phi),mixed.y*cos(phi)-mixed.x*sin(phi));return vec4f(amplitude,f.z,dot(amplitude,amplitude));}`,
- particle:sampler('f.w','atan2(f.y,f.x)','f.w'),
- fieldColor:`fn fieldColor(f:vec4f)->vec4f{let phase=atan2(f.y,f.x);let rgb=.5+.45*cos(vec3f(0.,2.094,4.188)+phase);let brightness=1.-exp(-f.w*7.);return vec4f(vec3f(.008,.02,.045)+rgb*brightness+vec3f(.1,.025,.04)*clamp(f.z,0.,1.),1.);}`,
+ particle:sampler('f.w','atan2(f.y,select(f.x,1e-12,dot(f.xy,f.xy)<1e-20))','f.w'),
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let phase=atan2(f.y,select(f.x,1e-12,dot(f.xy,f.xy)<1e-20));let rgb=.5+.45*cos(vec3f(0.,2.094,4.188)+phase);let brightness=1.-exp(-f.w*7.);return vec4f(vec3f(.008,.02,.045)+rgb*brightness+vec3f(.1,.025,.04)*clamp(f.z,0.,1.),1.);}`,
 });
 
 const sandpile=mode('abelian-sandpile','Abelian sandpile','Critical avalanches',
@@ -189,12 +189,12 @@ const life=mode('conway-life','Conway and Life-like cellular automata','Discrete
 });
 
 const margolus=mode('margolus-gas','Margolus reversible block gas','Lattice gases',
- 'Alternating disjoint 2×2 blocks apply particle-count-preserving permutations. Isolated particles rotate; diagonal two-particle collisions switch diagonals. The shifted partition carries matter between blocks.',
+ 'Alternating disjoint 2×2 blocks apply particle-count-preserving permutations. Isolated particles and holes rotate; adjacent pairs stay fixed within a block, while diagonal two-particle collisions switch diagonals. The shifted partition carries matter between blocks.',
  'Each chosen block operation is a bijection, so the microscopic update is reversible given the block partition and stochastic gate history. This is a binary lattice gas, not a hydrodynamic pressure solver.',
  [c('Initial occupancy',.05,.8,.025,.22),c('Block clock probability',.1,1,.025,1),c('Diagonal scattering probability',0,1,.025,1),c('Rotation direction',-1,1,1,1)],
  ['binary particle occupancy','local collision activity','block population','reserved'], 'Conserved particles stream through alternating blocks and scatter at encounters.',{
  fieldInit:(x,y,r,a)=>[r()<a[0]?1:0,0,0,0],
- field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}let shift=i32(p.frame&1u);let relative=(xy-vec2i(shift)+vec2i(128))%vec2i(128);let base=(relative/2)*2+vec2i(shift);let local=relative%2;let a=universeAt(base).x;let b=universeAt(base+vec2i(1,0)).x;let c0=universeAt(base+vec2i(1,1)).x;let d=universeAt(base+vec2i(0,1)).x;let pop=a+b+c0+d;let blockKey=u32((base.y%128)*128+(base.x%128));if(rand(blockKey*29u)>p.controls.y){return vec4f(f.x,f.y*.9,pop,0.);}let diagonal=(a>.5&&c0>.5&&b<.5&&d<.5)||(b>.5&&d>.5&&a<.5&&c0<.5);if(diagonal&&rand(blockKey*67u)<p.controls.z){return vec4f(1.-f.x,1.,pop,0.);}var from=local;if(p.controls.w>.5){from=vec2i(local.y,1-local.x);}else if(p.controls.w<-.5){from=vec2i(1-local.y,local.x);}let state=universeAt(base+from).x;return vec4f(state,select(f.y*.9,1.,state!=f.x),pop,0.);}`,
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}let shift=i32(p.frame&1u);let relative=(xy-vec2i(shift)+vec2i(128))%vec2i(128);let base=(relative/2)*2+vec2i(shift);let local=relative%2;let a=universeAt(base).x;let b=universeAt(base+vec2i(1,0)).x;let c0=universeAt(base+vec2i(1,1)).x;let d=universeAt(base+vec2i(0,1)).x;let pop=a+b+c0+d;let blockKey=u32((base.y%128)*128+(base.x%128));if(rand(blockKey*29u)>p.controls.y){return vec4f(f.x,f.y*.9,pop,0.);}let diagonal=(a>.5&&c0>.5&&b<.5&&d<.5)||(b>.5&&d>.5&&a<.5&&c0<.5);if(diagonal){let scatter=rand(blockKey*67u)<p.controls.z;return vec4f(select(f.x,1.-f.x,scatter),select(f.y*.9,1.,scatter),pop,0.);}if(pop==2.){return vec4f(f.x,f.y*.9,pop,0.);}var sourceSite=local;if(p.controls.w>.5){sourceSite=vec2i(local.y,1-local.x);}else if(p.controls.w<-.5){sourceSite=vec2i(1-local.y,local.x);}let state=universeAt(base+sourceSite).x;return vec4f(state,select(f.y*.9,1.,state!=f.x),pop,0.);}`,
  fieldColor:`fn fieldColor(f:vec4f)->vec4f{return vec4f(vec3f(.012,.025,.06)+f.x*vec3f(.3,.8,.95)+f.x*f.y*vec3f(.4,.15,.02),1.);}`,
 });
 
@@ -205,7 +205,7 @@ const traffic=mode('traffic-flow','NaSch exclusion traffic','Transport networks'
  ['vehicle occupancy','integer vehicle speed','cumulative local passages','blocked vehicle flag'], 'A local speed restriction and random braking generate backward-moving jam waves.',{
  fieldInit:(x,y,r,a)=>{const occupied=r()<a[2];return [occupied?1:0,occupied?Math.floor(r()*(a[0]+1)):0,0,0];},
  field:at+`fn vehicleSpeed(q:vec2i)->i32{let own=universeAt(q);if(own.x<.5){return -1;}var gap=8;for(var d=1;d<=8;d++){if(universeAt(q+vec2i(d,0)).x>.5){gap=d;break;}}let roadX=(q.x+256)%128;let cap=select(p.controls.x,min(p.controls.x,p.controls.w),roadX>=48&&roadX<80);var speed=min(min(i32(own.y)+1,i32(cap)),gap-1);let key=u32(((q.y+128)%128)*128+roadX);if(speed>0&&rand(key*71u)<p.controls.y){speed-=1;}return max(0,speed);}
- fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}var occupied=0.;var velocity=0.;for(var back=0;back<=7;back++){let from=xy-vec2i(back,0);let speed=vehicleSpeed(from);if(speed==back){occupied=1.;velocity=f32(speed);break;}}return vec4f(occupied,velocity,min(99999.,f.z+occupied),select(0.,1.,occupied>.5&&velocity<.5));}`,
+ fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}var occupied=0.;var velocity=0.;for(var back=0;back<=7;back++){let sourceSite=xy-vec2i(back,0);let speed=vehicleSpeed(sourceSite);if(speed==back){occupied=1.;velocity=f32(speed);break;}}return vec4f(occupied,velocity,min(99999.,f.z+occupied),select(0.,1.,occupied>.5&&velocity<.5));}`,
  fieldColor:`fn fieldColor(f:vec4f)->vec4f{let moving=clamp(f.y/max(1.,p.controls.x),0.,1.);return vec4f(vec3f(.015,.025,.045)+f.x*mix(vec3f(1.,.3,.12),vec3f(.15,.8,1.),moving),1.);}`,
 });
 
