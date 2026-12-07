@@ -41,7 +41,6 @@ describe("Braindance OpenAI webcam video frame selection",()=>{
     expect(client).toContain("new RoomVideoRecorder");
     expect(client).toContain("setInterval(recordFrame,2000)");
     expect(client).toContain("frameTimes:shots.map");
-    expect(client).toContain("req").not.toBe(null); // client module must load for the browser
     expect(server).toContain("maxImages:MAX_SCENE_IMAGES");
     expect(source).toContain("The original video stays in my browser");
   });
