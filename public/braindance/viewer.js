@@ -5,6 +5,7 @@ import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { decodeSelection } from './selection-client.js';
 import { validateSplatFile } from './splat-utils.js';
+import { ariaToViewer, trajectoryAt } from './aria-model.js';
 
 const COLORS = { observation: '#5fe0d1', question: '#ffbb71', hypothesis: '#bd9dff' };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -164,6 +165,24 @@ class SoftwarePreviewRenderer {
       ctx.fillStyle = point.cameraDepth ? this._gradient[clamp(Math.round((1 - (point.z - nearest) / range) * 255), 0, 255)] : point.color;
       ctx.fillRect(point.x - point.radius, point.y - point.radius, point.radius * 2, point.radius * 2);
     }
+    // Keep the measured device path inspectable in the Canvas fallback too.
+    content.traverseVisible(object => {
+      if (object.userData.ariaTrajectory) {
+        const positions = object.geometry.attributes.position;
+        ctx.beginPath(); let connected = false;
+        for (let i = 0; i < positions.count; i++) {
+          world.fromBufferAttribute(positions, i).applyMatrix4(object.matrixWorld); ndc.copy(world).applyMatrix4(viewProjection);
+          if (ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x) > 1.1 || Math.abs(ndc.y) > 1.1) { connected = false; continue; }
+          const x = (ndc.x * .5 + .5) * width, y = (.5 - ndc.y * .5) * height;
+          if (connected) ctx.lineTo(x, y); else ctx.moveTo(x, y); connected = true;
+        }
+        ctx.strokeStyle = '#8de9be'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else if (object.userData.ariaMarker) {
+        world.setFromMatrixPosition(object.matrixWorld); ndc.copy(world).applyMatrix4(viewProjection);
+        if (ndc.z < -1 || ndc.z > 1) return;
+        ctx.beginPath(); ctx.arc((ndc.x * .5 + .5) * width, (.5 - ndc.y * .5) * height, 5, 0, Math.PI * 2); ctx.fillStyle = '#ffbf69'; ctx.fill();
+      }
+    });
     const pins = scene.getObjectByName('clue-markers');
     pins?.traverseVisible(sprite => {
       if (!sprite.isSprite || !sprite.material?.map?.image) return;
@@ -274,6 +293,7 @@ export class BraindanceViewer {
     if (this.splatMesh) { this.splatMesh.dispose(); this.splatMesh = null; }
     disposeTree(this.content);
     this.scanLine = null; this.photoMesh = null; this.photoPoints = null;
+    this._ariaSamples = null; this._ariaMarker = null;
     this.surfaceGroup = null; this.pointGroup = null;
     this.frameGrid = null; this.current = null;
     this.scene.fog.density = .025;
@@ -744,6 +764,27 @@ export class BraindanceViewer {
     else { this.pointGroup = this._sampleSurfacePoints(root, Math.min(65000, Math.max(25000, count))); this.pointGroup.material.size = this._span * .0025; this.content.add(this.pointGroup); }
     this._applyStyle(); this._updatePins(); this._report('model', count);
     return { name: file.name, type, count };
+  }
+
+  cancelPendingLoad() { ++this._ticket; }
+
+  setAriaTrajectory(samples) {
+    if (this.current?.type !== 'model' || !samples?.length) return;
+    this._ariaSamples = samples;
+    const positions = new Float32Array(samples.length * 3);
+    samples.forEach((sample, index) => positions.set(ariaToViewer(...sample.slice(1, 4)), index * 3));
+    const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const path = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: '#8de9be', transparent: true, opacity: .85, depthTest: false }));
+    path.userData.decorative = true; path.userData.ariaTrajectory = true; path.renderOrder = 10;
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(Math.max(.015, this._span * .005), 12, 8), new THREE.MeshBasicMaterial({ color: '#ffbf69', depthTest: false }));
+    marker.userData.decorative = true; marker.userData.ariaMarker = true; marker.renderOrder = 11;
+    this.content.add(path, marker); this._ariaMarker = marker; this.setAriaTime(0);
+  }
+
+  setAriaTime(seconds) {
+    if (!this._ariaMarker || !this._ariaSamples) return;
+    const point = trajectoryAt(this._ariaSamples, seconds);
+    if (point) this._ariaMarker.position.set(...ariaToViewer(...point));
   }
 
   exportPLY() {
