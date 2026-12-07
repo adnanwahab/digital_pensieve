@@ -220,6 +220,20 @@ The other way in is on foot. Turn around at the entrance: a doorway leads up a s
 
 Add, rename or reorder rooms in `public/memories/rooms.json`; `slot` sets the order of the doors from left to right. The calendar is `public/mueseum-mode/pensieve-calendar.js` and `.css`; the stairs and rooms are built in `public/mueseum-mode/index.html`.
 
+### Memento (2000): Memory, identity, and the reliability of external memory
+
+[Memento](https://en.wikipedia.org/wiki/Memento_(film)) offers a philosophical design reference for the Digital Pensieve.
+
+| Concept | Meaning in Memento |
+| --- | --- |
+| Memory | Our recollection of reality is imperfect. |
+| Identity | Who are we without our memories? |
+| Self-deception | We can selectively preserve information that supports our preferred beliefs. |
+| Confirmation bias | We interpret evidence according to existing assumptions. |
+| Purpose | Leonard needs a mission more than he needs its resolution. |
+| Free will | His past self controls his future self through recorded information. |
+| External memory | Recording information does not guarantee its truthfulness. |
+
 ## Permanent painting links and searchable gallery
 
 Browse `/gallery.html` for search, inferred categories, thumbnails, and visualization counts. Every work has Copy Link and Open Full Screen controls. HTML thumbnails are labeled illustrations; image paintings use their own image.
