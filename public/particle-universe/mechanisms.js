@@ -1,12 +1,12 @@
-// Authored mechanism ledger. A mechanism is a governing process, not a mode,
-// color, seed, camera view, count preset, or a duplicate use of a shared rule.
-// GPU and visual statuses remain false until independently measured.
-export const CATALOG_VERSION='particle-universe-catalog-1';
+// Authored mechanism ledger. Governing systems are not colors, seeds or renamed presets.
+// Source verification is distinct from GPU, outcome, preview and deployment evidence.
+export const CATALOG_VERSION='particle-universe-catalog-2';
 export const sourceSnapshot={
   "public/particle-compute-atlas/modes/agents.js": "27766cf78589c2517a55e8cf2ae4b12f22a95aca4e26c486101d63aa81ceab88",
   "public/particle-compute-atlas/modes/physics.js": "a1bb5d674387a3a669c8f8f1151fe82a85b3d76a78a299556c9612fd64f44c42",
   "public/particle-compute-atlas/modes/patterns.js": "1ffc223752527091686dfd1e6d5bc4a870fb5722fd4902b5c86c906a8e5bd357",
-  "public/particle-compute-atlas/shaders.js": "600104cda4dbc88e27b25af8b6658747aa6176aca9fe0985b2744f2ef0c8f799"
+  "public/particle-compute-atlas/shaders.js": "600104cda4dbc88e27b25af8b6658747aa6176aca9fe0985b2744f2ef0c8f799",
+  "public/particle-universe/extra-modes.js": "307d4cfb6d43c34a7c1b24890ef1f50c8f8ea0703fc3b2117d27792c261048b3"
 };
 export const modeSnapshots={
   "boids-flocking": {
@@ -1335,6 +1335,766 @@ export const modeSnapshots={
       }
     ],
     "limits": "Local procedural planning rules, fixed synthetic terrain and GPU agent growth. Roads and settlements persist as visible growth history. No real city or land-use forecast."
+  },
+  "kuramoto-oscillators": {
+    "id": "kuramoto-oscillators",
+    "title": "Kuramoto oscillators",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Phase coupling",
+        "min": 0,
+        "max": 8,
+        "step": 0.05,
+        "value": 2
+      },
+      {
+        "label": "Natural-frequency spread",
+        "min": 0,
+        "max": 4,
+        "step": 0.05,
+        "value": 0.5
+      },
+      {
+        "label": "Natural frequency",
+        "min": 0,
+        "max": 4,
+        "step": 0.05,
+        "value": 1
+      },
+      {
+        "label": "Periodic drive",
+        "min": 0,
+        "max": 3,
+        "step": 0.05,
+        "value": 0.2
+      }
+    ],
+    "limits": "Local Kuramoto lattice with periodic boundaries and bounded Euler phase steps; a synchronization teaching model, not a fitted oscillator network."
+  },
+  "fitzhugh-nagumo": {
+    "id": "fitzhugh-nagumo",
+    "title": "FitzHugh–Nagumo excitable waves",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Applied current",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.3
+      },
+      {
+        "label": "Voltage diffusion",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.35
+      },
+      {
+        "label": "Recovery rate",
+        "min": 0.01,
+        "max": 0.3,
+        "step": 0.005,
+        "value": 0.08
+      },
+      {
+        "label": "Recovery threshold",
+        "min": 0.2,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.7
+      }
+    ],
+    "limits": "Dimensionless FitzHugh–Nagumo equations: du=u−u³/3−v+I+D∇²u; dv=ε(u+a−0.8v). Fixed bounded reaction substeps and voltage clipping protect the teaching model at extreme controls."
+  },
+  "brusselator": {
+    "id": "brusselator",
+    "title": "Brusselator autocatalysis",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Feed A",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.025,
+        "value": 1
+      },
+      {
+        "label": "Conversion B",
+        "min": 1,
+        "max": 4,
+        "step": 0.025,
+        "value": 2.6
+      },
+      {
+        "label": "U diffusion",
+        "min": 0.01,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.2
+      },
+      {
+        "label": "V diffusion",
+        "min": 0.01,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.4
+      }
+    ],
+    "limits": "Dimensionless dU=A−(B+1)U+U²V+Dᵤ∇²U; dV=BU−U²V+Dᵥ∇²V. Explicit bounded substeps and positive concentration limits; not chemical concentration calibration."
+  },
+  "schnakenberg": {
+    "id": "schnakenberg",
+    "title": "Schnakenberg activator–substrate",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Activator feed a",
+        "min": 0.02,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.12
+      },
+      {
+        "label": "Substrate feed b",
+        "min": 0.2,
+        "max": 1.5,
+        "step": 0.025,
+        "value": 0.85
+      },
+      {
+        "label": "Activator diffusion",
+        "min": 0.005,
+        "max": 0.5,
+        "step": 0.005,
+        "value": 0.04
+      },
+      {
+        "label": "Substrate diffusion",
+        "min": 0.05,
+        "max": 2,
+        "step": 0.025,
+        "value": 1.2
+      }
+    ],
+    "limits": "Schnakenberg kinetics dU=a−U+U²V; dV=b−U²V, with separate diffusion. Positive bounded Euler updates; dimensionless educational kinetics distinct from Gray–Scott and Brusselator reactions."
+  },
+  "cyclic-competition": {
+    "id": "cyclic-competition",
+    "title": "Cyclic competition",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Invasion probability",
+        "min": 0.01,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.35
+      },
+      {
+        "label": "Local mixing",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.04
+      },
+      {
+        "label": "Mutation probability",
+        "min": 0,
+        "max": 0.02,
+        "step": 0.0002,
+        "value": 0.0002
+      },
+      {
+        "label": "Species A advantage",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "value": 1
+      }
+    ],
+    "limits": "Stochastic rock–paper–scissors replacement lattice with periodic boundaries. No real ecological calibration; replacement and mixing do not conserve each species population."
+  },
+  "cahn-hilliard": {
+    "id": "cahn-hilliard",
+    "title": "Cahn–Hilliard phase separation",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Mobility",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "value": 1
+      },
+      {
+        "label": "Interface stiffness",
+        "min": 0.1,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.3
+      },
+      {
+        "label": "Initial mixture mean",
+        "min": -0.6,
+        "max": 0.6,
+        "step": 0.025,
+        "value": 0
+      },
+      {
+        "label": "Initial fluctuations",
+        "min": 0.01,
+        "max": 0.6,
+        "step": 0.01,
+        "value": 0.15
+      }
+    ],
+    "limits": "Periodic Cahn–Hilliard stencil: ∂c=M∇²(c³−c−κ∇²c). Small explicit timesteps; mean order parameter is conserved up to floating-point accumulation. It is not a quantitative alloy solver."
+  },
+  "allen-cahn": {
+    "id": "allen-cahn",
+    "title": "Allen–Cahn domain walls",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Relaxation mobility",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "value": 1
+      },
+      {
+        "label": "Wall diffusion",
+        "min": 0.02,
+        "max": 1,
+        "step": 0.02,
+        "value": 0.35
+      },
+      {
+        "label": "Phase bias",
+        "min": -0.6,
+        "max": 0.6,
+        "step": 0.01,
+        "value": 0.03
+      },
+      {
+        "label": "Initial phase bias",
+        "min": -0.8,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0
+      }
+    ],
+    "limits": "Allen–Cahn equation ∂c=M(D∇²c+c−c³+h). Unlike Cahn–Hilliard, mean composition is not conserved. Dimensionless bounded Euler stencil on a periodic lattice."
+  },
+  "ising-spin": {
+    "id": "ising-spin",
+    "title": "Ising thermal spins",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Temperature",
+        "min": 0.1,
+        "max": 4,
+        "step": 0.05,
+        "value": 1.7
+      },
+      {
+        "label": "Neighbor coupling J",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "value": 1
+      },
+      {
+        "label": "External field H",
+        "min": -1,
+        "max": 1,
+        "step": 0.025,
+        "value": 0
+      },
+      {
+        "label": "Initial magnetization",
+        "min": -0.8,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0
+      }
+    ],
+    "limits": "Nearest-neighbor 2D Ising Hamiltonian with checkerboard Metropolis updates and periodic boundaries. Temperature and coupling are dimensionless; finite grids do not constitute a measured material."
+  },
+  "xy-spin": {
+    "id": "xy-spin",
+    "title": "XY continuous spins",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Thermal noise",
+        "min": 0,
+        "max": 2,
+        "step": 0.025,
+        "value": 0.12
+      },
+      {
+        "label": "Angular coupling J",
+        "min": 0.05,
+        "max": 3,
+        "step": 0.05,
+        "value": 1
+      },
+      {
+        "label": "Aligning field",
+        "min": 0,
+        "max": 2,
+        "step": 0.025,
+        "value": 0.1
+      },
+      {
+        "label": "Field direction",
+        "min": 0,
+        "max": 6.28,
+        "step": 0.05,
+        "value": 0
+      }
+    ],
+    "limits": "Overdamped stochastic XY-model relaxation with periodic boundaries. Small angular timesteps and Gaussian thermal increments; finite-size educational model, not a calibrated magnetic material."
+  },
+  "wave-interference": {
+    "id": "wave-interference",
+    "title": "Wave interference",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Courant speed",
+        "min": 0.05,
+        "max": 0.65,
+        "step": 0.01,
+        "value": 0.4
+      },
+      {
+        "label": "Damping",
+        "min": 0,
+        "max": 0.08,
+        "step": 0.001,
+        "value": 0.006
+      },
+      {
+        "label": "Driver amplitude",
+        "min": 0,
+        "max": 0.12,
+        "step": 0.002,
+        "value": 0.04
+      },
+      {
+        "label": "Driver frequency",
+        "min": 0.05,
+        "max": 0.8,
+        "step": 0.01,
+        "value": 0.24
+      }
+    ],
+    "limits": "Symplectic 2D wave stencil with a Courant number below the square-grid stability bound. Arbitrary display units; source forcing and small damping make this an open energy system."
+  },
+  "schrodinger-packet": {
+    "id": "schrodinger-packet",
+    "title": "Schrödinger wave packet",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Hopping angle",
+        "min": 0.02,
+        "max": 0.6,
+        "step": 0.01,
+        "value": 0.22
+      },
+      {
+        "label": "Barrier height",
+        "min": 0,
+        "max": 3,
+        "step": 0.05,
+        "value": 0.8
+      },
+      {
+        "label": "Packet momentum",
+        "min": 0.05,
+        "max": 1.5,
+        "step": 0.025,
+        "value": 0.65
+      },
+      {
+        "label": "Packet width",
+        "min": 3,
+        "max": 16,
+        "step": 1,
+        "value": 7
+      }
+    ],
+    "limits": "A split-step lattice Schrödinger teaching model: each bond and potential substep preserves total probability to floating-point precision. It is not a continuum quantum measurement or a calibrated physical system."
+  },
+  "abelian-sandpile": {
+    "id": "abelian-sandpile",
+    "title": "Abelian sandpile",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Grain arrival probability",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.18
+      },
+      {
+        "label": "Topple threshold",
+        "min": 4,
+        "max": 8,
+        "step": 1,
+        "value": 4
+      },
+      {
+        "label": "Bulk sink probability",
+        "min": 0,
+        "max": 0.1,
+        "step": 0.002,
+        "value": 0
+      },
+      {
+        "label": "Source radius",
+        "min": 0.02,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.08
+      }
+    ],
+    "limits": "Parallel Abelian toppling at threshold four; larger thresholds dissipate extra grains and bulk sinks break exact conservation. Integer state and an open 128² domain make avalanche activity inspectable."
+  },
+  "forest-fire": {
+    "id": "forest-fire",
+    "title": "Forest-fire percolation",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Neighbor ignition probability",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.025,
+        "value": 0.8
+      },
+      {
+        "label": "Initial tree cover",
+        "min": 0.1,
+        "max": 0.95,
+        "step": 0.025,
+        "value": 0.65
+      },
+      {
+        "label": "Regrowth probability",
+        "min": 0.0005,
+        "max": 0.05,
+        "step": 0.0005,
+        "value": 0.004
+      },
+      {
+        "label": "Lightning probability",
+        "min": 0.00001,
+        "max": 0.005,
+        "step": 0.00001,
+        "value": 0.00006
+      }
+    ],
+    "limits": "Synthetic three-state forest-fire cellular model on a periodic lattice. Spread and regrowth probabilities are dimensionless; this is not wildfire forecasting."
+  },
+  "eden-growth": {
+    "id": "eden-growth",
+    "title": "Eden stochastic growth",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Attachment probability",
+        "min": 0.02,
+        "max": 0.9,
+        "step": 0.02,
+        "value": 0.25
+      },
+      {
+        "label": "Directional bias",
+        "min": -0.8,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.1
+      },
+      {
+        "label": "Blocked substrate fraction",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.025,
+        "value": 0.08
+      },
+      {
+        "label": "Contact cooperativity",
+        "min": 0.25,
+        "max": 3,
+        "step": 0.05,
+        "value": 1
+      }
+    ],
+    "limits": "Eden-type lattice growth with quenched obstacles and attachment cooperativity. Occupancy is irreversible; this is an abstract growth process rather than diffusion-limited crystal attachment."
+  },
+  "ballistic-deposition": {
+    "id": "ballistic-deposition",
+    "title": "Ballistic surface deposition",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Deposition probability",
+        "min": 0.01,
+        "max": 0.8,
+        "step": 0.01,
+        "value": 0.2
+      },
+      {
+        "label": "Lateral shadowing",
+        "min": 0,
+        "max": 1,
+        "step": 0.025,
+        "value": 0.8
+      },
+      {
+        "label": "Surface relaxation",
+        "min": 0,
+        "max": 0.15,
+        "step": 0.005,
+        "value": 0.005
+      },
+      {
+        "label": "Incidence bias",
+        "min": -0.8,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.1
+      }
+    ],
+    "limits": "One-dimensional ballistic column deposition, replicated across display rows for a 2D height plot. Fractional surface units and bounded heights permit long teaching runs; relaxation is an optional added smoothing process."
+  },
+  "lenia": {
+    "id": "lenia",
+    "title": "Lenia continuous cellular growth",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Kernel radius",
+        "min": 2,
+        "max": 7,
+        "step": 1,
+        "value": 5
+      },
+      {
+        "label": "Preferred neighborhood mass",
+        "min": 0.08,
+        "max": 0.4,
+        "step": 0.005,
+        "value": 0.18
+      },
+      {
+        "label": "Growth bandwidth",
+        "min": 0.01,
+        "max": 0.12,
+        "step": 0.005,
+        "value": 0.04
+      },
+      {
+        "label": "Growth step",
+        "min": 0.01,
+        "max": 0.18,
+        "step": 0.005,
+        "value": 0.07
+      }
+    ],
+    "limits": "A finite-radius continuous cellular automaton with bounded mass in [0,1]. This small-kernel Lenia teaching family is an artistic rule system, not a biological organism or validated life model."
+  },
+  "conway-life": {
+    "id": "conway-life",
+    "title": "Conway and Life-like cellular automata",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Birth neighbor count",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "value": 3
+      },
+      {
+        "label": "Survival minimum",
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "value": 2
+      },
+      {
+        "label": "Survival maximum",
+        "min": 2,
+        "max": 5,
+        "step": 1,
+        "value": 3
+      },
+      {
+        "label": "Initial live density",
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.025,
+        "value": 0.23
+      }
+    ],
+    "limits": "Synchronous periodic 128² binary cellular automaton. Count controls change the rule itself; default values are the standard B3/S23 rule. Initial density is seeded and does not identify a new mechanism."
+  },
+  "margolus-gas": {
+    "id": "margolus-gas",
+    "title": "Margolus reversible block gas",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Initial occupancy",
+        "min": 0.05,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.22
+      },
+      {
+        "label": "Block clock probability",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.025,
+        "value": 1
+      },
+      {
+        "label": "Diagonal scattering probability",
+        "min": 0,
+        "max": 1,
+        "step": 0.025,
+        "value": 1
+      },
+      {
+        "label": "Rotation direction",
+        "min": -1,
+        "max": 1,
+        "step": 1,
+        "value": 1
+      }
+    ],
+    "limits": "Each chosen block operation is a bijection, so the microscopic update is reversible given the block partition and stochastic gate history. This is a binary lattice gas, not a hydrodynamic pressure solver."
+  },
+  "traffic-flow": {
+    "id": "traffic-flow",
+    "title": "NaSch exclusion traffic",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Maximum speed",
+        "min": 1,
+        "max": 7,
+        "step": 1,
+        "value": 5
+      },
+      {
+        "label": "Random braking probability",
+        "min": 0,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.18
+      },
+      {
+        "label": "Initial car density",
+        "min": 0.05,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.22
+      },
+      {
+        "label": "Bottleneck speed cap",
+        "min": 1,
+        "max": 7,
+        "step": 1,
+        "value": 2
+      }
+    ],
+    "limits": "Nagel–Schreckenberg-style one-lane cellular traffic, with independent parallel rings. Speeds are integer cells per tick and road space is exclusive; this synthetic traffic toy is not a transport forecast."
+  },
+  "coupled-logistic": {
+    "id": "coupled-logistic",
+    "title": "Coupled logistic-map chaos",
+    "dimension": 2,
+    "module": "extra",
+    "sourceFile": "public/particle-universe/extra-modes.js",
+    "controls": [
+      {
+        "label": "Logistic growth r",
+        "min": 2.8,
+        "max": 4,
+        "step": 0.025,
+        "value": 3.9
+      },
+      {
+        "label": "Neighbor coupling",
+        "min": 0,
+        "max": 1,
+        "step": 0.025,
+        "value": 0.16
+      },
+      {
+        "label": "Quenched growth disorder",
+        "min": 0,
+        "max": 0.25,
+        "step": 0.005,
+        "value": 0.04
+      },
+      {
+        "label": "Initial heterogeneity",
+        "min": 0.005,
+        "max": 0.9,
+        "step": 0.005,
+        "value": 0.4
+      }
+    ],
+    "limits": "A discrete coupled-map lattice x↦rx(1−x), with convex local coupling and bounded state [0,1]. It is an abstract dynamical system, not a population forecast or a measured chaotic material."
   }
 };
 export const mechanisms=[
@@ -6813,6 +7573,1346 @@ export const mechanisms=[
     },
     "recipeFocus": 3,
     "recipeContext": 0
+  },
+  {
+    "id": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators",
+    "category": "Nonlinear dynamics",
+    "primaryDemo": "kuramoto-oscillators",
+    "governingRules": [
+      "Heterogeneous phase oscillators rotate at their own natural frequency and couple through the sine of local phase differences. Coupling competes with disorder and a periodic driver."
+    ],
+    "stateVariables": [
+      "phase θ",
+      "quenched frequency offset",
+      "local phase coherence",
+      "phase advance"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Phase coupling",
+        "min": 0,
+        "max": 8,
+        "step": 0.05,
+        "value": 2,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Natural-frequency spread",
+        "min": 0,
+        "max": 4,
+        "step": 0.05,
+        "value": 0.5,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Coherent rotating domains form as coupling overcomes frequency disorder."
+    ],
+    "limits": [
+      "Local Kuramoto lattice with periodic boundaries and bounded Euler phase steps; a synchronization teaching model, not a fitted oscillator network."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "kuramoto-oscillators",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let rate=p.controls.z+f.y*p.controls.y+p.controls.x*torque/8."
+      }
+    ],
+    "sharedBy": [
+      "kuramoto-oscillators"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves",
+    "category": "Excitable media",
+    "primaryDemo": "fitzhugh-nagumo",
+    "governingRules": [
+      "A cubic voltage nullcline excites fast local pulses while a slow recovery variable inhibits repeat firing. Voltage diffuses between adjacent sites and launches traveling activation fronts."
+    ],
+    "stateVariables": [
+      "voltage u",
+      "recovery v",
+      "recent excitation",
+      "local derivative"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Recovery rate",
+        "min": 0.01,
+        "max": 0.3,
+        "step": 0.005,
+        "value": 0.08,
+        "index": 2,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Applied current",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.3,
+        "index": 0,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Excitable pulses leave recovering trails and refractory gaps."
+    ],
+    "limits": [
+      "Dimensionless FitzHugh–Nagumo equations: du=u−u³/3−v+I+D∇²u; dv=ε(u+a−0.8v). Fixed bounded reaction substeps and voltage clipping protect the teaching model at extreme controls."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "fitzhugh-nagumo",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let du=f.x-f.x*f.x*f.x/3.-f.y+p.controls.x+p.controls.y*lap.x"
+      }
+    ],
+    "sharedBy": [
+      "fitzhugh-nagumo"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 2,
+    "recipeContext": 0
+  },
+  {
+    "id": "brusselator",
+    "name": "Brusselator autocatalysis",
+    "category": "Reaction chemistry",
+    "primaryDemo": "brusselator",
+    "governingRules": [
+      "The Brusselator reactions replenish U, convert it to V, and autocatalytically convert U²V back to U. The two concentrations diffuse and can enter synchronized or patterned limit cycles."
+    ],
+    "stateVariables": [
+      "concentration U",
+      "concentration V",
+      "autocatalytic reaction flux",
+      "oscillation derivative"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Conversion B",
+        "min": 1,
+        "max": 4,
+        "step": 0.025,
+        "value": 2.6,
+        "index": 1,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Feed A",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.025,
+        "value": 1,
+        "index": 0,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Autocatalytic patches exchange material and form nonlinear concentration oscillations."
+    ],
+    "limits": [
+      "Dimensionless dU=A−(B+1)U+U²V+Dᵤ∇²U; dV=BU−U²V+Dᵥ∇²V. Explicit bounded substeps and positive concentration limits; not chemical concentration calibration."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "brusselator",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let du=p.controls.x-(p.controls.y+1.)*f.x+reaction"
+      }
+    ],
+    "sharedBy": [
+      "brusselator"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 1,
+    "recipeContext": 0
+  },
+  {
+    "id": "schnakenberg",
+    "name": "Schnakenberg activator–substrate",
+    "category": "Reaction chemistry",
+    "primaryDemo": "schnakenberg",
+    "governingRules": [
+      "Activator U is supplied and decays while substrate V feeds autocatalytic U²V production. A fast substrate diffusion and a slow activator diffusion can destabilize homogeneous chemistry into spots."
+    ],
+    "stateVariables": [
+      "activator U",
+      "substrate V",
+      "reaction flux",
+      "activator departure"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Activator feed a",
+        "min": 0.02,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.12,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Substrate feed b",
+        "min": 0.2,
+        "max": 1.5,
+        "step": 0.025,
+        "value": 0.85,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Activator-rich islands compete for a faster diffusing substrate."
+    ],
+    "limits": [
+      "Schnakenberg kinetics dU=a−U+U²V; dV=b−U²V, with separate diffusion. Positive bounded Euler updates; dimensionless educational kinetics distinct from Gray–Scott and Brusselator reactions."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "schnakenberg",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let du=p.controls.x-f.x+reaction"
+      }
+    ],
+    "sharedBy": [
+      "schnakenberg"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "cyclic-competition",
+    "name": "Cyclic competition",
+    "category": "Spatial ecology",
+    "primaryDemo": "cyclic-competition",
+    "governingRules": [
+      "Three synthetic species replace one another cyclically: A defeats B, B defeats C, and C defeats A. Random local mixing and rare mutations compete with advancing invasion fronts."
+    ],
+    "stateVariables": [
+      "species index 0–2",
+      "site age",
+      "replacement activity",
+      "invader index"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Invasion probability",
+        "min": 0.01,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.35,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Local mixing",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.04,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Cyclic invasion fronts form spatial refuges and competing species domains."
+    ],
+    "limits": [
+      "Stochastic rock–paper–scissors replacement lattice with periodic boundaries. No real ecological calibration; replacement and mixing do not conserve each species population."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "cyclic-competition",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let predator=(s+2u)%3u"
+      }
+    ],
+    "sharedBy": [
+      "cyclic-competition"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation",
+    "category": "Conserved phase fields",
+    "primaryDemo": "cahn-hilliard",
+    "governingRules": [
+      "A double-well chemical potential favors two phases, while a fourth-order conserved flux moves material from high to low chemical potential. Interfaces coarsen without creating or destroying the order parameter."
+    ],
+    "stateVariables": [
+      "conserved order parameter c",
+      "chemical potential μ",
+      "interface gradient",
+      "reserved"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Mobility",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "value": 1,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Interface stiffness",
+        "min": 0.1,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.3,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Small composition fluctuations separate into two interlocking phases and slowly coarsen."
+    ],
+    "limits": [
+      "Periodic Cahn–Hilliard stencil: ∂c=M∇²(c³−c−κ∇²c). Small explicit timesteps; mean order parameter is conserved up to floating-point accumulation. It is not a quantitative alloy solver."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "cahn-hilliard",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "return u*u*u-u-p.controls.y*l"
+      }
+    ],
+    "sharedBy": [
+      "cahn-hilliard"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "allen-cahn",
+    "name": "Allen–Cahn domain walls",
+    "category": "Nonconserved phase fields",
+    "primaryDemo": "allen-cahn",
+    "governingRules": [
+      "A local double-well reaction selects either phase while diffusion shrinks interfaces. A bias favors one domain and drives nonconserved wall motion."
+    ],
+    "stateVariables": [
+      "nonconserved order parameter",
+      "local chemical relaxation",
+      "wall magnitude",
+      "reserved"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Phase bias",
+        "min": -0.6,
+        "max": 0.6,
+        "step": 0.01,
+        "value": 0.03,
+        "index": 2,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Wall diffusion",
+        "min": 0.02,
+        "max": 1,
+        "step": 0.02,
+        "value": 0.35,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Domains select a phase and curvature-driven walls move and disappear."
+    ],
+    "limits": [
+      "Allen–Cahn equation ∂c=M(D∇²c+c−c³+h). Unlike Cahn–Hilliard, mean composition is not conserved. Dimensionless bounded Euler stencil on a periodic lattice."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "allen-cahn",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let reaction=f.x-f.x*f.x*f.x+p.controls.z"
+      }
+    ],
+    "sharedBy": [
+      "allen-cahn"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 2,
+    "recipeContext": 1
+  },
+  {
+    "id": "ising-spin",
+    "name": "Ising thermal spins",
+    "category": "Statistical mechanics",
+    "primaryDemo": "ising-spin",
+    "governingRules": [
+      "Binary spins propose flips on alternating checkerboard sites. Metropolis acceptance weighs the local energy change against temperature; ferromagnetic coupling and an external field favor order."
+    ],
+    "stateVariables": [
+      "spin s=−1 or +1",
+      "flip activity",
+      "local energy",
+      "reserved"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Temperature",
+        "min": 0.1,
+        "max": 4,
+        "step": 0.05,
+        "value": 1.7,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Neighbor coupling J",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "value": 1,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Low temperature grows magnetic domains; high temperature restores thermal disorder."
+    ],
+    "limits": [
+      "Nearest-neighbor 2D Ising Hamiltonian with checkerboard Metropolis updates and periodic boundaries. Temperature and coupling are dimensionless; finite grids do not constitute a measured material."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "ising-spin",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let energyChange=2.*f.x*(p.controls.y*total+p.controls.z)"
+      }
+    ],
+    "sharedBy": [
+      "ising-spin"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "xy-spin",
+    "name": "XY continuous spins",
+    "category": "Statistical mechanics",
+    "primaryDemo": "xy-spin",
+    "governingRules": [
+      "Continuous spin angles relax down the cosine neighbor energy while thermal noise disorders them. A directional external field aligns the lattice and competes with vortex-like phase defects."
+    ],
+    "stateVariables": [
+      "spin angle θ",
+      "angular torque",
+      "local orientational coherence",
+      "reserved"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Thermal noise",
+        "min": 0,
+        "max": 2,
+        "step": 0.025,
+        "value": 0.12,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Angular coupling J",
+        "min": 0.05,
+        "max": 3,
+        "step": 0.05,
+        "value": 1,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Neighbor spin order increases while thermal defects and directional pinning compete."
+    ],
+    "limits": [
+      "Overdamped stochastic XY-model relaxation with periodic boundaries. Small angular timesteps and Gaussian thermal increments; finite-size educational model, not a calibrated magnetic material."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "xy-spin",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let phase=f.x+h*torque+gaussian*sqrt(2.*p.controls.x*h)"
+      }
+    ],
+    "sharedBy": [
+      "xy-spin"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "wave-interference",
+    "name": "Wave interference",
+    "category": "Wave mechanics",
+    "primaryDemo": "wave-interference",
+    "governingRules": [
+      "Displacement and velocity follow a second-order wave equation. Two localized oscillating drivers send fronts through one another; damping removes energy without removing the wave phase."
+    ],
+    "stateVariables": [
+      "displacement",
+      "velocity",
+      "local wave energy",
+      "driver phase"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Courant speed",
+        "min": 0.05,
+        "max": 0.65,
+        "step": 0.01,
+        "value": 0.4,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Driver frequency",
+        "min": 0.05,
+        "max": 0.8,
+        "step": 0.01,
+        "value": 0.24,
+        "index": 3,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Wavefronts superpose into persistent constructive and destructive interference."
+    ],
+    "limits": [
+      "Symplectic 2D wave stencil with a Courant number below the square-grid stability bound. Arbitrary display units; source forcing and small damping make this an open energy system."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "wave-interference",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let v=(f.y+h*(p.controls.x*p.controls.x*lap.x+forcing))"
+      }
+    ],
+    "sharedBy": [
+      "wave-interference"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 3
+  },
+  {
+    "id": "schrodinger-packet",
+    "name": "Schrödinger wave packet",
+    "category": "Complex wave mechanics",
+    "primaryDemo": "schrodinger-packet",
+    "governingRules": [
+      "Alternating nearest-neighbor bonds mix complex amplitudes with an exactly unitary two-site rotation. A local potential rotates phase and scatters a moving Gaussian packet at a barrier."
+    ],
+    "stateVariables": [
+      "complex amplitude real",
+      "complex amplitude imaginary",
+      "potential barrier",
+      "probability density"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Barrier height",
+        "min": 0,
+        "max": 3,
+        "step": 0.05,
+        "value": 0.8,
+        "index": 1,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Packet momentum",
+        "min": 0.05,
+        "max": 1.5,
+        "step": 0.025,
+        "value": 0.65,
+        "index": 2,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "A coherent packet spreads, reflects and transmits while represented probability remains bounded."
+    ],
+    "limits": [
+      "A split-step lattice Schrödinger teaching model: each bond and potential substep preserves total probability to floating-point precision. It is not a continuum quantum measurement or a calibrated physical system."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "schrodinger-packet",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let mixed=cos(theta)*f.xy+sin(theta)*vec2f(other.y,-other.x)"
+      }
+    ],
+    "sharedBy": [
+      "schrodinger-packet"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 1,
+    "recipeContext": 2
+  },
+  {
+    "id": "abelian-sandpile",
+    "name": "Abelian sandpile",
+    "category": "Critical avalanches",
+    "primaryDemo": "abelian-sandpile",
+    "governingRules": [
+      "Integer grains arrive near a source. Sites above a threshold topple simultaneously, sending one grain to each cardinal neighbor; open edges and optional bulk sinks dissipate grains."
+    ],
+    "stateVariables": [
+      "integer grain height",
+      "current toppling activity",
+      "cumulative topplings",
+      "source intensity"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Grain arrival probability",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.18,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Topple threshold",
+        "min": 4,
+        "max": 8,
+        "step": 1,
+        "value": 4,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Slow loading produces intermittent cascades of local threshold failures."
+    ],
+    "limits": [
+      "Parallel Abelian toppling at threshold four; larger thresholds dissipate extra grains and bulk sinks break exact conservation. Integer state and an open 128² domain make avalanche activity inspectable."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "abelian-sandpile",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "var height=f.x-threshold*own+incoming+grain"
+      }
+    ],
+    "sharedBy": [
+      "abelian-sandpile"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
+  },
+  {
+    "id": "forest-fire",
+    "name": "Forest-fire percolation",
+    "category": "Stochastic ecosystems",
+    "primaryDemo": "forest-fire",
+    "governingRules": [
+      "Empty ground regrows trees, burning trees ignite neighbors, and rare lightning starts new fires. Regrowth and rapid contagion compete through local connectivity."
+    ],
+    "stateVariables": [
+      "ground/tree/fire state",
+      "state age",
+      "burn scar intensity",
+      "ignition event"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Neighbor ignition probability",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.025,
+        "value": 0.8,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Regrowth probability",
+        "min": 0.0005,
+        "max": 0.05,
+        "step": 0.0005,
+        "value": 0.004,
+        "index": 2,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Connected stands carry fronts, while gaps arrest fire and regrowth creates new fuel."
+    ],
+    "limits": [
+      "Synthetic three-state forest-fire cellular model on a periodic lattice. Spread and regrowth probabilities are dimensionless; this is not wildfire forecasting."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "forest-fire",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "1.-pow(1.-p.controls.x,adjacent)"
+      }
+    ],
+    "sharedBy": [
+      "forest-fire"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 2
+  },
+  {
+    "id": "eden-growth",
+    "name": "Eden stochastic growth",
+    "category": "Random growth fronts",
+    "primaryDemo": "eden-growth",
+    "governingRules": [
+      "Empty sites attach only beside an occupied front. Local contact number, directional bias and fixed substrate barriers determine stochastic attachment; the cluster keeps its growth history."
+    ],
+    "stateVariables": [
+      "irreversible occupancy",
+      "arrival time",
+      "quenched substrate noise",
+      "front contact number"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Attachment probability",
+        "min": 0.02,
+        "max": 0.9,
+        "step": 0.02,
+        "value": 0.25,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Contact cooperativity",
+        "min": 0.25,
+        "max": 3,
+        "step": 0.05,
+        "value": 1,
+        "index": 3,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "A connected rough frontier expands and detours around blocked substrate."
+    ],
+    "limits": [
+      "Eden-type lattice growth with quenched obstacles and attachment cooperativity. Occupancy is irreversible; this is an abstract growth process rather than diffusion-limited crystal attachment."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "eden-growth",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let chance=p.controls.x*pow(n*.25,p.controls.w)*exp(p.controls.y*vertical)"
+      }
+    ],
+    "sharedBy": [
+      "eden-growth"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 3
+  },
+  {
+    "id": "ballistic-deposition",
+    "name": "Ballistic surface deposition",
+    "category": "Surface growth",
+    "primaryDemo": "ballistic-deposition",
+    "governingRules": [
+      "Incoming grains stick at the highest contacted column surface. Lateral shadowing, incidence bias and weak surface relaxation create a rough growing skyline rather than a diffusing occupancy front."
+    ],
+    "stateVariables": [
+      "column height",
+      "deposition event",
+      "display row",
+      "cumulative deposited material"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Lateral shadowing",
+        "min": 0,
+        "max": 1,
+        "step": 0.025,
+        "value": 0.8,
+        "index": 1,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Surface relaxation",
+        "min": 0,
+        "max": 0.15,
+        "step": 0.005,
+        "value": 0.005,
+        "index": 2,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Random arrivals build a correlated rough interface and overtake valleys through lateral contacts."
+    ],
+    "limits": [
+      "One-dimensional ballistic column deposition, replicated across display rows for a 2D height plot. Fractional surface units and bounded heights permit long teaching runs; relaxation is an optional added smoothing process."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "ballistic-deposition",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "height=mix(f.x,contact,p.controls.y)+.25"
+      }
+    ],
+    "sharedBy": [
+      "ballistic-deposition"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 1,
+    "recipeContext": 2
+  },
+  {
+    "id": "lenia",
+    "name": "Lenia continuous cellular growth",
+    "category": "Continuous automata",
+    "primaryDemo": "lenia",
+    "governingRules": [
+      "A ring-shaped neighborhood kernel measures local mass. A narrow bell-shaped growth response adds mass near its preferred neighborhood density and removes it elsewhere, producing continuous cellular structures."
+    ],
+    "stateVariables": [
+      "bounded cell mass",
+      "neighborhood potential",
+      "growth response",
+      "reserved"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Preferred neighborhood mass",
+        "min": 0.08,
+        "max": 0.4,
+        "step": 0.005,
+        "value": 0.18,
+        "index": 1,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Growth bandwidth",
+        "min": 0.01,
+        "max": 0.12,
+        "step": 0.005,
+        "value": 0.04,
+        "index": 2,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Mass patches grow, contract, split or die according to their local density band."
+    ],
+    "limits": [
+      "A finite-radius continuous cellular automaton with bounded mass in [0,1]. This small-kernel Lenia teaching family is an artistic rule system, not a biological organism or validated life model."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "lenia",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let growth=2.*exp(-pow((potential-p.controls.y)/p.controls.z,2.)*.5)-1."
+      }
+    ],
+    "sharedBy": [
+      "lenia"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 1,
+    "recipeContext": 2
+  },
+  {
+    "id": "conway-life",
+    "name": "Conway and Life-like cellular automata",
+    "category": "Discrete automata",
+    "primaryDemo": "conway-life",
+    "governingRules": [
+      "Binary sites are born at an exact neighbor count and survive within a neighbor-count interval. The default B3/S23 rule is Conway Life; changing the counts explores explicit alternative birth and survival laws."
+    ],
+    "stateVariables": [
+      "binary live state",
+      "living age",
+      "cumulative state changes",
+      "neighbor count"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Birth neighbor count",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "value": 3,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Survival maximum",
+        "min": 2,
+        "max": 5,
+        "step": 1,
+        "value": 3,
+        "index": 2,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Local birth and survival produce oscillators, still lifes and moving fronts."
+    ],
+    "limits": [
+      "Synchronous periodic 128² binary cellular automaton. Count controls change the rule itself; default values are the standard B3/S23 rule. Initial density is seeded and does not identify a new mechanism."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "conway-life",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "let alive=select(count==p.controls.x,survives,f.x>.5)"
+      }
+    ],
+    "sharedBy": [
+      "conway-life"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 2
+  },
+  {
+    "id": "margolus-gas",
+    "name": "Margolus reversible block gas",
+    "category": "Lattice gases",
+    "primaryDemo": "margolus-gas",
+    "governingRules": [
+      "Alternating disjoint 2×2 blocks apply particle-count-preserving permutations. Isolated particles and holes rotate; adjacent pairs stay fixed within a block, while diagonal two-particle collisions switch diagonals. The shifted partition carries matter between blocks."
+    ],
+    "stateVariables": [
+      "binary particle occupancy",
+      "local collision activity",
+      "block population",
+      "reserved"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Diagonal scattering probability",
+        "min": 0,
+        "max": 1,
+        "step": 0.025,
+        "value": 1,
+        "index": 2,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Block clock probability",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.025,
+        "value": 1,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Conserved particles stream through alternating blocks and scatter at encounters."
+    ],
+    "limits": [
+      "Each chosen block operation is a bijection, so the microscopic update is reversible given the block partition and stochastic gate history. This is a binary lattice gas, not a hydrodynamic pressure solver."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "margolus-gas",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "return vec4f(select(f.x,1.-f.x,scatter),select(f.y*.9,1.,scatter),pop,0.)"
+      }
+    ],
+    "sharedBy": [
+      "margolus-gas"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 2,
+    "recipeContext": 1
+  },
+  {
+    "id": "traffic-flow",
+    "name": "NaSch exclusion traffic",
+    "category": "Transport networks",
+    "primaryDemo": "traffic-flow",
+    "governingRules": [
+      "Vehicles accelerate, respect the next vehicle’s gap, randomly brake and move simultaneously on periodic lanes. A slower road segment creates stop-and-go queues without allowing overtaking or overlap."
+    ],
+    "stateVariables": [
+      "vehicle occupancy",
+      "integer vehicle speed",
+      "cumulative local passages",
+      "blocked vehicle flag"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Random braking probability",
+        "min": 0,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.18,
+        "index": 1,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Initial car density",
+        "min": 0.05,
+        "max": 0.8,
+        "step": 0.025,
+        "value": 0.22,
+        "index": 2,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "A local speed restriction and random braking generate backward-moving jam waves."
+    ],
+    "limits": [
+      "Nagel–Schreckenberg-style one-lane cellular traffic, with independent parallel rings. Speeds are integer cells per tick and road space is exclusive; this synthetic traffic toy is not a transport forecast."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "traffic-flow",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "var speed=min(min(i32(own.y)+1,i32(cap)),gap-1)"
+      }
+    ],
+    "sharedBy": [
+      "traffic-flow"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 1,
+    "recipeContext": 2
+  },
+  {
+    "id": "coupled-logistic",
+    "name": "Coupled logistic-map chaos",
+    "category": "Spatiotemporal chaos",
+    "primaryDemo": "coupled-logistic",
+    "governingRules": [
+      "Each site applies a nonlinear logistic map. Neighbor coupling mixes the mapped values, while fixed local growth disorder competes with synchronization and creates spatiotemporal chaos."
+    ],
+    "stateVariables": [
+      "bounded map value",
+      "quenched growth offset",
+      "temporal variation",
+      "local logarithmic sensitivity"
+    ],
+    "passes": [
+      "128² persistent field update",
+      "GPU field sampling for particles"
+    ],
+    "controls": [
+      {
+        "label": "Logistic growth r",
+        "min": 2.8,
+        "max": 4,
+        "step": 0.025,
+        "value": 3.9,
+        "index": 0,
+        "role": "Primary experiment axis"
+      },
+      {
+        "label": "Neighbor coupling",
+        "min": 0,
+        "max": 1,
+        "step": 0.025,
+        "value": 0.16,
+        "index": 1,
+        "role": "Coupled context axis"
+      }
+    ],
+    "outcomes": [
+      "Nonlinear sites form correlated chaotic patches or synchronize under stronger coupling."
+    ],
+    "limits": [
+      "A discrete coupled-map lattice x↦rx(1−x), with convex local coupling and bounded state [0,1]. It is an abstract dynamical system, not a population forecast or a measured chaotic material."
+    ],
+    "sources": [
+      {
+        "file": "public/particle-universe/extra-modes.js",
+        "modeId": "coupled-logistic",
+        "stage": "field",
+        "function": "evolve",
+        "evidence": "return rate*f.x*(1.-f.x)"
+      }
+    ],
+    "sharedBy": [
+      "coupled-logistic"
+    ],
+    "status": {
+      "implemented": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "mechanismOutcomeVerified": false,
+      "presetOutcomeVerified": false,
+      "previewVerified": false
+    },
+    "recipeFocus": 0,
+    "recipeContext": 1
   }
 ];
 export const mechanismById=Object.fromEntries(mechanisms.map(m=>[m.id,m]));

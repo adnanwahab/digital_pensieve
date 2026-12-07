@@ -1,5 +1,4 @@
-// Authored, deterministic experiment recipes. A recipe is a configuration, not
-// an additional simulation or a GPU/visual verification claim.
+// Authored, inspectable configurations. All verification statuses require measured evidence.
 export const presets=[
   {
     "id": "neighbor-separation--near-off",
@@ -37,7 +36,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "neighbor-separation--weak-coupling",
@@ -75,7 +75,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "neighbor-separation--gentle-isolation",
@@ -113,7 +114,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "neighbor-separation--resisted-growth",
@@ -151,7 +153,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "neighbor-separation--balanced-onset",
@@ -189,7 +192,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "neighbor-separation--coupled-transition",
@@ -227,7 +231,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "neighbor-separation--focused-drive",
@@ -265,7 +270,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "neighbor-separation--strong-competition",
@@ -303,7 +309,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "neighbor-separation--dominant-process",
@@ -341,7 +348,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "neighbor-separation--bounded-extreme",
@@ -379,7 +387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Close pairs spread apart while the larger flock remains mobile. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "velocity-alignment--near-off",
@@ -417,7 +426,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "velocity-alignment--weak-coupling",
@@ -455,7 +465,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "velocity-alignment--gentle-isolation",
@@ -493,7 +504,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "velocity-alignment--resisted-growth",
@@ -531,7 +543,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "velocity-alignment--balanced-onset",
@@ -569,7 +582,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "velocity-alignment--coupled-transition",
@@ -607,7 +621,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "velocity-alignment--focused-drive",
@@ -645,7 +660,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "velocity-alignment--strong-competition",
@@ -683,7 +699,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "velocity-alignment--dominant-process",
@@ -721,7 +738,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "velocity-alignment--bounded-extreme",
@@ -759,7 +777,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Neighbor headings become correlated and form moving flocks. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "local-cohesion--near-off",
@@ -797,7 +816,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "local-cohesion--weak-coupling",
@@ -835,7 +855,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "local-cohesion--gentle-isolation",
@@ -873,7 +894,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "local-cohesion--resisted-growth",
@@ -911,7 +933,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "local-cohesion--balanced-onset",
@@ -949,7 +972,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "local-cohesion--coupled-transition",
@@ -987,7 +1011,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "local-cohesion--focused-drive",
@@ -1025,7 +1050,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "local-cohesion--strong-competition",
@@ -1063,7 +1089,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "local-cohesion--dominant-process",
@@ -1101,7 +1128,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "local-cohesion--bounded-extreme",
@@ -1139,7 +1167,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Small groups collect into coherent moving clusters. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "geometric-obstacle-avoidance--near-off",
@@ -1177,7 +1206,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "geometric-obstacle-avoidance--weak-coupling",
@@ -1215,7 +1245,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "geometric-obstacle-avoidance--gentle-isolation",
@@ -1253,7 +1284,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "geometric-obstacle-avoidance--resisted-growth",
@@ -1291,7 +1323,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "geometric-obstacle-avoidance--balanced-onset",
@@ -1329,7 +1362,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "geometric-obstacle-avoidance--coupled-transition",
@@ -1367,7 +1401,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "geometric-obstacle-avoidance--focused-drive",
@@ -1405,7 +1440,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "geometric-obstacle-avoidance--strong-competition",
@@ -1443,7 +1479,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "geometric-obstacle-avoidance--dominant-process",
@@ -1481,7 +1518,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "geometric-obstacle-avoidance--bounded-extreme",
@@ -1519,7 +1557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The flock divides around a disk and can rejoin downstream. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "sph-density-estimation--near-off",
@@ -1558,7 +1597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "sph-density-estimation--weak-coupling",
@@ -1597,7 +1637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "sph-density-estimation--gentle-isolation",
@@ -1636,7 +1677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "sph-density-estimation--resisted-growth",
@@ -1675,7 +1717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "sph-density-estimation--balanced-onset",
@@ -1714,7 +1757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "sph-density-estimation--coupled-transition",
@@ -1753,7 +1797,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "sph-density-estimation--focused-drive",
@@ -1792,7 +1837,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "sph-density-estimation--strong-competition",
@@ -1831,7 +1877,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "sph-density-estimation--dominant-process",
@@ -1870,7 +1917,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "sph-density-estimation--bounded-extreme",
@@ -1909,7 +1957,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crowded fluid pockets register greater density than the free surface. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "compressible-fluid-pressure--near-off",
@@ -1948,7 +1997,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "compressible-fluid-pressure--weak-coupling",
@@ -1987,7 +2037,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "compressible-fluid-pressure--gentle-isolation",
@@ -2026,7 +2077,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "compressible-fluid-pressure--resisted-growth",
@@ -2065,7 +2117,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "compressible-fluid-pressure--balanced-onset",
@@ -2104,7 +2157,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "compressible-fluid-pressure--coupled-transition",
@@ -2143,7 +2197,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "compressible-fluid-pressure--focused-drive",
@@ -2182,7 +2237,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "compressible-fluid-pressure--strong-competition",
@@ -2221,7 +2277,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "compressible-fluid-pressure--dominant-process",
@@ -2260,7 +2317,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "compressible-fluid-pressure--bounded-extreme",
@@ -2299,7 +2357,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Compression pushes crowded fluid outward and produces splashes. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "viscous-momentum-exchange--near-off",
@@ -2338,7 +2397,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "viscous-momentum-exchange--weak-coupling",
@@ -2377,7 +2437,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "viscous-momentum-exchange--gentle-isolation",
@@ -2416,7 +2477,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "viscous-momentum-exchange--resisted-growth",
@@ -2455,7 +2517,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "viscous-momentum-exchange--balanced-onset",
@@ -2494,7 +2557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "viscous-momentum-exchange--coupled-transition",
@@ -2533,7 +2597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "viscous-momentum-exchange--focused-drive",
@@ -2572,7 +2637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "viscous-momentum-exchange--strong-competition",
@@ -2611,7 +2677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "viscous-momentum-exchange--dominant-process",
@@ -2650,7 +2717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "viscous-momentum-exchange--bounded-extreme",
@@ -2689,7 +2757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Nearby fluid particles share motion and high-frequency jitter diminishes. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "collective-gravity-mesh--near-off",
@@ -2727,7 +2796,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "collective-gravity-mesh--weak-coupling",
@@ -2765,7 +2835,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "collective-gravity-mesh--gentle-isolation",
@@ -2803,7 +2874,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "collective-gravity-mesh--resisted-growth",
@@ -2841,7 +2913,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "collective-gravity-mesh--balanced-onset",
@@ -2879,7 +2952,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "collective-gravity-mesh--coupled-transition",
@@ -2917,7 +2991,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "collective-gravity-mesh--focused-drive",
@@ -2955,7 +3030,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "collective-gravity-mesh--strong-competition",
@@ -2993,7 +3069,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "collective-gravity-mesh--dominant-process",
@@ -3031,7 +3108,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "collective-gravity-mesh--bounded-extreme",
@@ -3069,7 +3147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded star clusters draw together and develop orbiting streams. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "moving-tidal-potential--near-off",
@@ -3108,7 +3187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "moving-tidal-potential--weak-coupling",
@@ -3147,7 +3227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "moving-tidal-potential--gentle-isolation",
@@ -3186,7 +3267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "moving-tidal-potential--resisted-growth",
@@ -3225,7 +3307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "moving-tidal-potential--balanced-onset",
@@ -3264,7 +3347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "moving-tidal-potential--coupled-transition",
@@ -3303,7 +3387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "moving-tidal-potential--focused-drive",
@@ -3342,7 +3427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "moving-tidal-potential--strong-competition",
@@ -3381,7 +3467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "moving-tidal-potential--dominant-process",
@@ -3420,7 +3507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "moving-tidal-potential--bounded-extreme",
@@ -3459,7 +3547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Inclined disks approach, shear and develop bridges and tidal tails. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "induced-dipole-interaction--near-off",
@@ -3498,7 +3587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "induced-dipole-interaction--weak-coupling",
@@ -3537,7 +3627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "induced-dipole-interaction--gentle-isolation",
@@ -3576,7 +3667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "induced-dipole-interaction--resisted-growth",
@@ -3615,7 +3707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "induced-dipole-interaction--balanced-onset",
@@ -3654,7 +3747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "induced-dipole-interaction--coupled-transition",
@@ -3693,7 +3787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "induced-dipole-interaction--focused-drive",
@@ -3732,7 +3827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "induced-dipole-interaction--strong-competition",
@@ -3771,7 +3867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "induced-dipole-interaction--dominant-process",
@@ -3810,7 +3907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "induced-dipole-interaction--bounded-extreme",
@@ -3849,7 +3947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles preferentially align into field-directed chains. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "normal-field-instability--near-off",
@@ -3888,7 +3987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "normal-field-instability--weak-coupling",
@@ -3927,7 +4027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "normal-field-instability--gentle-isolation",
@@ -3966,7 +4067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "normal-field-instability--resisted-growth",
@@ -4005,7 +4107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "normal-field-instability--balanced-onset",
@@ -4044,7 +4147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "normal-field-instability--coupled-transition",
@@ -4083,7 +4187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "normal-field-instability--focused-drive",
@@ -4122,7 +4227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "normal-field-instability--strong-competition",
@@ -4161,7 +4267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "normal-field-instability--dominant-process",
@@ -4200,7 +4307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "normal-field-instability--bounded-extreme",
@@ -4239,7 +4347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Seeded surface noise grows into separated peaks near the pole. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "linear-velocity-drag--near-off",
@@ -4277,7 +4386,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "linear-velocity-drag--weak-coupling",
@@ -4315,7 +4425,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "linear-velocity-drag--gentle-isolation",
@@ -4353,7 +4464,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "linear-velocity-drag--resisted-growth",
@@ -4391,7 +4503,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "linear-velocity-drag--balanced-onset",
@@ -4429,7 +4542,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "linear-velocity-drag--coupled-transition",
@@ -4467,7 +4581,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "linear-velocity-drag--focused-drive",
@@ -4505,7 +4620,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "linear-velocity-drag--strong-competition",
@@ -4543,7 +4659,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "linear-velocity-drag--dominant-process",
@@ -4581,7 +4698,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "linear-velocity-drag--bounded-extreme",
@@ -4619,7 +4737,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Dust orbits dissipate and encounters become easier to capture. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "hydraulic-sediment-exchange--near-off",
@@ -4658,7 +4777,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "hydraulic-sediment-exchange--weak-coupling",
@@ -4697,7 +4817,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "hydraulic-sediment-exchange--gentle-isolation",
@@ -4736,7 +4857,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "hydraulic-sediment-exchange--resisted-growth",
@@ -4775,7 +4897,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "hydraulic-sediment-exchange--balanced-onset",
@@ -4814,7 +4937,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "hydraulic-sediment-exchange--coupled-transition",
@@ -4853,7 +4977,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "hydraulic-sediment-exchange--focused-drive",
@@ -4892,7 +5017,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "hydraulic-sediment-exchange--strong-competition",
@@ -4931,7 +5057,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "hydraulic-sediment-exchange--dominant-process",
@@ -4970,7 +5097,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "hydraulic-sediment-exchange--bounded-extreme",
@@ -5009,7 +5137,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Steep active channels lose sediment while slower regions accumulate it. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "talus-avalanching--near-off",
@@ -5048,7 +5177,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "talus-avalanching--weak-coupling",
@@ -5087,7 +5217,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "talus-avalanching--gentle-isolation",
@@ -5126,7 +5257,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "talus-avalanching--resisted-growth",
@@ -5165,7 +5297,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "talus-avalanching--balanced-onset",
@@ -5204,7 +5337,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "talus-avalanching--coupled-transition",
@@ -5243,7 +5377,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "talus-avalanching--focused-drive",
@@ -5282,7 +5417,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "talus-avalanching--strong-competition",
@@ -5321,7 +5457,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "talus-avalanching--dominant-process",
@@ -5360,7 +5497,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "talus-avalanching--bounded-extreme",
@@ -5399,7 +5537,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Oversteep terrain slumps into smoother slopes. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "downhill-parcel-transport--near-off",
@@ -5438,7 +5577,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "downhill-parcel-transport--weak-coupling",
@@ -5477,7 +5617,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "downhill-parcel-transport--gentle-isolation",
@@ -5516,7 +5657,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "downhill-parcel-transport--resisted-growth",
@@ -5555,7 +5697,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "downhill-parcel-transport--balanced-onset",
@@ -5594,7 +5737,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "downhill-parcel-transport--coupled-transition",
@@ -5633,7 +5777,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "downhill-parcel-transport--focused-drive",
@@ -5672,7 +5817,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "downhill-parcel-transport--strong-competition",
@@ -5711,7 +5857,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "downhill-parcel-transport--dominant-process",
@@ -5750,7 +5897,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "downhill-parcel-transport--bounded-extreme",
@@ -5789,7 +5937,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Rain parcels collect into slope-directed runoff paths. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "fuel-heat-ignition--near-off",
@@ -5828,7 +5977,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "fuel-heat-ignition--weak-coupling",
@@ -5867,7 +6017,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "fuel-heat-ignition--gentle-isolation",
@@ -5906,7 +6057,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "fuel-heat-ignition--resisted-growth",
@@ -5945,7 +6097,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "fuel-heat-ignition--balanced-onset",
@@ -5984,7 +6137,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "fuel-heat-ignition--coupled-transition",
@@ -6023,7 +6177,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "fuel-heat-ignition--focused-drive",
@@ -6062,7 +6217,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "fuel-heat-ignition--strong-competition",
@@ -6101,7 +6257,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "fuel-heat-ignition--dominant-process",
@@ -6140,7 +6297,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "fuel-heat-ignition--bounded-extreme",
@@ -6179,7 +6337,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fuel-rich source particles brighten, then cool into smoke. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "thermal-buoyancy--near-off",
@@ -6218,7 +6377,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "thermal-buoyancy--weak-coupling",
@@ -6257,7 +6417,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "thermal-buoyancy--gentle-isolation",
@@ -6296,7 +6457,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "thermal-buoyancy--resisted-growth",
@@ -6335,7 +6497,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "thermal-buoyancy--balanced-onset",
@@ -6374,7 +6537,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "thermal-buoyancy--coupled-transition",
@@ -6413,7 +6577,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "thermal-buoyancy--focused-drive",
@@ -6452,7 +6617,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "thermal-buoyancy--strong-competition",
@@ -6491,7 +6657,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "thermal-buoyancy--dominant-process",
@@ -6530,7 +6697,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "thermal-buoyancy--bounded-extreme",
@@ -6569,7 +6737,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hot plumes rise faster than their cooler smoke. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "analytic-curl-forcing--near-off",
@@ -6608,7 +6777,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "analytic-curl-forcing--weak-coupling",
@@ -6647,7 +6817,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "analytic-curl-forcing--gentle-isolation",
@@ -6686,7 +6857,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "analytic-curl-forcing--resisted-growth",
@@ -6725,7 +6897,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "analytic-curl-forcing--balanced-onset",
@@ -6764,7 +6937,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "analytic-curl-forcing--coupled-transition",
@@ -6803,7 +6977,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "analytic-curl-forcing--focused-drive",
@@ -6842,7 +7017,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "analytic-curl-forcing--strong-competition",
@@ -6881,7 +7057,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "analytic-curl-forcing--dominant-process",
@@ -6920,7 +7097,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "analytic-curl-forcing--bounded-extreme",
@@ -6959,7 +7137,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The rising plume develops rolling, irregular eddies. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "first-order-state-decay--near-off",
@@ -7000,7 +7179,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "first-order-state-decay--weak-coupling",
@@ -7041,7 +7221,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "first-order-state-decay--gentle-isolation",
@@ -7082,7 +7263,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "first-order-state-decay--resisted-growth",
@@ -7123,7 +7305,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "first-order-state-decay--balanced-onset",
@@ -7164,7 +7347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "first-order-state-decay--coupled-transition",
@@ -7205,7 +7389,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "first-order-state-decay--focused-drive",
@@ -7246,7 +7431,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "first-order-state-decay--strong-competition",
@@ -7287,7 +7473,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "first-order-state-decay--dominant-process",
@@ -7328,7 +7515,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "first-order-state-decay--bounded-extreme",
@@ -7369,7 +7557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unused trail segments disappear and recent paths dominate. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "electric-field-acceleration--near-off",
@@ -7408,7 +7597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "electric-field-acceleration--weak-coupling",
@@ -7447,7 +7637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "electric-field-acceleration--gentle-isolation",
@@ -7486,7 +7677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "electric-field-acceleration--resisted-growth",
@@ -7525,7 +7717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "electric-field-acceleration--balanced-onset",
@@ -7564,7 +7757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "electric-field-acceleration--coupled-transition",
@@ -7603,7 +7797,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "electric-field-acceleration--focused-drive",
@@ -7642,7 +7837,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "electric-field-acceleration--strong-competition",
@@ -7681,7 +7877,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "electric-field-acceleration--dominant-process",
@@ -7720,7 +7917,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "electric-field-acceleration--bounded-extreme",
@@ -7759,7 +7957,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Positive and negative tracers drift in opposing directions. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "local-coulomb-coupling--near-off",
@@ -7798,7 +7997,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "local-coulomb-coupling--weak-coupling",
@@ -7837,7 +8037,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "local-coulomb-coupling--gentle-isolation",
@@ -7876,7 +8077,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "local-coulomb-coupling--resisted-growth",
@@ -7915,7 +8117,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "local-coulomb-coupling--balanced-onset",
@@ -7954,7 +8157,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "local-coulomb-coupling--coupled-transition",
@@ -7993,7 +8197,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "local-coulomb-coupling--focused-drive",
@@ -8032,7 +8237,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "local-coulomb-coupling--strong-competition",
@@ -8071,7 +8277,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "local-coulomb-coupling--dominant-process",
@@ -8110,7 +8317,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "local-coulomb-coupling--bounded-extreme",
@@ -8149,7 +8357,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Charge-dependent clumps and filaments reorganize the stream. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "magnetic-boris-rotation--near-off",
@@ -8188,7 +8397,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "magnetic-boris-rotation--weak-coupling",
@@ -8227,7 +8437,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "magnetic-boris-rotation--gentle-isolation",
@@ -8266,7 +8477,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "magnetic-boris-rotation--resisted-growth",
@@ -8305,7 +8517,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "magnetic-boris-rotation--balanced-onset",
@@ -8344,7 +8557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "magnetic-boris-rotation--coupled-transition",
@@ -8383,7 +8597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "magnetic-boris-rotation--focused-drive",
@@ -8422,7 +8637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "magnetic-boris-rotation--strong-competition",
@@ -8461,7 +8677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "magnetic-boris-rotation--dominant-process",
@@ -8500,7 +8717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "magnetic-boris-rotation--bounded-extreme",
@@ -8539,7 +8757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Counter-rotating charge trajectories bend around the field axis. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "conservative-pair-accretion--near-off",
@@ -8577,7 +8796,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "conservative-pair-accretion--weak-coupling",
@@ -8615,7 +8835,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "conservative-pair-accretion--gentle-isolation",
@@ -8653,7 +8874,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "conservative-pair-accretion--resisted-growth",
@@ -8691,7 +8913,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "conservative-pair-accretion--balanced-onset",
@@ -8729,7 +8952,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "conservative-pair-accretion--coupled-transition",
@@ -8767,7 +8991,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "conservative-pair-accretion--focused-drive",
@@ -8805,7 +9030,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "conservative-pair-accretion--strong-competition",
@@ -8843,7 +9069,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "conservative-pair-accretion--dominant-process",
@@ -8881,7 +9108,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "conservative-pair-accretion--bounded-extreme",
@@ -8919,7 +9147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Many small bodies coalesce into fewer heavier planetesimals. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "semi-lagrangian-advection--near-off",
@@ -8958,7 +9187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "semi-lagrangian-advection--weak-coupling",
@@ -8997,7 +9227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "semi-lagrangian-advection--gentle-isolation",
@@ -9036,7 +9267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "semi-lagrangian-advection--resisted-growth",
@@ -9075,7 +9307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "semi-lagrangian-advection--balanced-onset",
@@ -9114,7 +9347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "semi-lagrangian-advection--coupled-transition",
@@ -9153,7 +9387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "semi-lagrangian-advection--focused-drive",
@@ -9192,7 +9427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "semi-lagrangian-advection--strong-competition",
@@ -9231,7 +9467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "semi-lagrangian-advection--dominant-process",
@@ -9270,7 +9507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "semi-lagrangian-advection--bounded-extreme",
@@ -9309,7 +9547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Flow structure is carried downstream instead of only diffusing in place. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "pressure-projection--near-off",
@@ -9348,7 +9587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "pressure-projection--weak-coupling",
@@ -9387,7 +9627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "pressure-projection--gentle-isolation",
@@ -9426,7 +9667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "pressure-projection--resisted-growth",
@@ -9465,7 +9707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "pressure-projection--balanced-onset",
@@ -9504,7 +9747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "pressure-projection--coupled-transition",
@@ -9543,7 +9787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "pressure-projection--focused-drive",
@@ -9582,7 +9827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "pressure-projection--strong-competition",
@@ -9621,7 +9867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "pressure-projection--dominant-process",
@@ -9660,7 +9907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "pressure-projection--bounded-extreme",
@@ -9699,7 +9947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Pressure correction opposes local compression around an island. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "alternating-obstacle-wake--near-off",
@@ -9738,7 +9987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "alternating-obstacle-wake--weak-coupling",
@@ -9777,7 +10027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "alternating-obstacle-wake--gentle-isolation",
@@ -9816,7 +10067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "alternating-obstacle-wake--resisted-growth",
@@ -9855,7 +10107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "alternating-obstacle-wake--balanced-onset",
@@ -9894,7 +10147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "alternating-obstacle-wake--coupled-transition",
@@ -9933,7 +10187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "alternating-obstacle-wake--focused-drive",
@@ -9972,7 +10227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "alternating-obstacle-wake--strong-competition",
@@ -10011,7 +10267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "alternating-obstacle-wake--dominant-process",
@@ -10050,7 +10307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "alternating-obstacle-wake--bounded-extreme",
@@ -10089,7 +10347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Tracers form an alternating wake and shear bands downstream. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "lennard-jones-pairs--near-off",
@@ -10127,7 +10386,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "lennard-jones-pairs--weak-coupling",
@@ -10165,7 +10425,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "lennard-jones-pairs--gentle-isolation",
@@ -10203,7 +10464,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "lennard-jones-pairs--resisted-growth",
@@ -10241,7 +10503,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "lennard-jones-pairs--balanced-onset",
@@ -10279,7 +10542,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "lennard-jones-pairs--coupled-transition",
@@ -10317,7 +10581,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "lennard-jones-pairs--focused-drive",
@@ -10355,7 +10620,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "lennard-jones-pairs--strong-competition",
@@ -10393,7 +10659,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "lennard-jones-pairs--dominant-process",
@@ -10431,7 +10698,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "lennard-jones-pairs--bounded-extreme",
@@ -10469,7 +10737,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Particles form an interacting gas, liquid-like clusters or condensed structures. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "kinetic-thermostat--near-off",
@@ -10507,7 +10776,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "kinetic-thermostat--weak-coupling",
@@ -10545,7 +10815,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "kinetic-thermostat--gentle-isolation",
@@ -10583,7 +10854,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "kinetic-thermostat--resisted-growth",
@@ -10621,7 +10893,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "kinetic-thermostat--balanced-onset",
@@ -10659,7 +10932,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "kinetic-thermostat--coupled-transition",
@@ -10697,7 +10971,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "kinetic-thermostat--focused-drive",
@@ -10735,7 +11010,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "kinetic-thermostat--strong-competition",
@@ -10773,7 +11049,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "kinetic-thermostat--dominant-process",
@@ -10811,7 +11088,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "kinetic-thermostat--bounded-extreme",
@@ -10849,7 +11127,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hotter settings sustain greater kinetic agitation; colder settings allow condensation. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "axial-vortex-swirl--near-off",
@@ -10888,7 +11167,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "axial-vortex-swirl--weak-coupling",
@@ -10927,7 +11207,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "axial-vortex-swirl--gentle-isolation",
@@ -10966,7 +11247,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "axial-vortex-swirl--resisted-growth",
@@ -11005,7 +11287,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "axial-vortex-swirl--balanced-onset",
@@ -11044,7 +11327,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "axial-vortex-swirl--coupled-transition",
@@ -11083,7 +11367,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "axial-vortex-swirl--focused-drive",
@@ -11122,7 +11407,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "axial-vortex-swirl--strong-competition",
@@ -11161,7 +11447,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "axial-vortex-swirl--dominant-process",
@@ -11200,7 +11487,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "axial-vortex-swirl--bounded-extreme",
@@ -11239,7 +11527,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris winds into a coherent rotating funnel. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "funnel-pressure-confinement--near-off",
@@ -11278,7 +11567,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "funnel-pressure-confinement--weak-coupling",
@@ -11317,7 +11607,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "funnel-pressure-confinement--gentle-isolation",
@@ -11356,7 +11647,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "funnel-pressure-confinement--resisted-growth",
@@ -11395,7 +11687,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "funnel-pressure-confinement--balanced-onset",
@@ -11434,7 +11727,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "funnel-pressure-confinement--coupled-transition",
@@ -11473,7 +11767,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "funnel-pressure-confinement--focused-drive",
@@ -11512,7 +11807,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "funnel-pressure-confinement--strong-competition",
@@ -11551,7 +11847,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "funnel-pressure-confinement--dominant-process",
@@ -11590,7 +11887,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "funnel-pressure-confinement--bounded-extreme",
@@ -11629,7 +11927,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The lower vortex narrows while its upper section flares outward. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "centrifugal-drift--near-off",
@@ -11668,7 +11967,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "centrifugal-drift--weak-coupling",
@@ -11707,7 +12007,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "centrifugal-drift--gentle-isolation",
@@ -11746,7 +12047,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "centrifugal-drift--resisted-growth",
@@ -11785,7 +12087,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "centrifugal-drift--balanced-onset",
@@ -11824,7 +12127,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "centrifugal-drift--coupled-transition",
@@ -11863,7 +12167,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "centrifugal-drift--focused-drive",
@@ -11902,7 +12207,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "centrifugal-drift--strong-competition",
@@ -11941,7 +12247,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "centrifugal-drift--dominant-process",
@@ -11980,7 +12287,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "centrifugal-drift--bounded-extreme",
@@ -12019,7 +12327,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fast debris resists collapse into the axis and occupies broader rings. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "vortex-updraft-recirculation--near-off",
@@ -12058,7 +12367,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "vortex-updraft-recirculation--weak-coupling",
@@ -12097,7 +12407,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "vortex-updraft-recirculation--gentle-isolation",
@@ -12136,7 +12447,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "vortex-updraft-recirculation--resisted-growth",
@@ -12175,7 +12487,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "vortex-updraft-recirculation--balanced-onset",
@@ -12214,7 +12527,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "vortex-updraft-recirculation--coupled-transition",
@@ -12253,7 +12567,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "vortex-updraft-recirculation--focused-drive",
@@ -12292,7 +12607,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "vortex-updraft-recirculation--strong-competition",
@@ -12331,7 +12647,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "vortex-updraft-recirculation--dominant-process",
@@ -12370,7 +12687,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "vortex-updraft-recirculation--bounded-extreme",
@@ -12409,7 +12727,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Debris repeatedly rises through the funnel and is replenished below. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "satellite-vortex-forcing--near-off",
@@ -12448,7 +12767,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "satellite-vortex-forcing--weak-coupling",
@@ -12487,7 +12807,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "satellite-vortex-forcing--gentle-isolation",
@@ -12526,7 +12847,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "satellite-vortex-forcing--resisted-growth",
@@ -12565,7 +12887,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "satellite-vortex-forcing--balanced-onset",
@@ -12604,7 +12927,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "satellite-vortex-forcing--coupled-transition",
@@ -12643,7 +12967,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "satellite-vortex-forcing--focused-drive",
@@ -12682,7 +13007,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "satellite-vortex-forcing--strong-competition",
@@ -12721,7 +13047,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "satellite-vortex-forcing--dominant-process",
@@ -12760,7 +13087,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "satellite-vortex-forcing--bounded-extreme",
@@ -12799,7 +13127,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional rotating substructures perturb the main funnel. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "scalar-field-diffusion--near-off",
@@ -12840,7 +13169,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "scalar-field-diffusion--weak-coupling",
@@ -12881,7 +13211,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "scalar-field-diffusion--gentle-isolation",
@@ -12922,7 +13253,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "scalar-field-diffusion--resisted-growth",
@@ -12963,7 +13295,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "scalar-field-diffusion--balanced-onset",
@@ -13004,7 +13337,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "scalar-field-diffusion--coupled-transition",
@@ -13045,7 +13379,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "scalar-field-diffusion--focused-drive",
@@ -13086,7 +13421,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "scalar-field-diffusion--strong-competition",
@@ -13127,7 +13463,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "scalar-field-diffusion--dominant-process",
@@ -13168,7 +13505,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "scalar-field-diffusion--bounded-extreme",
@@ -13209,7 +13547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Sharp trails broaden and nearby concentrations connect. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "agent-trail-deposition--near-off",
@@ -13250,7 +13589,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "agent-trail-deposition--weak-coupling",
@@ -13291,7 +13631,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "agent-trail-deposition--gentle-isolation",
@@ -13332,7 +13673,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "agent-trail-deposition--resisted-growth",
@@ -13373,7 +13715,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "agent-trail-deposition--balanced-onset",
@@ -13414,7 +13757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "agent-trail-deposition--coupled-transition",
@@ -13455,7 +13799,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "agent-trail-deposition--focused-drive",
@@ -13496,7 +13841,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "agent-trail-deposition--strong-competition",
@@ -13537,7 +13883,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "agent-trail-deposition--dominant-process",
@@ -13578,7 +13925,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "agent-trail-deposition--bounded-extreme",
@@ -13619,7 +13967,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Frequently visited paths accumulate brighter persistent trails. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "chemosensory-steering--near-off",
@@ -13660,7 +14009,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "chemosensory-steering--weak-coupling",
@@ -13701,7 +14051,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "chemosensory-steering--gentle-isolation",
@@ -13742,7 +14093,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "chemosensory-steering--resisted-growth",
@@ -13783,7 +14135,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "chemosensory-steering--balanced-onset",
@@ -13824,7 +14177,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "chemosensory-steering--coupled-transition",
@@ -13865,7 +14219,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "chemosensory-steering--focused-drive",
@@ -13906,7 +14261,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "chemosensory-steering--strong-competition",
@@ -13947,7 +14303,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "chemosensory-steering--dominant-process",
@@ -13988,7 +14345,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "chemosensory-steering--bounded-extreme",
@@ -14029,7 +14387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agent motion becomes correlated with the trails it senses. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "gray-scott-autocatalysis--near-off",
@@ -14068,7 +14427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "gray-scott-autocatalysis--weak-coupling",
@@ -14107,7 +14467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "gray-scott-autocatalysis--gentle-isolation",
@@ -14146,7 +14507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "gray-scott-autocatalysis--resisted-growth",
@@ -14185,7 +14547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "gray-scott-autocatalysis--balanced-onset",
@@ -14224,7 +14587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "gray-scott-autocatalysis--coupled-transition",
@@ -14263,7 +14627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "gray-scott-autocatalysis--focused-drive",
@@ -14302,7 +14667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "gray-scott-autocatalysis--strong-competition",
@@ -14341,7 +14707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "gray-scott-autocatalysis--dominant-process",
@@ -14380,7 +14747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "gray-scott-autocatalysis--bounded-extreme",
@@ -14419,7 +14787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "renewable-resource-reservoir--near-off",
@@ -14458,7 +14827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "renewable-resource-reservoir--weak-coupling",
@@ -14469,7 +14839,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.3,
-      0.85,
+      0.275,
       0.06,
       1.3,
       38
@@ -14479,17 +14849,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Productive patches recover after foraging and can support another generation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Productive patches recover after foraging and can support another generation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 0,
       "label": "Resource renewal",
       "value": 0.3,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.85
+      "contextValue": 0.275
     },
     "previewPath": "/particle-universe/previews/renewable-resource-reservoir--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--weak-coupling&demo=artificial-life&seed=42&count=4096&controls=%5B0.3%2C0.85%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--weak-coupling&demo=artificial-life&seed=42&count=4096&controls=%5B0.3%2C0.275%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14497,7 +14867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "renewable-resource-reservoir--gentle-isolation",
@@ -14536,7 +14907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "renewable-resource-reservoir--resisted-growth",
@@ -14547,7 +14919,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.8,
-      1.2,
+      0.375,
       0.06,
       1.3,
       38
@@ -14557,17 +14929,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Productive patches recover after foraging and can support another generation. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Productive patches recover after foraging and can support another generation. A stronger context competes with the focal process; inspect incomplete or redirected organization. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 0,
       "label": "Resource renewal",
       "value": 0.8,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.2
+      "contextValue": 0.375
     },
     "previewPath": "/particle-universe/previews/renewable-resource-reservoir--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--resisted-growth&demo=artificial-life&seed=42&count=4096&controls=%5B0.8%2C1.2%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--resisted-growth&demo=artificial-life&seed=42&count=4096&controls=%5B0.8%2C0.375%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14575,7 +14947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. A stronger context competes with the focal process; inspect incomplete or redirected organization. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "renewable-resource-reservoir--balanced-onset",
@@ -14614,7 +14987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "renewable-resource-reservoir--coupled-transition",
@@ -14625,7 +14999,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1.6,
-      0.975,
+      0.425,
       0.06,
       1.3,
       38
@@ -14635,17 +15009,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Productive patches recover after foraging and can support another generation. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Productive patches recover after foraging and can support another generation. Increase both contributions and inspect the transition in the recorded state and morphology. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 0,
       "label": "Resource renewal",
       "value": 1.6,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.975
+      "contextValue": 0.425
     },
     "previewPath": "/particle-universe/previews/renewable-resource-reservoir--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1.6%2C0.975%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1.6%2C0.425%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14653,7 +15027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Increase both contributions and inspect the transition in the recorded state and morphology. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "renewable-resource-reservoir--focused-drive",
@@ -14692,7 +15067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "renewable-resource-reservoir--strong-competition",
@@ -14703,7 +15079,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       2.3,
-      1.35,
+      0.5,
       0.06,
       1.3,
       38
@@ -14713,17 +15089,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Productive patches recover after foraging and can support another generation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Productive patches recover after foraging and can support another generation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 0,
       "label": "Resource renewal",
       "value": 2.3,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.35
+      "contextValue": 0.5
     },
     "previewPath": "/particle-universe/previews/renewable-resource-reservoir--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B2.3%2C1.35%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B2.3%2C0.5%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14731,7 +15107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "renewable-resource-reservoir--dominant-process",
@@ -14742,7 +15119,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       2.7,
-      0.725,
+      0.475,
       0.06,
       1.3,
       38
@@ -14752,17 +15129,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Productive patches recover after foraging and can support another generation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Productive patches recover after foraging and can support another generation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 0,
       "label": "Resource renewal",
       "value": 2.7,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.725
+      "contextValue": 0.475
     },
     "previewPath": "/particle-universe/previews/renewable-resource-reservoir--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B2.7%2C0.725%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B2.7%2C0.475%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14770,7 +15147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "renewable-resource-reservoir--bounded-extreme",
@@ -14781,7 +15159,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       2.95,
-      1.125,
+      0.525,
       0.06,
       1.3,
       38
@@ -14791,17 +15169,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Productive patches recover after foraging and can support another generation. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Productive patches recover after foraging and can support another generation. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 0,
       "label": "Resource renewal",
       "value": 2.95,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.125
+      "contextValue": 0.525
     },
     "previewPath": "/particle-universe/previews/renewable-resource-reservoir--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B2.95%2C1.125%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=renewable-resource-reservoir--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B2.95%2C0.525%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14809,7 +15187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Productive patches recover after foraging and can support another generation. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "foraging-role-switch--near-off",
@@ -14851,7 +15230,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "foraging-role-switch--weak-coupling",
@@ -14893,7 +15273,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "foraging-role-switch--gentle-isolation",
@@ -14935,7 +15316,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "foraging-role-switch--resisted-growth",
@@ -14977,7 +15359,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "foraging-role-switch--balanced-onset",
@@ -15019,7 +15402,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "foraging-role-switch--coupled-transition",
@@ -15061,7 +15445,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "foraging-role-switch--focused-drive",
@@ -15103,7 +15488,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "foraging-role-switch--strong-competition",
@@ -15145,7 +15531,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "foraging-role-switch--dominant-process",
@@ -15187,7 +15574,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "foraging-role-switch--bounded-extreme",
@@ -15229,7 +15617,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-bearing agents return home while successful routes receive a different pheromone channel. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "nonreciprocal-species-coupling--near-off",
@@ -15270,7 +15659,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "nonreciprocal-species-coupling--weak-coupling",
@@ -15311,7 +15701,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "nonreciprocal-species-coupling--gentle-isolation",
@@ -15352,7 +15743,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "nonreciprocal-species-coupling--resisted-growth",
@@ -15393,7 +15785,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "nonreciprocal-species-coupling--balanced-onset",
@@ -15434,7 +15827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "nonreciprocal-species-coupling--coupled-transition",
@@ -15475,7 +15869,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "nonreciprocal-species-coupling--focused-drive",
@@ -15516,7 +15911,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "nonreciprocal-species-coupling--strong-competition",
@@ -15557,7 +15953,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "nonreciprocal-species-coupling--dominant-process",
@@ -15598,7 +15995,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "nonreciprocal-species-coupling--bounded-extreme",
@@ -15639,7 +16037,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Asymmetric pursuit and repulsion organize moving multi-species colonies. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "diffusion-limited-attachment--near-off",
@@ -15678,7 +16077,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "diffusion-limited-attachment--weak-coupling",
@@ -15717,7 +16117,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "diffusion-limited-attachment--gentle-isolation",
@@ -15756,7 +16157,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "diffusion-limited-attachment--resisted-growth",
@@ -15795,7 +16197,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "diffusion-limited-attachment--balanced-onset",
@@ -15834,7 +16237,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "diffusion-limited-attachment--coupled-transition",
@@ -15873,7 +16277,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "diffusion-limited-attachment--focused-drive",
@@ -15912,7 +16317,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "diffusion-limited-attachment--strong-competition",
@@ -15951,7 +16357,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "diffusion-limited-attachment--dominant-process",
@@ -15990,7 +16397,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "diffusion-limited-attachment--bounded-extreme",
@@ -16029,7 +16437,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A seed gains a connected rough crystal interface as diffusing walkers attach. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "sixfold-adhesion-anisotropy--near-off",
@@ -16068,7 +16477,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "sixfold-adhesion-anisotropy--weak-coupling",
@@ -16107,7 +16517,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "sixfold-adhesion-anisotropy--gentle-isolation",
@@ -16146,7 +16557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "sixfold-adhesion-anisotropy--resisted-growth",
@@ -16185,7 +16597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "sixfold-adhesion-anisotropy--balanced-onset",
@@ -16224,7 +16637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "sixfold-adhesion-anisotropy--coupled-transition",
@@ -16263,7 +16677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "sixfold-adhesion-anisotropy--focused-drive",
@@ -16302,7 +16717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "sixfold-adhesion-anisotropy--strong-competition",
@@ -16341,7 +16757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "sixfold-adhesion-anisotropy--dominant-process",
@@ -16380,7 +16797,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "sixfold-adhesion-anisotropy--bounded-extreme",
@@ -16419,7 +16837,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Crystal growth favors a sixfold branching morphology. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "hyphal-lineage-branching--near-off",
@@ -16459,7 +16878,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "hyphal-lineage-branching--weak-coupling",
@@ -16499,7 +16919,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "hyphal-lineage-branching--gentle-isolation",
@@ -16539,7 +16960,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "hyphal-lineage-branching--resisted-growth",
@@ -16579,7 +17001,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "hyphal-lineage-branching--balanced-onset",
@@ -16619,7 +17042,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "hyphal-lineage-branching--coupled-transition",
@@ -16659,7 +17083,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "hyphal-lineage-branching--focused-drive",
@@ -16699,7 +17124,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "hyphal-lineage-branching--strong-competition",
@@ -16739,7 +17165,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "hyphal-lineage-branching--dominant-process",
@@ -16779,7 +17206,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "hyphal-lineage-branching--bounded-extreme",
@@ -16819,7 +17247,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The active growth front branches into additional nutrient-seeking tips. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "productive-edge-reinforcement--near-off",
@@ -16859,7 +17288,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "productive-edge-reinforcement--weak-coupling",
@@ -16899,7 +17329,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "productive-edge-reinforcement--gentle-isolation",
@@ -16939,7 +17370,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "productive-edge-reinforcement--resisted-growth",
@@ -16979,7 +17411,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "productive-edge-reinforcement--balanced-onset",
@@ -17019,7 +17452,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "productive-edge-reinforcement--coupled-transition",
@@ -17059,7 +17493,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "productive-edge-reinforcement--focused-drive",
@@ -17099,7 +17534,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "productive-edge-reinforcement--strong-competition",
@@ -17139,7 +17575,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "productive-edge-reinforcement--dominant-process",
@@ -17179,7 +17616,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "productive-edge-reinforcement--bounded-extreme",
@@ -17219,7 +17657,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Food-delivering paths become more persistent than unused growth. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "reward-protected-pruning--near-off",
@@ -17259,7 +17698,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "reward-protected-pruning--weak-coupling",
@@ -17299,7 +17739,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "reward-protected-pruning--gentle-isolation",
@@ -17339,7 +17780,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "reward-protected-pruning--resisted-growth",
@@ -17379,7 +17821,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "reward-protected-pruning--balanced-onset",
@@ -17419,7 +17862,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "reward-protected-pruning--coupled-transition",
@@ -17459,7 +17903,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "reward-protected-pruning--focused-drive",
@@ -17499,7 +17944,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "reward-protected-pruning--strong-competition",
@@ -17539,7 +17985,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "reward-protected-pruning--dominant-process",
@@ -17579,7 +18026,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "reward-protected-pruning--bounded-extreme",
@@ -17619,7 +18067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Unproductive filaments fade while successful routes survive. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "boundary-potential-relaxation--near-off",
@@ -17658,7 +18107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "boundary-potential-relaxation--weak-coupling",
@@ -17697,7 +18147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "boundary-potential-relaxation--gentle-isolation",
@@ -17736,7 +18187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "boundary-potential-relaxation--resisted-growth",
@@ -17775,7 +18227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "boundary-potential-relaxation--balanced-onset",
@@ -17814,7 +18267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "boundary-potential-relaxation--coupled-transition",
@@ -17853,7 +18307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "boundary-potential-relaxation--focused-drive",
@@ -17892,7 +18347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "boundary-potential-relaxation--strong-competition",
@@ -17931,7 +18387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "boundary-potential-relaxation--dominant-process",
@@ -17970,7 +18427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "boundary-potential-relaxation--bounded-extreme",
@@ -18009,7 +18467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The potential field changes as conductive channels advance. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "dielectric-leader-selection--near-off",
@@ -18048,7 +18507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "dielectric-leader-selection--weak-coupling",
@@ -18087,7 +18547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "dielectric-leader-selection--gentle-isolation",
@@ -18126,7 +18587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "dielectric-leader-selection--resisted-growth",
@@ -18165,7 +18627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "dielectric-leader-selection--balanced-onset",
@@ -18204,7 +18667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "dielectric-leader-selection--coupled-transition",
@@ -18243,7 +18707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "dielectric-leader-selection--focused-drive",
@@ -18282,7 +18747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "dielectric-leader-selection--strong-competition",
@@ -18321,7 +18787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "dielectric-leader-selection--dominant-process",
@@ -18360,7 +18827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "dielectric-leader-selection--bounded-extreme",
@@ -18399,7 +18867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A connected electrical leader advances toward the ground electrode. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "sparse-channel-forking--near-off",
@@ -18438,7 +18907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "sparse-channel-forking--weak-coupling",
@@ -18477,7 +18947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "sparse-channel-forking--gentle-isolation",
@@ -18516,7 +18987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "sparse-channel-forking--resisted-growth",
@@ -18555,7 +19027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "sparse-channel-forking--balanced-onset",
@@ -18594,7 +19067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "sparse-channel-forking--coupled-transition",
@@ -18633,7 +19107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "sparse-channel-forking--focused-drive",
@@ -18672,7 +19147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "sparse-channel-forking--strong-competition",
@@ -18711,7 +19187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "sparse-channel-forking--dominant-process",
@@ -18750,7 +19227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "sparse-channel-forking--bounded-extreme",
@@ -18789,7 +19267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Thin connected leaders divide into sparse branching arcs. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "orthogonal-road-extension--near-off",
@@ -18829,7 +19308,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "orthogonal-road-extension--weak-coupling",
@@ -18869,7 +19349,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "orthogonal-road-extension--gentle-isolation",
@@ -18909,7 +19390,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "orthogonal-road-extension--resisted-growth",
@@ -18949,7 +19431,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "orthogonal-road-extension--balanced-onset",
@@ -18989,7 +19472,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "orthogonal-road-extension--coupled-transition",
@@ -19029,7 +19513,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "orthogonal-road-extension--focused-drive",
@@ -19069,7 +19554,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "orthogonal-road-extension--strong-competition",
@@ -19109,7 +19595,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "orthogonal-road-extension--dominant-process",
@@ -19149,7 +19636,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "orthogonal-road-extension--bounded-extreme",
@@ -19189,7 +19677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent road segments branch from settlement hubs. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "road-conducted-accessibility--near-off",
@@ -19229,7 +19718,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "road-conducted-accessibility--weak-coupling",
@@ -19269,7 +19759,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "road-conducted-accessibility--gentle-isolation",
@@ -19309,7 +19800,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "road-conducted-accessibility--resisted-growth",
@@ -19349,7 +19841,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "road-conducted-accessibility--balanced-onset",
@@ -19389,7 +19882,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "road-conducted-accessibility--coupled-transition",
@@ -19429,7 +19923,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "road-conducted-accessibility--focused-drive",
@@ -19469,7 +19964,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "road-conducted-accessibility--strong-competition",
@@ -19509,7 +20005,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "road-conducted-accessibility--dominant-process",
@@ -19549,7 +20046,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "road-conducted-accessibility--bounded-extreme",
@@ -19589,7 +20087,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Accessibility spreads farther along connected infrastructure. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "infrastructure-settlement-feedback--near-off",
@@ -19629,7 +20128,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "infrastructure-settlement-feedback--weak-coupling",
@@ -19669,7 +20169,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "infrastructure-settlement-feedback--gentle-isolation",
@@ -19709,7 +20210,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "infrastructure-settlement-feedback--resisted-growth",
@@ -19749,7 +20251,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "infrastructure-settlement-feedback--balanced-onset",
@@ -19789,7 +20292,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "infrastructure-settlement-feedback--coupled-transition",
@@ -19829,7 +20333,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "infrastructure-settlement-feedback--focused-drive",
@@ -19869,7 +20374,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "infrastructure-settlement-feedback--strong-competition",
@@ -19909,7 +20415,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "infrastructure-settlement-feedback--dominant-process",
@@ -19949,7 +20456,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "infrastructure-settlement-feedback--bounded-extreme",
@@ -19989,7 +20497,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "New settlement appears near useful infrastructure. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "metabolic-energy-selection--near-off",
@@ -20010,7 +20519,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Resource conditions favor different inherited movement/feeding traits. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears. This experiment uses metabolic coefficient 0.1 against resource-renewal coefficient 0.45, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
@@ -20028,7 +20537,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Resource conditions favor different inherited movement/feeding traits. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears. This experiment uses metabolic coefficient 0.1 against resource-renewal coefficient 0.45, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--weak-coupling",
@@ -20049,7 +20559,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Resource conditions favor different inherited movement/feeding traits. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. This experiment uses metabolic coefficient 0.175 against resource-renewal coefficient 1.65, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
@@ -20067,7 +20577,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Resource conditions favor different inherited movement/feeding traits. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. This experiment uses metabolic coefficient 0.175 against resource-renewal coefficient 1.65, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--gentle-isolation",
@@ -20088,7 +20599,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Resource conditions favor different inherited movement/feeding traits. Run both coupled processes gently so the early causal sequence remains readable. This experiment uses metabolic coefficient 0.275 against resource-renewal coefficient 0.65, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
@@ -20106,7 +20617,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Resource conditions favor different inherited movement/feeding traits. Run both coupled processes gently so the early causal sequence remains readable. This experiment uses metabolic coefficient 0.275 against resource-renewal coefficient 0.65, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--resisted-growth",
@@ -20127,7 +20639,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Resource conditions favor different inherited movement/feeding traits. A stronger context competes with the focal process; inspect incomplete or redirected organization. This experiment uses metabolic coefficient 0.4 against resource-renewal coefficient 2.4, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
@@ -20145,7 +20657,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Resource conditions favor different inherited movement/feeding traits. A stronger context competes with the focal process; inspect incomplete or redirected organization. This experiment uses metabolic coefficient 0.4 against resource-renewal coefficient 2.4, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--balanced-onset",
@@ -20156,7 +20669,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1.1,
-      0.6,
+      0.45,
       0.06,
       1.3,
       38
@@ -20166,17 +20679,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.45 against resource-renewal coefficient 1.1, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 0.6,
+      "value": 0.45,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 1.1
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--balanced-onset&demo=artificial-life&seed=42&count=4096&controls=%5B1.1%2C0.6%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--balanced-onset&demo=artificial-life&seed=42&count=4096&controls=%5B1.1%2C0.45%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20184,7 +20697,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.45 against resource-renewal coefficient 1.1, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--coupled-transition",
@@ -20195,7 +20709,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1.95,
-      0.8,
+      0.475,
       0.06,
       1.3,
       38
@@ -20205,17 +20719,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.475 against resource-renewal coefficient 1.95, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 0.8,
+      "value": 0.475,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 1.95
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1.95%2C0.8%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1.95%2C0.475%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20223,7 +20737,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.475 against resource-renewal coefficient 1.95, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--focused-drive",
@@ -20234,7 +20749,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.9,
-      1,
+      0.5,
       0.06,
       1.3,
       38
@@ -20244,17 +20759,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.5 against resource-renewal coefficient 0.9, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 1,
+      "value": 0.5,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 0.9
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--focused-drive&demo=artificial-life&seed=42&count=4096&controls=%5B0.9%2C1%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--focused-drive&demo=artificial-life&seed=42&count=4096&controls=%5B0.9%2C0.5%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20262,7 +20777,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.5 against resource-renewal coefficient 0.9, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--strong-competition",
@@ -20273,7 +20789,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       2.7,
-      1.175,
+      0.525,
       0.06,
       1.3,
       38
@@ -20283,17 +20799,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.525 against resource-renewal coefficient 2.7, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 1.175,
+      "value": 0.525,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 2.7
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B2.7%2C1.175%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B2.7%2C0.525%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20301,7 +20817,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.525 against resource-renewal coefficient 2.7, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--dominant-process",
@@ -20312,7 +20829,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1.45,
-      1.35,
+      0.55,
       0.06,
       1.3,
       38
@@ -20322,17 +20839,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.55 against resource-renewal coefficient 1.45, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 1.35,
+      "value": 0.55,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 1.45
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1.45%2C1.35%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1.45%2C0.55%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20340,7 +20857,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.55 against resource-renewal coefficient 1.45, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "metabolic-energy-selection--bounded-extreme",
@@ -20351,7 +20869,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       2.25,
-      1.475,
+      0.575,
       0.06,
       1.3,
       38
@@ -20361,17 +20879,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Resource conditions favor different inherited movement/feeding traits. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.575 against resource-renewal coefficient 2.25, allowing selection to be compared at a specified energy-supply balance.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 1.475,
+      "value": 0.575,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 2.25
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B2.25%2C1.475%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B2.25%2C0.575%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20379,7 +20897,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.575 against resource-renewal coefficient 2.25, allowing selection to be compared at a specified energy-supply balance."
   },
   {
     "id": "vacancy-clonal-birth--near-off",
@@ -20418,7 +20937,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "vacancy-clonal-birth--weak-coupling",
@@ -20457,7 +20977,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "vacancy-clonal-birth--gentle-isolation",
@@ -20496,7 +21017,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "vacancy-clonal-birth--resisted-growth",
@@ -20535,7 +21057,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "vacancy-clonal-birth--balanced-onset",
@@ -20574,7 +21097,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "vacancy-clonal-birth--coupled-transition",
@@ -20613,7 +21137,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "vacancy-clonal-birth--focused-drive",
@@ -20652,7 +21177,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "vacancy-clonal-birth--strong-competition",
@@ -20691,7 +21217,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "vacancy-clonal-birth--dominant-process",
@@ -20730,7 +21257,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "vacancy-clonal-birth--bounded-extreme",
@@ -20769,7 +21297,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Successful populations refill empty capacity through clonal reproduction. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "bounded-mutation--near-off",
@@ -20808,7 +21337,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "bounded-mutation--weak-coupling",
@@ -20819,7 +21349,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.85,
+      0.275,
       0.03,
       1.3,
       38
@@ -20829,17 +21359,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Related lineages diversify while traits remain finite. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.03,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.85
+      "contextValue": 0.275
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--weak-coupling&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.85%2C0.03%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--weak-coupling&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.275%2C0.03%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20847,7 +21377,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "bounded-mutation--gentle-isolation",
@@ -20886,7 +21417,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "bounded-mutation--resisted-growth",
@@ -20897,7 +21429,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      1.2,
+      0.375,
       0.09,
       1.3,
       38
@@ -20907,17 +21439,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Related lineages diversify while traits remain finite. A stronger context competes with the focal process; inspect incomplete or redirected organization. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.09,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.2
+      "contextValue": 0.375
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--resisted-growth&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C1.2%2C0.09%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--resisted-growth&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.375%2C0.09%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20925,7 +21457,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. A stronger context competes with the focal process; inspect incomplete or redirected organization. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "bounded-mutation--balanced-onset",
@@ -20964,7 +21497,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "bounded-mutation--coupled-transition",
@@ -20975,7 +21509,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.975,
+      0.425,
       0.18,
       1.3,
       38
@@ -20985,17 +21519,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Related lineages diversify while traits remain finite. Increase both contributions and inspect the transition in the recorded state and morphology. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.18,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.975
+      "contextValue": 0.425
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.975%2C0.18%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.425%2C0.18%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21003,7 +21537,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Increase both contributions and inspect the transition in the recorded state and morphology. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "bounded-mutation--focused-drive",
@@ -21042,7 +21577,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "bounded-mutation--strong-competition",
@@ -21053,7 +21589,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      1.35,
+      0.5,
       0.27,
       1.3,
       38
@@ -21063,17 +21599,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Related lineages diversify while traits remain finite. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.27,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.35
+      "contextValue": 0.5
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C1.35%2C0.27%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.5%2C0.27%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21081,7 +21617,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "bounded-mutation--dominant-process",
@@ -21092,7 +21629,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.725,
+      0.475,
       0.31,
       1.3,
       38
@@ -21102,17 +21639,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Related lineages diversify while traits remain finite. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.31,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.725
+      "contextValue": 0.475
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.725%2C0.31%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.475%2C0.31%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21120,7 +21657,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "bounded-mutation--bounded-extreme",
@@ -21131,7 +21669,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      1.125,
+      0.525,
       0.345,
       1.3,
       38
@@ -21141,17 +21679,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Related lineages diversify while traits remain finite. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.345,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.125
+      "contextValue": 0.525
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C1.125%2C0.345%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.525%2C0.345%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21159,7 +21697,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Related lineages diversify while traits remain finite. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "age-senescence--near-off",
@@ -21198,7 +21737,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "age-senescence--weak-coupling",
@@ -21209,7 +21749,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.85,
+      0.275,
       0.06,
       1.3,
       15
@@ -21219,17 +21759,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Older cohorts leave vacancies for later generations. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 15,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.85
+      "contextValue": 0.275
     },
     "previewPath": "/particle-universe/previews/age-senescence--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--weak-coupling&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.85%2C0.06%2C1.3%2C15%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--weak-coupling&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.275%2C0.06%2C1.3%2C15%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21237,7 +21777,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Keep the focal process weak against a moderate competing process; inspect localized or delayed response. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "age-senescence--gentle-isolation",
@@ -21276,7 +21817,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "age-senescence--resisted-growth",
@@ -21287,7 +21829,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      1.2,
+      0.375,
       0.06,
       1.3,
       29
@@ -21297,17 +21839,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Older cohorts leave vacancies for later generations. A stronger context competes with the focal process; inspect incomplete or redirected organization. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 29,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.2
+      "contextValue": 0.375
     },
     "previewPath": "/particle-universe/previews/age-senescence--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--resisted-growth&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C1.2%2C0.06%2C1.3%2C29%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--resisted-growth&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.375%2C0.06%2C1.3%2C29%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21315,7 +21857,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. A stronger context competes with the focal process; inspect incomplete or redirected organization. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "age-senescence--balanced-onset",
@@ -21354,7 +21897,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "age-senescence--coupled-transition",
@@ -21365,7 +21909,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.975,
+      0.425,
       0.06,
       1.3,
       51
@@ -21375,17 +21919,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Older cohorts leave vacancies for later generations. Increase both contributions and inspect the transition in the recorded state and morphology. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 51,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.975
+      "contextValue": 0.425
     },
     "previewPath": "/particle-universe/previews/age-senescence--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.975%2C0.06%2C1.3%2C51%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.425%2C0.06%2C1.3%2C51%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21393,7 +21937,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Increase both contributions and inspect the transition in the recorded state and morphology. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "age-senescence--focused-drive",
@@ -21432,7 +21977,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "age-senescence--strong-competition",
@@ -21443,7 +21989,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      1.35,
+      0.5,
       0.06,
       1.3,
       71
@@ -21453,17 +21999,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Older cohorts leave vacancies for later generations. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 71,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.35
+      "contextValue": 0.5
     },
     "previewPath": "/particle-universe/previews/age-senescence--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C1.35%2C0.06%2C1.3%2C71%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.5%2C0.06%2C1.3%2C71%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21471,7 +22017,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "age-senescence--dominant-process",
@@ -21482,7 +22029,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.725,
+      0.475,
       0.06,
       1.3,
       81
@@ -21492,17 +22039,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Older cohorts leave vacancies for later generations. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 81,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.725
+      "contextValue": 0.475
     },
     "previewPath": "/particle-universe/previews/age-senescence--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.725%2C0.06%2C1.3%2C81%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.475%2C0.06%2C1.3%2C81%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21510,7 +22057,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "age-senescence--bounded-extreme",
@@ -21521,7 +22069,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      1.125,
+      0.525,
       0.06,
       1.3,
       88
@@ -21531,17 +22079,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Older cohorts leave vacancies for later generations. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 88,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 1.125
+      "contextValue": 0.525
     },
     "previewPath": "/particle-universe/previews/age-senescence--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C1.125%2C0.06%2C1.3%2C88%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.525%2C0.06%2C1.3%2C88%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21549,7 +22097,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Older cohorts leave vacancies for later generations. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime."
   },
   {
     "id": "leaky-spiking-refractory-state--near-off",
@@ -21587,7 +22136,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "leaky-spiking-refractory-state--weak-coupling",
@@ -21625,7 +22175,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "leaky-spiking-refractory-state--gentle-isolation",
@@ -21663,7 +22214,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "leaky-spiking-refractory-state--resisted-growth",
@@ -21701,7 +22253,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "leaky-spiking-refractory-state--balanced-onset",
@@ -21739,7 +22292,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "leaky-spiking-refractory-state--coupled-transition",
@@ -21777,7 +22331,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "leaky-spiking-refractory-state--focused-drive",
@@ -21815,7 +22370,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "leaky-spiking-refractory-state--strong-competition",
@@ -21853,7 +22409,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "leaky-spiking-refractory-state--dominant-process",
@@ -21891,7 +22448,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "leaky-spiking-refractory-state--bounded-extreme",
@@ -21929,7 +22487,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local pulses propagate in recurring spiking waves. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "signed-synaptic-coupling--near-off",
@@ -21967,7 +22526,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "signed-synaptic-coupling--weak-coupling",
@@ -22005,7 +22565,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "signed-synaptic-coupling--gentle-isolation",
@@ -22043,7 +22604,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "signed-synaptic-coupling--resisted-growth",
@@ -22081,7 +22643,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "signed-synaptic-coupling--balanced-onset",
@@ -22119,7 +22682,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "signed-synaptic-coupling--coupled-transition",
@@ -22157,7 +22721,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "signed-synaptic-coupling--focused-drive",
@@ -22195,7 +22760,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "signed-synaptic-coupling--strong-competition",
@@ -22233,7 +22799,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "signed-synaptic-coupling--dominant-process",
@@ -22271,7 +22838,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "signed-synaptic-coupling--bounded-extreme",
@@ -22309,7 +22877,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Competition between excitation and inhibition changes wave propagation. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "activity-dependent-plasticity--near-off",
@@ -22347,7 +22916,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "activity-dependent-plasticity--weak-coupling",
@@ -22385,7 +22955,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "activity-dependent-plasticity--gentle-isolation",
@@ -22423,7 +22994,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "activity-dependent-plasticity--resisted-growth",
@@ -22461,7 +23033,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "activity-dependent-plasticity--balanced-onset",
@@ -22499,7 +23072,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "activity-dependent-plasticity--coupled-transition",
@@ -22537,7 +23111,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "activity-dependent-plasticity--focused-drive",
@@ -22575,7 +23150,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "activity-dependent-plasticity--strong-competition",
@@ -22613,7 +23189,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "activity-dependent-plasticity--dominant-process",
@@ -22651,7 +23228,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "activity-dependent-plasticity--bounded-extreme",
@@ -22689,7 +23267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Repeatedly active pathways gain influence relative to quiet ones. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "localized-pacemaker--near-off",
@@ -22733,7 +23312,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "localized-pacemaker--weak-coupling",
@@ -22777,7 +23357,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "localized-pacemaker--gentle-isolation",
@@ -22821,7 +23402,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "localized-pacemaker--resisted-growth",
@@ -22865,7 +23447,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "localized-pacemaker--balanced-onset",
@@ -22909,7 +23492,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "localized-pacemaker--coupled-transition",
@@ -22953,7 +23537,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "localized-pacemaker--focused-drive",
@@ -22997,7 +23582,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "localized-pacemaker--strong-competition",
@@ -23041,7 +23627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "localized-pacemaker--dominant-process",
@@ -23085,7 +23672,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "localized-pacemaker--bounded-extreme",
@@ -23129,7 +23717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Activity recurs from a stable source region. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "nearest-target-pursuit--near-off",
@@ -23168,7 +23757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "nearest-target-pursuit--weak-coupling",
@@ -23207,7 +23797,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "nearest-target-pursuit--gentle-isolation",
@@ -23246,7 +23837,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "nearest-target-pursuit--resisted-growth",
@@ -23256,7 +23848,7 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.37,
+      0.21,
       0.8,
       0.23,
       0.19,
@@ -23267,17 +23859,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Hunters collect into coherent pursuit fronts. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Hunters collect into coherent pursuit fronts. A stronger context competes with the focal process; inspect incomplete or redirected organization. Predator capacity is moderated so pursuit can be inspected before wholesale prey depletion.",
     "focus": {
       "controlIndex": 2,
       "label": "Hunting speed",
       "value": 0.23,
       "contextIndex": 0,
       "contextLabel": "Predator capacity",
-      "contextValue": 0.37
+      "contextValue": 0.21
     },
     "previewPath": "/particle-universe/previews/nearest-target-pursuit--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=nearest-target-pursuit--resisted-growth&demo=predator-prey&seed=42&count=4096&controls=%5B0.37%2C0.8%2C0.23%2C0.19%2C0.9%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=nearest-target-pursuit--resisted-growth&demo=predator-prey&seed=42&count=4096&controls=%5B0.21%2C0.8%2C0.23%2C0.19%2C0.9%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23285,7 +23877,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. A stronger context competes with the focal process; inspect incomplete or redirected organization. Predator capacity is moderated so pursuit can be inspected before wholesale prey depletion."
   },
   {
     "id": "nearest-target-pursuit--balanced-onset",
@@ -23324,7 +23917,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "nearest-target-pursuit--coupled-transition",
@@ -23363,7 +23957,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "nearest-target-pursuit--focused-drive",
@@ -23402,7 +23997,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "nearest-target-pursuit--strong-competition",
@@ -23441,7 +24037,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "nearest-target-pursuit--dominant-process",
@@ -23480,7 +24077,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "nearest-target-pursuit--bounded-extreme",
@@ -23519,7 +24117,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Hunters collect into coherent pursuit fronts. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "predator-triggered-flight--near-off",
@@ -23558,7 +24157,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "predator-triggered-flight--weak-coupling",
@@ -23597,7 +24197,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "predator-triggered-flight--gentle-isolation",
@@ -23636,7 +24237,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "predator-triggered-flight--resisted-growth",
@@ -23675,7 +24277,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "predator-triggered-flight--balanced-onset",
@@ -23714,7 +24317,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "predator-triggered-flight--coupled-transition",
@@ -23753,7 +24357,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "predator-triggered-flight--focused-drive",
@@ -23792,7 +24397,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "predator-triggered-flight--strong-competition",
@@ -23831,7 +24437,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "predator-triggered-flight--dominant-process",
@@ -23870,7 +24477,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "predator-triggered-flight--bounded-extreme",
@@ -23909,7 +24517,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Prey groups split and create moving refuges ahead of hunters. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "contact-predation-energy--near-off",
@@ -23948,7 +24557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "contact-predation-energy--weak-coupling",
@@ -23987,7 +24597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "contact-predation-energy--gentle-isolation",
@@ -24026,7 +24637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "contact-predation-energy--resisted-growth",
@@ -24065,7 +24677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "contact-predation-energy--balanced-onset",
@@ -24104,7 +24717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "contact-predation-energy--coupled-transition",
@@ -24143,7 +24757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "contact-predation-energy--focused-drive",
@@ -24182,7 +24797,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "contact-predation-energy--strong-competition",
@@ -24221,7 +24837,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "contact-predation-energy--dominant-process",
@@ -24260,7 +24877,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "contact-predation-energy--bounded-extreme",
@@ -24299,7 +24917,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Predation supports hunters while reducing accessible prey populations. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "distributed-shape-assignment--near-off",
@@ -24338,7 +24957,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "distributed-shape-assignment--weak-coupling",
@@ -24377,7 +24997,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "distributed-shape-assignment--gentle-isolation",
@@ -24416,7 +25037,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "distributed-shape-assignment--resisted-growth",
@@ -24455,7 +25077,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "distributed-shape-assignment--balanced-onset",
@@ -24494,7 +25117,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "distributed-shape-assignment--coupled-transition",
@@ -24533,7 +25157,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "distributed-shape-assignment--focused-drive",
@@ -24572,7 +25197,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "distributed-shape-assignment--strong-competition",
@@ -24611,7 +25237,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "distributed-shape-assignment--dominant-process",
@@ -24650,7 +25277,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "distributed-shape-assignment--bounded-extreme",
@@ -24689,7 +25317,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm covers sphere, cube, helix or bridge target surfaces. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "target-spring-docking--near-off",
@@ -24728,7 +25357,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "target-spring-docking--weak-coupling",
@@ -24767,7 +25397,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "target-spring-docking--gentle-isolation",
@@ -24806,7 +25437,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "target-spring-docking--resisted-growth",
@@ -24845,7 +25477,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "target-spring-docking--balanced-onset",
@@ -24884,7 +25517,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "target-spring-docking--coupled-transition",
@@ -24923,7 +25557,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "target-spring-docking--focused-drive",
@@ -24962,7 +25597,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "target-spring-docking--strong-competition",
@@ -25001,7 +25637,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "target-spring-docking--dominant-process",
@@ -25040,7 +25677,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "target-spring-docking--bounded-extreme",
@@ -25079,7 +25717,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Displaced workers settle into a stable assembled structure. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "damage-cooldown-repair--near-off",
@@ -25126,7 +25765,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "damage-cooldown-repair--weak-coupling",
@@ -25173,7 +25813,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "damage-cooldown-repair--gentle-isolation",
@@ -25220,7 +25861,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "damage-cooldown-repair--resisted-growth",
@@ -25267,7 +25909,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "damage-cooldown-repair--balanced-onset",
@@ -25314,7 +25957,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "damage-cooldown-repair--coupled-transition",
@@ -25361,7 +26005,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "damage-cooldown-repair--focused-drive",
@@ -25408,7 +26053,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "damage-cooldown-repair--strong-competition",
@@ -25455,7 +26101,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "damage-cooldown-repair--dominant-process",
@@ -25502,7 +26149,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "damage-cooldown-repair--bounded-extreme",
@@ -25549,7 +26197,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "A damaged shape breaks apart locally and then repairs itself. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "bounded-confidence-exchange--near-off",
@@ -25587,7 +26236,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "bounded-confidence-exchange--weak-coupling",
@@ -25625,7 +26275,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "bounded-confidence-exchange--gentle-isolation",
@@ -25663,7 +26314,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "bounded-confidence-exchange--resisted-growth",
@@ -25701,7 +26353,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "bounded-confidence-exchange--balanced-onset",
@@ -25739,7 +26392,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "bounded-confidence-exchange--coupled-transition",
@@ -25777,7 +26431,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "bounded-confidence-exchange--focused-drive",
@@ -25815,7 +26470,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "bounded-confidence-exchange--strong-competition",
@@ -25853,7 +26509,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "bounded-confidence-exchange--dominant-process",
@@ -25891,7 +26548,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "bounded-confidence-exchange--bounded-extreme",
@@ -25929,7 +26587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "stubborn-opinion-pinning--near-off",
@@ -25967,7 +26626,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "stubborn-opinion-pinning--weak-coupling",
@@ -26005,7 +26665,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "stubborn-opinion-pinning--gentle-isolation",
@@ -26043,7 +26704,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "stubborn-opinion-pinning--resisted-growth",
@@ -26081,7 +26743,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "stubborn-opinion-pinning--balanced-onset",
@@ -26119,7 +26782,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "stubborn-opinion-pinning--coupled-transition",
@@ -26157,7 +26821,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "stubborn-opinion-pinning--focused-drive",
@@ -26195,7 +26860,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "stubborn-opinion-pinning--strong-competition",
@@ -26233,7 +26899,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "stubborn-opinion-pinning--dominant-process",
@@ -26271,7 +26938,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "stubborn-opinion-pinning--bounded-extreme",
@@ -26309,7 +26977,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Persistent minorities can anchor otherwise changing communities. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "sparse-intercommunity-bridges--near-off",
@@ -26347,7 +27016,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "sparse-intercommunity-bridges--weak-coupling",
@@ -26385,7 +27055,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "sparse-intercommunity-bridges--gentle-isolation",
@@ -26423,7 +27094,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "sparse-intercommunity-bridges--resisted-growth",
@@ -26461,7 +27133,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "sparse-intercommunity-bridges--balanced-onset",
@@ -26499,7 +27172,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "sparse-intercommunity-bridges--coupled-transition",
@@ -26537,7 +27211,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "sparse-intercommunity-bridges--focused-drive",
@@ -26575,7 +27250,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "sparse-intercommunity-bridges--strong-competition",
@@ -26613,7 +27289,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "sparse-intercommunity-bridges--dominant-process",
@@ -26651,7 +27328,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "sparse-intercommunity-bridges--bounded-extreme",
@@ -26689,7 +27367,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Additional bridges create exchange between otherwise separated communities. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "desired-velocity-relaxation--near-off",
@@ -26727,7 +27406,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "desired-velocity-relaxation--weak-coupling",
@@ -26765,7 +27445,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "desired-velocity-relaxation--gentle-isolation",
@@ -26803,7 +27484,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "desired-velocity-relaxation--resisted-growth",
@@ -26841,7 +27523,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "desired-velocity-relaxation--balanced-onset",
@@ -26879,7 +27562,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "desired-velocity-relaxation--coupled-transition",
@@ -26917,7 +27601,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "desired-velocity-relaxation--focused-drive",
@@ -26955,7 +27640,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "desired-velocity-relaxation--strong-competition",
@@ -26993,7 +27679,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "desired-velocity-relaxation--dominant-process",
@@ -27031,7 +27718,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "desired-velocity-relaxation--bounded-extreme",
@@ -27069,7 +27757,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Agents form directed lanes toward available exits. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "absorbing-exit-clock--near-off",
@@ -27107,7 +27796,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "absorbing-exit-clock--weak-coupling",
@@ -27145,7 +27835,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "absorbing-exit-clock--gentle-isolation",
@@ -27183,7 +27874,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "absorbing-exit-clock--resisted-growth",
@@ -27221,7 +27913,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "absorbing-exit-clock--balanced-onset",
@@ -27259,7 +27952,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "absorbing-exit-clock--coupled-transition",
@@ -27297,7 +27991,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "absorbing-exit-clock--focused-drive",
@@ -27335,7 +28030,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "absorbing-exit-clock--strong-competition",
@@ -27373,7 +28069,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "absorbing-exit-clock--dominant-process",
@@ -27411,7 +28108,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "absorbing-exit-clock--bounded-extreme",
@@ -27449,7 +28147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The remaining crowd decreases and a passage-time distribution accumulates. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "resource-uptake--near-off",
@@ -27488,7 +28187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "resource-uptake--weak-coupling",
@@ -27527,7 +28227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "resource-uptake--gentle-isolation",
@@ -27566,7 +28267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "resource-uptake--resisted-growth",
@@ -27605,7 +28307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "resource-uptake--balanced-onset",
@@ -27644,7 +28347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "resource-uptake--coupled-transition",
@@ -27683,7 +28387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "resource-uptake--focused-drive",
@@ -27722,7 +28427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "resource-uptake--strong-competition",
@@ -27761,7 +28467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "resource-uptake--dominant-process",
@@ -27800,7 +28507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "resource-uptake--bounded-extreme",
@@ -27839,7 +28547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Primary productivity supplies the rest of the synthetic food web. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "detritus-nutrient-recycling--near-off",
@@ -27878,7 +28587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "detritus-nutrient-recycling--weak-coupling",
@@ -27917,7 +28627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "detritus-nutrient-recycling--gentle-isolation",
@@ -27956,7 +28667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "detritus-nutrient-recycling--resisted-growth",
@@ -27995,7 +28707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "detritus-nutrient-recycling--balanced-onset",
@@ -28034,7 +28747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "detritus-nutrient-recycling--coupled-transition",
@@ -28073,7 +28787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "detritus-nutrient-recycling--focused-drive",
@@ -28112,7 +28827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "detritus-nutrient-recycling--strong-competition",
@@ -28151,7 +28867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "detritus-nutrient-recycling--dominant-process",
@@ -28190,7 +28907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "detritus-nutrient-recycling--bounded-extreme",
@@ -28229,7 +28947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Matter from dead populations returns to the resource pool. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "least-covered-sector-allocation--near-off",
@@ -28268,7 +28987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "least-covered-sector-allocation--weak-coupling",
@@ -28307,7 +29027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "least-covered-sector-allocation--gentle-isolation",
@@ -28346,7 +29067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "least-covered-sector-allocation--resisted-growth",
@@ -28385,7 +29107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "least-covered-sector-allocation--balanced-onset",
@@ -28424,7 +29147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "least-covered-sector-allocation--coupled-transition",
@@ -28463,7 +29187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "least-covered-sector-allocation--focused-drive",
@@ -28502,7 +29227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "least-covered-sector-allocation--strong-competition",
@@ -28541,7 +29267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "least-covered-sector-allocation--dominant-process",
@@ -28580,7 +29307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "least-covered-sector-allocation--bounded-extreme",
@@ -28619,7 +29347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Robots distribute inspection effort toward less visited space. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "inspection-memory-feedback--near-off",
@@ -28658,7 +29387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "inspection-memory-feedback--weak-coupling",
@@ -28697,7 +29427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "inspection-memory-feedback--gentle-isolation",
@@ -28736,7 +29467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "inspection-memory-feedback--resisted-growth",
@@ -28775,7 +29507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "inspection-memory-feedback--balanced-onset",
@@ -28814,7 +29547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "inspection-memory-feedback--coupled-transition",
@@ -28853,7 +29587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "inspection-memory-feedback--focused-drive",
@@ -28892,7 +29627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "inspection-memory-feedback--strong-competition",
@@ -28931,7 +29667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "inspection-memory-feedback--dominant-process",
@@ -28970,7 +29707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "inspection-memory-feedback--bounded-extreme",
@@ -29009,7 +29747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "The swarm must leave well-covered regions and later return as memory fades. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "contact-infection--near-off",
@@ -29048,7 +29787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "contact-infection--weak-coupling",
@@ -29087,7 +29827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "contact-infection--gentle-isolation",
@@ -29126,7 +29867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "contact-infection--resisted-growth",
@@ -29165,7 +29907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "contact-infection--balanced-onset",
@@ -29204,7 +29947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "contact-infection--coupled-transition",
@@ -29243,7 +29987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "contact-infection--focused-drive",
@@ -29282,7 +30027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "contact-infection--strong-competition",
@@ -29321,7 +30067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "contact-infection--dominant-process",
@@ -29360,7 +30107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "contact-infection--bounded-extreme",
@@ -29399,7 +30147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Synthetic infection spreads through contact neighborhoods. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "host-coupled-pathogen-release--near-off",
@@ -29438,7 +30187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "host-coupled-pathogen-release--weak-coupling",
@@ -29477,7 +30227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "host-coupled-pathogen-release--gentle-isolation",
@@ -29516,7 +30267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "host-coupled-pathogen-release--resisted-growth",
@@ -29555,7 +30307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "host-coupled-pathogen-release--balanced-onset",
@@ -29594,7 +30347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "host-coupled-pathogen-release--coupled-transition",
@@ -29633,7 +30387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "host-coupled-pathogen-release--focused-drive",
@@ -29672,7 +30427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "host-coupled-pathogen-release--strong-competition",
@@ -29711,7 +30467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "host-coupled-pathogen-release--dominant-process",
@@ -29750,7 +30507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "host-coupled-pathogen-release--bounded-extreme",
@@ -29789,7 +30547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Active pathogen count depends on the infected-host population. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "exposure-recognition-activation--near-off",
@@ -29828,7 +30587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "exposure-recognition-activation--weak-coupling",
@@ -29867,7 +30627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "exposure-recognition-activation--gentle-isolation",
@@ -29906,7 +30667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "exposure-recognition-activation--resisted-growth",
@@ -29945,7 +30707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "exposure-recognition-activation--balanced-onset",
@@ -29984,7 +30747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "exposure-recognition-activation--coupled-transition",
@@ -30023,7 +30787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "exposure-recognition-activation--focused-drive",
@@ -30062,7 +30827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "exposure-recognition-activation--strong-competition",
@@ -30101,7 +30867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "exposure-recognition-activation--dominant-process",
@@ -30140,7 +30907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "exposure-recognition-activation--bounded-extreme",
@@ -30179,7 +30947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Patrols become activated near invaders and infection signals. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "activation-mediated-clearance--near-off",
@@ -30218,7 +30987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "activation-mediated-clearance--weak-coupling",
@@ -30257,7 +31027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "activation-mediated-clearance--gentle-isolation",
@@ -30296,7 +31067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "activation-mediated-clearance--resisted-growth",
@@ -30335,7 +31107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "activation-mediated-clearance--balanced-onset",
@@ -30374,7 +31147,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "activation-mediated-clearance--coupled-transition",
@@ -30413,7 +31187,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "activation-mediated-clearance--focused-drive",
@@ -30452,7 +31227,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "activation-mediated-clearance--strong-competition",
@@ -30491,7 +31267,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "activation-mediated-clearance--dominant-process",
@@ -30530,7 +31307,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "activation-mediated-clearance--bounded-extreme",
@@ -30569,7 +31347,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Local activated defenses suppress nearby invaders. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "acquired-sensitization-memory--near-off",
@@ -30608,7 +31387,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "acquired-sensitization-memory--weak-coupling",
@@ -30647,7 +31427,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "acquired-sensitization-memory--gentle-isolation",
@@ -30686,7 +31467,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "acquired-sensitization-memory--resisted-growth",
@@ -30725,7 +31507,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "acquired-sensitization-memory--balanced-onset",
@@ -30764,7 +31547,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "acquired-sensitization-memory--coupled-transition",
@@ -30803,7 +31587,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "acquired-sensitization-memory--focused-drive",
@@ -30842,7 +31627,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "acquired-sensitization-memory--strong-competition",
@@ -30881,7 +31667,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "acquired-sensitization-memory--dominant-process",
@@ -30920,7 +31707,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "acquired-sensitization-memory--bounded-extreme",
@@ -30959,7 +31747,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Previously active patrols become faster responders to later exposure. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
   },
   {
     "id": "reflecting-wall-contact--near-off",
@@ -30998,7 +31787,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
   },
   {
     "id": "reflecting-wall-contact--weak-coupling",
@@ -31037,7 +31827,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
   },
   {
     "id": "reflecting-wall-contact--gentle-isolation",
@@ -31076,7 +31867,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Run both coupled processes gently so the early causal sequence remains readable."
   },
   {
     "id": "reflecting-wall-contact--resisted-growth",
@@ -31115,7 +31907,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. A stronger context competes with the focal process; inspect incomplete or redirected organization."
   },
   {
     "id": "reflecting-wall-contact--balanced-onset",
@@ -31154,7 +31947,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Look for the onset of sustained organization with neither process close to its upper limit."
   },
   {
     "id": "reflecting-wall-contact--coupled-transition",
@@ -31193,7 +31987,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Increase both contributions and inspect the transition in the recorded state and morphology."
   },
   {
     "id": "reflecting-wall-contact--focused-drive",
@@ -31232,7 +32027,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Give the focal process more influence than its context; inspect its expected signature more directly."
   },
   {
     "id": "reflecting-wall-contact--strong-competition",
@@ -31271,7 +32067,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
   },
   {
     "id": "reflecting-wall-contact--dominant-process",
@@ -31310,7 +32107,8 @@ export const presets=[
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
-    }
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
   },
   {
     "id": "reflecting-wall-contact--bounded-extreme",
@@ -31346,6 +32144,7807 @@ export const presets=[
       "authored": true,
       "sourceTested": true,
       "gpuModeVerified": true,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    },
+    "description": "Fluid and particle samples remain contained and lose energy at impacts. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+  },
+  {
+    "id": "kuramoto-oscillators--detuned-local-clocks",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Detuned local clocks",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0,
+      2,
+      1,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Natural-frequency disorder dominates because neighboring phases do not communicate; coherent domains should not grow.",
+    "expected": "Natural-frequency disorder dominates because neighboring phases do not communicate; coherent domains should not grow.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 0,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 2
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--detuned-local-clocks.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--detuned-local-clocks&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B0%2C2%2C1%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--weak-neighborhood-whisper",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Weak neighborhood whisper",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.25,
+      1,
+      1,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Weak sine coupling competes with stronger quenched frequency disorder; inspect small transient synchronized patches.",
+    "expected": "Weak sine coupling competes with stronger quenched frequency disorder; inspect small transient synchronized patches.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 0.25,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--weak-neighborhood-whisper.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--weak-neighborhood-whisper&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B0.25%2C1%2C1%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--matched-rotating-clocks",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Matched rotating clocks",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      0,
+      1,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Identical natural frequencies with local coupling remove the detuning barrier and allow rotating phase domains to organize.",
+    "expected": "Identical natural frequencies with local coupling remove the detuning barrier and allow rotating phase domains to organize.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 2,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--matched-rotating-clocks.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--matched-rotating-clocks&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B2%2C0%2C1%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--disorder-threshold",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Disorder threshold",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      2,
+      1,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Coupling and frequency spread compete at comparable scales; compare domain persistence with the matched-clock experiment.",
+    "expected": "Coupling and frequency spread compete at comparable scales; compare domain persistence with the matched-clock experiment.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 2,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 2
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--disorder-threshold.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--disorder-threshold&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B2%2C2%2C1%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--strong-synchronization",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Strong synchronization",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      6,
+      0.25,
+      1,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong local coupling against narrow frequency disorder should build broad coherent rotating domains.",
+    "expected": "Strong local coupling against narrow frequency disorder should build broad coherent rotating domains.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 6,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--strong-synchronization.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--strong-synchronization&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B6%2C0.25%2C1%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--driven-weak-network",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Driven weak network",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.5,
+      1,
+      0.5,
+      1.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A periodic external driver competes with weak neighbor coupling and detuning; inspect entrained islands around the driver phase.",
+    "expected": "A periodic external driver competes with weak neighbor coupling and detuning; inspect entrained islands around the driver phase.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 0.5,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--driven-weak-network.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--driven-weak-network&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B0.5%2C1%2C0.5%2C1.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--driver-locked-domains",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Driver-locked domains",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      4,
+      0.25,
+      0.5,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The common external phase driver and strong neighbor coupling favor phase locking over unconstrained rotation.",
+    "expected": "The common external phase driver and strong neighbor coupling favor phase locking over unconstrained rotation.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 4,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--driver-locked-domains.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--driver-locked-domains&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B4%2C0.25%2C0.5%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--rapid-coherent-rotation",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Rapid coherent rotation",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      4,
+      0.25,
+      3,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A faster common natural frequency rotates the ordered pattern while local coupling suppresses phase differences.",
+    "expected": "A faster common natural frequency rotates the ordered pattern while local coupling suppresses phase differences.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 4,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--rapid-coherent-rotation.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--rapid-coherent-rotation&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B4%2C0.25%2C3%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--broad-spectrum-frustration",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Broad-spectrum frustration",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      4,
+      2,
+      0.1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Broad frequency spread frustrates synchronization even though oscillators continue rotating under weak local communication.",
+    "expected": "Broad frequency spread frustrates synchronization even though oscillators continue rotating under weak local communication.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--broad-spectrum-frustration.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--broad-spectrum-frustration&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B1%2C4%2C2%2C0.1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "kuramoto-oscillators--slow-domain-coarsening",
+    "mechanismId": "kuramoto-oscillators",
+    "name": "Kuramoto oscillators · Slow domain coarsening",
+    "demo": "kuramoto-oscillators",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.1,
+      0.15,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow nearly identical clocks expose the growth and merger of locally coherent phase domains with little imposed drift.",
+    "expected": "Slow nearly identical clocks expose the growth and merger of locally coherent phase domains with little imposed drift.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Phase coupling",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Natural-frequency spread",
+      "contextValue": 0.1
+    },
+    "previewPath": "/particle-universe/previews/kuramoto-oscillators--slow-domain-coarsening.webp",
+    "url": "/visualizations/particle-universe.html?preset=kuramoto-oscillators--slow-domain-coarsening&demo=kuramoto-oscillators&seed=42&count=4096&controls=%5B1%2C0.1%2C0.15%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--quiet-recovering-medium",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Quiet recovering medium",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0,
+      0.25,
+      0.12,
+      0.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Weak applied current with faster recovery favors a quiet medium after the seeded excitation passes.",
+    "expected": "Weak applied current with faster recovery favors a quiet medium after the seeded excitation passes.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.12,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--quiet-recovering-medium.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--quiet-recovering-medium&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0%2C0.25%2C0.12%2C0.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--isolated-excitable-sites",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Isolated excitable sites",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0,
+      0.08,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Removing voltage diffusion isolates local excitation and recovery cycles; spatial propagation should weaken.",
+    "expected": "Removing voltage diffusion isolates local excitation and recovery cycles; spatial propagation should weaken.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.08,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--isolated-excitable-sites.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--isolated-excitable-sites&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.3%2C0%2C0.08%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--slow-refractory-trail",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Slow refractory trail",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.25,
+      0.4,
+      0.03,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow recovery retains a long inhibitory trail behind activation and delays repeat firing in recently excited sites.",
+    "expected": "Slow recovery retains a long inhibitory trail behind activation and delays repeat firing in recently excited sites.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.03,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--slow-refractory-trail.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--slow-refractory-trail&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.25%2C0.4%2C0.03%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--fast-refractory-reset",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Fast refractory reset",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.25,
+      0.4,
+      0.2,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Fast recovery shortens the memory of prior excitation; compare returning pulses with the slow-trail case.",
+    "expected": "Fast recovery shortens the memory of prior excitation; compare returning pulses with the slow-trail case.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.2,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--fast-refractory-reset.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--fast-refractory-reset&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.25%2C0.4%2C0.2%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--broad-traveling-front",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Broad traveling front",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.35,
+      0.8,
+      0.08,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Stronger voltage diffusion spreads the seeded excitation into a wider front while recovery follows more slowly.",
+    "expected": "Stronger voltage diffusion spreads the seeded excitation into a wider front while recovery follows more slowly.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.08,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.35
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--broad-traveling-front.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--broad-traveling-front&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.35%2C0.8%2C0.08%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--narrow-traveling-front",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Narrow traveling front",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.35,
+      0.08,
+      0.08,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low but nonzero voltage diffusion limits spatial spread and preserves narrow localized excitation fronts.",
+    "expected": "Low but nonzero voltage diffusion limits spatial spread and preserves narrow localized excitation fronts.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.08,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.35
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--narrow-traveling-front.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--narrow-traveling-front&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.35%2C0.08%2C0.08%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--sustained-high-drive",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Sustained high drive",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.35,
+      0.06,
+      0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong applied current repeatedly pushes voltage through the cubic excitation response, opposing local recovery.",
+    "expected": "Strong applied current repeatedly pushes voltage through the cubic excitation response, opposing local recovery.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.06,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.8
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--sustained-high-drive.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--sustained-high-drive&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.8%2C0.35%2C0.06%2C0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--raised-excitation-barrier",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Raised excitation barrier",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0.35,
+      0.08,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A larger recovery threshold favors stronger inhibitory response; inspect whether the original pulse can persist.",
+    "expected": "A larger recovery threshold favors stronger inhibitory response; inspect whether the original pulse can persist.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.08,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--raised-excitation-barrier.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--raised-excitation-barrier&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.3%2C0.35%2C0.08%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--lower-excitation-barrier",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Lower excitation barrier",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0.35,
+      0.08,
+      0.25
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A lower recovery threshold alters excitability and can permit broader activation before inhibition restores the resting state.",
+    "expected": "A lower recovery threshold alters excitability and can permit broader activation before inhibition restores the resting state.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.08,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--lower-excitation-barrier.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--lower-excitation-barrier&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.3%2C0.35%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "fitzhugh-nagumo--rapid-pulse-interaction",
+    "mechanismId": "fitzhugh-nagumo",
+    "name": "FitzHugh–Nagumo excitable waves · Rapid pulse interaction",
+    "demo": "fitzhugh-nagumo",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.55,
+      0.6,
+      0.15,
+      0.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Moderate current, broad voltage coupling and fast recovery create a contrasting regime for repeated interacting activation fronts.",
+    "expected": "Moderate current, broad voltage coupling and fast recovery create a contrasting regime for repeated interacting activation fronts.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Recovery rate",
+      "value": 0.15,
+      "contextIndex": 0,
+      "contextLabel": "Applied current",
+      "contextValue": 0.55
+    },
+    "previewPath": "/particle-universe/previews/fitzhugh-nagumo--rapid-pulse-interaction.webp",
+    "url": "/visualizations/particle-universe.html?preset=fitzhugh-nagumo--rapid-pulse-interaction&demo=fitzhugh-nagumo&seed=42&count=4096&controls=%5B0.55%2C0.6%2C0.15%2C0.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--stable-feed-bath",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Stable feed bath",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      1.2,
+      0.2,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low conversion B keeps the homogeneous feed bath near its steady state; seeded concentration disturbances should relax.",
+    "expected": "Low conversion B keeps the homogeneous feed bath near its steady state; seeded concentration disturbances should relax.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 1.2,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--stable-feed-bath.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--stable-feed-bath&demo=brusselator&seed=42&count=4096&controls=%5B1%2C1.2%2C0.2%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--near-oscillation-onset",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Near oscillation onset",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      2,
+      0.2,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Conversion near the homogeneous oscillation boundary exposes the transition between damped and persistent concentration cycles.",
+    "expected": "Conversion near the homogeneous oscillation boundary exposes the transition between damped and persistent concentration cycles.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 2,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--near-oscillation-onset.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--near-oscillation-onset&demo=brusselator&seed=42&count=4096&controls=%5B1%2C2%2C0.2%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--autocatalytic-oscillation",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Autocatalytic oscillation",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      3,
+      0.2,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Higher conversion drives nonlinear U-squared-V feedback and supports stronger concentration oscillations.",
+    "expected": "Higher conversion drives nonlinear U-squared-V feedback and supports stronger concentration oscillations.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 3,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--autocatalytic-oscillation.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--autocatalytic-oscillation&demo=brusselator&seed=42&count=4096&controls=%5B1%2C3%2C0.2%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--fast-substrate-redistribution",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Fast substrate redistribution",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      2.6,
+      0.05,
+      0.9
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Rapid V diffusion and slow U diffusion separate chemical transport scales and can organize local concentration patches.",
+    "expected": "Rapid V diffusion and slow U diffusion separate chemical transport scales and can organize local concentration patches.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 2.6,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--fast-substrate-redistribution.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--fast-substrate-redistribution&demo=brusselator&seed=42&count=4096&controls=%5B1%2C2.6%2C0.05%2C0.9%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--fast-activator-redistribution",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Fast activator redistribution",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      2.6,
+      0.9,
+      0.05
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Reversing the diffusion contrast redistributes U more strongly than V and changes the location and lifetime of autocatalytic patches.",
+    "expected": "Reversing the diffusion contrast redistributes U more strongly than V and changes the location and lifetime of autocatalytic patches.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 2.6,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--fast-activator-redistribution.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--fast-activator-redistribution&demo=brusselator&seed=42&count=4096&controls=%5B1%2C2.6%2C0.9%2C0.05%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--low-feed-conversion",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Low-feed conversion",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.5,
+      2.5,
+      0.15,
+      0.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A smaller feed A shifts the chemical steady state and changes the nonlinear conversion load on the supplied activator.",
+    "expected": "A smaller feed A shifts the chemical steady state and changes the nonlinear conversion load on the supplied activator.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 2.5,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 0.5
+    },
+    "previewPath": "/particle-universe/previews/brusselator--low-feed-conversion.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--low-feed-conversion&demo=brusselator&seed=42&count=4096&controls=%5B0.5%2C2.5%2C0.15%2C0.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--high-feed-conversion",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · High-feed conversion",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.75,
+      3.5,
+      0.2,
+      0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A stronger feed supports higher chemical throughput while conversion B and differential transport compete with saturation.",
+    "expected": "A stronger feed supports higher chemical throughput while conversion B and differential transport compete with saturation.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 3.5,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1.75
+    },
+    "previewPath": "/particle-universe/previews/brusselator--high-feed-conversion.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--high-feed-conversion&demo=brusselator&seed=42&count=4096&controls=%5B1.75%2C3.5%2C0.2%2C0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--nearly-isolated-reactors",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Nearly isolated reactors",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      2.8,
+      0.01,
+      0.01
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Very small diffusion leaves neighboring local reaction oscillators weakly coupled, exposing concentration differences between sites.",
+    "expected": "Very small diffusion leaves neighboring local reaction oscillators weakly coupled, exposing concentration differences between sites.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 2.8,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--nearly-isolated-reactors.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--nearly-isolated-reactors&demo=brusselator&seed=42&count=4096&controls=%5B1%2C2.8%2C0.01%2C0.01%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--matched-transport",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Matched transport",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      2.8,
+      0.6,
+      0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Equal diffusion rates suppress differential transport as a pattern source while preserving the nonlinear local reaction equations.",
+    "expected": "Equal diffusion rates suppress differential transport as a pattern source while preserving the nonlinear local reaction equations.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 2.8,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/brusselator--matched-transport.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--matched-transport&demo=brusselator&seed=42&count=4096&controls=%5B1%2C2.8%2C0.6%2C0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "brusselator--strong-conversion-challenge",
+    "mechanismId": "brusselator",
+    "name": "Brusselator autocatalysis · Strong conversion challenge",
+    "demo": "brusselator",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.75,
+      4,
+      0.1,
+      0.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Maximum supported conversion with a lower feed tests bounded high-flux dynamics; numerical guards must remain inactive.",
+    "expected": "Maximum supported conversion with a lower feed tests bounded high-flux dynamics; numerical guards must remain inactive.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Conversion B",
+      "value": 4,
+      "contextIndex": 0,
+      "contextLabel": "Feed A",
+      "contextValue": 0.75
+    },
+    "previewPath": "/particle-universe/previews/brusselator--strong-conversion-challenge.webp",
+    "url": "/visualizations/particle-universe.html?preset=brusselator--strong-conversion-challenge&demo=brusselator&seed=42&count=4096&controls=%5B0.75%2C4%2C0.1%2C0.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--weak-activator-supply",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Weak activator supply",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.02,
+      0.7,
+      0.04,
+      1.2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Small activator feed emphasizes substrate-fed autocatalysis; compare sparse activator islands against the higher-feed experiments.",
+    "expected": "Small activator feed emphasizes substrate-fed autocatalysis; compare sparse activator islands against the higher-feed experiments.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.02,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.7
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--weak-activator-supply.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--weak-activator-supply&demo=schnakenberg&seed=42&count=4096&controls=%5B0.02%2C0.7%2C0.04%2C1.2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--balanced-dual-supply",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Balanced dual supply",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0.7,
+      0.08,
+      0.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A more balanced activator and substrate supply changes the homogeneous chemistry and the competition among seeded islands.",
+    "expected": "A more balanced activator and substrate supply changes the homogeneous chemistry and the competition among seeded islands.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.3,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.7
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--balanced-dual-supply.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--balanced-dual-supply&demo=schnakenberg&seed=42&count=4096&controls=%5B0.3%2C0.7%2C0.08%2C0.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--rapid-substrate-access",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Rapid substrate access",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.12,
+      0.85,
+      0.02,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Fast substrate transport and weak activator transport strengthen the contrast between localized activator and shared substrate.",
+    "expected": "Fast substrate transport and weak activator transport strengthen the contrast between localized activator and shared substrate.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.12,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.85
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--rapid-substrate-access.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--rapid-substrate-access&demo=schnakenberg&seed=42&count=4096&controls=%5B0.12%2C0.85%2C0.02%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--limited-substrate-access",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Limited substrate access",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.12,
+      0.85,
+      0.04,
+      0.1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow substrate diffusion limits long-range competition and makes local substrate depletion more prominent around active islands.",
+    "expected": "Slow substrate diffusion limits long-range competition and makes local substrate depletion more prominent around active islands.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.12,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.85
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--limited-substrate-access.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--limited-substrate-access&demo=schnakenberg&seed=42&count=4096&controls=%5B0.12%2C0.85%2C0.04%2C0.1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--dispersed-activator",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Dispersed activator",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.12,
+      0.85,
+      0.4,
+      1.2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Higher activator diffusion blurs localized U-rich regions and competes with autocatalytic concentration at their centers.",
+    "expected": "Higher activator diffusion blurs localized U-rich regions and competes with autocatalytic concentration at their centers.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.12,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.85
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--dispersed-activator.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--dispersed-activator&demo=schnakenberg&seed=42&count=4096&controls=%5B0.12%2C0.85%2C0.4%2C1.2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--low-total-feed",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Low total feed",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.05,
+      0.25,
+      0.02,
+      0.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low combined feed reduces reaction throughput and tests whether the initial spots decay or remain locally sustained.",
+    "expected": "Low combined feed reduces reaction throughput and tests whether the initial spots decay or remain locally sustained.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.05,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--low-total-feed.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--low-total-feed&demo=schnakenberg&seed=42&count=4096&controls=%5B0.05%2C0.25%2C0.02%2C0.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--high-substrate-feed",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · High substrate feed",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.08,
+      1.4,
+      0.04,
+      1.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Increased substrate feed supports stronger autocatalytic production and changes the balance between growing and depleted regions.",
+    "expected": "Increased substrate feed supports stronger autocatalytic production and changes the balance between growing and depleted regions.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.08,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 1.4
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--high-substrate-feed.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--high-substrate-feed&demo=schnakenberg&seed=42&count=4096&controls=%5B0.08%2C1.4%2C0.04%2C1.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--activator-rich-feed",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Activator-rich feed",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.45,
+      0.4,
+      0.1,
+      0.9
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A larger direct activator supply changes the baseline concentration and can reduce the contrast between seeded islands and the bath.",
+    "expected": "A larger direct activator supply changes the baseline concentration and can reduce the contrast between seeded islands and the bath.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.45,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.4
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--activator-rich-feed.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--activator-rich-feed&demo=schnakenberg&seed=42&count=4096&controls=%5B0.45%2C0.4%2C0.1%2C0.9%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--slow-shared-chemistry",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Slow shared chemistry",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.15,
+      0.9,
+      0.01,
+      0.05
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Both chemicals move slowly so reaction differences remain localized; inspect competition without rapid spatial redistribution.",
+    "expected": "Both chemicals move slowly so reaction differences remain localized; inspect competition without rapid spatial redistribution.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.15,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 0.9
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--slow-shared-chemistry.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--slow-shared-chemistry&demo=schnakenberg&seed=42&count=4096&controls=%5B0.15%2C0.9%2C0.01%2C0.05%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schnakenberg--strong-transport-contrast",
+    "mechanismId": "schnakenberg",
+    "name": "Schnakenberg activator–substrate · Strong transport contrast",
+    "demo": "schnakenberg",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.1,
+      1.05,
+      0.005,
+      1.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The strongest supported transport contrast highlights activator islands competing through a much faster substrate field.",
+    "expected": "The strongest supported transport contrast highlights activator islands competing through a much faster substrate field.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Activator feed a",
+      "value": 0.1,
+      "contextIndex": 1,
+      "contextLabel": "Substrate feed b",
+      "contextValue": 1.05
+    },
+    "previewPath": "/particle-universe/previews/schnakenberg--strong-transport-contrast.webp",
+    "url": "/visualizations/particle-universe.html?preset=schnakenberg--strong-transport-contrast&demo=schnakenberg&seed=42&count=4096&controls=%5B0.1%2C1.05%2C0.005%2C1.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--slow-invasion-mosaic",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Slow invasion mosaic",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.03,
+      0,
+      0,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow cyclic replacement preserves initial refuges longer and makes invasion boundaries advance gradually.",
+    "expected": "Slow cyclic replacement preserves initial refuges longer and makes invasion boundaries advance gradually.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.03,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--slow-invasion-mosaic.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--slow-invasion-mosaic&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.03%2C0%2C0%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--rapid-cyclic-fronts",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Rapid cyclic fronts",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.9,
+      0,
+      0,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Fast replacement accelerates the A-to-B-to-C invasion cycle while local mixing and spontaneous mutations remain absent.",
+    "expected": "Fast replacement accelerates the A-to-B-to-C invasion cycle while local mixing and spontaneous mutations remain absent.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.9,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--rapid-cyclic-fronts.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--rapid-cyclic-fronts&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.9%2C0%2C0%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--mixed-invasion-soup",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Mixed invasion soup",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.35,
+      0.4,
+      0,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong local mixing competes with invasion-driven domain formation and can fragment protected species refuges.",
+    "expected": "Strong local mixing competes with invasion-driven domain formation and can fragment protected species refuges.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.35,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.4
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--mixed-invasion-soup.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--mixed-invasion-soup&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.35%2C0.4%2C0%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--mutation-rescue",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Mutation rescue",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.35,
+      0.02,
+      0.01,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Rare spontaneous species changes seed new competitors inside established domains and oppose complete local fixation.",
+    "expected": "Rare spontaneous species changes seed new competitors inside established domains and oppose complete local fixation.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.35,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.02
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--mutation-rescue.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--mutation-rescue&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.35%2C0.02%2C0.01%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--advantaged-a-invaders",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Advantaged A invaders",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.35,
+      0.04,
+      0.0002,
+      1.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Species A wins qualifying invasions more frequently, changing the symmetry of the otherwise cyclic replacement rules.",
+    "expected": "Species A wins qualifying invasions more frequently, changing the symmetry of the otherwise cyclic replacement rules.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.35,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--advantaged-a-invaders.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--advantaged-a-invaders&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.35%2C0.04%2C0.0002%2C1.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--disadvantaged-a-invaders",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Disadvantaged A invaders",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.35,
+      0.04,
+      0.0002,
+      0.3
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Reduced A invasion advantage tilts cyclic competition in the opposite direction and tests the persistence of its refuges.",
+    "expected": "Reduced A invasion advantage tilts cyclic competition in the opposite direction and tests the persistence of its refuges.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.35,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--disadvantaged-a-invaders.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--disadvantaged-a-invaders&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.35%2C0.04%2C0.0002%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--near-isolated-cyclic-patches",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Near-isolated cyclic patches",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.12,
+      0,
+      0.0002,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low invasion probability with no mixing produces persistent patches connected mainly by slow boundary replacement.",
+    "expected": "Low invasion probability with no mixing produces persistent patches connected mainly by slow boundary replacement.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.12,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--near-isolated-cyclic-patches.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--near-isolated-cyclic-patches&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.12%2C0%2C0.0002%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--fast-churn-with-mutation",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Fast churn with mutation",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.25,
+      0.006,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High replacement, mixing and mutation produce rapid species turnover rather than quiet growing domains.",
+    "expected": "High replacement, mixing and mutation produce rapid species turnover rather than quiet growing domains.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.8,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--fast-churn-with-mutation.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--fast-churn-with-mutation&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.8%2C0.25%2C0.006%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--symmetric-front-competition",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Symmetric front competition",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.5,
+      0.06,
+      0,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Intermediate symmetric invasion and weak mixing provide a reference for coherent competing fronts without mutation.",
+    "expected": "Intermediate symmetric invasion and weak mixing provide a reference for coherent competing fronts without mutation.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.5,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.06
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--symmetric-front-competition.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--symmetric-front-competition&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.5%2C0.06%2C0%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cyclic-competition--protected-noisy-refuges",
+    "mechanismId": "cyclic-competition",
+    "name": "Cyclic competition · Protected noisy refuges",
+    "demo": "cyclic-competition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.08,
+      0.08,
+      0.002,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow asymmetric invasion and mild mixing permit noisy small refuges to persist while rare mutations reintroduce lost competitors.",
+    "expected": "Slow asymmetric invasion and mild mixing permit noisy small refuges to persist while rare mutations reintroduce lost competitors.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Invasion probability",
+      "value": 0.08,
+      "contextIndex": 1,
+      "contextLabel": "Local mixing",
+      "contextValue": 0.08
+    },
+    "previewPath": "/particle-universe/previews/cyclic-competition--protected-noisy-refuges.webp",
+    "url": "/visualizations/particle-universe.html?preset=cyclic-competition--protected-noisy-refuges&demo=cyclic-competition&seed=42&count=4096&controls=%5B0.08%2C0.08%2C0.002%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--slow-conserved-demixing",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Slow conserved demixing",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      0.3,
+      1.11022302463e-16,
+      0.15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low mobility slows conserved composition transport; small initial fluctuations should grow without changing their mean.",
+    "expected": "Low mobility slows conserved composition transport; small initial fluctuations should grow without changing their mean.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 0.2,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--slow-conserved-demixing.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--slow-conserved-demixing&demo=cahn-hilliard&seed=42&count=4096&controls=%5B0.2%2C0.3%2C1.11022302463e-16%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--rapid-conserved-demixing",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Rapid conserved demixing",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.8,
+      0.3,
+      1.11022302463e-16,
+      0.15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Higher mobility speeds exchange down chemical-potential gradients while conserving the global order parameter.",
+    "expected": "Higher mobility speeds exchange down chemical-potential gradients while conserving the global order parameter.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1.8,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--rapid-conserved-demixing.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--rapid-conserved-demixing&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1.8%2C0.3%2C1.11022302463e-16%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--thin-phase-interfaces",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Thin phase interfaces",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.1,
+      1.11022302463e-16,
+      0.15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low interface stiffness permits finer composition boundaries and compares shorter-scale structures with the stiff-interface regime.",
+    "expected": "Low interface stiffness permits finer composition boundaries and compares shorter-scale structures with the stiff-interface regime.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.1
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--thin-phase-interfaces.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--thin-phase-interfaces&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1%2C0.1%2C1.11022302463e-16%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--stiff-phase-interfaces",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Stiff phase interfaces",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.75,
+      1.11022302463e-16,
+      0.15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Larger interface stiffness penalizes sharp gradients and favors smoother, wider boundaries between the two composition phases.",
+    "expected": "Larger interface stiffness penalizes sharp gradients and favors smoother, wider boundaries between the two composition phases.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.75
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--stiff-phase-interfaces.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--stiff-phase-interfaces&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1%2C0.75%2C1.11022302463e-16%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--minority-positive-droplets",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Minority positive droplets",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.3,
+      -0.4,
+      0.2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A negative mixture mean leaves the positive phase in the minority; inspect isolated enriched domains while monitoring conserved mean composition.",
+    "expected": "A negative mixture mean leaves the positive phase in the minority; inspect isolated enriched domains while monitoring conserved mean composition.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--minority-positive-droplets.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--minority-positive-droplets&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1%2C0.3%2C-0.4%2C0.2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--minority-negative-droplets",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Minority negative droplets",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.3,
+      0.4,
+      0.2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Reversing the mean composition exchanges which phase is the minority while leaving the conserved transport equation unchanged.",
+    "expected": "Reversing the mean composition exchanges which phase is the minority while leaving the conserved transport equation unchanged.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--minority-negative-droplets.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--minority-negative-droplets&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1%2C0.3%2C0.4%2C0.2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--nearly-uniform-mixture",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Nearly uniform mixture",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.3,
+      1.11022302463e-16,
+      0.02
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Very small seeded fluctuations delay visible demixing; compare onset time with the larger-fluctuation experiment.",
+    "expected": "Very small seeded fluctuations delay visible demixing; compare onset time with the larger-fluctuation experiment.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--nearly-uniform-mixture.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--nearly-uniform-mixture&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1%2C0.3%2C1.11022302463e-16%2C0.02%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--strong-seeded-fluctuations",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Strong seeded fluctuations",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.3,
+      1.11022302463e-16,
+      0.55
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Large initial composition fluctuations create an earlier visible demixing reference without changing the mean mixture.",
+    "expected": "Large initial composition fluctuations create an earlier visible demixing reference without changing the mean mixture.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--strong-seeded-fluctuations.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--strong-seeded-fluctuations&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1%2C0.3%2C1.11022302463e-16%2C0.55%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--smooth-mobile-domains",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Smooth mobile domains",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.6,
+      0.65,
+      0.2,
+      0.3
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High mobility and stiffness allow a biased mixture to redistribute quickly while maintaining comparatively smooth interfaces.",
+    "expected": "High mobility and stiffness allow a biased mixture to redistribute quickly while maintaining comparatively smooth interfaces.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 1.6,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--smooth-mobile-domains.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--smooth-mobile-domains&demo=cahn-hilliard&seed=42&count=4096&controls=%5B1.6%2C0.65%2C0.2%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "cahn-hilliard--slow-narrow-interface-bias",
+    "mechanismId": "cahn-hilliard",
+    "name": "Cahn–Hilliard phase separation · Slow narrow-interface bias",
+    "demo": "cahn-hilliard",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.15,
+      -0.2,
+      0.35
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A negatively biased mixture combines slow transport and narrow interfaces, separating composition asymmetry from rapid coarsening.",
+    "expected": "A negatively biased mixture combines slow transport and narrow interfaces, separating composition asymmetry from rapid coarsening.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Mobility",
+      "value": 0.4,
+      "contextIndex": 1,
+      "contextLabel": "Interface stiffness",
+      "contextValue": 0.15
+    },
+    "previewPath": "/particle-universe/previews/cahn-hilliard--slow-narrow-interface-bias.webp",
+    "url": "/visualizations/particle-universe.html?preset=cahn-hilliard--slow-narrow-interface-bias&demo=cahn-hilliard&seed=42&count=4096&controls=%5B0.4%2C0.15%2C-0.2%2C0.35%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--unbiased-domain-coarsening",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Unbiased domain coarsening",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.34,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "With no phase bias, interface curvature and double-well relaxation compete to remove small domains without conserving mixture composition.",
+    "expected": "With no phase bias, interface curvature and double-well relaxation compete to remove small domains without conserving mixture composition.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--unbiased-domain-coarsening.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--unbiased-domain-coarsening&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.34%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--positive-domain-selection",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Positive domain selection",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.34,
+      0.35,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A positive local bias favors one phase and drives interfaces so its domains expand at the expense of the other phase.",
+    "expected": "A positive local bias favors one phase and drives interfaces so its domains expand at the expense of the other phase.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0.35,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--positive-domain-selection.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--positive-domain-selection&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.34%2C0.35%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--negative-domain-selection",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Negative domain selection",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.34,
+      -0.35,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The opposite phase bias reverses the selected domain and provides a paired comparison of nonconserved wall motion.",
+    "expected": "The opposite phase bias reverses the selected domain and provides a paired comparison of nonconserved wall motion.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": -0.35,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--negative-domain-selection.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--negative-domain-selection&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.34%2C-0.35%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--slow-wall-relaxation",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Slow wall relaxation",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.15,
+      0.34,
+      0.03,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low mobility slows both local phase selection and interface motion, retaining more of the initial mixed structure.",
+    "expected": "Low mobility slows both local phase selection and interface motion, retaining more of the initial mixed structure.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0.03,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--slow-wall-relaxation.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--slow-wall-relaxation&demo=allen-cahn&seed=42&count=4096&controls=%5B0.15%2C0.34%2C0.03%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--fast-wall-relaxation",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Fast wall relaxation",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.9,
+      0.34,
+      0.03,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High mobility accelerates local double-well selection and wall removal; compare the elapsed-time scale with the slow case.",
+    "expected": "High mobility accelerates local double-well selection and wall removal; compare the elapsed-time scale with the slow case.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0.03,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--fast-wall-relaxation.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--fast-wall-relaxation&demo=allen-cahn&seed=42&count=4096&controls=%5B1.9%2C0.34%2C0.03%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--diffuse-broad-walls",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Diffuse broad walls",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.9,
+      0.03,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong wall diffusion smooths order-parameter transitions and competes with sharp local phase selection.",
+    "expected": "Strong wall diffusion smooths order-parameter transitions and competes with sharp local phase selection.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0.03,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.9
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--diffuse-broad-walls.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--diffuse-broad-walls&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.9%2C0.03%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--narrow-weakly-coupled-walls",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Narrow weakly coupled walls",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.02,
+      0.03,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Weak diffusion allows local phase choice to dominate over spatial smoothing and preserves narrower interfaces.",
+    "expected": "Weak diffusion allows local phase choice to dominate over spatial smoothing and preserves narrower interfaces.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0.03,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.02
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--narrow-weakly-coupled-walls.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--narrow-weakly-coupled-walls&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.02%2C0.03%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--positive-initial-majority",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Positive initial majority",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.34,
+      0,
+      0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A positive initial composition bias gives one phase an early majority even though the governing local bias is zero.",
+    "expected": "A positive initial composition bias gives one phase an early majority even though the governing local bias is zero.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--positive-initial-majority.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--positive-initial-majority&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.34%2C0%2C0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--negative-initial-majority",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Negative initial majority",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      0.34,
+      0,
+      -0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A negative initial composition bias exchanges the initial majority and helps distinguish initialization effects from applied phase bias.",
+    "expected": "A negative initial composition bias exchanges the initial majority and helps distinguish initialization effects from applied phase bias.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": 0,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.34
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--negative-initial-majority.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--negative-initial-majority&demo=allen-cahn&seed=42&count=4096&controls=%5B1%2C0.34%2C0%2C-0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "allen-cahn--competing-initial-and-applied-bias",
+    "mechanismId": "allen-cahn",
+    "name": "Allen–Cahn domain walls · Competing initial and applied bias",
+    "demo": "allen-cahn",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.5,
+      -0.25,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The initial positive majority competes with a negative governing bias, exposing interface reversal and nonconserved phase selection.",
+    "expected": "The initial positive majority competes with a negative governing bias, exposing interface reversal and nonconserved phase selection.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Phase bias",
+      "value": -0.25,
+      "contextIndex": 1,
+      "contextLabel": "Wall diffusion",
+      "contextValue": 0.5
+    },
+    "previewPath": "/particle-universe/previews/allen-cahn--competing-initial-and-applied-bias.webp",
+    "url": "/visualizations/particle-universe.html?preset=allen-cahn--competing-initial-and-applied-bias&demo=allen-cahn&seed=42&count=4096&controls=%5B0.8%2C0.5%2C-0.25%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--cold-ferromagnetic-domains",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Cold ferromagnetic domains",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low temperature rejects costly spin flips and grows correlated domains through checkerboard Metropolis acceptance.",
+    "expected": "Low temperature rejects costly spin flips and grows correlated domains through checkerboard Metropolis acceptance.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 0.3,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--cold-ferromagnetic-domains.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--cold-ferromagnetic-domains&demo=ising-spin&seed=42&count=4096&controls=%5B0.3%2C1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--warm-near-critical-lattice",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Warm near-critical lattice",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2.25,
+      1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Temperature near the square-lattice ordering scale permits fluctuating domains and compares order with the colder and hotter cases.",
+    "expected": "Temperature near the square-lattice ordering scale permits fluctuating domains and compares order with the colder and hotter cases.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 2.25,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--warm-near-critical-lattice.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--warm-near-critical-lattice&demo=ising-spin&seed=42&count=4096&controls=%5B2.25%2C1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--hot-spin-disorder",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Hot spin disorder",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.9,
+      1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High thermal energy accepts more locally unfavorable flips and opposes persistent ferromagnetic domain order.",
+    "expected": "High thermal energy accepts more locally unfavorable flips and opposes persistent ferromagnetic domain order.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 3.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--hot-spin-disorder.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--hot-spin-disorder&demo=ising-spin&seed=42&count=4096&controls=%5B3.9%2C1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--weakly-coupled-spins",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Weakly coupled spins",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.7,
+      0.15,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Small neighbor coupling makes thermal fluctuations strong relative to local alignment energy and reduces domain coherence.",
+    "expected": "Small neighbor coupling makes thermal fluctuations strong relative to local alignment energy and reduces domain coherence.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 1.7,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 0.15
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--weakly-coupled-spins.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--weakly-coupled-spins&demo=ising-spin&seed=42&count=4096&controls=%5B1.7%2C0.15%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--strongly-coupled-spins",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Strongly coupled spins",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.7,
+      1.9,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Large neighbor coupling makes domain walls energetically expensive and favors stronger correlated spin order.",
+    "expected": "Large neighbor coupling makes domain walls energetically expensive and favors stronger correlated spin order.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 1.7,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1.9
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--strongly-coupled-spins.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--strongly-coupled-spins&demo=ising-spin&seed=42&count=4096&controls=%5B1.7%2C1.9%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--positive-field-selection",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Positive field selection",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.7,
+      1,
+      0.65,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A positive external field favors up spins independently of the initial magnetization and changes the Metropolis flip-energy balance.",
+    "expected": "A positive external field favors up spins independently of the initial magnetization and changes the Metropolis flip-energy balance.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 1.7,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--positive-field-selection.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--positive-field-selection&demo=ising-spin&seed=42&count=4096&controls=%5B1.7%2C1%2C0.65%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--negative-field-selection",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Negative field selection",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.7,
+      1,
+      -0.65,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A negative external field favors down spins and provides a symmetric field-reversal comparison.",
+    "expected": "A negative external field favors down spins and provides a symmetric field-reversal comparison.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 1.7,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--negative-field-selection.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--negative-field-selection&demo=ising-spin&seed=42&count=4096&controls=%5B1.7%2C1%2C-0.65%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--positive-magnetization-seed",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Positive magnetization seed",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.7,
+      1,
+      0,
+      0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The initially positive magnetization biases early domain structure while subsequent flips follow the unbiased Hamiltonian.",
+    "expected": "The initially positive magnetization biases early domain structure while subsequent flips follow the unbiased Hamiltonian.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 1.7,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--positive-magnetization-seed.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--positive-magnetization-seed&demo=ising-spin&seed=42&count=4096&controls=%5B1.7%2C1%2C0%2C0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--negative-magnetization-seed",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Negative magnetization seed",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.7,
+      1,
+      0,
+      -0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The opposite initial magnetization tests whether the thermal dynamics retain or erase the seeded majority.",
+    "expected": "The opposite initial magnetization tests whether the thermal dynamics retain or erase the seeded majority.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 1.7,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--negative-magnetization-seed.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--negative-magnetization-seed&demo=ising-spin&seed=42&count=4096&controls=%5B1.7%2C1%2C0%2C-0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ising-spin--competing-seed-and-field",
+    "mechanismId": "ising-spin",
+    "name": "Ising thermal spins · Competing seed and field",
+    "demo": "ising-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      1,
+      -0.5,
+      0.6
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A negative field competes with a positive initial magnetization, allowing field-driven reversal to be compared against a warm unbiased lattice.",
+    "expected": "A negative field competes with a positive initial magnetization, allowing field-driven reversal to be compared against a warm unbiased lattice.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Temperature",
+      "value": 2,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/ising-spin--competing-seed-and-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=ising-spin--competing-seed-and-field&demo=ising-spin&seed=42&count=4096&controls=%5B2%2C1%2C-0.5%2C0.6%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--quiet-angular-domains",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Quiet angular domains",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.025,
+      1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Very weak thermal noise lets local cosine-energy relaxation organize continuous angular domains without directional pinning.",
+    "expected": "Very weak thermal noise lets local cosine-energy relaxation organize continuous angular domains without directional pinning.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.025,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--quiet-angular-domains.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--quiet-angular-domains&demo=xy-spin&seed=42&count=4096&controls=%5B0.025%2C1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--hot-angular-disorder",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Hot angular disorder",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1.8,
+      1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong Gaussian thermal increments compete with neighbor ordering and retain more fluctuating angular disorder.",
+    "expected": "Strong Gaussian thermal increments compete with neighbor ordering and retain more fluctuating angular disorder.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 1.8,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--hot-angular-disorder.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--hot-angular-disorder&demo=xy-spin&seed=42&count=4096&controls=%5B1.8%2C1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--weak-angular-coupling",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Weak angular coupling",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.125,
+      0.1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A small neighbor torque provides a weakly interacting reference for orientational coherence and phase-defect motion.",
+    "expected": "A small neighbor torque provides a weakly interacting reference for orientational coherence and phase-defect motion.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.125,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 0.1
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--weak-angular-coupling.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--weak-angular-coupling&demo=xy-spin&seed=42&count=4096&controls=%5B0.125%2C0.1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--strong-angular-coupling",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Strong angular coupling",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.125,
+      2.8,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Large neighbor coupling strengthens local angular order while thermal noise continues to disturb the lattice.",
+    "expected": "Large neighbor coupling strengthens local angular order while thermal noise continues to disturb the lattice.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.125,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 2.8
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--strong-angular-coupling.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--strong-angular-coupling&demo=xy-spin&seed=42&count=4096&controls=%5B0.125%2C2.8%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--eastward-field-pinning",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Eastward field pinning",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.125,
+      1,
+      1.5,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A strong zero-angle external field pins spins eastward and competes with neighbor-selected angular domains.",
+    "expected": "A strong zero-angle external field pins spins eastward and competes with neighbor-selected angular domains.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.125,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--eastward-field-pinning.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--eastward-field-pinning&demo=xy-spin&seed=42&count=4096&controls=%5B0.125%2C1%2C1.5%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--northward-field-pinning",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Northward field pinning",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.125,
+      1,
+      1.5,
+      1.55
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Rotating the same pinning field toward the north changes the preferred global angle while preserving its energy scale.",
+    "expected": "Rotating the same pinning field toward the north changes the preferred global angle while preserving its energy scale.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.125,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--northward-field-pinning.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--northward-field-pinning&demo=xy-spin&seed=42&count=4096&controls=%5B0.125%2C1%2C1.5%2C1.55%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--westward-field-pinning",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Westward field pinning",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.125,
+      1,
+      1.5,
+      3.15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A westward directional field reverses the preferred orientation and tests whether local domains follow the new pinning direction.",
+    "expected": "A westward directional field reverses the preferred orientation and tests whether local domains follow the new pinning direction.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.125,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--westward-field-pinning.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--westward-field-pinning&demo=xy-spin&seed=42&count=4096&controls=%5B0.125%2C1%2C1.5%2C3.15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--noisy-field-competition",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Noisy field competition",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.5,
+      1.2,
+      4.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Thermal agitation, weak neighbor order and a southward field compete to produce a noisy externally biased spin field.",
+    "expected": "Thermal agitation, weak neighbor order and a southward field compete to produce a noisy externally biased spin field.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.8,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 0.5
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--noisy-field-competition.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--noisy-field-competition&demo=xy-spin&seed=42&count=4096&controls=%5B0.8%2C0.5%2C1.2%2C4.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--weakly-pinned-coherent-field",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Weakly pinned coherent field",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.05,
+      2,
+      0.15,
+      0.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong neighbor coupling with a weak diagonal field emphasizes domain coherence before the common direction is fully selected.",
+    "expected": "Strong neighbor coupling with a weak diagonal field emphasizes domain coherence before the common direction is fully selected.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.05,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 2
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--weakly-pinned-coherent-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--weakly-pinned-coherent-field&demo=xy-spin&seed=42&count=4096&controls=%5B0.05%2C2%2C0.15%2C0.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "xy-spin--cold-opposed-torque-scales",
+    "mechanismId": "xy-spin",
+    "name": "XY continuous spins · Cold opposed torque scales",
+    "demo": "xy-spin",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.025,
+      0.25,
+      2,
+      2.35
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A strong diagonal pinning field dominates weak neighbor coupling in a cold lattice, separating external ordering from collective alignment.",
+    "expected": "A strong diagonal pinning field dominates weak neighbor coupling in a cold lattice, separating external ordering from collective alignment.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Thermal noise",
+      "value": 0.025,
+      "contextIndex": 1,
+      "contextLabel": "Angular coupling J",
+      "contextValue": 0.25
+    },
+    "previewPath": "/particle-universe/previews/xy-spin--cold-opposed-torque-scales.webp",
+    "url": "/visualizations/particle-universe.html?preset=xy-spin--cold-opposed-torque-scales&demo=xy-spin&seed=42&count=4096&controls=%5B0.025%2C0.25%2C2%2C2.35%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--free-decaying-packet",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Free decaying packet",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.006,
+      0,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "With drivers removed, the two seeded displacement packets propagate and lose energy only through the supported damping term.",
+    "expected": "With drivers removed, the two seeded displacement packets propagate and lose energy only through the supported damping term.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--free-decaying-packet.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--free-decaying-packet&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.006%2C0%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--slow-wavefronts",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Slow wavefronts",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.1,
+      0.006,
+      0.04,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A small Courant speed moves wavefronts slowly and exposes short-distance interference around the two localized drivers.",
+    "expected": "A small Courant speed moves wavefronts slowly and exposes short-distance interference around the two localized drivers.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.1,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--slow-wavefronts.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--slow-wavefronts&demo=wave-interference&seed=42&count=4096&controls=%5B0.1%2C0.006%2C0.04%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--rapid-stable-wavefronts",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Rapid stable wavefronts",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.6,
+      0.006,
+      0.04,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A higher stable Courant speed expands wavefronts more rapidly and changes interference spacing at the same driver frequency.",
+    "expected": "A higher stable Courant speed expands wavefronts more rapidly and changes interference spacing at the same driver frequency.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.6,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--rapid-stable-wavefronts.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--rapid-stable-wavefronts&demo=wave-interference&seed=42&count=4096&controls=%5B0.6%2C0.006%2C0.04%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--weakly-damped-resonances",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Weakly damped resonances",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.001,
+      0.04,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Very small damping lets wave energy persist and builds stronger constructive and destructive interference over time.",
+    "expected": "Very small damping lets wave energy persist and builds stronger constructive and destructive interference over time.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--weakly-damped-resonances.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--weakly-damped-resonances&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.001%2C0.04%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--strongly-damped-ripples",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Strongly damped ripples",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.06,
+      0.04,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Larger damping removes velocity energy more rapidly, confining visible ripples closer to the driver locations.",
+    "expected": "Larger damping removes velocity energy more rapidly, confining visible ripples closer to the driver locations.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--strongly-damped-ripples.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--strongly-damped-ripples&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.06%2C0.04%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--gentle-paired-drivers",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Gentle paired drivers",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.006,
+      0.008,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low-amplitude localized forcing tests the small-response interference field without changing wave transport speed.",
+    "expected": "Low-amplitude localized forcing tests the small-response interference field without changing wave transport speed.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--gentle-paired-drivers.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--gentle-paired-drivers&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.006%2C0.008%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--strong-paired-drivers",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Strong paired drivers",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.006,
+      0.1,
+      0.24
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Larger forcing injects more wave energy and increases the contrast of overlapping wavefronts while numerical guards monitor boundedness.",
+    "expected": "Larger forcing injects more wave energy and increases the contrast of overlapping wavefronts while numerical guards monitor boundedness.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.24
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--strong-paired-drivers.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--strong-paired-drivers&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.006%2C0.1%2C0.24%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--low-frequency-interference",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Low-frequency interference",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.006,
+      0.04,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow driver oscillation produces a longer forcing period and contrasts broad changing interference lobes with faster forcing.",
+    "expected": "Slow driver oscillation produces a longer forcing period and contrasts broad changing interference lobes with faster forcing.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.07
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--low-frequency-interference.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--low-frequency-interference&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.006%2C0.04%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--high-frequency-interference",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · High-frequency interference",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.4,
+      0.006,
+      0.04,
+      0.7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Fast driver oscillation changes the spatial and temporal interference pattern while keeping the supported Courant speed unchanged.",
+    "expected": "Fast driver oscillation changes the spatial and temporal interference pattern while keeping the supported Courant speed unchanged.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.4,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.7
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--high-frequency-interference.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--high-frequency-interference&demo=wave-interference&seed=42&count=4096&controls=%5B0.4%2C0.006%2C0.04%2C0.7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "wave-interference--fast-damped-driven-field",
+    "mechanismId": "wave-interference",
+    "name": "Wave interference · Fast damped driven field",
+    "demo": "wave-interference",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.55,
+      0.025,
+      0.07,
+      0.45
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Higher transport speed, moderate damping and stronger drivers balance sustained interference against energy removal.",
+    "expected": "Higher transport speed, moderate damping and stronger drivers balance sustained interference against energy removal.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Courant speed",
+      "value": 0.55,
+      "contextIndex": 3,
+      "contextLabel": "Driver frequency",
+      "contextValue": 0.45
+    },
+    "previewPath": "/particle-universe/previews/wave-interference--fast-damped-driven-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=wave-interference--fast-damped-driven-field&demo=wave-interference&seed=42&count=4096&controls=%5B0.55%2C0.025%2C0.07%2C0.45%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--free-coherent-packet",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Free coherent packet",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      0,
+      0.65,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Removing the barrier gives a coherent free-propagation reference; represented complex probability should remain conserved while the packet spreads.",
+    "expected": "Removing the barrier gives a coherent free-propagation reference; represented complex probability should remain conserved while the packet spreads.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--free-coherent-packet.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--free-coherent-packet&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C0%2C0.65%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--weak-reflecting-barrier",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Weak reflecting barrier",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      0.25,
+      0.65,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A low phase barrier scatters the moving packet weakly, allowing reflected and transmitted components to be compared.",
+    "expected": "A low phase barrier scatters the moving packet weakly, allowing reflected and transmitted components to be compared.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.25,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--weak-reflecting-barrier.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--weak-reflecting-barrier&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C0.25%2C0.65%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--strong-reflecting-barrier",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Strong reflecting barrier",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      2.5,
+      0.65,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A much larger local phase barrier opposes transmission and changes interference near the scattering region without absorbing probability.",
+    "expected": "A much larger local phase barrier opposes transmission and changes interference near the scattering region without absorbing probability.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 2.5,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--strong-reflecting-barrier.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--strong-reflecting-barrier&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C2.5%2C0.65%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--slow-hopping-transport",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Slow hopping transport",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.05,
+      0.8,
+      0.65,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Weak unitary bond mixing slows spatial packet transport, exposing early coherent spreading before substantial barrier contact.",
+    "expected": "Weak unitary bond mixing slows spatial packet transport, exposing early coherent spreading before substantial barrier contact.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--slow-hopping-transport.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--slow-hopping-transport&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.05%2C0.8%2C0.65%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--rapid-hopping-transport",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Rapid hopping transport",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.5,
+      0.8,
+      0.65,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Larger unitary hopping mixes neighboring amplitudes more strongly and advances coherent spreading on a faster lattice timescale.",
+    "expected": "Larger unitary hopping mixes neighboring amplitudes more strongly and advances coherent spreading on a faster lattice timescale.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--rapid-hopping-transport.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--rapid-hopping-transport&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.5%2C0.8%2C0.65%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--low-momentum-scattering",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Low-momentum scattering",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      0.8,
+      0.15,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A smaller phase gradient changes the packet momentum and therefore its interference with the same static barrier.",
+    "expected": "A smaller phase gradient changes the packet momentum and therefore its interference with the same static barrier.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.15
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--low-momentum-scattering.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--low-momentum-scattering&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C0.8%2C0.15%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--high-momentum-scattering",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · High-momentum scattering",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      0.8,
+      1.25,
+      7
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A steeper initial phase gradient changes packet propagation and the balance of reflected and transmitted coherent amplitudes.",
+    "expected": "A steeper initial phase gradient changes packet propagation and the balance of reflected and transmitted coherent amplitudes.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 1.25
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--high-momentum-scattering.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--high-momentum-scattering&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C0.8%2C1.25%2C7%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--narrow-localized-packet",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Narrow localized packet",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      0.8,
+      0.65,
+      3
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A narrow Gaussian initialization concentrates position support and broadens the range of lattice wave components.",
+    "expected": "A narrow Gaussian initialization concentrates position support and broadens the range of lattice wave components.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--narrow-localized-packet.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--narrow-localized-packet&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C0.8%2C0.65%2C3%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--broad-coherent-packet",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Broad coherent packet",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.22,
+      0.8,
+      0.65,
+      15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A broad Gaussian packet provides a more spatially extended coherent scattering reference at the same mean phase gradient.",
+    "expected": "A broad Gaussian packet provides a more spatially extended coherent scattering reference at the same mean phase gradient.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--broad-coherent-packet.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--broad-coherent-packet&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.22%2C0.8%2C0.65%2C15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "schrodinger-packet--fast-narrow-barrier-encounter",
+    "mechanismId": "schrodinger-packet",
+    "name": "Schrödinger wave packet · Fast narrow barrier encounter",
+    "demo": "schrodinger-packet",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.45,
+      1.6,
+      1.1,
+      5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong hopping, a narrow packet and a substantial barrier create a contrasted coherent scattering experiment while every bond step remains unitary.",
+    "expected": "Strong hopping, a narrow packet and a substantial barrier create a contrasted coherent scattering experiment while every bond step remains unitary.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Barrier height",
+      "value": 1.6,
+      "contextIndex": 2,
+      "contextLabel": "Packet momentum",
+      "contextValue": 1.1
+    },
+    "previewPath": "/particle-universe/previews/schrodinger-packet--fast-narrow-barrier-encounter.webp",
+    "url": "/visualizations/particle-universe.html?preset=schrodinger-packet--fast-narrow-barrier-encounter&demo=schrodinger-packet&seed=42&count=4096&controls=%5B0.45%2C1.6%2C1.1%2C5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--unloaded-seed-avalanche",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Unloaded seed avalanche",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0,
+      4,
+      0,
+      0.08
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The seeded unstable grains relax without further arrivals, providing a finite avalanche reference on open boundaries.",
+    "expected": "The seeded unstable grains relax without further arrivals, providing a finite avalanche reference on open boundaries.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--unloaded-seed-avalanche.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--unloaded-seed-avalanche&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0%2C4%2C0%2C0.08%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--slow-localized-loading",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Slow localized loading",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.03,
+      4,
+      0,
+      0.04
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Very slow loading at a compact source separates individual toppling bursts and tests intermittent cascades.",
+    "expected": "Very slow loading at a compact source separates individual toppling bursts and tests intermittent cascades.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.03,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--slow-localized-loading.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--slow-localized-loading&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.03%2C4%2C0%2C0.04%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--rapid-localized-loading",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Rapid localized loading",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.85,
+      4,
+      0,
+      0.04
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High arrival probability at the same compact source drives overlapping toppling cascades rather than separated relaxation events.",
+    "expected": "High arrival probability at the same compact source drives overlapping toppling cascades rather than separated relaxation events.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.85,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--rapid-localized-loading.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--rapid-localized-loading&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.85%2C4%2C0%2C0.04%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--broad-distributed-loading",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Broad distributed loading",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.18,
+      4,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A broad arrival source distributes stress over more of the open lattice and changes the geometry of avalanche activity.",
+    "expected": "A broad arrival source distributes stress over more of the open lattice and changes the geometry of avalanche activity.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.18,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--broad-distributed-loading.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--broad-distributed-loading&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.18%2C4%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--dissipative-high-threshold",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Dissipative high threshold",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.18,
+      7,
+      0,
+      0.08
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A higher toppling threshold removes more grains than it redistributes, reducing conservation and altering cascade persistence.",
+    "expected": "A higher toppling threshold removes more grains than it redistributes, reducing conservation and altering cascade persistence.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.18,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 7
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--dissipative-high-threshold.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--dissipative-high-threshold&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.18%2C7%2C0%2C0.08%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--sparse-bulk-drainage",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Sparse bulk drainage",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.18,
+      4,
+      0.01,
+      0.08
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Rare bulk sinks remove grains away from the open edge and compete with near-critical threshold transport.",
+    "expected": "Rare bulk sinks remove grains away from the open edge and compete with near-critical threshold transport.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.18,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--sparse-bulk-drainage.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--sparse-bulk-drainage&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.18%2C4%2C0.01%2C0.08%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--strong-bulk-drainage",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Strong bulk drainage",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.18,
+      4,
+      0.08,
+      0.08
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Frequent bulk loss suppresses long cascades by draining loaded sites before they can sustain propagation.",
+    "expected": "Frequent bulk loss suppresses long cascades by draining loaded sites before they can sustain propagation.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.18,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--strong-bulk-drainage.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--strong-bulk-drainage&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.18%2C4%2C0.08%2C0.08%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--wide-slow-critical-loading",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Wide slow critical loading",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.04,
+      4,
+      0,
+      0.3
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A wide source with low arrival rate exposes spatially distributed but temporally separated toppling sequences.",
+    "expected": "A wide source with low arrival rate exposes spatially distributed but temporally separated toppling sequences.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.04,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--wide-slow-critical-loading.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--wide-slow-critical-loading&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.04%2C4%2C0%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--loaded-dissipative-surface",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Loaded dissipative surface",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.6,
+      6,
+      0.02,
+      0.2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Faster arrivals compete with a dissipative threshold and bulk loss, creating a distinct driven relaxation regime.",
+    "expected": "Faster arrivals compete with a dissipative threshold and bulk loss, creating a distinct driven relaxation regime.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 0.6,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 6
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--loaded-dissipative-surface.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--loaded-dissipative-surface&demo=abelian-sandpile&seed=42&count=4096&controls=%5B0.6%2C6%2C0.02%2C0.2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "abelian-sandpile--compact-maximum-drive",
+    "mechanismId": "abelian-sandpile",
+    "name": "Abelian sandpile · Compact maximum drive",
+    "demo": "abelian-sandpile",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      1,
+      4,
+      0,
+      0.02
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Maximum loading concentrated near the center continuously challenges the conservative threshold-four transport rule.",
+    "expected": "Maximum loading concentrated near the center continuously challenges the conservative threshold-four transport rule.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Grain arrival probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Topple threshold",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/abelian-sandpile--compact-maximum-drive.webp",
+    "url": "/visualizations/particle-universe.html?preset=abelian-sandpile--compact-maximum-drive&demo=abelian-sandpile&seed=42&count=4096&controls=%5B1%2C4%2C0%2C0.02%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--sparse-disconnected-stands",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Sparse disconnected stands",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.2,
+      0.004,
+      0.00006
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low initial tree cover creates disconnected fuel stands that can arrest the initial local fire front.",
+    "expected": "Low initial tree cover creates disconnected fuel stands that can arrest the initial local fire front.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.004
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--sparse-disconnected-stands.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--sparse-disconnected-stands&demo=forest-fire&seed=42&count=4096&controls=%5B0.8%2C0.2%2C0.004%2C0.00006%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--dense-connected-stands",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Dense connected stands",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.9,
+      0.004,
+      0.00006
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High initial tree cover provides more connected paths for the same stochastic neighbor ignition rule.",
+    "expected": "High initial tree cover provides more connected paths for the same stochastic neighbor ignition rule.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.004
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--dense-connected-stands.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--dense-connected-stands&demo=forest-fire&seed=42&count=4096&controls=%5B0.8%2C0.9%2C0.004%2C0.00006%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--weak-neighbor-contagion",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Weak neighbor contagion",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.1,
+      0.65,
+      0.004,
+      0.00006
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low neighbor ignition probability weakens front propagation even where trees are spatially connected.",
+    "expected": "Low neighbor ignition probability weakens front propagation even where trees are spatially connected.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.1,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.004
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--weak-neighbor-contagion.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--weak-neighbor-contagion&demo=forest-fire&seed=42&count=4096&controls=%5B0.1%2C0.65%2C0.004%2C0.00006%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--rapid-neighbor-contagion",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Rapid neighbor contagion",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.95,
+      0.65,
+      0.004,
+      0.00006
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High neighbor ignition probability converts connected stands quickly and leaves broad transient burn scars.",
+    "expected": "High neighbor ignition probability converts connected stands quickly and leaves broad transient burn scars.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.95,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.004
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--rapid-neighbor-contagion.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--rapid-neighbor-contagion&demo=forest-fire&seed=42&count=4096&controls=%5B0.95%2C0.65%2C0.004%2C0.00006%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--slow-fuel-return",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Slow fuel return",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.65,
+      0.0005,
+      0.00006
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow regrowth leaves burned regions empty for longer and limits repeated local fire cycles.",
+    "expected": "Slow regrowth leaves burned regions empty for longer and limits repeated local fire cycles.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.0005
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--slow-fuel-return.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--slow-fuel-return&demo=forest-fire&seed=42&count=4096&controls=%5B0.8%2C0.65%2C0.0005%2C0.00006%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--fast-fuel-return",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Fast fuel return",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.65,
+      0.03,
+      0.00006
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Rapid regrowth replenishes connected fuel and supports repeated interactions between new stands and ignition events.",
+    "expected": "Rapid regrowth replenishes connected fuel and supports repeated interactions between new stands and ignition events.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.03
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--fast-fuel-return.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--fast-fuel-return&demo=forest-fire&seed=42&count=4096&controls=%5B0.8%2C0.65%2C0.03%2C0.00006%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--nearly-isolated-ignition",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Nearly isolated ignition",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.65,
+      0.004,
+      0.00001
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Very rare lightning lets the initial seeded fire and connectivity dominate the early synthetic burn pattern.",
+    "expected": "Very rare lightning lets the initial seeded fire and connectivity dominate the early synthetic burn pattern.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.004
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--nearly-isolated-ignition.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--nearly-isolated-ignition&demo=forest-fire&seed=42&count=4096&controls=%5B0.8%2C0.65%2C0.004%2C0.00001%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--frequent-ignition-field",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Frequent ignition field",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0.65,
+      0.004,
+      0.002
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "More lightning creates many independent ignition points, reducing the dominance of a single spreading front.",
+    "expected": "More lightning creates many independent ignition points, reducing the dominance of a single spreading front.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.004
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--frequent-ignition-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--frequent-ignition-field&demo=forest-fire&seed=42&count=4096&controls=%5B0.8%2C0.65%2C0.004%2C0.002%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--sparse-rapid-renewal",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Sparse rapid renewal",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.5,
+      0.3,
+      0.025,
+      0.0002
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Sparse initial fuel and rapid regrowth produce a changing mosaic of gaps, young stands and intermittent fire.",
+    "expected": "Sparse initial fuel and rapid regrowth produce a changing mosaic of gaps, young stands and intermittent fire.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.5,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.025
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--sparse-rapid-renewal.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--sparse-rapid-renewal&demo=forest-fire&seed=42&count=4096&controls=%5B0.5%2C0.3%2C0.025%2C0.0002%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "forest-fire--dense-fuel-under-strong-sparks",
+    "mechanismId": "forest-fire",
+    "name": "Forest-fire percolation · Dense fuel under strong sparks",
+    "demo": "forest-fire",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.9,
+      0.85,
+      0.01,
+      0.001
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Dense initial stands, strong local contagion and frequent sparks form a highly driven synthetic percolation regime.",
+    "expected": "Dense initial stands, strong local contagion and frequent sparks form a highly driven synthetic percolation regime.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Neighbor ignition probability",
+      "value": 0.9,
+      "contextIndex": 2,
+      "contextLabel": "Regrowth probability",
+      "contextValue": 0.01
+    },
+    "previewPath": "/particle-universe/previews/forest-fire--dense-fuel-under-strong-sparks.webp",
+    "url": "/visualizations/particle-universe.html?preset=forest-fire--dense-fuel-under-strong-sparks&demo=forest-fire&seed=42&count=4096&controls=%5B0.9%2C0.85%2C0.01%2C0.001%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--slow-isotropic-attachment",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Slow isotropic attachment",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.04,
+      0,
+      0.075,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow unbiased attachment exposes a rough connected stochastic frontier before the cluster reaches much of the lattice.",
+    "expected": "Slow unbiased attachment exposes a rough connected stochastic frontier before the cluster reaches much of the lattice.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.04,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--slow-isotropic-attachment.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--slow-isotropic-attachment&demo=eden-growth&seed=42&count=4096&controls=%5B0.04%2C0%2C0.075%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--rapid-isotropic-attachment",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Rapid isotropic attachment",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.8,
+      0,
+      0.075,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High attachment probability advances the connected frontier rapidly while fixed substrate gaps still divert growth.",
+    "expected": "High attachment probability advances the connected frontier rapidly while fixed substrate gaps still divert growth.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.8,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--rapid-isotropic-attachment.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--rapid-isotropic-attachment&demo=eden-growth&seed=42&count=4096&controls=%5B0.8%2C0%2C0.075%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--upward-biased-frontier",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Upward biased frontier",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0.6,
+      0.075,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A positive directional bias weights attachment toward one vertical side and breaks the symmetry of the growing cluster.",
+    "expected": "A positive directional bias weights attachment toward one vertical side and breaks the symmetry of the growing cluster.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.3,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--upward-biased-frontier.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--upward-biased-frontier&demo=eden-growth&seed=42&count=4096&controls=%5B0.3%2C0.6%2C0.075%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--downward-biased-frontier",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Downward biased frontier",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      -0.6,
+      0.075,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Reversing the vertical attachment bias creates a paired directional-growth comparison on the same seeded substrate.",
+    "expected": "Reversing the vertical attachment bias creates a paired directional-growth comparison on the same seeded substrate.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.3,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--downward-biased-frontier.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--downward-biased-frontier&demo=eden-growth&seed=42&count=4096&controls=%5B0.3%2C-0.6%2C0.075%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--open-substrate-growth",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Open substrate growth",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0,
+      0,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Removing quenched barriers isolates stochastic front roughening from obstacle-driven detours.",
+    "expected": "Removing quenched barriers isolates stochastic front roughening from obstacle-driven detours.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.3,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--open-substrate-growth.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--open-substrate-growth&demo=eden-growth&seed=42&count=4096&controls=%5B0.3%2C0%2C0%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--blocked-substrate-maze",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Blocked substrate maze",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0,
+      0.4,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A much larger blocked fraction forces the cluster to find connected accessible substrate and can trap or split local fronts.",
+    "expected": "A much larger blocked fraction forces the cluster to find connected accessible substrate and can trap or split local fronts.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.3,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--blocked-substrate-maze.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--blocked-substrate-maze&demo=eden-growth&seed=42&count=4096&controls=%5B0.3%2C0%2C0.4%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--weak-contact-cooperativity",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Weak contact cooperativity",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0,
+      0.075,
+      0.3
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A small exponent makes low-contact frontier sites relatively competitive, promoting more tenuous stochastic extension.",
+    "expected": "A small exponent makes low-contact frontier sites relatively competitive, promoting more tenuous stochastic extension.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.3,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 0.3
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--weak-contact-cooperativity.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--weak-contact-cooperativity&demo=eden-growth&seed=42&count=4096&controls=%5B0.3%2C0%2C0.075%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--strong-contact-cooperativity",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Strong contact cooperativity",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.3,
+      0,
+      0.075,
+      2.8
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High contact cooperativity strongly favors well-supported attachment sites over exposed tips, changing front compactness.",
+    "expected": "High contact cooperativity strongly favors well-supported attachment sites over exposed tips, changing front compactness.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.3,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 2.8
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--strong-contact-cooperativity.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--strong-contact-cooperativity&demo=eden-growth&seed=42&count=4096&controls=%5B0.3%2C0%2C0.075%2C2.8%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--biased-blocked-expansion",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Biased blocked expansion",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.5,
+      0.35,
+      0.25,
+      1.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Directional preference, substrate barriers and cooperative attachment compete in a contrasted connected growth experiment.",
+    "expected": "Directional preference, substrate barriers and cooperative attachment compete in a contrasted connected growth experiment.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.5,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 1.5
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--biased-blocked-expansion.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--biased-blocked-expansion&demo=eden-growth&seed=42&count=4096&controls=%5B0.5%2C0.35%2C0.25%2C1.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "eden-growth--slow-supported-expansion",
+    "mechanismId": "eden-growth",
+    "name": "Eden stochastic growth · Slow supported expansion",
+    "demo": "eden-growth",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.1,
+      -0.2,
+      0.15,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Slow strongly supported attachment emphasizes how local contact geometry and quenched barriers shape the frontier.",
+    "expected": "Slow strongly supported attachment emphasizes how local contact geometry and quenched barriers shape the frontier.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Attachment probability",
+      "value": 0.1,
+      "contextIndex": 3,
+      "contextLabel": "Contact cooperativity",
+      "contextValue": 2
+    },
+    "previewPath": "/particle-universe/previews/eden-growth--slow-supported-expansion.webp",
+    "url": "/visualizations/particle-universe.html?preset=eden-growth--slow-supported-expansion&demo=eden-growth&seed=42&count=4096&controls=%5B0.1%2C-0.2%2C0.15%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--random-unshadowed-columns",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Random unshadowed columns",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      0,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "With lateral shadowing and relaxation removed, random arrivals build columns without matching neighboring surface maxima.",
+    "expected": "With lateral shadowing and relaxation removed, random arrivals build columns without matching neighboring surface maxima.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--random-unshadowed-columns.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--random-unshadowed-columns&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.2%2C0%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--strong-lateral-shadowing",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Strong lateral shadowing",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      1,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Grains attach near the highest contacted neighbor surface, producing stronger spatial height correlations and rough growth.",
+    "expected": "Grains attach near the highest contacted neighbor surface, producing stronger spatial height correlations and rough growth.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 1,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--strong-lateral-shadowing.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--strong-lateral-shadowing&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.2%2C1%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--slow-material-arrival",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Slow material arrival",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.03,
+      0.8,
+      0.005,
+      0.1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low deposition probability slows skyline advance and exposes the effect of individual correlated arrival events.",
+    "expected": "Low deposition probability slows skyline advance and exposes the effect of individual correlated arrival events.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.005
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--slow-material-arrival.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--slow-material-arrival&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.03%2C0.8%2C0.005%2C0.1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--fast-material-arrival",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Fast material arrival",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.75,
+      0.8,
+      0.005,
+      0.1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Frequent arrivals rapidly raise the correlated skyline and contrast growth rate with the slower loading case.",
+    "expected": "Frequent arrivals rapidly raise the correlated skyline and contrast growth rate with the slower loading case.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.005
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--fast-material-arrival.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--fast-material-arrival&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.75%2C0.8%2C0.005%2C0.1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--relaxed-growing-surface",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Relaxed growing surface",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      0.8,
+      0.12,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong surface relaxation smooths height differences while random ballistic arrivals continue adding material.",
+    "expected": "Strong surface relaxation smooths height differences while random ballistic arrivals continue adding material.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.12
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--relaxed-growing-surface.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--relaxed-growing-surface&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.2%2C0.8%2C0.12%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--unrelaxed-rough-surface",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Unrelaxed rough surface",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      0.8,
+      0,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Removing optional relaxation preserves roughness generated by lateral contacts and stochastic deposition.",
+    "expected": "Removing optional relaxation preserves roughness generated by lateral contacts and stochastic deposition.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--unrelaxed-rough-surface.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--unrelaxed-rough-surface&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.2%2C0.8%2C0%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--positive-incidence-tilt",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Positive incidence tilt",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      0.8,
+      0.005,
+      0.65
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A positive incidence bias changes which neighboring contacts dominate, generating an asymmetric correlated surface.",
+    "expected": "A positive incidence bias changes which neighboring contacts dominate, generating an asymmetric correlated surface.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.005
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--positive-incidence-tilt.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--positive-incidence-tilt&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.2%2C0.8%2C0.005%2C0.65%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--negative-incidence-tilt",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Negative incidence tilt",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.2,
+      0.8,
+      0.005,
+      -0.65
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Reversing the incidence bias provides a paired comparison of asymmetric lateral-contact growth.",
+    "expected": "Reversing the incidence bias provides a paired comparison of asymmetric lateral-contact growth.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.8,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.005
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--negative-incidence-tilt.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--negative-incidence-tilt&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.2%2C0.8%2C0.005%2C-0.65%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--fast-tilted-smoothing",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Fast tilted smoothing",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.6,
+      0.9,
+      0.06,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Rapid arrivals, strong shadowing and moderate relaxation balance directional roughening against local smoothing.",
+    "expected": "Rapid arrivals, strong shadowing and moderate relaxation balance directional roughening against local smoothing.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.9,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.06
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--fast-tilted-smoothing.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--fast-tilted-smoothing&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.6%2C0.9%2C0.06%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "ballistic-deposition--sparse-shadowed-ledges",
+    "mechanismId": "ballistic-deposition",
+    "name": "Ballistic surface deposition · Sparse shadowed ledges",
+    "demo": "ballistic-deposition",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.06,
+      0.95,
+      0.005,
+      -0.3
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Sparse arrivals with strong lateral sticking emphasize correlated ledges rather than a uniformly advancing surface.",
+    "expected": "Sparse arrivals with strong lateral sticking emphasize correlated ledges rather than a uniformly advancing surface.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Lateral shadowing",
+      "value": 0.95,
+      "contextIndex": 2,
+      "contextLabel": "Surface relaxation",
+      "contextValue": 0.005
+    },
+    "previewPath": "/particle-universe/previews/ballistic-deposition--sparse-shadowed-ledges.webp",
+    "url": "/visualizations/particle-universe.html?preset=ballistic-deposition--sparse-shadowed-ledges&demo=ballistic-deposition&seed=42&count=4096&controls=%5B0.06%2C0.95%2C0.005%2C-0.3%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--compact-narrow-kernel",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Compact narrow kernel",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      0.18,
+      0.04,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A small ring kernel senses only nearby mass and tests whether the seeded patch remains locally supported or fragments.",
+    "expected": "A small ring kernel senses only nearby mass and tests whether the seeded patch remains locally supported or fragments.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.18,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/lenia--compact-narrow-kernel.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--compact-narrow-kernel&demo=lenia&seed=42&count=4096&controls=%5B2%2C0.18%2C0.04%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--wide-ring-interaction",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Wide ring interaction",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      7,
+      0.18,
+      0.04,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A wide ring kernel couples a larger neighborhood and changes the density scale that supports continuous cellular growth.",
+    "expected": "A wide ring kernel couples a larger neighborhood and changes the density scale that supports continuous cellular growth.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.18,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/lenia--wide-ring-interaction.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--wide-ring-interaction&demo=lenia&seed=42&count=4096&controls=%5B7%2C0.18%2C0.04%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--low-preferred-mass",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Low preferred mass",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.09,
+      0.04,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A lower target neighborhood density favors sparse mass support and contrasts with denser preferred local environments.",
+    "expected": "A lower target neighborhood density favors sparse mass support and contrasts with denser preferred local environments.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.09,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/lenia--low-preferred-mass.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--low-preferred-mass&demo=lenia&seed=42&count=4096&controls=%5B5%2C0.09%2C0.04%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--high-preferred-mass",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · High preferred mass",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.32,
+      0.04,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A higher preferred neighborhood density changes where seeded mass receives positive growth and where it decays.",
+    "expected": "A higher preferred neighborhood density changes where seeded mass receives positive growth and where it decays.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.32,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/lenia--high-preferred-mass.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--high-preferred-mass&demo=lenia&seed=42&count=4096&controls=%5B5%2C0.32%2C0.04%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--narrow-growth-tolerance",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Narrow growth tolerance",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.18,
+      0.015,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A narrow bell response permits positive growth only in a tight neighborhood-density band, increasing sensitivity to local structure.",
+    "expected": "A narrow bell response permits positive growth only in a tight neighborhood-density band, increasing sensitivity to local structure.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.18,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.015
+    },
+    "previewPath": "/particle-universe/previews/lenia--narrow-growth-tolerance.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--narrow-growth-tolerance&demo=lenia&seed=42&count=4096&controls=%5B5%2C0.18%2C0.015%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--broad-growth-tolerance",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Broad growth tolerance",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.18,
+      0.1,
+      0.07
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A broad bell response accepts more neighborhood densities and changes the balance of patch growth and contraction.",
+    "expected": "A broad bell response accepts more neighborhood densities and changes the balance of patch growth and contraction.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.18,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.1
+    },
+    "previewPath": "/particle-universe/previews/lenia--broad-growth-tolerance.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--broad-growth-tolerance&demo=lenia&seed=42&count=4096&controls=%5B5%2C0.18%2C0.1%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--slow-continuous-update",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Slow continuous update",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.18,
+      0.04,
+      0.015
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A small growth step slows mass adjustment so the same local density response can be inspected over a longer visual timescale.",
+    "expected": "A small growth step slows mass adjustment so the same local density response can be inspected over a longer visual timescale.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.18,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/lenia--slow-continuous-update.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--slow-continuous-update&demo=lenia&seed=42&count=4096&controls=%5B5%2C0.18%2C0.04%2C0.015%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--rapid-continuous-update",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Rapid continuous update",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.18,
+      0.04,
+      0.16
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A larger bounded growth step accelerates mass response and can create faster expansion, collapse or oscillatory local change.",
+    "expected": "A larger bounded growth step accelerates mass response and can create faster expansion, collapse or oscillatory local change.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.18,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.04
+    },
+    "previewPath": "/particle-universe/previews/lenia--rapid-continuous-update.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--rapid-continuous-update&demo=lenia&seed=42&count=4096&controls=%5B5%2C0.18%2C0.04%2C0.16%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--broad-sparse-mass-response",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Broad sparse mass response",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      6,
+      0.12,
+      0.07,
+      0.05
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A wide kernel, sparse preferred density and broad tolerance explore extended low-density continuous structures.",
+    "expected": "A wide kernel, sparse preferred density and broad tolerance explore extended low-density continuous structures.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.12,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.07
+    },
+    "previewPath": "/particle-universe/previews/lenia--broad-sparse-mass-response.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--broad-sparse-mass-response&demo=lenia&seed=42&count=4096&controls=%5B6%2C0.12%2C0.07%2C0.05%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "lenia--compact-dense-mass-response",
+    "mechanismId": "lenia",
+    "name": "Lenia continuous cellular growth · Compact dense mass response",
+    "demo": "lenia",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      0.28,
+      0.06,
+      0.05
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A smaller kernel with a denser target environment contrasts compact supported patches against extended sparse growth.",
+    "expected": "A smaller kernel with a denser target environment contrasts compact supported patches against extended sparse growth.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Preferred neighborhood mass",
+      "value": 0.28,
+      "contextIndex": 2,
+      "contextLabel": "Growth bandwidth",
+      "contextValue": 0.06
+    },
+    "previewPath": "/particle-universe/previews/lenia--compact-dense-mass-response.webp",
+    "url": "/visualizations/particle-universe.html?preset=lenia--compact-dense-mass-response&demo=lenia&seed=42&count=4096&controls=%5B3%2C0.28%2C0.06%2C0.05%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--conway-sparse-field",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Conway sparse field",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      2,
+      3,
+      0.1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Standard B3/S23 rules act on a sparse seeded field, favoring isolated small patterns and short-lived local interactions.",
+    "expected": "Standard B3/S23 rules act on a sparse seeded field, favoring isolated small patterns and short-lived local interactions.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 3,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 3
+    },
+    "previewPath": "/particle-universe/previews/conway-life--conway-sparse-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--conway-sparse-field&demo=conway-life&seed=42&count=4096&controls=%5B3%2C2%2C3%2C0.1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--conway-dense-field",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Conway dense field",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      2,
+      3,
+      0.5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "The same Conway birth and survival law begins from a dense field, producing a different transient before oscillators and still lifes remain.",
+    "expected": "The same Conway birth and survival law begins from a dense field, producing a different transient before oscillators and still lifes remain.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 3,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 3
+    },
+    "previewPath": "/particle-universe/previews/conway-life--conway-dense-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--conway-dense-field&demo=conway-life&seed=42&count=4096&controls=%5B3%2C2%2C3%2C0.5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--conway-balanced-field",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Conway balanced field",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      2,
+      3,
+      0.225
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A moderate initial density provides a reference for standard Conway oscillators, persistent small structures and local collisions.",
+    "expected": "A moderate initial density provides a reference for standard Conway oscillators, persistent small structures and local collisions.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 3,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 3
+    },
+    "previewPath": "/particle-universe/previews/conway-life--conway-balanced-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--conway-balanced-field&demo=conway-life&seed=42&count=4096&controls=%5B3%2C2%2C3%2C0.225%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--two-neighbor-birth",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Two-neighbor birth",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      2,
+      3,
+      0.225
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Birth at two neighbors changes the discrete creation law and can produce expanding fronts unlike standard B3 birth.",
+    "expected": "Birth at two neighbors changes the discrete creation law and can produce expanding fronts unlike standard B3 birth.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 2,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 3
+    },
+    "previewPath": "/particle-universe/previews/conway-life--two-neighbor-birth.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--two-neighbor-birth&demo=conway-life&seed=42&count=4096&controls=%5B2%2C2%2C3%2C0.225%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--four-neighbor-birth",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Four-neighbor birth",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      4,
+      2,
+      3,
+      0.225
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Birth at four neighbors requires denser local support and changes how empty gaps refill after the initial transient.",
+    "expected": "Birth at four neighbors requires denser local support and changes how empty gaps refill after the initial transient.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 4,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 3
+    },
+    "previewPath": "/particle-universe/previews/conway-life--four-neighbor-birth.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--four-neighbor-birth&demo=conway-life&seed=42&count=4096&controls=%5B4%2C2%2C3%2C0.225%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--broad-surviving-neighborhoods",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Broad surviving neighborhoods",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      1,
+      4,
+      0.225
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A wider survival interval protects cells in more neighborhood conditions while retaining the standard three-neighbor birth count.",
+    "expected": "A wider survival interval protects cells in more neighborhood conditions while retaining the standard three-neighbor birth count.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 3,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/conway-life--broad-surviving-neighborhoods.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--broad-surviving-neighborhoods&demo=conway-life&seed=42&count=4096&controls=%5B3%2C1%2C4%2C0.225%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--crowding-tolerant-survival",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Crowding-tolerant survival",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      2,
+      5,
+      0.225
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Raising the survival maximum allows crowded living regions to persist longer and changes the late-time pattern population.",
+    "expected": "Raising the survival maximum allows crowded living regions to persist longer and changes the late-time pattern population.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 3,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 5
+    },
+    "previewPath": "/particle-universe/previews/conway-life--crowding-tolerant-survival.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--crowding-tolerant-survival&demo=conway-life&seed=42&count=4096&controls=%5B3%2C2%2C5%2C0.225%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--strict-sparse-survival",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Strict sparse survival",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      1,
+      2,
+      0.225
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Lower survival counts alter the fate of dense groups and can create sparse oscillating or declining patterns.",
+    "expected": "Lower survival counts alter the fate of dense groups and can create sparse oscillating or declining patterns.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 3,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 2
+    },
+    "previewPath": "/particle-universe/previews/conway-life--strict-sparse-survival.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--strict-sparse-survival&demo=conway-life&seed=42&count=4096&controls=%5B3%2C1%2C2%2C0.225%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--dense-birth-protected-clusters",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Dense-birth protected clusters",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      4,
+      2,
+      4,
+      0.35
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Four-neighbor birth and a crowding-tolerant survival interval favor supported clusters rather than standard sparse Conway structures.",
+    "expected": "Four-neighbor birth and a crowding-tolerant survival interval favor supported clusters rather than standard sparse Conway structures.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 4,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 4
+    },
+    "previewPath": "/particle-universe/previews/conway-life--dense-birth-protected-clusters.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--dense-birth-protected-clusters&demo=conway-life&seed=42&count=4096&controls=%5B4%2C2%2C4%2C0.35%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "conway-life--expansive-low-count-rule",
+    "mechanismId": "conway-life",
+    "name": "Conway and Life-like cellular automata · Expansive low-count rule",
+    "demo": "conway-life",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      1,
+      3,
+      0.15
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low-count birth combined with a broad sparse survival interval explores an expansive discrete cellular law from a low-density seed.",
+    "expected": "Low-count birth combined with a broad sparse survival interval explores an expansive discrete cellular law from a low-density seed.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Birth neighbor count",
+      "value": 2,
+      "contextIndex": 2,
+      "contextLabel": "Survival maximum",
+      "contextValue": 3
+    },
+    "previewPath": "/particle-universe/previews/conway-life--expansive-low-count-rule.webp",
+    "url": "/visualizations/particle-universe.html?preset=conway-life--expansive-low-count-rule&demo=conway-life&seed=42&count=4096&controls=%5B2%2C1%2C3%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--sparse-clockwise-gas",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Sparse clockwise gas",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.1,
+      1,
+      1,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A sparse particle gas streams through clockwise block rotations with relatively infrequent diagonal encounters.",
+    "expected": "A sparse particle gas streams through clockwise block rotations with relatively infrequent diagonal encounters.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--sparse-clockwise-gas.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--sparse-clockwise-gas&demo=margolus-gas&seed=42&count=4096&controls=%5B0.1%2C1%2C1%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--dense-clockwise-gas",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Dense clockwise gas",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.65,
+      1,
+      1,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Higher conserved occupancy increases block encounters and changes transport correlations without creating or destroying particles.",
+    "expected": "Higher conserved occupancy increases block encounters and changes transport correlations without creating or destroying particles.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--dense-clockwise-gas.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--dense-clockwise-gas&demo=margolus-gas&seed=42&count=4096&controls=%5B0.65%2C1%2C1%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--counterclockwise-gas",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Counterclockwise gas",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.225,
+      1,
+      1,
+      -1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Reversing the block rotation changes the streaming direction while keeping the partition schedule and scattering law fixed.",
+    "expected": "Reversing the block rotation changes the streaming direction while keeping the partition schedule and scattering law fixed.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--counterclockwise-gas.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--counterclockwise-gas&demo=margolus-gas&seed=42&count=4096&controls=%5B0.225%2C1%2C1%2C-1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--stationary-collision-only-blocks",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Stationary collision-only blocks",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.225,
+      1,
+      1,
+      0
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Removing single-particle rotation isolates diagonal collision permutations from rotational streaming.",
+    "expected": "Removing single-particle rotation isolates diagonal collision permutations from rotational streaming.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--stationary-collision-only-blocks.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--stationary-collision-only-blocks&demo=margolus-gas&seed=42&count=4096&controls=%5B0.225%2C1%2C1%2C0%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--unscattered-block-transport",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Unscattered block transport",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.225,
+      1,
+      0,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Turning off diagonal scattering exposes count-preserving block rotation without the alternate-diagonal collision response.",
+    "expected": "Turning off diagonal scattering exposes count-preserving block rotation without the alternate-diagonal collision response.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 0,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--unscattered-block-transport.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--unscattered-block-transport&demo=margolus-gas&seed=42&count=4096&controls=%5B0.225%2C1%2C0%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--partial-diagonal-scattering",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Partial diagonal scattering",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.225,
+      1,
+      0.25,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Only some qualifying diagonal collisions scatter, contrasting ballistic block transport with stronger collision mixing.",
+    "expected": "Only some qualifying diagonal collisions scatter, contrasting ballistic block transport with stronger collision mixing.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 0.25,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 1
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--partial-diagonal-scattering.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--partial-diagonal-scattering&demo=margolus-gas&seed=42&count=4096&controls=%5B0.225%2C1%2C0.25%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--slow-block-clock",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Slow block clock",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.225,
+      0.15,
+      1,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A low common block gate slows transport while maintaining the reversible permutation for every block that updates.",
+    "expected": "A low common block gate slows transport while maintaining the reversible permutation for every block that updates.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 0.15
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--slow-block-clock.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--slow-block-clock&demo=margolus-gas&seed=42&count=4096&controls=%5B0.225%2C0.15%2C1%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--intermittent-block-clock",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Intermittent block clock",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.225,
+      0.55,
+      1,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Intermediate block gating creates intermittent transport and changes encounter timing without changing the conserved occupancy.",
+    "expected": "Intermediate block gating creates intermittent transport and changes encounter timing without changing the conserved occupancy.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 1,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 0.55
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--intermittent-block-clock.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--intermittent-block-clock&demo=margolus-gas&seed=42&count=4096&controls=%5B0.225%2C0.55%2C1%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--sparse-reverse-scattering",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Sparse reverse scattering",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.075,
+      0.8,
+      0.8,
+      -1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Sparse reverse rotations with frequent diagonal scattering separate low-density streaming from dense collision behavior.",
+    "expected": "Sparse reverse rotations with frequent diagonal scattering separate low-density streaming from dense collision behavior.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 0.8,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 0.8
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--sparse-reverse-scattering.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--sparse-reverse-scattering&demo=margolus-gas&seed=42&count=4096&controls=%5B0.075%2C0.8%2C0.8%2C-1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "margolus-gas--dense-partial-mixing",
+    "mechanismId": "margolus-gas",
+    "name": "Margolus reversible block gas · Dense partial mixing",
+    "demo": "margolus-gas",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      0.75,
+      0.65,
+      0.4,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Dense occupancy, intermittent clocking and partial scattering create a strongly constrained conservative lattice-gas comparison.",
+    "expected": "Dense occupancy, intermittent clocking and partial scattering create a strongly constrained conservative lattice-gas comparison.",
+    "focus": {
+      "controlIndex": 2,
+      "label": "Diagonal scattering probability",
+      "value": 0.4,
+      "contextIndex": 1,
+      "contextLabel": "Block clock probability",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/margolus-gas--dense-partial-mixing.webp",
+    "url": "/visualizations/particle-universe.html?preset=margolus-gas--dense-partial-mixing&demo=margolus-gas&seed=42&count=4096&controls=%5B0.75%2C0.65%2C0.4%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--sparse-unrestricted-traffic",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Sparse unrestricted traffic",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.1,
+      0.075,
+      5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Low vehicle density and no lower bottleneck cap provide a free-flow reference with weak random braking.",
+    "expected": "Low vehicle density and no lower bottleneck cap provide a free-flow reference with weak random braking.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.1,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.075
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--sparse-unrestricted-traffic.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--sparse-unrestricted-traffic&demo=traffic-flow&seed=42&count=4096&controls=%5B5%2C0.1%2C0.075%2C5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--dense-bottleneck-queue",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Dense bottleneck queue",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.2,
+      0.65,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "High vehicle density and a strict local speed cap create persistent queues and backward-moving jam fronts.",
+    "expected": "High vehicle density and a strict local speed cap create persistent queues and backward-moving jam fronts.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.2,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.65
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--dense-bottleneck-queue.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--dense-bottleneck-queue&demo=traffic-flow&seed=42&count=4096&controls=%5B5%2C0.2%2C0.65%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--deterministic-bottleneck-flow",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Deterministic bottleneck flow",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0,
+      0.225,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Removing random braking isolates queues caused by exclusive road space and the slower road segment.",
+    "expected": "Removing random braking isolates queues caused by exclusive road space and the slower road segment.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.225
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--deterministic-bottleneck-flow.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--deterministic-bottleneck-flow&demo=traffic-flow&seed=42&count=4096&controls=%5B5%2C0%2C0.225%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--strong-stochastic-braking",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Strong stochastic braking",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.7,
+      0.225,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Frequent random braking generates extra stop-and-go waves even when the initial density and local bottleneck are unchanged.",
+    "expected": "Frequent random braking generates extra stop-and-go waves even when the initial density and local bottleneck are unchanged.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.7,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.225
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--strong-stochastic-braking.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--strong-stochastic-braking&demo=traffic-flow&seed=42&count=4096&controls=%5B5%2C0.7%2C0.225%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--low-speed-road",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Low-speed road",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2,
+      0.175,
+      0.225,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A low maximum speed changes the travel timescale and makes the local cap equal to the free road speed.",
+    "expected": "A low maximum speed changes the travel timescale and makes the local cap equal to the free road speed.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.175,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.225
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--low-speed-road.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--low-speed-road&demo=traffic-flow&seed=42&count=4096&controls=%5B2%2C0.175%2C0.225%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--fast-road-sharp-bottleneck",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Fast road sharp bottleneck",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      7,
+      0.175,
+      0.225,
+      1
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A fast free road feeding a strict slow segment emphasizes compression and jam formation near the bottleneck.",
+    "expected": "A fast free road feeding a strict slow segment emphasizes compression and jam formation near the bottleneck.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.175,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.225
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--fast-road-sharp-bottleneck.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--fast-road-sharp-bottleneck&demo=traffic-flow&seed=42&count=4096&controls=%5B7%2C0.175%2C0.225%2C1%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--moderate-density-mild-cap",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Moderate density mild cap",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.15,
+      0.35,
+      4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Moderate density and a mild speed restriction expose weaker queuing than a sharply constrained road segment.",
+    "expected": "Moderate density and a mild speed restriction expose weaker queuing than a sharply constrained road segment.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.15,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.35
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--moderate-density-mild-cap.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--moderate-density-mild-cap&demo=traffic-flow&seed=42&count=4096&controls=%5B5%2C0.15%2C0.35%2C4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--high-density-open-cap",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · High density open cap",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      5,
+      0.15,
+      0.75,
+      5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A dense road with no additional local restriction isolates exclusion-driven congestion from a bottleneck-induced queue.",
+    "expected": "A dense road with no additional local restriction isolates exclusion-driven congestion from a bottleneck-induced queue.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.15,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.75
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--high-density-open-cap.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--high-density-open-cap&demo=traffic-flow&seed=42&count=4096&controls=%5B5%2C0.15%2C0.75%2C5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--sparse-noisy-fast-road",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Sparse noisy fast road",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      7,
+      0.45,
+      0.1,
+      5
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Sparse vehicles travel on a fast but noisy road, separating random braking delays from persistent high-density jams.",
+    "expected": "Sparse vehicles travel on a fast but noisy road, separating random braking delays from persistent high-density jams.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.45,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.1
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--sparse-noisy-fast-road.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--sparse-noisy-fast-road&demo=traffic-flow&seed=42&count=4096&controls=%5B7%2C0.45%2C0.1%2C5%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "traffic-flow--slow-dense-stochastic-road",
+    "mechanismId": "traffic-flow",
+    "name": "NaSch exclusion traffic · Slow dense stochastic road",
+    "demo": "traffic-flow",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3,
+      0.4,
+      0.55,
+      2
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A slower crowded road with substantial random braking creates a contrasted synthetic stop-and-go regime.",
+    "expected": "A slower crowded road with substantial random braking creates a contrasted synthetic stop-and-go regime.",
+    "focus": {
+      "controlIndex": 1,
+      "label": "Random braking probability",
+      "value": 0.4,
+      "contextIndex": 2,
+      "contextLabel": "Initial car density",
+      "contextValue": 0.55
+    },
+    "previewPath": "/particle-universe/previews/traffic-flow--slow-dense-stochastic-road.webp",
+    "url": "/visualizations/particle-universe.html?preset=traffic-flow--slow-dense-stochastic-road&demo=traffic-flow&seed=42&count=4096&controls=%5B3%2C0.4%2C0.55%2C2%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--independent-chaotic-sites",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Independent chaotic sites",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.9,
+      0,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Uncoupled high-growth maps evolve independently, providing a spatially disordered chaotic reference without quenched growth offsets.",
+    "expected": "Uncoupled high-growth maps evolve independently, providing a spatially disordered chaotic reference without quenched growth offsets.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--independent-chaotic-sites.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--independent-chaotic-sites&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.9%2C0%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--weakly-synchronized-chaos",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Weakly synchronized chaos",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.9,
+      0.1,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Weak convex neighbor coupling adds spatial correlation while preserving strong nonlinear local map behavior.",
+    "expected": "Weak convex neighbor coupling adds spatial correlation while preserving strong nonlinear local map behavior.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.1
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--weakly-synchronized-chaos.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--weakly-synchronized-chaos&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.9%2C0.1%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--strong-coupled-map-field",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Strong coupled map field",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.9,
+      0.8,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong coupling averages neighboring mapped values and tests the formation of correlated or synchronized chaotic regions.",
+    "expected": "Strong coupling averages neighboring mapped values and tests the formation of correlated or synchronized chaotic regions.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.8
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--strong-coupled-map-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--strong-coupled-map-field&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.9%2C0.8%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--fixed-point-growth-regime",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Fixed-point growth regime",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      2.9,
+      0.2,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A lower logistic growth rate produces a nonchaotic reference that can relax toward a fixed-point-like local state.",
+    "expected": "A lower logistic growth rate produces a nonchaotic reference that can relax toward a fixed-point-like local state.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 2.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.2
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--fixed-point-growth-regime.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--fixed-point-growth-regime&demo=coupled-logistic&seed=42&count=4096&controls=%5B2.9%2C0.2%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--period-doubled-regime",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Period-doubled regime",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.2,
+      0.2,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A moderate growth rate provides a periodic reference between fixed-point relaxation and fully developed chaotic map behavior.",
+    "expected": "A moderate growth rate provides a periodic reference between fixed-point relaxation and fully developed chaotic map behavior.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.2,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.2
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--period-doubled-regime.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--period-doubled-regime&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.2%2C0.2%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--near-transition-map-field",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Near-transition map field",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.55,
+      0.2,
+      0,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Growth near the period-doubling transition exposes sensitivity to local coupling and the onset of irregular temporal behavior.",
+    "expected": "Growth near the period-doubling transition exposes sensitivity to local coupling and the onset of irregular temporal behavior.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.55,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.2
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--near-transition-map-field.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--near-transition-map-field&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.55%2C0.2%2C0%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--quenched-chaotic-disorder",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Quenched chaotic disorder",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.85,
+      0.2,
+      0.2,
+      0.4
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Fixed site-to-site growth disorder frustrates common map timing and changes the persistence of correlated chaotic patches.",
+    "expected": "Fixed site-to-site growth disorder frustrates common map timing and changes the persistence of correlated chaotic patches.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.85,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.2
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--quenched-chaotic-disorder.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--quenched-chaotic-disorder&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.85%2C0.2%2C0.2%2C0.4%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--nearly-uniform-chaotic-seed",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Nearly uniform chaotic seed",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.9,
+      0.2,
+      0.04,
+      0.01
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "A very small initial heterogeneity probes amplification of tiny differences under nonlinear chaotic iteration.",
+    "expected": "A very small initial heterogeneity probes amplification of tiny differences under nonlinear chaotic iteration.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.2
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--nearly-uniform-chaotic-seed.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--nearly-uniform-chaotic-seed&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.9%2C0.2%2C0.04%2C0.01%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--strongly-heterogeneous-seed",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Strongly heterogeneous seed",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.9,
+      0.2,
+      0.04,
+      0.85
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Large initial differences compare the same coupled chaotic law after a much broader seeded distribution of local map values.",
+    "expected": "Large initial differences compare the same coupled chaotic law after a much broader seeded distribution of local map values.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.9,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.2
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--strongly-heterogeneous-seed.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--strongly-heterogeneous-seed&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.9%2C0.2%2C0.04%2C0.85%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
+      "gpuPresetVerified": false,
+      "previewVerified": false,
+      "visuallyDistinctVerified": false
+    }
+  },
+  {
+    "id": "coupled-logistic--highly-coupled-disordered-maps",
+    "mechanismId": "coupled-logistic",
+    "name": "Coupled logistic-map chaos · Highly coupled disordered maps",
+    "demo": "coupled-logistic",
+    "seed": 42,
+    "count": 4096,
+    "controls": [
+      3.975,
+      0.95,
+      0.15,
+      0.25
+    ],
+    "camera": {
+      "zoom": 1,
+      "yaw": 0,
+      "pitch": 0
+    },
+    "description": "Strong spatial coupling competes with near-maximum growth and quenched parameter disorder in a bounded chaotic lattice.",
+    "expected": "Strong spatial coupling competes with near-maximum growth and quenched parameter disorder in a bounded chaotic lattice.",
+    "focus": {
+      "controlIndex": 0,
+      "label": "Logistic growth r",
+      "value": 3.975,
+      "contextIndex": 1,
+      "contextLabel": "Neighbor coupling",
+      "contextValue": 0.95
+    },
+    "previewPath": "/particle-universe/previews/coupled-logistic--highly-coupled-disordered-maps.webp",
+    "url": "/visualizations/particle-universe.html?preset=coupled-logistic--highly-coupled-disordered-maps&demo=coupled-logistic&seed=42&count=4096&controls=%5B3.975%2C0.95%2C0.15%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "status": {
+      "authored": true,
+      "sourceTested": true,
+      "gpuModeVerified": false,
       "gpuPresetVerified": false,
       "previewVerified": false,
       "visuallyDistinctVerified": false
