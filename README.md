@@ -11,6 +11,8 @@
 2. Cooking with Mom.
 3. Talking to a computer and using an iframe for productivity improvements, including keybindings and Day9 feedback.
 
+**Future research:** Explore aligning ambient sensors and other available, consented sensor streams with existing hippocampal recordings, where such research data is available. A suitable brain–computer interface, including a possible future Neuralink interface, could help navigate or study these aligned records. Current [Neuralink Telepathy](https://neuralink.com/trials/device-control/) supports movement-based computer control; it does not provide a readable archive of hippocampal memories. See the [Braindance research proposal](https://adnanwahab.com/blog/braindance-sensors-memory).
+
 # Emberdeep — cellular spellcraft exploration
 
 Open `/emberdeep/` or its museum painting at `/visualizations/emberdeep.html` for a Noita-inspired pixel cavern. Recover three sigils and awaken the far gate. Five spells change the actual material grid: fire burns timber and oil, water flows and quenches flame into steam, frost freezes pools, lightning conducts through connected water and crystal, and Burrow excavates stone with falling sand debris.
