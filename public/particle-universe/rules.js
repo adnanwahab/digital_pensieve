@@ -49,10 +49,10 @@ export function buildRuleMode(input){
  let n=localField(xy+vec2i(0,1));let s=localField(xy-vec2i(0,1));let e=localField(xy+vec2i(1,0));let w=localField(xy-vec2i(1,0));
  let lap=n.xy+s.xy+e.xy+w.xy-4.*f.xy;let dose=depositAt(k);
  let diffusion=min(.23,R_DIFFUSION*.065*p.extra.y);let step=min(p.dt*p.extra.y,.0333);
- let resource=clamp(f.x+lap.x*diffusion+step*(R_RESOURCES*.08*(1.-f.x)-dose.x*.035*R_ENERGY),0.,1.);
+ let foodLevel=clamp(f.x+lap.x*diffusion+step*(R_RESOURCES*.08*(1.-f.x)-dose.x*.035*R_ENERGY),0.,1.);
  let signal=clamp(f.y+lap.y*diffusion+step*(dose.y*.025*R_COMMUNICATION-f.y*(.8/(1.+R_MEMORY*4.))),0.,2.);
  let pos=(vec2f(xy)+.5)/64.-1.;var acceleration=vec2f(0.);${gravityCode}
- return vec4f(resource,signal,clamp(acceleration,vec2f(-8.),vec2f(8.)));
+ return vec4f(foodLevel,signal,clamp(acceleration,vec2f(-8.),vec2f(8.)));
  }`;
  const particle=constants+`
  fn interaction(a:u32,b:u32)->f32{return targets[min(a,7u)*8u+min(b,7u)].x;}
