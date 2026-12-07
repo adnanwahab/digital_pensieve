@@ -13,7 +13,7 @@ function paintedTexture(kind,hex){
   if(textureCache.has(key))return textureCache.get(key);
   const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  const base=new THREE.Color(hex);
+  const base=new THREE.Color(hex).convertLinearToSRGB();
   const br=Math.round(255*base.r),bg=Math.round(255*base.g),bb=Math.round(255*base.b);
   let seed=2166136261;for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
