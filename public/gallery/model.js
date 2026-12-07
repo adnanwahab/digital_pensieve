@@ -28,6 +28,10 @@ const featuredMetadata = Object.freeze({
     title: 'Voice Lab — Microphone Diagnostics',
     description: 'Troubleshoot voice games: check browser permissions, iframe policy, actual microphone input with a local audio meter, and speech recognition separately. Includes Chrome, macOS and cloud browser setup.'
   },
+  'symphonia-last-seraph.html': {
+    title: 'Symphonia · The Last Seraph',
+    description: 'A Tales of Symphonia fan battle: command Lloyd, Genis, Colette and Raine against Mithos across three phases. Three.js WebGPU, elemental artes, party switching, Unison attacks and optional voice incantations.'
+  },
   'voice-sorcerer.html': {
     title: 'Voice Sorcerer',
     description: 'Speak spells to sculpt one million Three.js WebGPU compute particles into a dragon, tornado, shield or galaxy. Layer fire, frost, lightning and forces to discover ten combinations. Voice, typed commands and spellbook controls; reduced WebGL preview when needed.'
@@ -224,7 +228,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';
-  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer/i.test(path)) return 'Games & meaning';
+  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer|symphonia-last-seraph/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
