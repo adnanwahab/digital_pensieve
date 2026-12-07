@@ -177,6 +177,16 @@ bun run dev        # http://localhost:8080, restarts when server.ts changes
 
 Edits to files in `public/` show up on the next browser reload.
 
+## Contraption Lab — Voice Workshop
+
+The 57-part Rube Goldberg workshop from the [source ChatGPT conversation](https://chatgpt.com/c/6b1611f1-6cc8-83ea-8887-9d79cb39cff7) is available at [the live workshop](https://digital-pensieve.fly.dev/visualizations/contraption-voice-workshop.html) or [its museum painting](https://digital-pensieve.fly.dev/?painting=contraption-voice-workshop.html). For local development, open `http://localhost:8080/contraption-voice-workshop/`. It also appears in the searchable gallery under **Games & meaning**. The standalone painting is `/visualizations/contraption-voice-workshop.html`.
+
+Press **Run machine** to watch the starter contraption. The three starters are **The domino effect**, **Air mail**, and **The cheese-powered cannon**; **Empty workbench** starts a new invention. Jolt handles rigid bodies and constraints, while Three.js draws the workshop. Parts can be placed, dragged, rotated, and connected with ropes or belts.
+
+Type commands such as `Place a bowling ball at minus 10 16`, `Add five dominoes at 0 5`, or `Run the machine` into the command field. The microphone accepts the same commands in browsers with speech recognition, usually Chrome or Edge, after microphone permission is granted. The browser's speech service may process audio remotely. Typed commands remain available when voice recognition cannot start.
+
+The editable source is `sites/contraption-voice-workshop/dist/`. After changes, run `node scripts/sync-contraption-voice-workshop.mjs` to refresh `public/contraption-voice-workshop/` and `/visualizations/contraption-voice-workshop.html`.
+
 ## Deploy to Fly.io
 
 ```sh
