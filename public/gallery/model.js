@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'sonic-water.html': {
+    title: 'Sonic Water — Voice Ripple Lab',
+    description: 'Speak, hum or play music into a field of water. Drag up to eight speakers, route bass, mids and treble, and watch ripples interfere. Native WebGPU analyzes 512 frequency bins and drives a 65,536-cell water simulation. Includes a silent demo signal, optional test tone, overhead view, three water materials and an explicitly labeled CPU compatibility mode. Microphone audio stays on your device.'
+  },
   'living-pensieve.html': {
     title: 'Living Pensieve — Thoughts Made of Light',
     description: 'A luminous particle companion that transforms into a human presence, firefly forest, spiral galaxy, moonlit ocean, phoenix and connected memory diagram. Native WebGPU compute shaders animate up to 262,144 particles. Speak or type a thought, scatter and reform the light, adjust the atmosphere, and save visual moments. Guided controls work locally; optional OpenAI conversation uses the museum backend.'
@@ -244,6 +248,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'planetary-consensus.html') return 'Society & democracy';
+  if (/^sonic-water\.html$/i.test(path)) return 'Science & discovery';
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';
   if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer|symphonia-last-seraph/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
