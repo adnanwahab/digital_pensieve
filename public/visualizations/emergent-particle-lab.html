@@ -258,11 +258,21 @@ async function init(){
   const fieldL=layout([storage(0,compute,'storage'),storage(1,compute,'storage'),uniform(2,compute)]);
   const gravL=layout([storage(0,compute),storage(1,compute,'storage'),storage(2,compute),uniform(3,compute)]);
   const renderL=layout([storage(0,vertex),uniform(1,vertex)]);
-  function pipeline(code,L){return device.createComputePipeline({layout:device.createPipelineLayout({bindGroupLayouts:[L]}),compute:{module:device.createShaderModule({code}),entryPoint:'main'}});}
-  clearPipeline=pipeline(clearWGSL,clearL);binPipeline=pipeline(binWGSL,binL);boidPipeline=pipeline(boidsWGSL,boidL);
-  gravFieldPipeline=pipeline(gravFieldWGSL,fieldL);gravStepPipeline=pipeline(gravStepWGSL,gravL);
-  const renderModule=device.createShaderModule({code:renderWGSL});
-  renderPipeline=device.createRenderPipeline({layout:device.createPipelineLayout({bindGroupLayouts:[renderL]}),vertex:{module:renderModule,entryPoint:'vs'},fragment:{module:renderModule,entryPoint:'fs',targets:[{format,blend:{color:{srcFactor:'one',dstFactor:'one',operation:'add'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}}}]},primitive:{topology:'triangle-list'}});
+  async function checkedShader(code,label){
+    const shader=device.createShaderModule({code,label});
+    const info=await shader.getCompilationInfo();
+    const problems=info.messages.filter(x=>x.type==='error');
+    if(problems.length)throw Error(label+' WGSL: '+problems.slice(0,3).map(m=>`line ${m.lineNum}:${m.linePos} ${m.message}`).join('; '));
+    return shader;
+  }
+  async function pipeline(code,L,name){
+    const shader=await checkedShader(code,name);
+    return await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[L]}),compute:{module:shader,entryPoint:'main'}});
+  }
+  clearPipeline=await pipeline(clearWGSL,clearL,'clear');binPipeline=await pipeline(binWGSL,binL,'bin');boidPipeline=await pipeline(boidsWGSL,boidL,'boids');
+  gravFieldPipeline=await pipeline(gravFieldWGSL,fieldL,'gravity field');gravStepPipeline=await pipeline(gravStepWGSL,gravL,'gravity step');
+  const renderModule=await checkedShader(renderWGSL,'particles render');
+  renderPipeline=await device.createRenderPipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[renderL]}),vertex:{module:renderModule,entryPoint:'vs'},fragment:{module:renderModule,entryPoint:'fs',targets:[{format,blend:{color:{srcFactor:'one',dstFactor:'one',operation:'add'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}}}]},primitive:{topology:'triangle-list'}});
   function group(L,entries){return device.createBindGroup({layout:L,entries:entries.map((b,i)=>({binding:i,resource:{buffer:b}}))});}
   clearGroup=group(clearL,[countsBuffer]);
   fieldGroup=group(fieldL,[countsBuffer,fieldBuffer,paramsBuffer]);
@@ -275,7 +285,7 @@ async function init(){
   resize();reset();
   status.textContent='● GPU ONLINE · 2 update shaders · spatial grid + gravity field';
   requestAnimationFrame(tick);
- }catch(e){console.error(e);fallback.hidden=false;status.innerHTML='<span class="alert">'+String(e.message).replaceAll('<','&lt;')+'</span>';}
+ }catch(e){console.error(e);fallback.hidden=false;fallback.querySelector('strong').textContent='WebGPU initialization or shader compilation failed.';status.innerHTML='<span class="alert">'+String(e.message).replaceAll('<','&lt;')+'</span>';}
 }
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(innerWidth*dpr));canvas.height=Math.max(1,Math.floor(innerHeight*dpr));if(context&&device)context.configure({device,format,alphaMode:'opaque'});}
 function tick(now){
