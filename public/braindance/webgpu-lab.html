@@ -16,6 +16,17 @@ aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;over
 .bottom{z-index:5;position:fixed;bottom:14px;left:17px;right:17px;border-radius:12px;padding:12px 14px;background:#071722f5;border:1px solid #2a6174bd;box-shadow:0 12px 35px #0008}.transport,.walk{display:flex;align-items:center;gap:8px}.transport button,.walk button{white-space:nowrap;font-size:11px;padding:8px 10px}.transport input[type=range]{flex:1;min-width:50px;accent-color:#58e1dc}.clock{color:#80e6e3;min-width:36px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px}.walk{margin-top:9px}.walk .tip{margin-left:auto;font-size:11px;color:#88aab7}.privacy{color:#8eabba;font-size:10px;line-height:1.5;margin:10px 0 0}.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #32616d;border-radius:100px;color:#91e5d5;background:#082830;font-size:10px;font-weight:700}.legend{position:fixed;top:105px;left:53%;z-index:2;transform:translateX(-5%);pointer-events:none;color:#a0e7df;background:#08232ac7;border:1px solid #326673;border-radius:7px;font-size:10px;padding:8px 11px;letter-spacing:.7px}
 @media(max-width:820px){header{left:9px;right:9px;top:9px}.brand h1{font-size:16px}.toplinks a{font-size:10px}aside{left:9px;width:280px;top:108px;bottom:196px}.bottom{left:9px;right:9px}.walk .tip{display:none}.legend{display:none}#scan-status{right:9px;top:112px;max-width:180px}}
 @media(max-width:610px){body{overflow:auto}#viewport{position:relative;height:55vh;min-height:320px}header{position:absolute;left:8px;right:8px}.brand{padding:9px}.toplinks{max-width:185px}.toplinks a,.toplinks button{padding:6px 7px}#scan-status{position:absolute;top:122px;max-width:160px}.bottom{position:relative;bottom:auto;left:auto;right:auto;margin:8px;padding:10px}.transport{flex-wrap:wrap}.transport input[type=range]{flex:1 1 35%;min-width:120px}.walk{flex-wrap:wrap}aside{position:relative;top:auto;left:auto;bottom:auto;width:auto;margin:8px;max-height:none;overflow:visible}.legend{display:none}#loader{top:28vh;left:50%;transform:translate(-50%,-50%)}}
+
+#reference-panel{position:fixed;top:182px;right:16px;width:min(510px,43vw);z-index:9;background:#081d28ee;border:1px solid #54a7b0;border-radius:12px;padding:10px;box-shadow:0 20px 50px #000a}
+#reference-panel[hidden],#reference-still[hidden]{display:none}
+#reference-panel iframe{aspect-ratio:16/9;width:100%;border:0;background:#000}
+#reference-still{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:.5}
+.refbar,.viewmodes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.refbar{justify-content:space-between;color:#b7eeee;font-size:11px}
+.refnote{font-size:10px;color:#a1bbc7;line-height:1.5}
+.viewmodes button{font-size:10px;padding:8px}
+.viewmodes button.active{border-color:#79e3d9;background:#155464}
+@media(max-width:720px){#reference-panel{position:relative;width:auto;right:auto;top:auto;margin:10px}}
 </style>
 <script type="importmap">
 {"imports":{
@@ -27,11 +38,11 @@ aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;over
 </script>
 </head>
 <body>
-<div id="viewport" aria-label="Interactive 3D Gaussian-splat viewer"></div>
+<div id="viewport" aria-label="Interactive 3D Gaussian-splat viewer"><img id="reference-still" hidden alt="Local screenshot reference overlay"></div>
 <div id="loader" hidden role="status" aria-live="polite"></div>
 <header>
   <div class="brand"><div class="eyebrow">DIGITAL PENSIEVE / BRAINDANCE</div><h1>Memory &amp; Evidence Editor</h1><p>WebGPU room explorer + speculative investigation casebook</p></div>
-  <div class="toplinks"><a href="/braindance/">Capture studio</a><a href="/mueseum-mode/">Museum</a><button id="sample">Try sample splat</button><button class="primary" id="import">Import SPZ</button></div>
+  <div class="toplinks"><button id="compare-video" type="button">Compare gameplay</button><a href="/braindance/">Capture studio</a><a href="/mueseum-mode/">Museum</a><button id="sample">Try sample splat</button><button class="primary" id="import">Import SPZ</button></div>
 </header>
 <main>
 <aside>
@@ -40,7 +51,10 @@ aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;over
    <select id="scene-select" aria-label="Braindance scene"></select>
  </label>
  <h2 id="scene-title">Loading casebook…</h2><p id="scene-question">Select a scene, inspect clues, and make a deduction.</p>
- <div class="kicker" style="margin-top:18px">Investigative signal</div>
+ <div class="kicker" style="margin-top:18px">3D visualization source</div>
+<div class="viewmodes"><button class="active" id="case-mode" type="button">Game-reference scene</button><button id="scan-mode" type="button">Imported SPZ</button><button id="upload-reference" type="button">Overlay screenshot</button></div>
+<p class="refnote">These are original, approximate 3D dioramas, not extracted game levels. Compare video or overlay a local screenshot to align the viewpoint manually. Pixel-level accuracy is not verified.</p>
+<div class="kicker" style="margin-top:18px">Investigative signal</div>
  <div class="layers" role="group" aria-label="Investigation layer"><button class="active" data-layer="visual">VISUAL</button><button data-layer="audio">AUDIO</button><button data-layer="thermal">THERMAL</button></div>
  <p id="layer-note" class="note">Fictional game clue index. Room splat has no recorded audio, thermal data or event timeline.</p>
  <div class="kicker">Clues · click to scrub</div><div class="evidence-list" id="evidence"></div>
@@ -50,21 +64,30 @@ aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;over
  <p class="note">The clues summarize gameplay walkthroughs; timestamps are approximate. No character movements, sounds, or temperatures have been reconstructed from your room scan.</p>
 </aside>
 <div class="legend" id="scene-legend">3D PROCEDURAL PLACEHOLDER · IMPORT YOUR ROOM SPZ</div>
+<div id="reference-panel" hidden aria-label="Gameplay comparison">
+<div class="refbar"><strong>Original video reference · separate playback clock</strong><button id="compare-close" type="button">Close</button></div>
+<iframe id="reference-video" title="Cyberpunk gameplay reference" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<div class="refnote">The YouTube video and 3D recreation are not synchronized or camera-calibrated.</div>
+<div class="refbar"><span id="reference-name">Upload a local screenshot for transparent overlay.</span><label for="compare-opacity">Opacity <span id="opacity-value">50%</span></label></div>
+<input id="compare-opacity" type="range" min="0" max="100" value="50">
+</div>
 <div id="scan-status" role="status" aria-live="polite"><span class="pill">PRIVATE CAPTURE</span><div id="scan-message" style="margin-top:7px">Select <strong>Import SPZ</strong> to render your Scaniverse room locally. It is not uploaded to the museum server.</div></div>
 <section class="bottom" aria-label="Playback and camera">
  <div class="transport">
   <button id="play">▶ Play clues</button><span id="clock" class="clock">00:00</span><input id="timeline" type="range" min="0" max="100" value="0" step=".1" aria-label="Illustrative investigation timeline"><span id="duration" class="clock">00:00</span><button id="fullscreen">Fullscreen</button>
  </div>
- <div class="walk"><button id="overview">Overview</button><button id="inside">Walk inside</button><button id="left">← 10 cm</button><button id="right">10 cm →</button><span class="tip">Drag: orbit · Scroll: zoom · WASD/QE: walk</span></div>
+ <div class="walk"><button id="overview">Overview</button><button id="inside">Walk inside</button><button id="recorder-view">Recorder POV</button><button id="left">← 10 cm</button><button id="right">10 cm →</button><span class="tip">Drag: orbit · Scroll: zoom · WASD/QE: walk</span></div>
  <p class="privacy">SOURCE LABELS: Procedural preview (synthetic), imported SPZ (real static reconstruction), Cyberpunk clues (game reference). A static splat is <strong>not</strong> evidence of past events. Your file stays on your device; no model data or theories are sent to the server.</p>
 </section>
 </main>
 <input type="file" accept=".spz" id="file-input" hidden aria-label="Import Gaussian splat SPZ file">
+<input type="file" accept="image/jpeg,image/png,image/webp" id="reference-file" hidden aria-label="Load a local reference screenshot">
 <script type="module">
 import * as THREE from 'three/webgpu';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {SPZLoader} from 'three/addons/loaders/SPZLoader.js';
 import {GaussianSplat} from 'three/addons/objects/GaussianSplat.js';
+import {createBraindanceDiorama} from './webgpu-scene-builder.js';
 
 const el=id=>document.getElementById(id);
 const scene=new THREE.Scene();
@@ -101,6 +124,29 @@ const grid=new THREE.GridHelper(9,18,'#2d8592','#1e4352');placeholder.add(grid);
 const light=new THREE.DirectionalLight('#d6f3ff',2.8);light.position.set(3,8,6);scene.add(light);
 scene.add(new THREE.AmbientLight('#86c7d7',1.7));scene.add(placeholder);
 let currentSplat=null;
+let caseDiorama=null,sceneMode='case',followRecorder=false,refPhotoUrl=null;
+function setMode(mode){
+ if(mode==='scan'&&!currentSplat){statusMessage('Import an SPZ or load the sample first.');return;}
+ sceneMode=mode;followRecorder=false;el('recorder-view').textContent='Recorder POV';
+ if(caseDiorama)caseDiorama.world.visible=mode==='case';
+ if(currentSplat)currentSplat.visible=mode==='scan';
+ placeholder.visible=!caseDiorama&&!currentSplat;
+ el('case-mode').classList.toggle('active',mode==='case');
+ el('scan-mode').classList.toggle('active',mode==='scan');
+ el('scene-legend').textContent=mode==='case'?'PROCEDURAL SCENE RECONSTRUCTION · NOT PIXEL MATCHED':'STATIC GAUSSIAN SPLAT · NOT A TIME RECORDING';
+}
+function showCaseCamera(){
+ if(!caseDiorama)return;
+ const x=caseDiorama.spawnCamera;
+ cameraView(new THREE.Vector3(...x.position),new THREE.Vector3(...x.target));
+}
+function updateReferenceVideo(){
+ if(!current||el('reference-panel').hidden)return;
+ const id=current.reference_video?.youtube_id;
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
+ const t=Math.max(0,Math.floor(current.reference_video?.chapter_start_seconds||0));
+ el('reference-video').src='https://www.youtube-nocookie.com/embed/'+id+'?start='+t+'&rel=0';
+}
 let loadToken=0;
 let activeScan='procedural';
 let playing=false;
@@ -144,8 +190,8 @@ async function loadScan(url,label,local){
   currentSplat=new GaussianSplat(geometry);
   if(!local)currentSplat.rotation.x=Math.PI;
   scene.add(currentSplat);
-  placeholder.visible=false;
   activeScan=local?'imported':'sample';
+  setMode('scan');
   adjustCamera(label,geometry);
   el('scene-legend').textContent=(local?'LOCAL REAL SCAN':'PUBLIC DEMO SPLAT')+' · STATIC GAUSSIAN RECONSTRUCTION';
   statusMessage(label+' loaded: '+geometry.getAttribute('position')?.count?.toLocaleString()+' Gaussian splats. '+(local?'Your file remains in this browser.':'Public sample is not your room.'));
@@ -165,16 +211,44 @@ el('file-input').addEventListener('change',async e=>{
 });
 el('sample').addEventListener('click',()=>loadScan('https://threejs.org/examples/models/spz/lion.v3.spz','Three.js public lion sample',false));
 el('overview').addEventListener('click',()=>{
+ if(sceneMode==='case'){showCaseCamera();return;}
  if(activeScan==='imported')cameraView(new THREE.Vector3(-1.259,.6198,9.9279),new THREE.Vector3(-2.259,.0198,1.4279));
  else cameraView(roomCenter.clone().add(new THREE.Vector3(5,3.4,6)),roomCenter);
 });
 el('inside').addEventListener('click',()=>{
+ if(sceneMode==='case'&&caseDiorama){const c=caseDiorama.spawnCamera;const t=new THREE.Vector3(...c.target);cameraView(t.clone().add(new THREE.Vector3(.3,.2,.8)),t);return;}
  const target=activeScan==='imported'?new THREE.Vector3(-2.259,.1398,1.1279):roomCenter.clone();
  cameraView(target.clone().add(new THREE.Vector3(.1,.2,.4)),target.clone().add(new THREE.Vector3(-2,.0,1)));
 });
 function sidestep(v){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion).multiplyScalar(v);camera.position.add(right);controls.target.add(right);controls.update();}
 el('left').addEventListener('click',()=>sidestep(-.1));
 el('right').addEventListener('click',()=>sidestep(.1));
+el('recorder-view').addEventListener('click',()=>{
+ if(!caseDiorama||sceneMode!=='case')return;
+ followRecorder=!followRecorder;
+ el('recorder-view').textContent=followRecorder?'Stop POV':'Recorder POV';
+});
+el('case-mode').addEventListener('click',()=>{setMode('case');showCaseCamera();});
+el('scan-mode').addEventListener('click',()=>{setMode('scan');});
+el('compare-video').addEventListener('click',()=>{
+ const x=el('reference-panel');x.hidden=!x.hidden;
+ if(!x.hidden)updateReferenceVideo();else el('reference-video').src='about:blank';
+});
+el('compare-close').addEventListener('click',()=>{el('reference-panel').hidden=true;el('reference-video').src='about:blank';});
+el('upload-reference').addEventListener('click',()=>el('reference-file').click());
+el('reference-file').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')||file.size>20*1024*1024){statusMessage('Use an image under 20MB.');return;}
+ if(refPhotoUrl)URL.revokeObjectURL(refPhotoUrl);
+ refPhotoUrl=URL.createObjectURL(file);
+ el('reference-still').src=refPhotoUrl;el('reference-still').hidden=false;
+ el('reference-name').textContent=file.name;el('reference-panel').hidden=false;
+ updateReferenceVideo();
+});
+el('compare-opacity').addEventListener('input',e=>{
+ el('reference-still').style.opacity=Number(e.target.value)/100;
+ el('opacity-value').textContent=e.target.value+'%';
+});
 el('fullscreen').addEventListener('click',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.());
 const held=new Set();window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;const k=e.key.toLowerCase();if('wasdqe'.includes(k)&&k.length===1){held.add(k);e.preventDefault();}});
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>held.clear());
@@ -199,7 +273,11 @@ function renderEvidence(force=false){
   const name=document.createElement('strong');name.textContent=clue.subject;
   const observed=document.createElement('span');observed.textContent=clue.observed;
   btn.append(time,name,observed);
-  btn.addEventListener('click',()=>{if(clue.editor_time_seconds_approx!=null){editorTime=clue.editor_time_seconds_approx;syncTimeline();}else{btn.focus();}});
+  btn.addEventListener('click',()=>{
+   if(clue.editor_time_seconds_approx!=null){editorTime=clue.editor_time_seconds_approx;syncTimeline();}
+   if(caseDiorama&&sceneMode==='case')caseDiorama.focus(clue.anchor_id,camera,controls);
+   else if(clue.editor_time_seconds_approx==null)btn.focus();
+  });
   list.append(btn);
  }
 }
@@ -214,6 +292,15 @@ function setScene(id){
  el('scene-title').textContent=current.title;el('scene-question').textContent=current.question;
  el('timeline').max=current.duration_s_approx||100;el('duration').textContent=toTime(current.duration_s_approx);
  el('video-link').href=current.video_url;
+ if(caseDiorama){scene.remove(caseDiorama.world);caseDiorama.dispose();caseDiorama=null;}
+ try{
+   caseDiorama=createBraindanceDiorama(current);scene.add(caseDiorama.world);
+   roomCenter.set(...caseDiorama.spawnCamera.target);
+   scene.background=new THREE.Color(current.visual_reconstruction.palette.fog);
+   setMode('case');showCaseCamera();
+   statusMessage('Scene-specific approximation: '+current.title+' · '+current.events.length+' clue anchors. Geometry is not pixel-accurate.');
+ }catch(e){console.error(e);statusMessage('3D case building failed: '+e.message);}
+ updateReferenceVideo();
  el('answer').hidden=true;
  el('reveal').textContent='Reveal case answer (spoilers)';
  el('hypothesis').value=sessionStorage.getItem('braindance-guess-'+current.id)||'';
@@ -265,9 +352,18 @@ try{
    if(move.lengthSq()){move.normalize().multiplyScalar(dt*1.5);camera.position.add(move);controls.target.add(move);}
   }
   if(playing&&current){editorTime=Math.min(current.duration_s_approx,editorTime+dt);syncTimeline();if(editorTime>=current.duration_s_approx){playing=false;el('play').textContent='▶ Play clues';}}
+  if(caseDiorama&&sceneMode==='case'){
+   caseDiorama.tick(editorTime,layer,now/1000);
+   if(followRecorder){
+      const p=caseDiorama.positionAt(editorTime);
+      const t=caseDiorama.positionAt(Math.min(current.duration_s_approx,editorTime+3));
+      camera.position.copy(p);controls.target.copy(t);
+      camera.lookAt(controls.target);
+   }
+  }
   controls.update();renderer.render(scene,camera);
  });
- statusMessage('WebGPU-capable 3D viewer ready. Import your SPZ to replace the synthetic room. File stays local.');
+ if(!caseDiorama)statusMessage('WebGPU initialized. Select a case or import SPZ.');
 }catch(e){console.error(e);statusMessage('GPU renderer unavailable: '+e.message+'. You can still browse the game casebook.');}
 function resize(){
  const w=Math.max(1,el('viewport').clientWidth),h=Math.max(1,el('viewport').clientHeight);
