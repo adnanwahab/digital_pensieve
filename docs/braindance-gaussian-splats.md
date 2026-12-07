@@ -4,6 +4,12 @@
 
 **What this does NOT do:** The existing Fly gateway and Modal L4 worker still perform COLMAP sparse+dense reconstruction to an **ordinary** colored PLY point cloud. They do not train, store, or return Gaussian splats. Simply changing the viewer cannot turn that point cloud into a photorealistic splat. Training requires a *separate* GPU operation using the original overlapping images and registered camera poses. The experimental Modal training function below has been added as source, **not deployed or GPU-smoke-tested**. No live splat endpoint or automatic browser-to-Modal connection is claimed.
 
+## Where to find it in the OpenAI video modal
+
+The Gaussian-splat loader is available in **two places** on the live Braindance page: (1) the left capture panel under **One 3D room · all frames** and (2) **inside Scene reconstruction w/ OpenAI**, directly underneath the right-hand Three.js preview under the heading **Photorealistic room · Gaussian splats**. Click **Open a trained Gaussian splat** to select a trained PLY/SPZ/SPLAT/KSPLAT file. It renders beside the left-hand video keyframes using the existing Spark + Three.js implementation. Click **Use Gaussian splat in Braindance** to transfer the original splat to the main viewer and place clue pins.
+
+This is a **file importer**, not a training service. The separate OpenAI scene button still produces a primitive, inferred GLB room. The GPU/COLMAP service still returns an ordinary PLY point cloud. The separate Modal Splatfacto training script below remains experimental and has not been connected to either button. Because splats contain Gaussian scale, rotation, opacity and learned appearance, **Export GLB** is deliberately disabled when a splat is previewed.
+
 ## Capture and viewing
 
 1. In [Braindance](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html), enable the webcam, capture a steady video of the same scene, and stop it. Move the camera, don't just pivot it.
