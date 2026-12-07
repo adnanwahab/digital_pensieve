@@ -62,8 +62,8 @@ test('opened museum viewer delegates narrowly, and closing karaoke releases its 
   expect(museum).toContain('frame.allow = paintingFrameAllow(file, true)');
   expect(museum).toContain('iframe.allow = paintingFrameAllow(artwork, false, iframe.dataset.src)');
   expect(museum).toMatch(/dialog\.addEventListener\('close',[\s\S]*?frame\.allow = paintingFrameAllow\(file, false\);[\s\S]*?frame\.src = 'about:blank'/);
-  expect(museum).toContain("from '/mueseum-mode/painting-links.js?v=aurora-karaoke-2'");
-  expect(museum).toContain("if (iframe.dataset.artwork !== 'echo-swarm.html') return false;");
+  expect(museum).toContain("from '/mueseum-mode/painting-links.js?v=battlegrounds-1'");
+  expect(museum).toContain("if (!['echo-swarm.html', 'voice-warsong-gulch.html', 'voice-arathi-basin.html'].includes(iframe.dataset.artwork)) return false;");
   expect(museum).toContain("window.dispatchEvent(new CustomEvent('museum:viewer-closed'))");
   expect(museum).not.toContain('microphone *');
 });
