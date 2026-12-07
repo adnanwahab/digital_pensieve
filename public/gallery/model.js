@@ -64,6 +64,10 @@ const featuredMetadata = Object.freeze({
     title: 'Prime Radiant Dashboard',
     description: "Asimov's Prime Radiant built the way it could be in real life, running on a simulated country: how far reality has drifted from the Plan, how much to trust the forecast, the Seldon crisis nearly every future passes through, and the branch point where a small push matters most. Pick a policy and the 2,000 simulated futures redraw; the model's own code hangs at the foot."
   },
+  'pensieve-terminal.html': {
+    title: 'Pensieve Terminal — A Hundred Possible Futures',
+    description: 'A terminal, voice commands and shared visual controls for a real WebAssembly simulation. Compare matched synthetic futures, search memories in local SQLite, choose a 1–5 GB collection budget, export experiments and synchronize a folder you control.'
+  },
   'area-51-telepathy.html': {
     title: 'Area 51 — The Night Telepathy Was Invented',
     description: 'A cartoon cutaway of Area 51 at night. Under the hangar, two alien scientists in colander helmets test a telepathy machine: the first thought arrives as jello, the second reaches Bessie the cow, and on the third their brainwaves lock at 51 Hz. Then type your own thought and beam it between them.'
