@@ -10,7 +10,7 @@ const THEME_COLORS = {
   warm: ['#2c201b', '#f8e8ce', '#e5bc7d'], midnight: ['#11162c', '#e5e9fc', '#a0b6ff'], forest: ['#12251c', '#e3eedb', '#b1d3a0'],
 };
 let items = [], view = 'museum', selected = '', styles = {}, history = [], future = [];
-let codeDrafts = {}, showingCode = false, draftGeneration = 0, readyMuseum = false;
+let codeDrafts = {}, showingCode = false, draftGeneration = 0, readyMuseum = false, museumFailure = null;
 let aiConfigured = false, paintingLoaded = '', paintingLoad = null, draftStyleToken = '';
 const pendingBridge = new Map();
 const originalControls = new WeakMap();
@@ -23,6 +23,24 @@ const paintingFor = key => key.startsWith('painting:') ? key.slice(9) : '';
 function previewStatus(message, error = false) {
   $('previewStatus').textContent = message;
   $('previewStatus').classList.toggle('error', error);
+}
+function museumFallbackMessage() {
+  return `${museumFailure?.message || 'The 3D museum is unavailable in this browser.'} All paintings are still available in the collection and selected painting views. Use Retry 3D museum to try again.`;
+}
+function museumCommandError() {
+  return Error('The 3D museum is unavailable in this browser. Museum scene changes cannot be applied here. Open a painting or use the collection; Retry 3D museum can try again.');
+}
+function markMuseumUnavailable(data) {
+  const wasMuseum = view === 'museum';
+  museumFailure = {
+    reason: ['webgl', 'module', 'initialization'].includes(data.reason) ? data.reason : 'initialization',
+    message: typeof data.message === 'string' && data.message.trim() ? data.message.trim().slice(0, 500) : 'The 3D museum is unavailable in this browser.',
+  };
+  readyMuseum = false;
+  for (const pending of pendingBridge.values()) { clearTimeout(pending.timer); pending.reject(museumCommandError()); }
+  pendingBridge.clear(); updateView();
+  if (wasMuseum) void showView('gallery').then(() => previewStatus(museumFallbackMessage(), true)).catch(error => previewStatus(error.message, true));
+  else if (view === 'gallery') previewStatus(museumFallbackMessage(), true);
 }
 function voiceStatus(message, error = false) {
   $('voiceStatus').textContent = message;
@@ -135,10 +153,11 @@ function updateView() {
   $('noPainting').hidden = view !== 'painting' || !!selected;
   for (const kind of ['museum', 'gallery', 'painting']) $(`${kind}View`).setAttribute('aria-pressed', String(view === kind));
   const item = items.find(item => item.path === selected);
-  $('previewTitle').textContent = view === 'museum' ? 'Museum — all paintings' : view === 'gallery' ? 'The complete collection' : item?.title || 'Choose a painting';
+  $('previewTitle').textContent = view === 'museum' ? 'Museum — all paintings' : view === 'gallery' ? (museumFailure ? 'All paintings — 3D museum unavailable' : 'The complete collection') : item?.title || 'Choose a painting';
   $('previewKind').textContent = showingCode && view === 'painting' ? 'CODE DRAFT' : 'LIVE';
   $('targetLabel').textContent = `Editing: ${view === 'painting' ? item?.title || 'choose a painting' : view}`;
   $('openPage').href = view === 'museum' ? '/mueseum-mode/' : view === 'gallery' ? '/gallery.html' : selected ? artworkUrl(selected) : '/gallery.html';
+  $('reloadBtn').textContent = view === 'gallery' && museumFailure ? 'Retry 3D museum' : 'Reload preview';
   $('draftControls').hidden = view !== 'painting' || !codeDrafts[selected];
   $('showOriginal').disabled = !showingCode; $('showCodeDraft').disabled = showingCode;
   $('modeHelp').textContent = $('commandMode').value === 'code'
@@ -146,10 +165,13 @@ function updateView() {
     : 'Themes, lighting, colors and existing painting controls update in place. Use “Edit painting code” to add a new behavior.';
 }
 async function showView(next) {
+  const fallback = next === 'museum' && museumFailure;
+  if (fallback) next = 'gallery';
   view = next; updateView();
   if (next === 'gallery' && !frames.gallery.getAttribute('src')) frames.gallery.src = frames.gallery.dataset.src;
   if (next === 'painting' && selected) await ensurePaintingReady(selected);
   await applyVisibleState();
+  if (fallback) { const message = museumFallbackMessage(); previewStatus(message, true); return message; }
   return next === 'museum' ? 'Museum view — all paintings.' : next === 'gallery' ? 'Collection grid opened.' : selected ? 'Selected painting opened.' : 'Choose a painting from the list first.';
 }
 function ensurePaintingReady(painting) {
@@ -190,6 +212,7 @@ async function selectPainting(painting) {
 }
 
 function sendMuseum(action, timeout = 12000) {
+  if (museumFailure) return Promise.reject(museumCommandError());
   return new Promise((resolve, reject) => {
     const requestId = crypto.randomUUID();
     const timer = setTimeout(() => { pendingBridge.delete(requestId); reject(Error('The 3D museum is still loading. Your draft is kept; try the command again when it is ready.')); }, timeout);
@@ -200,13 +223,15 @@ function sendMuseum(action, timeout = 12000) {
 addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== frames.museum.contentWindow) return;
   const data = event.data;
+  if (data?.type === 'pensieve:decorator:unavailable') { markMuseumUnavailable(data); return; }
   if (data?.type === 'pensieve:decorator:result') {
     const pending = pendingBridge.get(data.requestId); if (!pending) return;
     clearTimeout(pending.timer); pendingBridge.delete(data.requestId);
     if (data.ok) pending.resolve(data); else pending.reject(Error(data.error || 'Museum change was not applied.'));
   }
   if (data?.type === 'pensieve:decorator:ready') {
-    readyMuseum = true;
+    if (documentFor(frames.museum)?.documentElement.dataset.museumStatus === 'unavailable') return;
+    museumFailure = null; readyMuseum = true; updateView();
     void applyTarget('museum').then(() => { if (view === 'museum') previewStatus('Museum ready. Speak a command or choose a painting.'); }).catch(error => previewStatus(error.message, true));
   }
   if (data?.type === 'pensieve:decorator:selection' && view === 'museum' && typeof data.painting === 'string' && items.some(item => item.path === data.painting)) {
@@ -228,12 +253,27 @@ function styleText(state) {
 function documentFor(frame) {
   try { const doc = frame.contentDocument; return doc?.documentElement && doc.URL !== 'about:blank' ? doc : null; } catch { return null; }
 }
+function controlName(element) {
+  const ariaLabel = element.getAttribute('aria-label')?.trim();
+  if (ariaLabel) return ariaLabel;
+  const label = element.labels?.[0];
+  if (label) {
+    // Wrapped select labels contain all option text in textContent. Extract the
+    // visible label without its control or dynamic value so its spoken name is
+    // stable when options or selections change. Work on a clone, never the UI.
+    const copy = label.cloneNode(true);
+    copy.querySelectorAll('input, select, textarea, button, output, script, style, [hidden], [aria-hidden="true"]').forEach(node => node.remove());
+    const text = copy.textContent.replace(/\s+/g, ' ').trim();
+    if (text) return text;
+  }
+  return element.name || element.id;
+}
 function controlsFor(frame) {
   const doc = documentFor(frame); if (!doc) return [];
   const all = [];
   for (const element of doc.querySelectorAll('input[type=range], input[type=number], input[type=color], input[type=checkbox], select')) {
     if (element.disabled || element.hidden) continue;
-    const name = element.getAttribute('aria-label') || element.labels?.[0]?.textContent?.trim() || element.name || element.id;
+    const name = controlName(element);
     if (!name || name.length > 100) continue;
     const descriptor = { name, type: element.tagName === 'SELECT' ? 'select' : element.type, value: element.type === 'checkbox' ? element.checked : element.value };
     if (element.hasAttribute('min') && element.min !== '') descriptor.min = Number(element.min);
@@ -295,6 +335,7 @@ function patchDocument(frame, state) {
 async function applyTarget(key) {
   const state = styleFor(key), target = targetFor(key);
   if (target === 'museum') {
+    if (museumFailure) return; // Keep other views and their undo/redo usable.
     patchDocument(frames.museum, state);
     if (readyMuseum) await sendMuseum({ type: 'apply', state: Object.fromEntries(['theme','wallColor','floorColor','lightIntensity','frameScale'].filter(name => state[name] != null).map(name => [name, state[name]])) });
   } else if (target === 'gallery') patchDocument(frames.gallery, state);
@@ -352,6 +393,7 @@ async function showCodePreview(painting, signal) {
 async function applyPlan(key, actions, signal) {
   signal?.throwIfAborted();
   const target = targetFor(key), painting = paintingFor(key);
+  if (target === 'museum' && museumFailure) throw museumCommandError();
   const checked = validateActions(actions, { target, allowDraft: true });
   const frame = target === 'painting' ? frames.painting : frames[target];
   const currentTarget = target !== 'painting' || painting === selected;
@@ -394,12 +436,15 @@ async function applyPlan(key, actions, signal) {
   }
 }
 async function resetTarget(key) {
+  if (key === 'museum' && museumFailure) throw museumCommandError();
   const before = snapshot(); styles[key] = emptyStyle();
   const painting = paintingFor(key);
   if (painting) { delete codeDrafts[painting]; await saveCodeDraft(painting, null); if (selected === painting) showingCode = false; }
   await applyTarget(key); pushHistory(before); updateView(); savePreferences(); return 'This view is back to its original appearance.';
 }
 async function reloadPreview() {
+  const retryMuseum = view === 'gallery' && museumFailure;
+  if (retryMuseum) { museumFailure = null; readyMuseum = false; view = 'museum'; updateView(); }
   const key = targetKey();
   if (view === 'painting' && showingCode) { await showCodePreview(selected); return 'Only the edited painting was reloaded; the studio voice session stayed open.'; }
   const frame = frames[view];
@@ -409,6 +454,7 @@ async function reloadPreview() {
   if (view === 'museum') readyMuseum = false;
   if (view === 'painting') paintingLoaded = '';
   frame.src = url.href;
+  if (retryMuseum) return 'Retrying the 3D museum. Your voice session stays open; the collection remains available if 3D cannot start.';
   return `Reloading only the ${targetFor(key)} preview. Saved styles will be reapplied; the voice session stays open.`;
 }
 
@@ -535,20 +581,25 @@ function startVoice() {
   wantsVoice = true; failures = 0; updateVoiceButton(); voiceStatus('Connecting to your microphone…'); beginRecognition();
 }
 
-for (const name of ['museum','gallery','painting']) {
-  $(`${name}View`).addEventListener('click', () => { void showView(name).catch(error => previewStatus(error.message, true)); });
-  frames[name].addEventListener('load', () => {
+const linkedPreviewDocuments = new WeakSet();
+function handlePreviewLoad(name) {
     if (name === 'museum') {
       const museumDocument = documentFor(frames.museum);
+      if (museumDocument?.documentElement.dataset.museumStatus === 'unavailable') {
+        markMuseumUnavailable({ reason: museumDocument.documentElement.dataset.museumFailureReason, message: museumDocument.getElementById('errMsg')?.textContent });
+        return;
+      }
       if (museumDocument && !['/', '/mueseum-mode/', '/mueseum-mode/index.html'].includes(new URL(museumDocument.URL).pathname)) readyMuseum = false;
       // A fast embedded scene can announce ready before our module finishes loading.
       if (!readyMuseum) void sendMuseum({ type: 'getState' }, 1500).then(() => { readyMuseum = true; return applyTarget('museum'); }).catch(() => {});
     }
     const key = name === 'painting' ? `painting:${selected}` : name;
     void applyTarget(key).catch(error => previewStatus(error.message, true));
-    if (view === name) previewStatus(name === 'museum' && !readyMuseum ? 'Building the 3D museum…' : 'Preview ready. Changes apply here without reloading the studio.');
+    if (view === name) previewStatus(name === 'gallery' && museumFailure ? museumFallbackMessage() : name === 'museum' && !readyMuseum ? 'Building the 3D museum…' : 'Preview ready. Changes apply here without reloading the studio.', name === 'gallery' && !!museumFailure);
     const doc = documentFor(frames[name]);
-    if (doc && ['museum', 'gallery'].includes(name)) doc.addEventListener('click', event => {
+    if (doc && ['museum', 'gallery'].includes(name) && !linkedPreviewDocuments.has(doc)) {
+      linkedPreviewDocuments.add(doc);
+      doc.addEventListener('click', event => {
       const link = event.target.closest?.('a[href]'); if (!link || event.metaKey || event.ctrlKey || event.shiftKey || link.target === '_blank') return;
       const url = new URL(link.href, location.origin);
       if (url.origin !== location.origin) return;
@@ -560,8 +611,12 @@ for (const name of ['museum','gallery','painting']) {
         let painting; try { painting = decodeURIComponent(url.pathname.slice('/visualizations/'.length)); } catch { return; }
         if (items.some(item => item.path === painting)) { event.preventDefault(); void selectPainting(painting).catch(error => previewStatus(error.message, true)); }
       }
-    }, true);
-  });
+      }, true);
+    }
+}
+for (const name of ['museum','gallery','painting']) {
+  $(`${name}View`).addEventListener('click', () => { void showView(name).catch(error => previewStatus(error.message, true)); });
+  frames[name].addEventListener('load', () => handlePreviewLoad(name));
 }
 $('paintingSearch').addEventListener('input', renderCatalog);
 $('commandForm').addEventListener('submit', event => { event.preventDefault(); if (enqueue($('commandInput').value)) $('commandInput').value = ''; });
@@ -587,7 +642,15 @@ $('downloadHtml').addEventListener('click', () => {
 });
 addEventListener('pagehide', () => { stopVoice(); queue.cancel(); for (const pending of pendingBridge.values()) { clearTimeout(pending.timer); pending.reject(Error('Studio closed.')); } pendingBridge.clear(); });
 
-updateView(); updateHistory(); void loadCatalog();
+updateView(); updateHistory();
+// An inline iframe failure can finish before this module's dependencies load.
+// Observe retained status and replay the same load lifecycle now, as well as on
+// future load events. Document hooks are idempotent if a load event was queued.
+for (const name of ['museum','gallery','painting']) {
+  const doc = documentFor(frames[name]);
+  if (doc && (doc.readyState === 'complete' || doc.documentElement.dataset.museumStatus === 'unavailable')) handlePreviewLoad(name);
+}
+void loadCatalog();
 fetch('/api/gallery-decorator/health', { cache:'no-store' }).then(async response => {
   if (!response.ok) throw Error(); const data = await response.json(); aiConfigured = !!data.configured;
   $('providerStatus').textContent = aiConfigured ? 'AI connected' : 'Local commands ready';

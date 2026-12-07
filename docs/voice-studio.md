@@ -2,6 +2,12 @@
 
 Open `/voice-agent-gallery-decorator.html`. The default tab is **Museum · View all paintings**. The complete collection is searchable in the sidebar; **Selected painting** opens one work, and **Collection grid** is a second way to browse.
 
+## Browsers without 3D rendering
+
+The museum remains the default when WebGL is available. If the embedded museum reports that WebGL, a required module or initialization is unavailable, the studio automatically opens **Collection grid** so all paintings remain searchable and selectable. The message explains the failure instead of leaving “Building the 3D museum…” on screen. Individual paintings retain their own rendering requirements, but the studio, command queue and voice controls stay available.
+
+While this fallback is active, clicking **Museum** keeps the collection open with an explanation. The collection toolbar offers **Retry 3D museum**, which reloads only the museum frame. Museum-only commands for its walls, floor, lighting, frame sizes or explicit museum appearance fail immediately with a clear message; painting and collection changes still work. Retrying cannot add GPU support or microphone forwarding to a cloud browser that lacks those capabilities.
+
 ## Commands
 
 Press **Start listening**, or type commands. Voice transcription uses the browser's SpeechRecognition implementation. The page does not start the microphone on load, does not loop on permission-denied errors, and offers the same editing flow without audio.
@@ -33,7 +39,7 @@ Select an HTML painting, then choose **Edit painting code** and describe the cha
 Add a small moon orbiting the globe and a slider to control its orbital speed.
 ```
 
-In Live changes mode, the spoken phrase `edit this painting ...` or `/edit ...` also chooses code editing. Code mode treats a submitted paragraph/list as one complete specification; later submissions build on the previous draft. The server reads the selected HTML, requests exact unique nonoverlapping find/replace patches, validates them and returns the resulting HTML. The server does not write that HTML into production.
+In Live changes mode, the spoken phrase `edit this painting ...` or `/edit ...` also chooses code editing. Code mode treats a submitted paragraph/list as one complete specification; later submissions build on the previous draft. The server reads the selected HTML and gives the model unique insertion anchors, such as the closing head/body tags and selected element IDs. Additions can reference an anchor ID so the model does not need to recopy a long minified line. Other edits use exact, unique, nonoverlapping find/replace patches. The server resolves the anchors against the current source, validates every patch and returns the resulting HTML. If a patch does not match, the same provider gets one bounded repair attempt with the matching error and original source; there is no fuzzy replacement. Invalid resources or damaged output are still rejected, and failures preserve the previous draft. The server does not write that HTML into production.
 
 The draft is prepared in a new off-screen iframe and replaces only the painting preview after its document loads. The original remains available through **Show original**. An iframe load event does not prove that arbitrary generated application code is correct; inspect and test a draft before publishing it.
 
@@ -75,7 +81,7 @@ Museum wall paintings delegate those features only while selected and active. Pa
 
 Existing server `OPENAI_API_KEY` is preferred; `ANTHROPIC_API_KEY` provides a fallback. Keys stay on the server. Model overrides are `GALLERY_DECORATOR_MODEL` / `GALLERY_DECORATOR_CLAUDE_MODEL` (see `mini-symphony.ts` for fallback environment names). Without keys, deterministic commands remain available.
 
-Each process admits at most 30 AI requests per minute, with four total active/queued requests, a 15-second queue wait limit and a 35-second timeout per provider attempt. These are per-process limits, not an account-level billing cap. Invalid paths, source escapes, unsupported actions, invented controls and CSS network loads are rejected. No generated code executes on the server.
+Each process admits at most 30 AI requests per minute, with four total active/queued requests and a 15-second queue wait limit. Each provider attempt is capped at 35 seconds; fallback and the optional patch-repair attempt share a 70-second total provider-work budget. These are per-process limits, not an account-level billing cap. Invalid paths, source escapes, unsupported actions, invented controls and CSS network loads are rejected. No generated code executes on the server.
 
 ## Verification
 

@@ -361,6 +361,72 @@
   </div>
   <div id="fade" aria-hidden="true"></div>
 
+  <script id="museum-startup-status">
+    // This has no module dependencies: it can report a failed renderer import as
+    // well as a GPU startup failure, even before the scene module can run.
+    (() => {
+      let failure = null, started = false, ready = false;
+      const origin = location.origin;
+      let embeddedParent = null;
+      try {
+        if (window.parent !== window && /^https?:\/\//.test(origin) && window.parent.location.origin === origin) embeddedParent = window.parent;
+      } catch { /* A cross-origin embed receives no museum status or details. */ }
+      const report = () => {
+        if (embeddedParent && failure) embeddedParent.postMessage({ type: 'pensieve:decorator:unavailable', ...failure }, origin);
+      };
+      function unavailable(reason, message) {
+        if (ready || failure) return;
+        failure = { reason, message };
+        document.documentElement.dataset.museumStatus = 'unavailable';
+        document.documentElement.dataset.museumFailureReason = reason;
+        const panel = document.getElementById('err'), text = document.getElementById('errMsg');
+        if (panel) panel.hidden = false;
+        if (text) text.textContent = message;
+        report();
+      }
+      const criticalPaths = ['/vendor/three.module.js', '/vendor/CSS3DRenderer-r128.js',
+        '/mueseum-mode/painting-links.js', '/mueseum-mode/decorator-bridge.js', '/voice-decorator/validation.js'];
+      function isSceneSource(source) {
+        if (typeof source !== 'string' || !source) return false;
+        try {
+          const url = new URL(source.replace(/:\d+(?::\d+)?$/, ''), location.href);
+          if (url.origin !== origin) return false;
+          return url.pathname === location.pathname ? 'scene' : criticalPaths.includes(url.pathname) ? 'module' : false;
+        } catch { return false; }
+      }
+      window.__museumStartup = {
+        begin() { started = true; },
+        unavailable,
+        ready() {
+          ready = true; failure = null;
+          document.documentElement.dataset.museumStatus = 'ready';
+          delete document.documentElement.dataset.museumFailureReason;
+        },
+      };
+      addEventListener('message', event => {
+        // The studio may attach its listener after a fast failure. A getState
+        // ping receives the stored failure instead of waiting for a ready event.
+        if (event.source === embeddedParent && event.origin === origin && event.data?.type === 'pensieve:decorator') report();
+      });
+      addEventListener('error', event => {
+        if (ready || failure) return;
+        if (event.target?.tagName === 'SCRIPT' && event.target.id === 'museum-scene') {
+          unavailable('module', 'The 3D museum renderer could not load. You can still browse the collection or open a painting.');
+        } else if ((started && isSceneSource(event.filename)) || isSceneSource(event.filename) === 'module') {
+          unavailable(started ? 'initialization' : 'module', 'The 3D museum could not finish starting. You can still browse the collection or open a painting.');
+        }
+      }, true);
+      addEventListener('unhandledrejection', event => {
+        if (ready || failure) return;
+        const stack = typeof event.reason?.stack === 'string' ? event.reason.stack : '';
+        const sources = stack.match(/https?:\/\/[^\s)]+/g) || [];
+        if (sources.some(source => isSceneSource(source) === 'module' || (started && isSceneSource(source)))) {
+          unavailable(started ? 'initialization' : 'module', 'The 3D museum could not finish starting. You can still browse the collection or open a painting.');
+        }
+      });
+    })();
+  </script>
+
   <script type="importmap">
     {
       "imports": {
@@ -415,16 +481,20 @@
       } catch { showLinkError('Could not load painting. Open the gallery to retry.'); }
     }
   </script>
-  <script type="module">
+  <script type="module" id="museum-scene">
     import * as THREE from 'three';
     import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow, isVoicePainting } from '/mueseum-mode/painting-links.js?v=decorator-3';
     import { installMuseumDecoratorBridge } from '/mueseum-mode/decorator-bridge.js?v=decorator-3';
     import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
+    window.__museumStartup?.begin();
     const T = THREE;
     const errEl = document.getElementById('err');
     const errMsgEl = document.getElementById('errMsg');
-    function fail(msg){ errEl.hidden = false; errMsgEl.textContent = msg; }
+    function fail(msg, reason = 'initialization'){
+      errEl.hidden = false; errMsgEl.textContent = msg;
+      window.__museumStartup?.unavailable(reason, msg);
+    }
 
     const coarse = matchMedia('(pointer:coarse)').matches;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -556,7 +626,7 @@
     try {
       gl = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (e) {
-      fail('This browser could not start WebGL, which the hall needs. Try a recent desktop browser.');
+      fail('This browser could not start WebGL, which the 3D hall needs. Browse the collection or try a local browser with graphics acceleration.', 'webgl');
       throw e;
     }
     gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75));
@@ -3133,6 +3203,7 @@
     });
     addEventListener('museum:selection', event => decoratorBridge.notifySelection(event.detail?.artwork));
 
+    window.__museumStartup?.ready();
     requestAnimationFrame(frame);
   </script>
 </body>

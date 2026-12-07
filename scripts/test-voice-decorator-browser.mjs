@@ -28,12 +28,16 @@ const painting = (title, edited = false) => `<!doctype html><html lang="en"><hea
 <style>@keyframes drift{from{transform:translateX(0)}to{transform:translateX(8px)}}#orb{animation:drift 2s infinite alternate;width:20px;height:20px;background:gold}</style></head>
 <body><h1>${title}</h1><div id="orb"></div><p id="edit-marker">${edited ? 'Edited moon' : 'Published painting'}</p>
 <label>Speed <input aria-label="Speed" id="speed" type="range" min="0" max="10" value="1"></label>
-<select aria-label="Mood"><option value="calm">Calm</option><option value="happy">Happy</option></select>
+<label>Visible mood label<select aria-label="Mood"><option value="calm">Calm</option><option value="happy">Happy</option></select></label>
+<label>Atomic property<select id="property"><option value="Electronegativity">Electronegativity (Pauling)</option><option value="IonizationEnergy">First ionization energy (eV)</option><option value="AtomicRadius">Atomic radius (pm)</option><option value="MeltingPoint">Melting point (K)</option><option value="BoilingPoint">Boiling point (K)</option><option value="Density">Density (g/cm³)</option></select></label>
 <script>window.__documentId=Math.random().toString(36).slice(2);window.__inputCount=0;document.querySelector('#speed').addEventListener('input',()=>window.__inputCount++)</script></body></html>`;
 const museum = `<!doctype html><html><head><title>Museum fixture</title></head><body><h1>Museum</h1><a id="gallery-link" href="/gallery.html">Search gallery</a>
 <script type="module">import{installMuseumDecoratorBridge}from'/mueseum-mode/decorator-bridge.js';
 window.__documentId=Math.random().toString(36).slice(2);window.__state={};let selected='';
 installMuseumDecoratorBridge({applyState(state){window.__state=state},selectPainting(value){selected=value;return['orbit-study.html','wave-study.html'].includes(value)},getSelection(){return selected}});</script></body></html>`;
+const unavailableMuseum = `<!doctype html><html data-museum-status="unavailable" data-museum-failure-reason="webgl"><head><title>Unavailable museum</title></head><body><p id="errMsg">The 3D museum needs WebGL, which is unavailable in this browser.</p><script>
+const report=()=>parent.postMessage({type:'pensieve:decorator:unavailable',reason:'webgl',message:document.querySelector('#errMsg').textContent},location.origin);
+addEventListener('message',event=>{if(event.source===parent&&event.origin===location.origin&&event.data?.type==='pensieve:decorator')report()});report();</script></body></html>`;
 const gallery = '<!doctype html><html><head><title>Collection fixture</title></head><body><h1>All paintings</h1><a href="/?painting=orbit-study.html">Orbit Study</a><a href="/mueseum-mode/">Return to museum</a></body></html>';
 
 function respond(response, body, type = 'text/html', status = 200) {
@@ -63,7 +67,7 @@ async function route(request, response) {
     });
     return json(response, { summary: 'The mood is happy.', actions: [{ type: 'control', name: 'Mood', value: 'happy' }] });
   }
-  if (url.pathname === '/mueseum-mode/') return respond(response, museum);
+  if (url.pathname === '/mueseum-mode/') return respond(response, request.headers.cookie?.includes('test_museum_unavailable=1') ? unavailableMuseum : museum);
   if (url.pathname === '/gallery.html') return respond(response, gallery);
   if (url.pathname === '/visualizations/orbit-study.html' || url.pathname === '/visualizations/wave-study.html') {
     // A real navigation is asynchronous. Delay it to expose stale-document bugs
@@ -71,13 +75,20 @@ async function route(request, response) {
     const timer = setTimeout(() => respond(response, painting(url.pathname)), 180);
     response.once('close', () => clearTimeout(timer)); return;
   }
+  if (url.pathname === '/voice-decorator/app.js' && request.headers.cookie?.includes('test_museum_unavailable=1')) {
+    // Reproduce the real race: the iframe's inline failure and load event finish
+    // before the parent's module dependency graph has installed its listeners.
+    const timer = setTimeout(() => respond(response, assets.get(url.pathname), 'text/javascript'), 200);
+    response.once('close', () => clearTimeout(timer)); return;
+  }
   if (assets.has(url.pathname)) return respond(response, assets.get(url.pathname), url.pathname.endsWith('.js') ? 'text/javascript' : url.pathname.endsWith('.css') ? 'text/css' : 'text/html');
   return respond(response, 'Not found', 'text/plain', 404);
 }
 
-async function openStudio() {
+async function openStudio({ failMuseum = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
+  if (failMuseum) await context.addCookies([{ name: 'test_museum_unavailable', value: '1', url: base }]);
   // Exercise session continuity without acquiring a microphone or using a speech
   // service. Actual transcript capture still requires a manual browser test.
   await context.addInitScript(() => {
@@ -96,13 +107,25 @@ async function openStudio() {
   const page = await context.newPage();
   page.setDefaultTimeout(10000); page.setDefaultNavigationTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(base + '/voice-agent-gallery-decorator.html');
-  await page.waitForFunction(() => document.querySelector('#providerStatus').textContent === 'AI connected' && document.querySelector('#catalogCount').textContent === '2 paintings');
-  await page.waitForFunction(() => document.querySelector('#museumFrame')?.contentWindow?.__state?.theme === 'dark');
-  return { page, context, errors };
+  try {
+    await page.goto(base + '/voice-agent-gallery-decorator.html');
+    await page.waitForFunction(() => document.querySelector('#providerStatus').textContent === 'AI connected' && document.querySelector('#catalogCount').textContent === '2 paintings');
+    if (failMuseum) await page.waitForFunction(() => document.querySelector('#galleryView').getAttribute('aria-pressed') === 'true' && document.querySelector('#previewStatus').textContent.includes('WebGL'));
+    else await page.waitForFunction(() => document.querySelector('#museumFrame')?.contentWindow?.__state?.theme === 'dark');
+    return { page, context, errors };
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      status: document.querySelector('#previewStatus')?.textContent,
+      gallerySelected: document.querySelector('#galleryView')?.getAttribute('aria-pressed'),
+      museumStatus: document.querySelector('#museumFrame')?.contentDocument?.documentElement.dataset.museumStatus,
+      museumError: document.querySelector('#museumFrame')?.contentDocument?.querySelector('#errMsg')?.textContent,
+    })).catch(() => ({}));
+    console.error('Studio startup state:', JSON.stringify({ ...state, errors }));
+    await context.close(); throw error;
+  }
 }
 async function idle(page) { await page.waitForFunction(() => document.querySelector('#queueStatus').textContent === 'Ready'); }
-async function command(page, text, mode = 'style', expectedCount = 1) {
+async function command(page, text, mode = 'style', expectedCount = 1, expectedStatus = 'done') {
   const previous = await page.locator('#commandLog li:not(.empty-log)').count();
   await page.locator('#commandMode').selectOption(mode);
   await page.locator('#commandInput').fill(text);
@@ -111,7 +134,7 @@ async function command(page, text, mode = 'style', expectedCount = 1) {
   await idle(page);
   const outcomes = await page.locator('#commandLog li:not(.empty-log)').evaluateAll((entries, start) => entries.slice(start).map(entry => ({ state: entry.dataset.status, message: entry.textContent })), previous);
   assert.equal(outcomes.length, expectedCount, JSON.stringify(outcomes));
-  assert(outcomes.every(outcome => outcome.state === 'done'), JSON.stringify(outcomes));
+  assert(outcomes.every(outcome => outcome.state === expectedStatus), JSON.stringify(outcomes));
 }
 async function clickQueueButton(page, selector) {
   const previous = await page.locator('#commandLog li:not(.empty-log)').count();
@@ -120,10 +143,10 @@ async function clickQueueButton(page, selector) {
   await idle(page);
   assert.equal(await page.locator('#commandLog li').last().getAttribute('data-status'), 'done', await page.locator('#commandLog li').last().innerText());
 }
-async function test(name, check) {
+async function test(name, check, options = {}) {
   let studio, watchdog;
   try {
-    studio = await openStudio();
+    studio = await openStudio(options);
     await Promise.race([check(studio.page), new Promise((_, reject) => {
       watchdog = setTimeout(() => reject(Error('Browser regression exceeded 45 seconds.')), 45000);
     })]);
@@ -154,17 +177,60 @@ try {
     assert.equal(after.theme, 'warm'); assert.equal(after.starts, 1); assert.equal(after.stops, 0);
   });
 
+  await test('unavailable 3D falls back to all paintings; local edits and voice survive retry', async page => {
+    assert(await page.locator('#galleryFrame').isVisible());
+    assert.match(await page.locator('#previewStatus').textContent(), /WebGL/);
+    assert.equal(await page.locator('#reloadBtn').textContent(), 'Retry 3D museum');
+    await page.locator('#voiceBtn').click();
+    const studioId = await page.evaluate(() => window.__studioId);
+    const started = Date.now();
+    await command(page, 'Make the walls red', 'style', 1, 'error');
+    assert(Date.now() - started < 5000, 'An unavailable museum must fail immediately, not wait for a bridge timeout');
+    assert.match(await page.locator('#commandLog li').last().textContent(), /3D museum is unavailable/);
+    await command(page, 'Open orbit study; set Speed to 3', 'style', 2);
+    assert.equal(await page.frameLocator('#paintingFrame').locator('#speed').inputValue(), '3');
+    await page.locator('#museumView').click();
+    await page.waitForFunction(() => document.querySelector('#galleryView').getAttribute('aria-pressed') === 'true');
+    assert.match(await page.locator('#previewStatus').textContent(), /WebGL/);
+    // The explicit retry changes only the museum frame, and succeeds if the
+    // browser's rendering capability becomes available on a later attempt.
+    await page.context().clearCookies();
+    await clickQueueButton(page, '#reloadBtn');
+    await page.waitForFunction(() => document.querySelector('#museumFrame')?.contentWindow?.__state?.theme === 'dark');
+    assert.equal(await page.locator('#museumView').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#reloadBtn').textContent(), 'Reload preview');
+    assert.deepEqual(await page.evaluate(() => ({ id: window.__studioId, starts: window.__voiceStarts, stops: window.__voiceStops })), { id: studioId, starts: 1, stops: 0 });
+  }, { failMuseum: true });
+
   await test('command lists await new painting before native-control updates', async page => {
     await command(page, 'Open orbit study; set Speed to 4; open wave study; set Speed to 7', 'style', 4);
     assert.equal(await page.frameLocator('#paintingFrame').locator('#speed').inputValue(), '7');
     await command(page, 'Open orbit study');
     assert.equal(await page.frameLocator('#paintingFrame').locator('#speed').inputValue(), '4');
     await command(page, 'Please choose a happy mood');
-    assert.equal(await page.frameLocator('#paintingFrame').locator('select').inputValue(), 'happy');
+    assert.equal(await page.frameLocator('#paintingFrame').locator('select[aria-label="Mood"]').inputValue(), 'happy');
     const request = receivedCommands.at(-1);
     const options = request.context.controls.find(control => control.type === 'select').options;
     assert.deepEqual(options.map(option => option.value), ['calm', 'happy']);
     assert.deepEqual(options.map(option => option.label), ['Calm', 'Happy']);
+  });
+
+  await test('wrapped labels name controls without including their long option text', async page => {
+    await command(page, 'Open orbit study');
+    const property = page.frameLocator('#paintingFrame').locator('#property');
+    assert((await property.locator('..').textContent()).length > 120, 'Fixture must reproduce the long-label bug');
+    await command(page, 'Set Atomic property to AtomicRadius');
+    assert.equal(await property.inputValue(), 'AtomicRadius');
+    await command(page, 'Please choose a happy mood');
+    const controls = receivedCommands.at(-1).context.controls;
+    const descriptor = controls.find(control => control.name === 'Atomic property');
+    assert(descriptor, 'AI context must contain the visible wrapped-label name');
+    assert(descriptor.options.some(option => option.value === 'AtomicRadius'));
+    assert(controls.some(control => control.name === 'Mood'), 'Explicit aria-label retains priority over wrapping label text');
+    assert(!controls.some(control => control.name === 'Visible mood label'));
+    assert.equal(await property.locator('option').count(), 6, 'Label discovery must not mutate the live select');
+    await command(page, 'Set Atomic property to Density');
+    assert.equal(await property.inputValue(), 'Density', 'Control name remains stable after selection changes');
   });
 
   await test('named museum target works from painting; embedded gallery navigation keeps museum', async page => {
@@ -243,7 +309,7 @@ try {
   });
 
   if (failures) throw Error(`${failures} Voice Studio browser regression(s) failed.`);
-  console.log('Voice Studio: all 7 hermetic browser regressions passed. Speech-device access and production AI are outside this test.');
+  console.log('Voice Studio: all 9 hermetic browser regressions passed. Speech-device access and production AI are outside this test.');
 } finally {
   await browser?.close();
   for (const response of pendingResponses) response.destroy();
