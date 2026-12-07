@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'witty-banter-simulator.html': {
+    title: 'Quip — Witty Banter Simulator',
+    description: 'A browser-local scripted banter simulator with four personalities, five scenes, adjustable sass, suggested comebacks, and autoplay. Trade friendly one-liners or watch both sides spar.'
+  },
   'emberdeep.html': {
     title: 'Emberdeep — Cellular Spellcraft',
     description: 'A Noita-inspired exploration game in a living pixel cavern. Recover three sigils with five spells: flowing water quenches spreading fire into steam, frost freezes pools, lightning conducts through connected liquids, and Burrow carves stone into falling debris. A cellular automata grid simulates the materials. Keyboard and touch controls; no login required.'
@@ -260,7 +264,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'disagreement-observatory.html') return 'Memory & mind';
-  if (/^emberdeep\.html$/i.test(path)) return 'Games & meaning';
+  if (/^witty-banter-simulator\.html$|^emberdeep\.html$/i.test(path)) return 'Games & meaning';
   if (path === 'planetary-consensus.html') return 'Society & democracy';
   if (/^sonic-water\.html$/i.test(path)) return 'Science & discovery';
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';
