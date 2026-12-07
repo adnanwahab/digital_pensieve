@@ -75,11 +75,11 @@ describe('Particle Universe measured validation inventory',()=>{
    expect(Number.isFinite(evidence.nearestVisualRms)).toBe(true);expect(evidence.nearestVisualRms).toBeGreaterThan(.35);
    expect(Number.isInteger(evidence.steps)&&evidence.steps>0).toBe(true);expect(evidence.checkpoints.length).toBe(4);
    expect(evidence.checkpoints.every((frame,i)=>Number.isInteger(frame)&&frame>0&&(i===0||frame>evidence.checkpoints[i-1]))).toBe(true);
-   expect(evidence.checkpoints.at(-1)).toBe(evidence.steps);
+   expect(evidence.checkpoints.at(-1)).toBe(evidence.steps);if(preset.previewSteps)expect(evidence.checkpoints).toEqual(preset.previewSteps);
   }
  });
  test('declared compute and rendering source hashes match the files under test',async()=>{
-  const required=['public/particle-compute-atlas/engine.js','public/particle-compute-atlas/shaders.js','public/particle-compute-atlas/modes/agents.js','public/particle-compute-atlas/modes/patterns.js','public/particle-compute-atlas/modes/physics.js','public/particle-compute-atlas/modes/typography.js','public/particle-universe/extra-modes.js','public/particle-universe/rules.js','public/particle-universe/three-renderer.js'];
+  const required=['public/particle-compute-atlas/engine.js','public/particle-compute-atlas/shaders.js','public/particle-compute-atlas/modes/agents.js','public/particle-compute-atlas/modes/patterns.js','public/particle-compute-atlas/modes/physics.js','public/particle-compute-atlas/modes/typography.js','public/particle-universe/extra-modes.js','public/particle-universe/rules.js','public/particle-universe/three-renderer.js','public/particle-universe/presets.js','public/particle-universe/mechanisms.js'];
   expect(Object.keys(manifest.sourceFiles).length).toBeGreaterThanOrEqual(required.length);for(const file of required)expect(manifest.sourceFiles[file]).toBeDefined();
   for(const [file,sha] of Object.entries(manifest.sourceFiles)){
    expect(file).toMatch(/^public\/(?:particle-compute-atlas|particle-universe)\/[a-z0-9/-]+\.js$/);expect(sha).toMatch(/^[0-9a-f]{64}$/);
