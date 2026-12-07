@@ -1,6 +1,8 @@
 // Digital Pensieve Braindance: procedurally authored, non-calibrated game-reference dioramas.
 // Every object position comes from visual_reconstruction, NOT from extracted game geometry.
 import * as THREE from 'three/webgpu';
+import {createSceneAssetLoader,disposeObjectTrees} from './webgpu-asset-loader.js';
+import {refinePenthouseSecondaryProps} from './webgpu-penthouse-details.js';
 
 const Y=new THREE.Vector3(0,1,0);
 const v=a=>new THREE.Vector3(...a);
@@ -326,10 +328,126 @@ function hotIntensity(template){
  if(template==='scav_editing_room')return 16;
  return 20;
 }
+// Original painted lighting/material studies, not photographs or extracted game art.
+function penthouseTexture(kind){
+ const key='penthouse-'+kind;if(textureCache.has(key))return textureCache.get(key);
+ const canvas=document.createElement('canvas');canvas.width=kind==='environment'?1024:512;canvas.height=512;
+ const ctx=canvas.getContext('2d');
+ if(kind==='contact'){
+   const gradient=ctx.createRadialGradient(256,256,35,256,256,256);
+   gradient.addColorStop(0,'rgba(7,5,4,.55)');gradient.addColorStop(.45,'rgba(7,5,4,.28)');gradient.addColorStop(1,'rgba(7,5,4,0)');
+   ctx.fillStyle=gradient;ctx.fillRect(0,0,512,512);
+ }else if(kind==='environment'){
+   const sky=ctx.createLinearGradient(0,0,0,512);sky.addColorStop(0,'#3b4d63');sky.addColorStop(.45,'#7b8493');sky.addColorStop(.55,'#706764');sky.addColorStop(1,'#16110f');
+   ctx.fillStyle=sky;ctx.fillRect(0,0,1024,512);
+   for(const [x,width,color] of [[160,200,'#acb9ca'],[730,90,'#ecd8b5']]){
+     ctx.fillStyle=color;ctx.fillRect(x,150,width,170);
+     ctx.fillStyle='#413c39';for(let j=1;j<4;j++)ctx.fillRect(x+j*width/4,150,5,170);
+   }
+ }else{
+   ctx.fillStyle='#352821';ctx.fillRect(0,0,512,512);
+   for(let plank=0;plank<8;plank++){
+     const x=plank*64;ctx.fillStyle=['#3b2b22','#35261f','#433025','#30251f'][plank%4];ctx.fillRect(x+1,0,62,512);
+     for(let line=0;line<30;line++){
+       ctx.strokeStyle=line%3?'rgba(13,8,4,.12)':'rgba(203,160,112,.09)';ctx.lineWidth=.5+(line%3)*.3;ctx.beginPath();
+       for(let y=0;y<=512;y+=8){const px=x+3+line*1.9+Math.sin(y*.018+line*.7)*1.1;y?ctx.lineTo(px,y):ctx.moveTo(px,y);}ctx.stroke();
+     }
+     ctx.fillStyle='#1d1713';ctx.fillRect(x,((plank*139)%400)+20,64,1);
+   }
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.userData.braindanceShared=true;
+ if(kind==='wood'){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,3);texture.anisotropy=8;}
+ if(kind==='environment')texture.mapping=THREE.EquirectangularReflectionMapping;
+ textureCache.set(key,texture);return texture;
+}
+function contactShadow(world,x,z,w,d,opacity=.75){
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:penthouseTexture('contact'),transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+ mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.025,z);world.add(mesh);return mesh;
+}
+function penthouseIceBucket(){
+ const group=new THREE.Group();group.name='Original brushed champagne bucket';
+ const steel=new THREE.MeshStandardMaterial({color:'#b9b5a8',metalness:.88,roughness:.27});
+ const profile=[[.115,0],[.13,.014],[.139,.06],[.175,.30],[.179,.33],[.173,.345],[.163,.34],[.160,.30],[.128,.04],[.04,.035]];
+ const vessel=new THREE.Mesh(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),48),steel);group.add(vessel);
+ const lip=new THREE.Mesh(new THREE.TorusGeometry(.173,.009,8,48),steel);lip.rotation.x=Math.PI/2;lip.position.y=.335;group.add(lip);
+ for(const sign of [-1,1]){
+   const handle=new THREE.Mesh(new THREE.TorusGeometry(.048,.009,8,24),steel);handle.rotation.y=Math.PI/2;handle.position.set(sign*.19,.247,0);group.add(handle);
+ }
+ const ice=new THREE.MeshPhysicalMaterial({color:'#dcf4f5',roughness:.15,metalness:0,transparent:true,opacity:.67,transmission:.14,thickness:.04,ior:1.31});
+ for(let i=0;i<11;i++){
+   const cube=new THREE.Mesh(new THREE.DodecahedronGeometry(.045+(i%3)*.007),ice);
+   cube.position.set(Math.sin(i*2.4)*.11,.29+(i%3)*.025,Math.cos(i*2.4)*.10);cube.rotation.set(i*.6,i*.7,i*.3);group.add(cube);
+ }
+ const bottle=new THREE.Group();bottle.position.set(.035,.19,-.025);bottle.rotation.z=-.18;group.add(bottle);
+ const green=new THREE.MeshStandardMaterial({color:'#263629',roughness:.23,metalness:.15});
+ const glass=new THREE.Mesh(new THREE.LatheGeometry([[.05,0],[.057,.02],[.057,.24],[.045,.27],[.022,.30],[.022,.44]].map(p=>new THREE.Vector2(...p)),24),green);bottle.add(glass);
+ tube(bottle,.024,.12,0,.40,0,steel);
+ group.traverse(object=>{if(object.isMesh){object.castShadow=!object.material.transparent;object.receiveShadow=!object.material.transparent;}});
+ return group;
+}
+function penthouseArchitecture(world,spec){
+ const [w,h,d]=spec.dimensions_m;
+ const floor=new THREE.MeshStandardMaterial({map:penthouseTexture('wood'),roughness:.28,metalness:.08,envMapIntensity:.8});
+ box(world,w,.16,d,0,-.13,0,floor).receiveShadow=true;
+ const walnut=surface('#30231f',.46,.08),plaster=surface('#24242a',.84,.03),bronze=surface('#9c7958',.35,.72);
+ const windowFallback=new THREE.Group();world.add(windowFallback);
+ box(windowFallback,w,h,.14,0,h*.5,-d*.5,plaster);
+ for(const x of [-w*.5,w*.5]){
+   box(world,.16,h,d,x,h*.5,0,walnut);
+   box(world,.09,.12,d,x-Math.sign(x)*.10,.06,0,bronze);
+   for(let i=0;i<19;i++)box(world,.075,h-.3,.055,x-Math.sign(x)*.12,h*.5,-d*.45+i*d*.047,walnut);
+ }
+ box(world,w,.10,.12,0,.05,-d*.49,bronze);
+ const pierWidth=(w-14)/2;
+ for(const sign of [-1,1])box(world,pierWidth,h,.24,sign*(w/2-pierWidth/2),h*.5,-d*.5,walnut);
+ box(world,w,h-4.1,.24,0,4.1+(h-4.1)/2,-d*.5,walnut);
+ // A ceiling visible from inside keeps the distant skyline behind the glazing;
+ // its one-sided panel retains the inspectable cutaway when orbiting above the room.
+ const ceilingMaterial=surface('#343136',.92,.0);ceilingMaterial.side=THREE.FrontSide;
+ const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ceilingMaterial);
+ ceiling.rotation.x=Math.PI/2;ceiling.position.y=h;ceiling.receiveShadow=true;world.add(ceiling);
+ for(const x of [-w*.25,0,w*.25])box(world,.12,.13,d,x,h-.065,0,walnut);
+ for(const z of [-d*.25,d*.25])box(world,w,.13,.12,0,h-.065,z,walnut);
+ for(const x of [-w*.34,w*.34]){
+   box(world,.055,.035,d*.62,x,h-.145,-.3,surface('#ecd4ad',.7,.0,1,'#d1ac76'));
+   const practical=new THREE.PointLight('#e3bc89',11,12,2);practical.position.set(x,h-.32,-.3);world.add(practical);
+ }
+ const rug=surface('#554c48',.98,.0,1,null,'fabric');
+ box(world,8.3,.025,4.2,.25,.002,1.15,rug).receiveShadow=true;
+ for(const [x,z,width,depth] of [[-2,1.7,3.8,1.9],[3.1,1.3,3.1,1.8],[.2,.5,3.0,1.65],[1,-1.5,.85,.85],[-1.8,.6,.75,.75]])contactShadow(world,x,z,width,depth);
+ // A subdued, original skyline gives the glazing something spatial to reveal.
+ const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(80,35),new THREE.MeshBasicMaterial({color:'#677b8c',fog:false}));
+ backdrop.position.set(0,8,-36);backdrop.userData.shadowDisabled=true;world.add(backdrop);
+ const skyline=new THREE.Group();world.add(skyline);
+ const building=surface('#283544',.6,.3),cityWindow=emissive('#dfc19b',.65);
+ const buildings=[],windows=[];
+ for(let i=0;i<36;i++){
+   const x=(i-17.5)*1.8,z=-11-(i%5)*3,height=3+Math.abs(Math.sin(i*12.51))*14,width=.8+(i%3)*.45;
+   buildings.push({position:[x,height*.5-4,z],scale:[width,height,1.3]});
+   for(let row=0;row<7;row++)for(let col=0;col<2;col++){
+     if((row+col+i)%4===0)continue;
+     windows.push({position:[x+(col-.5)*width*.48,-3+row*height/8,z+.66],scale:[.10,.17,.012]});
+   }
+ }
+ for(const [instances,material] of [[buildings,building],[windows,cityWindow]]){
+   const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,instances.length);
+   const matrix=new THREE.Object3D();
+   instances.forEach((instance,index)=>{matrix.position.set(...instance.position);matrix.scale.set(...instance.scale);matrix.updateMatrix();mesh.setMatrixAt(index,matrix.matrix);});
+   mesh.instanceMatrix.needsUpdate=true;mesh.userData.shadowDisabled=true;mesh.computeBoundingSphere();skyline.add(mesh);
+ }
+ for(const [x,z] of [[-6.3,2.1],[6.8,-.6]]){
+   tube(world,.16,.05,x,.03,z,bronze);tube(world,.025,1.6,x,.82,z,bronze);
+   const shade=surface('#f0d7ad',.52,.0,1,'#eac396');tube(world,.14,1.05,x,1.32,z,shade);
+   const light=new THREE.PointLight('#ffcf95',18,8,2);light.position.set(x,1.6,z);world.add(light);
+ }
+ const windowLight=new THREE.DirectionalLight('#c5d9f2',1.8);windowLight.position.set(-3,6,-8);windowLight.target.position.set(0,0,1);world.add(windowLight,windowLight.target);
+ return {windowFallback,environment:penthouseTexture('environment')};
+}
 function architecture(world,spec){
  const [w,h,d]=spec.dimensions_m,sty=spec.palette;
  const barn=spec.template.includes('barn');
  const hotel=spec.template==='luxury_suite';
+ if(hotel)return penthouseArchitecture(world,spec);
  const floorPattern=hotel?'polished-tile':barn?'barn-dirt':spec.template==='school_cafeteria'?'polished-tile':'concrete';
  const wallPattern=barn?'planks':spec.template==='pacifica_church'?'masonry':hotel?'fabric':'concrete';
  const floor=surface(sty.floor,hotel?.19:.87,hotel?.22:.02,1,null,floorPattern);
@@ -400,9 +518,47 @@ export function createBraindanceDiorama(sceneDoc){
  const spec=sceneDoc.visual_reconstruction;
  if(!spec)throw Error('This case has no procedural scene specification');
  const world=new THREE.Group();world.name='Illustrative braindance — '+sceneDoc.title;
- architecture(world,spec);
+ const architectural=architecture(world,spec);
  const refs=new Map();
  for(const obj of spec.objects){const g=item(obj,spec.palette);world.add(g);refs.set(obj.id,g);}
+ if(sceneDoc.id==='cp2077-yorinobu-suite')refinePenthouseSecondaryProps(refs);
+ let disposed=false;
+ const assetLoader=sceneDoc.id==='cp2077-yorinobu-suite'?createSceneAssetLoader('./assets/penthouse/manifest.json'):null;
+ const assetState=assetLoader?.state||{status:'ready',total:0,pending:0,loaded:0,failed:0,instances:0,bytes:0,errors:[]};
+ const replacements=[];
+ function replace(id,assetId,{offset=[0,0,0],scale=[1,1,1],yaw=0,onReady}={}){
+   const anchor=refs.get(id);if(!anchor)return Promise.resolve();
+   const fallback=new THREE.Group();fallback.name='Loading fallback: '+id;
+   for(const child of [...anchor.children])fallback.add(child);anchor.add(fallback);
+   const record={anchorId:id,assetId,status:'loading'};replacements.push(record);
+   return assetLoader.instantiate(assetId).then(({model})=>{
+     if(disposed)return;
+     model.position.set(...offset);model.scale.set(...scale);model.rotation.y=yaw;
+     anchor.add(model);fallback.visible=false;record.status='loaded';onReady?.();
+   }).catch(error=>{record.status=disposed?'disposed':'fallback';if(!disposed)record.error=error.message;});
+ }
+ const assetTasks=[];
+ if(assetLoader){
+   assetTasks.push(replace('sofa-1','lounge-chair',{offset:[0,-.5,0],yaw:.08}));
+   assetTasks.push(replace('sofa-2','lounge-chair',{offset:[0,-.5,0],scale:[.78,1,.92],yaw:-.20}));
+   assetTasks.push(replace('coffee-table','coffee-table',{offset:[0,-.57,0],onReady:()=>{
+     // Preserve the story anchor; only the illustrative prop is grounded on the new table.
+     const anchor=refs.get('ice-bucket');if(!anchor)return;
+     for(const child of anchor.children)child.visible=false;
+     const bucket=penthouseIceBucket();bucket.position.y=-.69;anchor.add(bucket);
+   }}));
+   assetTasks.push(replace('city-window','window-assembly',{offset:[0,-2.2,0],onReady:()=>{
+     architectural.windowFallback.visible=false;
+     if(refs.get('holo-wall'))refs.get('holo-wall').visible=false;
+   }}));
+   assetTasks.push(replace('Yorinobu','clothed-adult',{yaw:.10}));
+   assetTasks.push(replace('Evelyn','clothed-adult',{scale:[.94,.957,.94],yaw:-.35}));
+   const decor=item({id:'penthouse-decor',kind:'counter',position:[-.6,0,-4.85],size:[2.7,.75,.6]},spec.palette);
+   world.add(decor);refs.set('penthouse-decor',decor);
+   assetTasks.push(replace('penthouse-decor','decor-group'));
+   world.traverse(object=>{if(object.isMesh&&!object.material?.transparent&&!object.userData.shadowDisabled){object.castShadow=true;object.receiveShadow=true;}});
+ }
+ const assetsReady=Promise.all(assetTasks).then(()=>({state:assetState,replacements}));
  const markers=[];
  for(const event of sceneDoc.events){
    const anchor=refs.get(event.anchor_id);if(!anchor)continue;
@@ -459,11 +615,8 @@ export function createBraindanceDiorama(sceneDoc){
    return true;
  }
  function dispose(){
-   world.traverse(x=>{
-     if(x.geometry)x.geometry.dispose();
-     const ms=x.material?(Array.isArray(x.material)?x.material:[x.material]):[];
-     for(const m of ms){if(m.map&&!m.map.userData?.braindanceShared)m.map.dispose();m.dispose();}
-   });
+   if(disposed)return;disposed=true;
+   if(assetLoader)assetLoader.dispose([world]);else disposeObjectTrees([world]);
  }
- return {world,focus,tick,positionAt,markers,dispose,spawnCamera:spec.camera};
+ return {world,focus,tick,positionAt,markers,dispose,spawnCamera:spec.camera,assetsReady,assetState,replacements,environment:architectural?.environment||null};
 }
