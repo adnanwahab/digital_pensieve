@@ -100,15 +100,15 @@ export function installCloudPanel({ getFrames, buildArchive, loadModel, notify }
     <div id="cloud-private-handoff" class="cloud-private-handoff" hidden>
       <span class="cloud-private-label">MODAL · PRIVATE STUDIO</span>
       <h3>Your room. Your private studio.</h3>
-      <p>Capture, preview depth, select objects, and write clues here. Room reconstruction opens in the owner’s private, signed-in GPU studio.</p>
+      <p>Record a short webcam walkthrough or capture overlapping stills here. Stop recording to extract frames, preview their depth, and attach clues. Full room reconstruction runs in the owner’s private, signed-in GPU studio.</p>
       <ol class="cloud-private-steps">
-        <li>Save your case ZIP, including its captured frames and clues.</li>
+        <li>Record a video walkthrough, review its extracted JPEG frames, then save the case ZIP with those frames and your clues. The original video stays on your device.</li>
         <li>Open the private studio, sign in, and choose <strong>Open a case ZIP</strong>. Reconstruct the selected room views, then export the resulting PLY.</li>
         <li>Return here and choose <strong>Import scan</strong> to explore that room and add spatial clues.</li>
       </ol>
       <button id="cloud-export-for-studio" class="button full">Save case for GPU studio</button>
       <a id="cloud-private-studio" class="button primary full cloud-private-open" target="_blank" rel="noopener noreferrer" hidden>Open private GPU studio</a>
-      <p id="cloud-private-status" class="fine-print" role="status">No images are sent from this museum page. Opening the studio does not start a GPU; reconstruction is a separate action there.</p>
+      <p id="cloud-private-status" class="fine-print" role="status">No video or images are uploaded from the museum. Only selected images from the case are uploaded when you explicitly submit a GPU job in the private studio.</p>
     </div>`;
   document.querySelector('.session-tools').before(section);
   const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = './cloud.css'; document.head.append(style);
@@ -143,7 +143,7 @@ export function installCloudPanel({ getFrames, buildArchive, loadModel, notify }
     try {
       const destination = normalizePrivateStudioURL(config.privateStudioUrl);
       el('private-studio').href = destination; el('private-studio').hidden = false;
-      el('private-status').textContent = 'No images are sent from this museum page. Opening the studio does not start a GPU; reconstruction is a separate action there.';
+      el('private-status').textContent = 'No video or images are uploaded from the museum. Only selected case images are uploaded when you submit a job in the private studio.';
     } catch (error) {
       el('private-studio').removeAttribute('href'); el('private-studio').hidden = true;
       el('private-status').textContent = `${error.message} Local capture, depth previews, and clues still work. No images have been uploaded.`;

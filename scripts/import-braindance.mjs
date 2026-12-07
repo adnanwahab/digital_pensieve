@@ -12,11 +12,16 @@ const studio = 'https://braindance-room-investigator.shel-bernstein123.chatgpt.s
 // environment files and local credentials never enter the public directory.
 const assets = ['app.js', 'viewer.js', 'styles.css', 'cloud-client.js', 'cloud.css',
   'selection-client.js', 'selection-worker.js', 'depth-client.js', 'depth-worker.js',
-  'gpu-setup.html', 'reconstruction-guide.html', 'reconstruct.py', 'braindance-source.zip'];
+  'video-capture.js', 'gpu-setup.html', 'reconstruction-guide.html', 'reconstruct.py', 'braindance-source.zip'];
+let html = await readFile(join(source, 'dist/index.html'), 'utf8');
+// Fail BEFORE modifying the public museum if the private upstream is older than
+// its local recording feature. Keep the current museum build instead of losing it.
+if (!html.includes('id="record-video"') || !html.includes("id=\"braindance-impact-note\"")) {
+  throw new Error('The upstream studio lacks the museum video-recording/impact-note UI. Update the studio first; leaving the museum build unchanged.');
+}
 await mkdir(destination, { recursive: true });
 for (const asset of assets) await copyFile(join(source, 'dist', asset), join(destination, asset));
 
-let html = await readFile(join(source, 'dist/index.html'), 'utf8');
 if (!html.includes('<html lang="en">') || !html.includes('id="modal-connection-tagline"')) {
   throw new Error('Unexpected Braindance source markup; review the import transformations.');
 }

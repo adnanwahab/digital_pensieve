@@ -1,18 +1,70 @@
 import { installCloudPanel } from './cloud-client.js';
 import { DepthEstimator } from './depth-client.js';
 import { SelectionDialog, decodeSelection, encodeSelection } from './selection-client.js';
+import { RoomVideoRecorder, videoSampleTimes, MAX_RECORDING_SECONDS } from './video-capture.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_FRAMES = 60;
 const MAX_ZIP_BYTES = 180 * 1024 * 1024;
-const state = { frames: [], clues: [], selectedId: null, activeFrameId: null, sceneKind: 'demo', sceneId: 'demo-room-v1', model: null, stream: null, autoTimer: null, playTimer: null, pinMode: false, dirty: false, importing: false, loadToken: 0 };
+const state = { frames: [], clues: [], selectedId: null, activeFrameId: null, sceneKind: 'demo', sceneId: 'demo-room-v1', model: null, stream: null, lastVideo: null, autoTimer: null, playTimer: null, pinMode: false, dirty: false, importing: false, loadToken: 0 };
 let viewer = null;
 let cloudPanel = null;
 let demoClues = [];
 let toastTimer;
 const estimator = new DepthEstimator();
 let editingSelectionId = null;
+let recordingFrameTimer = null;
+let recordingFrameStart = 0;
+let recordingFrames = [];
+function stopRecordingFrameSampling() {
+  clearInterval(recordingFrameTimer);
+  recordingFrameTimer = null;
+}
+function grabRecordingFrame() {
+  const video = $('camera-video');
+  if (!state.stream || !video.videoWidth || state.frames.length + recordingFrames.length >= MAX_FRAMES) {
+    if (state.frames.length + recordingFrames.length >= MAX_FRAMES) roomVideoRecorder.stop();
+    return;
+  }
+  const time = Math.max(0, (Date.now() - recordingFrameStart) / 1000);
+  const image = imageFromSource(video, video.videoWidth, video.videoHeight);
+  recordingFrames.push({
+    id: id('frame'), name: `Webcam video · ${formatTime(time)}`, time,
+    createdAt: new Date().toISOString(), source: 'webcam-video', ...image
+  });
+  if (state.frames.length + recordingFrames.length >= MAX_FRAMES) roomVideoRecorder.stop();
+}
 const selectionDialog = new SelectionDialog({ onApply: applyObjectSelection });
+const roomVideoRecorder = new RoomVideoRecorder({
+  onProgress: ({ durationSeconds, maxSeconds }) => {
+    $('record-video').textContent = 'Stop video recording';
+    $('record-status').textContent = `REC · ${formatTime(durationSeconds)} / ${formatTime(maxSeconds)} · ${recordingFrames.length} live keyframes · no audio`;
+  },
+  onComplete: async (file, { durationSeconds }) => {
+    stopRecordingFrameSampling();
+    state.lastVideo = file;
+    $('download-video').hidden = false;
+    const frames = recordingFrames.splice(0);
+    if (frames.length) {
+      state.frames.push(...frames);
+      changed(); renderFrames();
+      await showFrame(frames.at(-1).id);
+    }
+    $('record-status').textContent = frames.length
+      ? `Recorded ${formatTime(durationSeconds)} with ${frames.length} sharp source frames. Export the case ZIP and submit it in your private GPU studio to reconstruct one shared room.`
+      : 'Original video saved locally, but no live frames were captured. Download the recording and reimport it to extract frames.';
+    if (!frames.length) toast('No usable frames were captured. Download or reimport the original video.', 9000);
+    updateFrameControls();
+  },
+  onError: error => {
+    stopRecordingFrameSampling();
+    const frames = recordingFrames.splice(0);
+    if (frames.length) { state.frames.push(...frames); changed(); renderFrames(); showFrame(frames.at(-1).id); }
+    $('record-status').textContent = `Recording error: ${error.message}. ${frames.length} captured frames preserved.`;
+    toast(`Video recording failed: ${error.message}`, 9000);
+    updateFrameControls();
+  }
+});
 const kindLabels = { observation: 'Observation', question: 'Question', hypothesis: 'Story idea' };
 const frameNow = () => state.frames.find(f => f.id === state.activeFrameId);
 const visibleClues = () => state.clues.filter(c => c.sceneId === state.sceneId);
@@ -44,12 +96,19 @@ function updateFrameControls() {
   $('estimate-depth').disabled = !isFrame || estimator.busy;
   $('select-object').disabled = !isFrame || !viewer;
   $('estimate-depth').textContent = isFrame && f.depth ? 'Re-estimate this frame' : 'Estimate this frame';
-  $('depth-description').textContent = isFrame ? (f.depth ? 'This frame has inferred depth. Its geometry is independent of the other frames.' : 'Create a point cloud from this image with a local depth model.') : 'Capture or import a frame to create an estimated 3D view.';
+  $('depth-description').textContent = isFrame ? (f.depth ? 'Single-frame depth only. To align views into one room, record a walkthrough and reconstruct its extracted frames in the private GPU studio.' : 'Create a point cloud from this image with a local depth model.') : 'Capture or import a frame to create an estimated 3D view.';
   $('depth-adjustments').hidden = !isFrame || !f?.depth;
   $('play-frames').disabled = state.frames.length < 2;
   $('frame-count').textContent = `${state.frames.length} frame${state.frames.length === 1 ? '' : 's'}`;
-  $('capture-frame').disabled = !state.stream || state.frames.length >= MAX_FRAMES || state.importing;
-  $('auto-capture').disabled = !state.stream || state.frames.length >= MAX_FRAMES || state.importing;
+  $('import-images').disabled = state.importing || roomVideoRecorder.active;
+  $('capture-frame').disabled = !state.stream || state.frames.length >= MAX_FRAMES || state.importing || roomVideoRecorder.active;
+  $('auto-capture').disabled = !state.stream || state.frames.length >= MAX_FRAMES || state.importing || roomVideoRecorder.active;
+  const recordingAvailable = Boolean(state.stream) && state.frames.length < MAX_FRAMES - 2 && !state.importing;
+  $('record-video').disabled = roomVideoRecorder.active ? roomVideoRecorder.stopping : !recordingAvailable;
+  $('record-video').textContent = roomVideoRecorder.active ? (roomVideoRecorder.stopping ? 'Finalizing recording…' : 'Stop video recording') : 'Record room video';
+  $('record-video').setAttribute('aria-pressed', String(roomVideoRecorder.active));
+  $('camera-select').disabled = roomVideoRecorder.active;
+  $('download-video').hidden = !state.lastVideo;
   $('show-model').hidden = !state.model;
   cloudPanel?.refresh();
 }
@@ -173,6 +232,7 @@ function stopAuto() {
   $('auto-capture').textContent = 'Auto · 2s'; $('auto-capture').setAttribute('aria-pressed', 'false');
 }
 function stopCamera() {
+  if (roomVideoRecorder.active) { stopRecordingFrameSampling(); roomVideoRecorder.stop(); }
   stopAuto();
   if (state.stream) for (const track of state.stream.getTracks()) track.stop();
   state.stream = null; $('camera-video').srcObject = null;
@@ -193,7 +253,7 @@ async function startCamera(deviceId) {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } }), width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     state.stream = stream; $('camera-video').srcObject = stream; await $('camera-video').play();
     $('camera-placeholder').hidden = true; $('camera-badge').hidden = false;
-    $('camera-toggle').textContent = 'Turn camera off'; $('camera-status').textContent = 'Live locally. Capture a frame, or start a sweep at one frame every 2 seconds.';
+    $('camera-toggle').textContent = 'Turn camera off'; $('camera-status').textContent = 'Live locally. Record a video walkthrough or capture individual frames. Recording never includes audio.';
     const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     $('camera-select').replaceChildren();
     devices.forEach((d, index) => { const option = document.createElement('option'); option.value = d.deviceId; option.textContent = d.label || `Camera ${index + 1}`; $('camera-select').append(option); });
@@ -225,7 +285,8 @@ function captureFrame() {
   else if (!state.autoTimer) toast(`Captured frame ${state.frames.length}.`);
 }
 async function importMedia(files) {
-  if (state.importing) return;
+  if (roomVideoRecorder.active) { toast('Stop the camera recording before importing another video.'); return 0; }
+  if (state.importing) return 0;
   state.importing = true; stopPlayback(); stopAuto(); updateFrameControls(); let lastId; let imported = 0;
   busyButton($('import-images'), true, 'Importing…');
   try {
@@ -245,6 +306,7 @@ async function importMedia(files) {
     else toast('Choose an image or a supported video. A case can hold up to 60 frames.');
   } catch (error) { if (imported) { changed(); renderFrames(); } toast(`Import stopped: ${error.message}`, 9000); }
   finally { state.importing = false; busyButton($('import-images'), false, 'Use photos or a video'); $('images-input').value = ''; updateFrameControls(); }
+  return imported;
 }
 function waitEvent(target, type, timeout = 15000) {
   return new Promise((resolve, reject) => {
@@ -261,12 +323,12 @@ async function sampleVideo(file, remaining) {
   try {
     const ready = waitEvent(video, 'loadeddata'); video.src = url; await ready;
     if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error('Video duration is unavailable. Try a standard MP4 clip.');
-    const count = Math.min(remaining, Math.max(1, Math.ceil(video.duration / 2)));
-    for (let index = 0; index < count; index++) {
-      const time = Math.min(video.duration - .03, index * video.duration / count);
+    const times = videoSampleTimes(video.duration, remaining);
+    for (let index = 0; index < times.length; index++) {
+      const time = times[index];
       if (Math.abs(video.currentTime - time) > .001) { const seeked = waitEvent(video, 'seeked'); video.currentTime = time; await seeked; }
       frames.push({ id: id('frame'), name: `${file.name} · ${formatTime(time)}`, time, createdAt: new Date().toISOString(), source: 'video-import', ...imageFromSource(video, video.videoWidth, video.videoHeight) });
-      $('import-images').textContent = `Reading ${index + 1} / ${count}…`;
+      $('import-images').textContent = `Reading ${index + 1} / ${times.length}…`;
       await new Promise(resolve => setTimeout(resolve, 0));
     }
     return frames;
@@ -442,6 +504,39 @@ $('edit-selection').addEventListener('click', () => openObjectSelection(true));
 $('camera-toggle').addEventListener('click', () => state.stream ? stopCamera() : startCamera());
 $('camera-select').addEventListener('change', () => startCamera($('camera-select').value));
 $('capture-frame').addEventListener('click', captureFrame);
+$('record-video').addEventListener('click', () => {
+  if (roomVideoRecorder.active) {
+    stopRecordingFrameSampling();
+    roomVideoRecorder.stop();
+    $('record-status').textContent = 'Finalizing the video and its live keyframes…';
+    updateFrameControls();
+    return;
+  }
+  if (!state.stream || state.frames.length >= MAX_FRAMES - 2) {
+    toast('Enable the camera and leave room for at least three video frames.');
+    return;
+  }
+  stopAuto(); stopPlayback();
+  try {
+    roomVideoRecorder.start(state.stream);
+    recordingFrameStart = Date.now();
+    recordingFrames = [];
+    grabRecordingFrame();
+    recordingFrameTimer = setInterval(grabRecordingFrame, 1250);
+    state.lastVideo = null;
+    $('download-video').hidden = true;
+    updateFrameControls();
+  } catch (error) {
+    $('record-status').textContent = error.message;
+    toast(error.message, 8000);
+    updateFrameControls();
+  }
+});
+$('download-video').addEventListener('click', () => {
+  if (!state.lastVideo) return;
+  download(state.lastVideo, state.lastVideo.name);
+});
+window.addEventListener('pagehide', () => { stopRecordingFrameSampling(); roomVideoRecorder.dispose(); });
 $('auto-capture').addEventListener('click', () => {
   if (state.autoTimer) { stopAuto(); toast('Sweep paused. Your captured views are in the timeline.'); return; }
   if (!state.stream || state.frames.length >= MAX_FRAMES) return;
