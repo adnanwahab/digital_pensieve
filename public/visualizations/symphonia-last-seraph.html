@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b22">
+  <meta name="description" content="Four companions. One fallen hero. A playable Tales of Symphonia fan battle with Three.js WebGPU, party tactics, elemental artes, and optional voice incantations.">
+  <title>Symphonia · The Last Seraph</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071b22'/%3E%3Cpath d='M32 6 39 25 58 32 39 39 32 58 25 39 6 32 25 25Z' fill='%23e8cd8c'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%232f8e92'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/symphonia-last-seraph/style.css">
+  <script type="importmap">{"imports":{"three":"/symphonia-last-seraph/vendor/three.webgpu.js","three/webgpu":"/symphonia-last-seraph/vendor/three.webgpu.js","three/tsl":"/symphonia-last-seraph/vendor/three.tsl.js"}}</script>
+</head>
+<body class="is-ready is-loading">
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/><path d="M12 7v10M7 12h10"/></symbol>
+    <symbol id="i-swords" viewBox="0 0 24 24"><path d="m4 3 3 1 13 13-3 3L4 7Zm16 0-3 1-5 5m-3 3-5 5 3 3 5-5M2 16l6 6M16 22l6-6M3 21l2-2m14 0 2 2"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13 2s2 4-1 7c-1-3-3-4-3-4S9 9 6 12c-5 6 1 11 6 10s8-5 6-10c-1-3-3-4-3-4s0 4-2 4c2-5 0-10 0-10Z"/><path d="M12 15c-3 3-2 5 0 5s3-2 0-5Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m14 2-9 12h7l-2 8 9-12h-7Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><path d="m17 2 1.1 3L21 6l-2.9 1L17 10l-1-3-3-1 3-1Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 6l-1-1.2a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-9.4a5.5 5.5 0 0 0 0-7.8Z"/><path d="M12 9v8m-4-4h8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24"><path d="M3 21 18 6M7 17c-6-11 11-18 14-14s-5 17-14 14ZM10 14v-4m4 0h5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C9 3 4 3 2 4v16c3-1 7-1 10 1 3-2 7-2 10-1V4c-2-1-7-1-10 1Zm0 0v16M5 8h4M5 12h4m6-4h4m-4 4h4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 3-6 5H2v8h3l6 5Zm4 5a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="m11 3-6 5H2v8h3l6 5Zm5 6 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7Zm7 0h3v16h-3Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 3 14 9-14 9Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 8a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3v1"/></symbol>
+    <symbol id="i-dodge" viewBox="0 0 24 24"><path d="m13 3 5 3-4 4 4 3-4 8m-2-10-4 3-5-1M2 5h6M1 9h5m7 12h5"/><circle cx="18" cy="3" r="2"/></symbol>
+    <symbol id="i-crystal" viewBox="0 0 24 24"><path d="m12 2 8 6-3 12-5 2-5-2L4 8Zm0 0v20M4 8l8 4 8-4M7 20l5-8 5 8"/></symbol>
+    <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 2c0 0-8 10-8 14a8 8 0 0 0 16 0c0-4-8-14-8-14ZM8 15c-1 2 0 4 2 4"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M2 8h14c6 0 6-6 2-6-2 0-3 1-3 3M2 12h17c5 0 5 7 1 7-2 0-3-1-3-3M2 16h8c4 0 4 6 0 6"/></symbol>
+    <symbol id="i-earth" viewBox="0 0 24 24"><path d="m2 20 5-12 5 4 4-10 6 18ZM7 8l2 12m3-8 2 8m2-18 2 18"/></symbol>
+    <symbol id="i-ice" viewBox="0 0 24 24"><path d="M12 1v22M2 6l20 12M2 18 22 6M8 3l4 3 4-3M8 21l4-3 4 3M2 10l5-1-1-5M22 14l-5 1 1 5M6 20l1-5-5-1M18 4l-1 5 5 1"/></symbol>
+    <symbol id="i-potion" viewBox="0 0 24 24"><path d="M9 2h6v3h-1v4c8 5 7 13-2 13S2 14 10 9V5H9Zm-2 12h10M8 17h8"/></symbol>
+  </defs></svg>
+  <main id="game" aria-label="Symphonia: The Last Seraph battle arena">
+    <canvas id="battle-canvas" aria-label="3D battle arena. Use the controls below to play."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <header class="top-hud">
+      <div class="wordmark"><svg class="brand-mark"><use href="#i-star"/></svg><div><span class="brand-small">TALES OF</span><span class="brand-title">SYMPHONIA</span><span class="brand-sub">THE LAST SERAPH</span></div></div>
+      <section class="boss-panel" aria-label="Mithos boss status">
+        <div class="boss-heading"><span class="boss-title">THE FALLEN HERO</span><span id="boss-phase">PHASE I / III</span></div>
+        <div class="boss-name"><span class="boss-ornament">◇</span><h1>Mithos</h1><span class="boss-ornament">◇</span></div>
+        <div class="boss-health-track" role="progressbar" id="boss-health" aria-label="Mithos HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="boss-health-ghost"></div><div id="boss-health-fill"></div></div>
+        <div class="boss-health-meta"><span id="boss-subtitle">An oath, broken by eternity.</span><span id="boss-hp-text">THE FINAL ENCOUNTER</span></div>
+        <div class="boss-cast" id="boss-cast" hidden><span id="boss-cast-name">Judgment</span><div class="cast-track"><i id="boss-cast-fill"></i></div><small>MOVE OUT OF THE LIGHT</small></div>
+      </section>
+      <div class="top-tools">
+        <div class="renderer-badge"><span id="renderer-type">THREE.JS</span><span id="fps-value">— FPS</span></div>
+        <div class="tool-row">
+          <button class="icon-button" id="sound-toggle" title="Enable sound" aria-label="Enable sound" aria-pressed="false"><svg><use href="#i-muted"/></svg></button>
+          <button class="icon-button" id="help-toggle" title="How to play (H)" aria-label="How to play"><svg><use href="#i-help"/></svg></button>
+          <button class="icon-button" id="pause-toggle" title="Pause (Esc)" aria-label="Pause battle" disabled><svg><use href="#i-pause"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <section class="intro-panel" id="intro-panel">
+      <div class="intro-eyebrow"><span></span> AT THE EDGE OF SALVATION</div>
+      <h2>One last<br><em>symphony.</em></h2>
+      <p>Four companions. One fallen hero.<br>Stand together beneath a fractured sky.</p>
+      <div class="intro-party" aria-label="Your party"><span style="--hero:#ee8e80">LLOYD</span><b>·</b><span style="--hero:#80ceef">GENIS</span><b>·</b><span style="--hero:#eed29b">COLETTE</span><b>·</b><span style="--hero:#c9a5f1">RAINE</span></div>
+      <fieldset class="difficulty-picker"><legend>CHOOSE YOUR CHALLENGE</legend><label><input type="radio" name="difficulty" value="story"><span>Story</span></label><label><input type="radio" name="difficulty" value="normal" checked><span>Normal</span></label><label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label></fieldset>
+      <button class="primary-button enter-button" id="start-button" disabled><svg><use href="#i-swords"/></svg><span>Opening the gate…</span><kbd>ENTER</kbd></button>
+      <div class="intro-links"><button id="intro-guide">How to play</button><span>·</span><button id="intro-spells">Explore the artes</button></div>
+      <p class="fan-note">A fan-made encounter · Original procedural art</p>
+    </section>
+
+    <aside class="battle-sidebar" id="battle-sidebar">
+      <div class="location-marker"><svg><use href="#i-crystal"/></svg><div><span>THE CELESTIAL THRESHOLD</span><strong>Face the fallen hero</strong></div></div>
+      <div class="tactics-panel"><div class="section-caption">PARTY TACTICS</div><div class="tactics-options" role="group" aria-label="Party tactics"><button data-tactic="balanced" class="active" title="Balance offense and healing">Balanced</button><button data-tactic="aggressive" title="Spend mana and focus damage">Assault</button><button data-tactic="defensive" title="Prioritize evasion and healing">Defend</button></div><p id="tactic-description">Your companions fight beside you.</p></div>
+      <div class="battle-log" id="battle-log" aria-label="Recent battle events"></div>
+    </aside>
+    <div class="combo-panel" id="combo-panel" hidden><span id="combo-count">0</span><div>HIT COMBO<small id="combo-message">Keep the pressure on</small></div></div>
+    <div id="character-labels" aria-hidden="true"></div>
+    <div id="damage-layer" aria-hidden="true"></div>
+    <div class="announcer" id="announcer" aria-live="polite"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="battle-tip" id="battle-tip"><span class="tip-line"></span><span id="battle-tip-text">A bond stronger than fate.</span><span class="tip-line"></span></div>
+
+    <nav class="battle-dock" aria-label="Party and battle actions">
+      <div class="dock-topline"><span><i class="live-spark"></i><span id="party-label">YOUR PARTY</span></span><span id="time-label">SWITCH WITH 1–4</span></div>
+      <div class="party-cards" id="party-cards"></div>
+      <div class="action-bar">
+        <button class="action-button attack-button" id="attack-button" disabled><kbd>SPACE</kbd><svg><use href="#i-swords"/></svg><span>Attack<small id="attack-subtitle">Twin blades</small></span></button>
+        <div class="arte-buttons" id="arte-buttons"></div>
+        <div class="utility-actions"><button id="dodge-button" disabled title="Dodge (F)"><svg><use href="#i-dodge"/></svg><span>Dodge</span><kbd>F</kbd></button><button id="guard-button" disabled title="Hold to guard (Shift)"><svg><use href="#i-shield"/></svg><span>Guard</span><kbd>⇧</kbd></button></div>
+        <button class="unison-button" id="unison-button" disabled title="Unison Attack (U)"><svg class="unison-ring" viewBox="0 0 64 64"><circle class="unison-track" cx="32" cy="32" r="28"/><circle id="unison-progress" cx="32" cy="32" r="28"/></svg><svg class="unison-star"><use href="#i-star"/></svg><span>UNISON <b id="unison-value">0%</b></span><kbd>U</kbd></button>
+      </div>
+      <div class="dock-footer"><span class="move-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move <span class="divider">/</span> <span>Leave glowing attack zones</span></span><div><button id="items-toggle"><svg><use href="#i-potion"/></svg>Items</button><button id="spellbook-toggle"><svg><use href="#i-book"/></svg>Artes</button><button id="voice-toggle" aria-pressed="false"><svg><use href="#i-mic"/></svg><span id="voice-button-label">Voice</span><kbd>V</kbd></button></div></div>
+    </nav>
+    <div class="mobile-joystick" id="joystick" aria-label="Touch movement joystick"><span id="joystick-knob"></span><i>MOVE</i></div>
+    <div class="listen-banner" id="listen-banner" hidden><span class="listen-pulse"></span><span id="listen-text">Listening for an incantation…</span><button id="stop-voice">Stop</button></div>
+    <div class="load-status" id="load-status" role="status"><span class="loading-orbit"></span><span id="load-message">Summoning the celestial threshold</span></div>
+  </main>
+
+  <dialog class="drawer" id="spell-drawer" aria-labelledby="drawer-title">
+    <div class="drawer-heading"><div><span class="section-caption">TACTICAL COMMANDS</span><h2 id="drawer-title">The artes grimoire</h2></div><button class="icon-button close-dialog" data-close="spell-drawer" aria-label="Close grimoire"><svg><use href="#i-close"/></svg></button></div>
+    <nav class="drawer-tabs" aria-label="Command sections"><button data-tab="artes" class="active">Artes</button><button data-tab="items">Items</button><button data-tab="voice">Voice</button></nav>
+    <section id="tab-artes" class="tab-content"><p class="drawer-description">Command any companion to cast. Battle pauses while you choose.</p><div class="spell-filters" id="spell-filters"></div><label class="search-box"><span class="sr-only">Find an arte</span><input id="spell-search" placeholder="Find an arte…" autocomplete="off"></label><div id="spell-list" class="spell-list"></div></section>
+    <section id="tab-items" class="tab-content" hidden><p class="drawer-description">Items affect the selected hero. Select a fallen companion before using a Life Bottle.</p><div id="item-list"></div><div class="item-hero-select" id="item-hero-select"></div></section>
+    <section id="tab-voice" class="tab-content" hidden><p class="drawer-description">Give your party a voice. Say an arte’s name, switch companions, or call a Unison Attack.</p><div class="voice-status-card"><svg><use href="#i-mic"/></svg><strong id="voice-status-title">Your voice is an incantation.</strong><p id="voice-status-detail">Microphone access starts only when you choose Listen.</p><button class="primary-button" id="drawer-listen">Listen for spells</button><small>Uses your browser’s speech service; audio may be processed online.</small></div><div class="section-caption">TRY SAYING</div><div class="phrase-examples"><button data-phrase="Genis, cast Indignation">“Genis, cast Indignation”</button><button data-phrase="Raine, heal us">“Raine, heal us”</button><button data-phrase="Switch to Lloyd">“Switch to Lloyd”</button><button data-phrase="Unison attack">“Unison attack”</button></div><form id="command-form"><label for="command-input">Or type your command</label><div class="input-action"><input id="command-input" placeholder="Cast Thunder Blade" autocomplete="off"><button type="submit">Cast</button></div></form><details class="custom-incantation"><summary>Create your own incantation</summary><p>Bind a phrase to an arte. Saved only in this browser.</p><form id="incantation-form"><label for="incantation-ability">Arte</label><select id="incantation-ability"></select><label for="incantation-phrase">Your phrase</label><input id="incantation-phrase" maxlength="80" placeholder="Sky above, lend me your thunder" required><button class="secondary-button" type="submit">Bind incantation</button></form><div id="custom-phrases"></div></details><p class="voice-footnote">If microphone access is blocked in an embed, open the game in its own tab and allow microphone access in your browser’s site controls. All commands also work by typing or clicking.</p></section>
+  </dialog>
+
+  <dialog class="center-dialog" id="pause-dialog" aria-labelledby="pause-title"><button class="icon-button modal-close" data-close="pause-dialog" aria-label="Resume battle"><svg><use href="#i-close"/></svg></button><svg class="dialog-emblem"><use href="#i-moon"/></svg><span class="section-caption">A MOMENT BETWEEN NOTES</span><h2 id="pause-title">Battle paused</h2><p>Take a breath. Your companions will wait.</p><button class="primary-button" id="resume-button">Return to battle <kbd>ESC</kbd></button><button class="secondary-button" id="restart-button">Start a new encounter</button><label class="quality-setting">Visual effects<select id="quality-select"><option value="high">Full atmosphere</option><option value="low">Performance</option></select></label></dialog>
+
+  <dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title"><div class="drawer-heading"><div><span class="section-caption">BATTLE FIELD GUIDE</span><h2 id="help-title">Together, we stand.</h2></div><button class="icon-button" data-close="help-dialog" aria-label="Close guide"><svg><use href="#i-close"/></svg></button></div><p>Control one companion. The other three fight alongside you. Switch at any time, or open the grimoire to command anyone’s arte.</p><div class="help-columns"><section><h3>The essentials</h3><dl class="controls-list"><div><dt><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd></dt><dd>Move around the arena</dd></div><div><dt><kbd>SPACE</kbd></dt><dd>Attack; melee heroes approach their target</dd></div><div><dt><kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd></dt><dd>Your companion’s three quick artes</dd></div><div><dt><kbd>F</kbd> / <kbd>SHIFT</kbd></dt><dd>Dodge / hold guard</dd></div><div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>Lloyd / Genis / Colette / Raine</dd></div><div><dt><kbd>U</kbd> / <kbd>V</kbd></dt><dd>Unison Attack / voice commands</dd></div><div><dt><kbd>ESC</kbd> / <kbd>H</kbd></dt><dd>Pause / this guide</dd></div></dl></section><section><h3>Read the battlefield</h3><ul class="help-tips"><li><strong>Watch the ground.</strong> Golden and crimson shapes mark incoming attacks. Leave them before the cast finishes.</li><li><strong>Protect your casters.</strong> Big spells take time. Raine keeps the party alive; Genis deals elemental damage.</li><li><strong>Break his composure.</strong> Sustained attacks stagger Mithos. Save a powerful arte for that opening.</li><li><strong>Fight as one.</strong> Fill the Unison gauge, then unleash a coordinated party attack.</li><li><strong>Recover together.</strong> Apple Gels restore HP, Orange Gels restore TP, and Life Bottles revive a fallen ally.</li></ul></section></div><details class="credits"><summary>About this fan encounter</summary><p>An original, simplified arena encounter inspired by Tales of Symphonia. Characters and arte names belong to their respective owners. All models, effects, audio, battle balance, and phase mechanics in this prototype were created for this experience; no game assets or soundtrack are included.</p><p>References: <a href="https://aselia.fandom.com/wiki/ToS_-_Genis_Sage:_Techs" target="_blank" rel="noopener noreferrer">Genis’s tech list</a> · <a href="https://aselia.fandom.com/wiki/ToS_-_Mithos_Yggdrasill:_Techs" target="_blank" rel="noopener noreferrer">Mithos’s tech list</a> · <a href="https://www.youtube.com/watch?v=wkhXEezZaVU" target="_blank" rel="noopener noreferrer">Your video reference</a>. The video was not available to inspect during development.</p></details><button class="primary-button" data-close="help-dialog">I’m ready</button></dialog>
+
+  <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title"><svg class="result-emblem"><use href="#i-star"/></svg><span class="section-caption" id="result-caption">THE FINAL NOTE</span><h2 id="result-title">A world worth saving.</h2><p id="result-description">Four voices. One unbroken bond.</p><div class="result-stats" id="result-stats"></div><button class="primary-button" id="play-again">Fight again</button></dialog>
+  <div class="sr-only" id="a11y-status" aria-live="polite"></div>
+  <noscript><div class="no-js">This game needs JavaScript enabled to render the arena and run combat.</div></noscript>
+  <script type="module" src="/symphonia-last-seraph/app.js"></script>
+</body>
+</html>

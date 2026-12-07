@@ -108,6 +108,7 @@ function cacheControl(path: string): string {
   if (path.startsWith("/pensieve-lab/")) return "no-cache"; // keep the workspace, workers and Wasm engine in sync
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
   if (path.startsWith("/voice-sorcerer/")) return "no-cache"; // keep spell modules and the exhibit in sync
+  if (path.startsWith("/symphonia-last-seraph/")) return "no-cache"; // keep the battle modules and the exhibit in sync
   if (path.startsWith("/voice-decorator/") || path === "/mueseum-mode/painting-links.js" || path === "/mueseum-mode/decorator-bridge.js") return "no-cache";
   if (path.startsWith("/aurora-karaoke/")) return "no-cache"; // keep the game and detector in sync after a deploy
   if (path.endsWith(".html") || path === "/") return "no-cache";
@@ -706,7 +707,7 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Access-Control-Allow-Origin": "*",
     Vary: "Accept-Encoding",
   });
-  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html") {
+  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html" || urlPath === "/visualizations/symphonia-last-seraph.html") {
     headers.set("Permissions-Policy", "microphone=(self)");
   }
 
