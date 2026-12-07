@@ -1,6 +1,6 @@
 # AriaScenes in Braindance
 
-The Room Investigator's AriaScenes panel opens real Project Aria captures alongside the existing local capture tools. Choose a scene to load a bounded sample of measured SLAM points and its closed-loop device trajectory. RGB preview video streams from the source only when requested. These points are sparse geometry, not a trained Gaussian-splat reconstruction. The device trajectory and RGB preview use an approximate playback alignment; they do not establish calibrated RGB camera poses.
+The Room Investigator's AriaScenes panel opens real Project Aria captures alongside the existing local capture tools. Choose a scene to load a bounded sample of measured SLAM points and its closed-loop device trajectory. RGB preview video starts only when requested. The Cloudflare workflow switches source and prepared-preview links to `https://braindance-data.adnanwahab.com` after complete verified receipts pass validation. These points are sparse geometry, not a trained Gaussian-splat reconstruction. The device trajectory and RGB preview use an approximate playback alignment; they do not establish calibrated RGB camera poses.
 
 The source is Meta Reality Labs Research's [AriaScenes / Photoreal Scene Reconstruction project](https://github.com/facebookresearch/egocentric_splats), release v0.2, from the supplied `AriaScenes_download_urls.json`. The previews filter and sample the original point data, downsample the trajectory, and retain source filenames, byte counts and SHA-1 values in the catalog.
 
@@ -23,7 +23,9 @@ These are the manifest's download sizes. ZIP extraction, reconstruction intermed
 
 **10 GB is sufficient for the compact viewer workflow, but not for all originals or even all RGB preview videos.** At the default 60,000 points per scene, all 12 point previews occupy at most 8.64 MB, plus the sampled trajectory JSON and catalog. Preparation downloads the 3.39 GB of point and trajectory archives cumulatively, stages one archive at a time, reads CSV/gzip members without extracting them to disk, and deletes each successfully converted archive. It checks free space before staging and verifies the declared byte count and SHA-1 before parsing. It never downloads VRS recordings or RGB videos.
 
-The prepared v0.2 catalog, point previews, trajectory samples and provenance metadata total **16,926,142 bytes (16.93 MB)**. Each scene contains 60,000 displayed points. Case exports retain that scene's prepared geometry, trajectory, original asset checksums and user clues; they do not bundle the remote RGB video or VRS recording.
+The 36 prepared v0.2 point, trajectory and provenance artifacts total **16,875,383 bytes (16.88 MB)**. The small catalog index is separate; its size changes when delivery URLs and storage provenance are published. Each scene contains 60,000 displayed points. Case exports retain that scene's prepared geometry, trajectory, original asset checksums and user clues; they do not bundle the remote RGB video or VRS recording.
+
+The Bun cloud migration streams the full originals through one 64 MiB part at a time without staging source files on disk, so the transfer also fits within the available local storage.
 
 The scenes are Sunroom, Microkitchen, Bike Shop, Livingroom, Multifloor, Plant Hallway, Steakhouse Patio, Open Hallway, Restaurant Patio, Library, Pop Up Shop and Garden.
 
@@ -46,20 +48,24 @@ python3 scripts/prepare-aria-scenes.py \
 
 The default output is `public/braindance/data/`. `--scenes sunroom livingroom` limits preparation to selected scenes while keeping every scene in the catalog. `--max-points 30000` lowers each point-preview cap. `--cache /path/to/staging` selects a staging directory; the default uses a temporary directory. A repeat run reuses previews whose source checksums and preparation settings still match.
 
-Source URLs are supplied download links, not permanent storage. If they expire, obtain a fresh manifest and rerun the catalog command; matching prepared previews are retained. The viewer can continue opening its prepared point clouds when source video is unavailable.
+Upstream download URLs can expire while preparing or mirroring data. Obtain a fresh manifest to resume that work; matching source checksums allow prepared previews and verified cloud objects to be reused. Published Cloudflare links serve the copied objects independently of the upstream download URLs. After regenerating the local catalog, republish it with the Bun workflow and complete source/preview receipts before deploying its delivery links.
 
-After editing the viewer HTML, run `node scripts/sync-braindance.mjs` to update the museum entry. Start `bun run dev`, then open `/visualizations/braindance-room-investigator.html`.
+After editing the viewer HTML, run `bun scripts/sync-braindance.mjs` to update the museum entry. Start `bun run dev`, then open `/visualizations/braindance-room-investigator.html?aria=sunroom`.
 
-## When to use S3
+## Cloudflare R2 storage and publication
 
-Use S3 or equivalent object storage if the project should retain the full originals and serve durable video URLs. Keep those large objects outside the application image and repository. The compact viewer does not require a new bucket.
+The cloud workflow uses the `braindance-aria-scenes` R2 bucket and the approved delivery origin `https://braindance-data.adnanwahab.com`. Complete publication covers **84 originals plus 36 prepared artifacts: 120 objects totaling 133,192,726,951 bytes**. The catalog index stays with the viewer and is excluded from that object total.
 
-For an existing HTTPS S3/CDN mirror, place each original at `BASE/SCENE_ID/FILENAME`, then rewrite catalog asset links:
+Cloud migration, checksum verification and publication use Bun. Follow the [Cloudflare R2 runbook](braindance-cloudflare-r2.md) for account setup, scoped credentials, transfers and public delivery checks. The existing Python helper above remains the tool for generating compact spatial previews from the original MPS archives.
+
+Once the complete original and preview receipts are verified, preview the catalog update:
 
 ```sh
-python3 scripts/prepare-aria-scenes.py \
+bun scripts/publish-aria-r2-catalog.ts \
   --manifest /path/to/AriaScenes_download_urls.json \
-  --asset-base-url https://assets.example.com/aria-scenes/v0.2
+  --receipt .aria-cache/r2-mirror-receipt.json \
+  --previews-receipt .aria-cache/r2-previews-receipt.json \
+  --base-url https://braindance-data.adnanwahab.com --dry-run
 ```
 
-This option only changes links; it creates no bucket and uploads no files. Configure the serving endpoint to return the correct content types and support video byte-range requests. S3 supports [`GetObject` range requests](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html). If browser JavaScript fetches assets across origins, allow the viewer's origin and `GET`/`HEAD` with the required request headers in the [S3 CORS configuration](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cors.html). CORS does not grant object access: retain the access policy appropriate to the dataset and use an authorized delivery endpoint when needed. AWS credentials do not belong in the browser catalog.
+The publisher validates all 84 source objects against the manifest and all 36 prepared artifacts against their local checksums before switching either set of links. Replace `--dry-run` with `--execute` after those checks pass, then deploy the viewer and run the runbook's public delivery verification. R2 access keys stay in the transfer environment; the published catalog contains object URLs and provenance.
