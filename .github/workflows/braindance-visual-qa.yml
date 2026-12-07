@@ -6,6 +6,7 @@ on:
       - 'public/braindance/webgpu-*'
       - 'test/braindance-capture-frames.mjs'
       - 'test/braindance-youtube-frame-capture.py'
+      - 'test/braindance-published-stills.py'
       - '.github/workflows/braindance-visual-qa.yml'
   workflow_dispatch:
   workflow_run:
@@ -55,6 +56,11 @@ jobs:
         run: python3 -m pip install --user --quiet yt-dlp
       - name: Attempt to capture five actual source-video frames
         run: python3 test/braindance-youtube-frame-capture.py
+        env:
+          BRAINDANCE_CAPTURE_OUT: artifacts/braindance-frames
+        continue-on-error: true
+      - name: Fetch published game walkthrough stills for qualitative side-by-side review
+        run: python3 test/braindance-published-stills.py
         env:
           BRAINDANCE_CAPTURE_OUT: artifacts/braindance-frames
         continue-on-error: true
