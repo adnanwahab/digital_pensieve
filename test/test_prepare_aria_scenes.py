@@ -53,6 +53,8 @@ class AriaImporterTests(unittest.TestCase):
         self.assertEqual(scene["preview"]["sourcePointCount"], 202)
         self.assertEqual(scene["preview"]["usablePointCount"], 200)
         self.assertEqual((output / "sunroom/points.bin").stat().st_size, 240)
+        self.assertEqual((output / "sunroom/points.bin").stat().st_mode & 0o777, 0o644)
+        self.assertEqual((output / "catalog.json").stat().st_mode & 0o777, 0o644)
         points = list(struct.iter_unpack("<fff", (output / "sunroom/points.bin").read_bytes()))
         self.assertGreater(max(point[0] for point in points), 150)
         self.assertLess(max(point[0] for point in points), 200)

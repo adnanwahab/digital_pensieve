@@ -52,6 +52,9 @@ def atomic_bytes(path, data):
             temp.unlink(missing_ok=True)
             raise
     try:
+        # NamedTemporaryFile defaults to 0600. Public previews must remain
+        # readable by the unprivileged web-server user after a Docker COPY.
+        temp.chmod(0o644)
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
