@@ -1,4 +1,4 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=aurora-karaoke-1';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=kanto-voice-1';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
