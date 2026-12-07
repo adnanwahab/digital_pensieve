@@ -1,4 +1,4 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=sonic-water-1';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=shadow-storm-groups-1';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
