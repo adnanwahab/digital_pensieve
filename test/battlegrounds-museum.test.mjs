@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { collection, filterCollection, artworkUrl, museumUrl } from '../public/gallery/model.js';
-import { framePath, museumLink, paintingFrameAllow } from '../public/mueseum-mode/painting-links.js';
+import { framePath, museumLink, paintingFrameAllow, isVoicePainting } from '../public/mueseum-mode/painting-links.js';
 
 const games = [
   {
@@ -74,9 +74,10 @@ test('gallery previews deny microphone and the active museum viewer unloads on c
   assert.match(museum, /dialog\.addEventListener\('close',[\s\S]*?frame\.allow = paintingFrameAllow\(file, false\);[\s\S]*?frame\.src = 'about:blank'/);
 
   // The nearby-painting path must apply the same policy to both new games.
-  const access = museum.match(/function syncEchoSwarmFrameAccess\(entry, active = entry\.active\)\{([\s\S]*?)\n    \}/)?.[1];
+  const access = museum.match(/function syncVoicePaintingFrameAccess\(entry, active = entry\.active\)\{([\s\S]*?)\n    \}/)?.[1];
   assert.ok(access, 'The active-painting access hook must remain wired into the museum.');
-  for (const { file } of games) assert.ok(access.includes(`'${file}'`), file);
+  assert.match(access, /if \(!isVoicePainting\(iframe\.dataset\.artwork\)\) return false/);
+  for (const { file } of games) assert.equal(isVoicePainting(file), true, file);
   assert.match(access, /active && activeBallotArtwork === iframe\.dataset\.artwork/);
   assert.match(access, /!pensieveOpen && !document\.getElementById\('painting-viewer'\)\?\.open/);
   assert.match(access, /paintingFrameAllow\(iframe\.dataset\.artwork, selected, iframe\.dataset\.src\)/);

@@ -6,6 +6,7 @@ import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
 import { decorateGallery } from "./mini-symphony.ts";
 import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
+import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -43,6 +44,7 @@ const VISUALIZATIONS_DIR = join(ROOT, "visualizations");
 const PORT = Number(process.env.PORT ?? 8080);
 const echoSwarm = createEchoSwarmHandler({ env: process.env });
 const battlegrounds = createBattlegroundsHandler({ env: process.env });
+const kantoVoice = createKantoVoiceHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
 const gzCache = new Map<string, ArrayBuffer>();
@@ -777,6 +779,8 @@ const server = Bun.serve({
     // Keep the voice game's paid API isolated from existing museum routes.
     const swarmResponse = await echoSwarm(req, { clientIp: clientIp(req, server) });
     if (swarmResponse) return swarmResponse;
+    const kantoResponse = await kantoVoice(req, { clientIp: clientIp(req, server) });
+    if (kantoResponse) return kantoResponse;
 
     const battlegroundResponse = await battlegrounds(req, { clientIp: clientIp(req, server) });
     if (battlegroundResponse) return battlegroundResponse;
@@ -1032,17 +1036,8 @@ const server = Bun.serve({
   },
 });
 
-const anthropicKeyPreview = process.env.ANTHROPIC_API_KEY
-  ? `${process.env.ANTHROPIC_API_KEY.slice(0, 7)}… (${process.env.ANTHROPIC_API_KEY.length} chars)`
-  : "missing";
-const geminiKeyPreview = process.env.GEMINI_API_KEY
-  ? `${process.env.GEMINI_API_KEY.slice(0, 7)}… (${process.env.GEMINI_API_KEY.length} chars)`
-  : "missing";
-const openaiKeyPreview = process.env.OPENAI_API_KEY
-  ? `${process.env.OPENAI_API_KEY.slice(0, 7)}… (${process.env.OPENAI_API_KEY.length} chars)`
-  : "missing";
-console.log(`[one-voice][server] ANTHROPIC_API_KEY: ${anthropicKeyPreview}`);
-console.log(`[one-voice][server] GEMINI_API_KEY: ${geminiKeyPreview}`);
-console.log(`[one-voice][server] OPENAI_API_KEY: ${openaiKeyPreview}`);
+for (const name of ["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"]) {
+  console.log(`[one-voice][server] ${name}: ${process.env[name] ? "configured" : "missing"}`);
+}
 console.log(`[edits] ${edits.describe()}`);
 console.log(`Petal Wind listening on http://${server.hostname}:${server.port}`);

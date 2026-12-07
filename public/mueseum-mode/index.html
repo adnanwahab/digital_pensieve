@@ -373,7 +373,7 @@
   <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
 
   <script type="module">
-    import { paintingPath, framePath, copyPaintingLink, paintingFrameAllow } from '/mueseum-mode/painting-links.js?v=battlegrounds-1';
+    import { paintingPath, framePath, copyPaintingLink, paintingFrameAllow } from '/mueseum-mode/painting-links.js?v=battlegrounds-2';
     const select = document.getElementById('ballotArtwork');
     const full = document.getElementById('painting-full');
     const status = document.getElementById('painting-link-status');
@@ -417,7 +417,7 @@
   </script>
   <script type="module">
     import * as THREE from 'three';
-    import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow } from '/mueseum-mode/painting-links.js?v=battlegrounds-1';
+    import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow, isVoicePainting } from '/mueseum-mode/painting-links.js?v=battlegrounds-2';
     import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
     const T = THREE;
@@ -1788,9 +1788,9 @@
     /* ---------- iframe loading: only near + visible paintings run ---------- */
     const frustum = new T.Frustum(), projM = new T.Matrix4(), sphere = new T.Sphere();
     let nextPreload = 0;
-    function syncEchoSwarmFrameAccess(entry, active = entry.active){
+    function syncVoicePaintingFrameAccess(entry, active = entry.active){
       const iframe = entry.iframe;
-      if (!['echo-swarm.html', 'voice-warsong-gulch.html', 'voice-arathi-basin.html'].includes(iframe.dataset.artwork)) return false;
+      if (!isVoicePainting(iframe.dataset.artwork)) return false;
       const selected = active && activeBallotArtwork === iframe.dataset.artwork
         && !pensieveOpen && !document.getElementById('painting-viewer')?.open;
       const allow = paintingFrameAllow(iframe.dataset.artwork, selected, iframe.dataset.src);
@@ -1800,9 +1800,9 @@
     }
     function refreshActivePaintingAccess(){
       for (const entry of iframeEntries) {
-        // Reload voice exhibits only when their permission changes: browsers apply the
+        // Reload only trusted voice exhibits when permission changes: browsers apply the
         // container policy on navigation, and unloading ends any live voice call.
-        if (syncEchoSwarmFrameAccess(entry) && entry.active) entry.iframe.src = entry.iframe.dataset.src;
+        if (syncVoicePaintingFrameAccess(entry) && entry.active) entry.iframe.src = entry.iframe.dataset.src;
       }
     }
     addEventListener('museum:viewer-opened', refreshActivePaintingAccess);
@@ -1810,7 +1810,7 @@
     function setIframeActive(entry, active){
       if (entry.active === active) return;
       const iframe = entry.iframe;
-      syncEchoSwarmFrameAccess(entry, active);
+      syncVoicePaintingFrameAccess(entry, active);
       if (active) { if (!iframe.dataset.src) return; iframe.src = iframe.dataset.src; iframe.dataset.active = '1'; }
       else { iframe.src = 'about:blank'; iframe.dataset.active = '0'; }
       entry.active = active;
@@ -2658,7 +2658,7 @@
       const still = edit.kind === 'image' || isStillImage(edit.artwork);
       if (still) iframe.removeAttribute('sandbox'); else iframe.setAttribute('sandbox', EDIT_SANDBOX);
       const src = still ? `/mueseum-mode/image-frame.html?edit=${encodeURIComponent(edit.id)}` : edit.links.file;
-      if (iframe.dataset.src !== src) { iframe.dataset.src = src; syncEchoSwarmFrameAccess(entry); if (entry.active) iframe.src = src; }
+      if (iframe.dataset.src !== src) { iframe.dataset.src = src; syncVoicePaintingFrameAccess(entry); if (entry.active) iframe.src = src; }
       slot.classList.add('is-fork');
       setForkTag(slot, edit);
       ed.hung = { ex, edit };
@@ -2671,7 +2671,7 @@
       const { entry, slot, originalSrc } = ed.hung.ex.frame;
       const iframe = entry.iframe;
       iframe.removeAttribute('sandbox');
-      if (originalSrc != null && iframe.dataset.src !== originalSrc) { iframe.dataset.src = originalSrc; syncEchoSwarmFrameAccess(entry); if (entry.active) iframe.src = originalSrc; }
+      if (originalSrc != null && iframe.dataset.src !== originalSrc) { iframe.dataset.src = originalSrc; syncVoicePaintingFrameAccess(entry); if (entry.active) iframe.src = originalSrc; }
       slot.classList.remove('is-fork');
       setForkTag(slot, null);
       ed.hung = null; ed.frame = null;

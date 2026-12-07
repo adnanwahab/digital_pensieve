@@ -3,6 +3,7 @@ WORKDIR /app
 COPY server.ts edits.ts mini-symphony.ts ./
 COPY echo-swarm ./echo-swarm
 COPY battlegrounds/server.mjs ./battlegrounds/server.mjs
+COPY kanto-voice ./kanto-voice
 COPY public ./public
 ENV PORT=8080 NODE_ENV=production
 EXPOSE 8080
