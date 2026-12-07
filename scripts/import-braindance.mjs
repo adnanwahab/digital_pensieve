@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BRAINDANCE_IMPACT_NOTE } from '../public/gallery/model.js';
 
 const source = process.argv[2] && resolve(process.argv[2]);
 if (!source) throw new Error('Usage: node scripts/import-braindance.mjs /path/to/braindance-source');
@@ -25,6 +26,10 @@ html = html.replace('<html lang="en">', '<html lang="en" data-gpu-access="privat
   .replace('Captures stay in this tab until you save, export, or explicitly upload selected frames for cloud reconstruction.', 'Captures stay in this tab until you save or export them. Uploading to the private GPU studio is a separate action.')
   .replace('Connect your GPU service in the capture panel, choose overlapping frames, then select Upload frames and reconstruct. A completed point cloud opens in this viewer.', 'Save your case ZIP, then choose Open private GPU studio in the capture panel. Sign in, open the case there, select overlapping frames, and explicitly start reconstruction. Export the finished PLY and use Import scan here to explore it and place clues.')
   .replace('Room reconstruction needs a separately deployed service.', 'Room reconstruction uses the linked private GPU studio or your own COLMAP installation.');
+if (!html.includes('id="braindance-impact-note"')) {
+  const note = BRAINDANCE_IMPACT_NOTE.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+  html = html.replace('    <div class="guide-grid">', `    <div id="braindance-impact-note" class="guide-callout"><h3>Clearer evidence, more informed decisions.</h3><p>${note}</p></div>\n    <div class="guide-grid">`);
+}
 await writeFile(join(destination, 'index.html'), html);
 await writeFile(join(destination, 'gpu-config.json'), JSON.stringify({ authMode: 'private-studio', privateStudioUrl: studio, deploymentStatus: 'private-studio' }, null, 2) + '\n');
 const guide = await readFile(join(destination, 'gpu-setup.html'), 'utf8');

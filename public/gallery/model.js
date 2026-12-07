@@ -23,10 +23,12 @@ const civicComics = [
 ];
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
+export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
+
 const featuredMetadata = Object.freeze({
   'braindance-room-investigator.html': {
     title: 'Braindance Room Investigator',
-    description: "Capture a room with your webcam, explore image layers and annotated objects in Three.js, and pin evidence as clues. Local capture and case export work in the browser. Multi-view photogrammetry continues in the owner's private GPU studio."
+    description: "Capture a room with your webcam, explore image layers and annotated objects in Three.js, and pin evidence as clues. Local capture and case export work in the browser. Multi-view photogrammetry continues in the owner's private GPU studio.\n\n" + BRAINDANCE_IMPACT_NOTE
   },
   'shadow-storm.html': {
     title: "Shadow Storm — Thousand Shinobi",

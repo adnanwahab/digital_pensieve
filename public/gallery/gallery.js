@@ -1,4 +1,4 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=braindance-room-1';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=braindance-evidence-note-1';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
@@ -63,7 +63,7 @@ function render() {
     const actions=make('div','actions'),visit=make('a','visit','Visit in museum');visit.href=museumUrl(item.path);
     const copy=make('button','','Copy Link');copy.type='button';copy.setAttribute('aria-label',`Copy museum link for ${item.title}`);copy.onclick=()=>copyLink(item.path,copy);
     const full=make('a','full','Open Full Screen');full.href=artworkUrl(item.path);full.target='_blank';full.rel='noopener';full.setAttribute('aria-label',`Open ${item.title} full screen in a new tab`);
-    actions.append(visit,copy,full);body.append(make('p','category',item.category),title);if(item.description)body.append(make('p','description',item.description));body.append(make('p','path',item.path),actions);card.append(preview,body);fragment.append(card);
+    actions.append(visit,copy,full);body.append(make('p','category',item.category),title);if(item.description)for(const paragraph of item.description.split(/\n\s*\n/))body.append(make('p','description',paragraph));body.append(make('p','path',item.path),actions);card.append(preview,body);fragment.append(card);
   }
   $('grid').replaceChildren(fragment);$('empty').hidden=matches.length!==0;
   $('count').textContent=`${matches.length} of ${items.length} visualizations`;
