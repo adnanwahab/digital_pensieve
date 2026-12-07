@@ -42,14 +42,15 @@ errors. OpenAI can replace an unavailable recognition service after capture is a
 ## Server configuration
 
 Set `OPENAI_API_KEY` as a Fly runtime secret. It is never a frontend setting, query
-parameter, local-storage value, checked-in file, or browser access code. An optional
-GitHub Actions repository secret named `OPENAI_API_KEY` is imported over stdin into Fly
-as a staged secret before the existing production deployment. If that repository secret
-is absent, the workflow preserves the Fly app's existing secrets.
+parameter, local-storage value, checked-in file, or browser access code. The deployment
+uses the existing Fly runtime secret directly; no copy in GitHub is required. Fly secrets
+are preserved by the production deployment. If a secret was staged without restarting
+machines, the next deployment applies it.
 
 For a local development server, put the key in an untracked `.env` file and run
-`bun run server.ts`. To enable it in production using GitHub, add the repository Actions
-secret and run the existing **Deploy museum to Fly.io** workflow on `main`.
+`bun run server.ts`. In production, set the secret on the existing `digital-pensieve`
+Fly app, then deploy or restart its machines to apply it. The existing **Deploy museum
+to Fly.io** workflow on `main` publishes both frontend and backend.
 
 Optional variables:
 
