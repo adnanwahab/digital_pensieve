@@ -1,0 +1,28 @@
+name: Braindance source still images
+on:
+  pull_request:
+    paths:
+      - 'test/braindance-guide-stills-pillow.py'
+      - '.github/workflows/braindance-guide-stills.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet pillow
+      - name: Download publicly published stills with attribution and validation
+        run: python test/braindance-guide-stills-pillow.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: braindance-published-gameplay-stills
+          path: artifacts/braindance-published-stills/
+          retention-days: 7
+          if-no-files-found: warn
