@@ -213,10 +213,19 @@ const ATTACKS = [
   {pattern: /\b(?:flamethrower|flame thrower|fire blast|ember|flame burst)\b/, move: 'Flamethrower', element: 'fire'},
   {pattern: /\b(?:hydro pump|water gun|surf|water blast|bubble beam)\b/, move: 'Hydro Pump', element: 'water'},
   {pattern: /\b(?:razor leaf|vine whip|solar beam|leaf storm)\b/, move: 'Razor Leaf', element: 'grass'},
+  {pattern: /\bpoison cloud\b/, move: 'Poison Cloud', element: 'poison'},
+  {pattern: /\bsilver wind\b/, move: 'Silver Wind', element: 'bug'},
+  {pattern: /\bgust\b/, move: 'Gust', element: 'flying'},
+  {pattern: /\b(?:earthquake|earth quake)\b/, move: 'Earthquake', element: 'ground'},
+  {pattern: /\brock slide\b/, move: 'Rock Slide', element: 'rock'},
+  {pattern: /\bfocus blast\b/, move: 'Focus Blast', element: 'fighting'},
   {pattern: /\b(?:psychic|psybeam|psy beam|confusion|psystrike)\b/, move: 'Psychic', element: 'psychic'},
   {pattern: /\b(?:ice beam|blizzard|ice blast)\b/, move: 'Ice Beam', element: 'ice'},
   {pattern: /\b(?:shadow ball|night shade)\b/, move: 'Shadow Ball', element: 'ghost'},
   {pattern: /\b(?:hyper beam|tackle|quick attack|swift)\b/, move: 'Hyper Beam', element: 'normal'},
+  {pattern: /\bdragon pulse\b/, move: 'Dragon Pulse', element: 'dragon'},
+  {pattern: /\b(?:moonblast|moon blast)\b/, move: 'Moonblast', element: 'fairy'},
+  {pattern: /\bflash cannon\b/, move: 'Flash Cannon', element: 'steel'},
 ];
 
 /** Commands can include a Pokémon, e.g. "Pikachu, use thunderbolt". */

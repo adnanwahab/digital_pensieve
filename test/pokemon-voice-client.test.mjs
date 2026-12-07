@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { POKEMON } from '../public/kanto-voice/data/pokemon.js';
 import { VoiceController, matchPokemon, parseCommand } from '../public/kanto-voice/voice.js';
 import { OpenAIVoiceController } from '../public/kanto-voice/openai-voice.js';
@@ -71,6 +72,21 @@ test('all 150 Pokémon names and numeric IDs remain available to both voice engi
     assert.equal(parseCommand(pokemon.name, POKEMON)?.type, 'summon');
   }
   for (const query of ['0', '151', 'nidoran', 'pikachu or charizard', 'unrelated sentence']) assert.equal(matchPokemon(query, POKEMON), null);
+});
+
+test('every displayed attack button label is recognized with its matching element', () => {
+  const appSource = readFileSync(new URL('../public/kanto-voice/app.js', import.meta.url), 'utf8');
+  const declaration = appSource.match(/^const MOVES = \{([^}]+)\};$/m);
+  assert.ok(declaration, 'Find the actual attack labels rendered by app.js');
+  const moves = [...declaration[1].matchAll(/(\w+)\s*:\s*'([^']+)'/g)];
+  assert.equal(moves.length, 17, 'All displayed elemental attacks are covered');
+  for (const [, element, label] of moves) {
+    for (const phrase of [label, `use ${label}`, `Pikachu, use ${label}!`]) {
+      const command = parseCommand(phrase, POKEMON);
+      assert.equal(command?.type, 'attack', phrase);
+      assert.equal(command?.element, element, phrase);
+    }
+  }
 });
 
 test('OpenAI does not capture without consent, configuration, and any required access code', async () => {
