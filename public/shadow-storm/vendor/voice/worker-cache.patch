@@ -1,0 +1,11 @@
+--- vosk-browser@0.0.8/lib/src/worker.ts
++++ Shadow Storm (worker encoded inside vosk.js)
+@@ model storage path @@
+-const modelPath = storagePath + "/" + modelUrl.replace(/[\W]/g, "_");
++const modelPath = storagePath + "/" + (modelUrl.startsWith("blob:") ? "shadow-storm-en-us-015-v2-30f26242" : modelUrl.replace(/[\W]/g, "_"));
+@@ native error forwarding (five occurrences) @@
+-error: error.message
++error: error?.message || String(error)
+@@ optional blob model cache, true and false directions @@
+-return this.Vosk.syncFilesystem(DIRECTION);
++return this.Vosk.syncFilesystem(DIRECTION).catch((error) => { if (!modelUrl.startsWith("blob:")) throw error; this.logger.warn("Voice cache unavailable; using memory only."); });

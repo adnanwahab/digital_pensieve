@@ -1,0 +1,21 @@
+# Shadow Storm — Thousand Shinobi
+
+A standalone 3D ninja arena inspired by anime arena fighters. Open `index.html` through an HTTP server. Graphics, fonts, sound synthesis, and the on-device speech recognizer are self-hosted. An optional browser speech engine is also available.
+
+Move with WASD or arrow keys, jump with Space, dash with Shift, **right-drag** (or Alt-left-drag) to orbit, scroll to zoom, and press Tab or click a rogue to target. Cast with 1–6 or E/Q/R/F/T/C: Rasengan, Shadow Clones, Shuriken, Substitution, Henge, Fireball. Touch movement and casting buttons are included.
+
+Enable voice explicitly with the microphone button. Choose **Start on-device voice** for embedded browsers: it downloads an English model once (about 45 MB including its runtime), processes audio on the device in a Web Worker, and needs no speech-service connection. Browser voice is also available; its online speech service may fail inside embedded browsers even when microphone permission is granted. A browser network/service error opens the on-device recovery option. The model is loaded lazily; microphone-off, cancellation, pause, and leaving the page stop capture. Audio is never uploaded by on-device voice.
+
+Examples: “Rasengan”, “Shuriken”, “Henge”, “a thousand shadow clones”, “Alpha, attack”, “Bravo, flank”, “Charlie, transform”, “clones, use substitution”, and “everyone, defend me”. The compact English model maps the spell names through phonetic aliases (“racing gun” and “sure can”). If a spell is missed, **“Spiral sphere”** casts Rasengan and **“Ninja stars”** throws shuriken. Every command also works in the Type command field. Synthetic audio recordings of all these techniques and squad actions were verified against the actual browser recognizer.
+
+Shadow Clone Jutsu creates exactly 1,000 instanced characters: Alpha 334, Bravo 333, Charlie 333. Squads retain independent follow, attack, defend, flank, scatter, substitution, and henge orders. Substitution repositions clones; henge disguises them as logs and confuses enemies. Player henge disguises the player as a rock. Chakra regenerates, abilities have cooldowns, and enemy red attack circles can be evaded by jumping, dashing, or substitution.
+
+**Mouse selection and control groups:** left-drag a rectangle over clones, or click a clone. Shift adds to the selection; Ctrl-click toggles a clone. Selected clones have bright rings and highlighted minimap dots. Orders apply only to the current selection; All and the Alpha/Bravo/Charlie presets restore larger selections. Save any subset in one of nine overlapping groups with **Ctrl + 1–9**, or click **Assign group** followed by a numbered slot. Recall with **Alt + 1–9** or click a slot. Shift-click a slot replaces it with the selection; Ctrl + Shift + number appends to a saved group. Groups last for the current trial and reset on restart. On touch screens, switch **Touch: orbit** to **Touch: select** before dragging a box.
+
+Voice and typed commands use the same selections: “Select all clones”, “Select Alpha”, “Clear selection”, “Assign selection to group one”, “Add selection to group two”, “Select group one”, “Group two, flank”, and “Selected clones, use substitution”. Bare orders such as “Attack” address the current selection; “Everyone, attack” commands all clones. Empty groups and empty selections never fall back to commanding the whole army.
+
+Complete all four trial objectives: summon the army, issue a squad order, collect three scrolls (gold diamonds on the minimap), and defeat the rogue captain. Trial progress resets with each run. Pause and restart are supported.
+
+Run regression checks with `bun test test/shadow-storm*.mjs --timeout 30000` from the repository root. Run `node scripts/sync-shadow-storm.mjs` to update the standalone Site bundle and gallery wrapper after editing the source in `public/shadow-storm`.
+
+Three.js, Vosk, its English model, and fonts retain their licenses and source notices in `vendor/` and `fonts/`. The local model is split into files under 25 MiB to support static hosting; download size and SHA-256 are checked before loading. Rebuild voice assets with `python3 scripts/prepare-shadow-storm-voice.py`. This is a browser prototype with procedural art, not a reproduction of the commercial games.
