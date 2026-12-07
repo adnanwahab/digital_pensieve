@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Braindance Reconstruction Guide</title><link rel="stylesheet" href="./styles.css"><style>main{max-width:940px;margin:auto;padding:38px 24px 80px}h1{font:500 34px "Space Grotesk",sans-serif;margin:25px 0}h2{font:500 24px "Space Grotesk",sans-serif;margin:36px 0 15px}h3{margin:24px 0 12px}p,li{font-size:16px;line-height:1.8;margin:12px 0;color:#bdd0c8}pre{background:#1e302c;padding:18px;border-radius:8px;overflow:auto;line-height:1.6;white-space:pre-wrap}code{font-size:14px}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{text-align:left;padding:12px;border-bottom:1px solid #344c43;font-size:14px;line-height:1.6}a{color:#8aead5}</style></head><body><main><a href="./">Back to Braindance</a><pre># Braindance: from capture frames to a registered room
+
+This guide covers local reconstruction: the browser captures webcam frames and previews their depth in Three.js, while the optional `dist/reconstruct.py` helper runs a COLMAP installation on your computer. These local workflows keep room images on your computer. The app also includes a separate cloud workflow: explicitly choosing Upload frames and reconstruct sends only the selected images to the Fly gateway and Modal GPU worker. See the GPU setup guide in the app for that workflow.
+
+## What the local paths produce
+
+| Path | Result | Practical limit |
+| --- | --- | --- |
+| Browser photo-depth preview | A colored surface/point cloud from one image | Relative depth estimate; no measured scale, camera registration, or unseen surfaces |
+| Helper, default | Registered camera poses plus a sparse colored point cloud | Usually incomplete and unsuitable as a solid game collision mesh |
+| Helper with `--dense` | Dense stereo depth maps fused into a colored point cloud | Requires a compatible GPU-enabled COLMAP build; still may have gaps and outliers |
+
+Semantic segmentation identifies classes of pixels. Instance segmentation separates individual objects. Neither supplies camera poses or turns independent depth previews into a registered room. The app uses MediaPipe object selection for outlines on paused source frames. Multi-view reconstruction supplies a shared scene coordinate system; source-frame masks and clues do not automatically transfer to that scene.
+
+## Capture a usable image set
+
+Use **Export case** in the app after recording a set of overlapping views. The package should contain `case.json` and files such as `images/frame-0001.jpg`. The helper reads only images and leaves the ZIP unchanged. It does not execute or import anything from `case.json`.
+
+Move the camera between positions, slowly enough to keep images sharp. Rotate as needed, but include translation: a panorama from one fixed point has little triangulation information. Keep lighting and lens settings steady, include textured surfaces, and view each object from several angles. Blank walls, mirrors, transparent objects, moving people, and shiny surfaces are difficult. Revisit earlier views to connect the scan. These practices follow the [COLMAP capture guidance](https://colmap.github.io/tutorial.html).
+
+Try a modest selection of sharp frames before a long recording. More almost-identical frames increase processing work without necessarily improving geometry. The helper accepts 3–500 JPEG, PNG, or WebP images, at most 32 MiB per image and 1 GiB in the archive/uncompressed contents. Three images is an input minimum, not a guarantee of reconstruction.
+
+## Install and run
+
+Requires **Python 3.9+** and a local **COLMAP executable**. The helper uses only Python&#x27;s standard library and does not install packages or download models.
+
+On a Mac with Homebrew installed, COLMAP&#x27;s official [installation page](https://colmap.github.io/install.html) documents:
+
+```bash
+brew install colmap
+```
+
+Save `reconstruct.py` and your exported ZIP together. Run a CPU sparse reconstruction:
+
+```bash
+python3 reconstruct.py bedroom.zip bedroom-reconstruction --single-camera
+```
+
+Use `--single-camera` only when every image comes from the same camera at the same image resolution and lens/zoom settings. Omit it for mixed sources or settings:
+
+```bash
+python3 reconstruct.py bedroom.zip bedroom-reconstruction
+```
+
+For a longer time-ordered capture, sequential matching reduces the number of compared frame pairs:
+
+```bash
+python3 reconstruct.py bedroom.zip bedroom-sequential --single-camera --matcher sequential
+```
+
+The default exhaustive matcher compares all pairs and is appropriate for modest image sets. Sequential matching can miss connections between distant parts of the sequence. This helper disables vocabulary-tree loop detection rather than downloading a vocabulary tree.
+
+The output folder must be new. The helper refuses existing folders, extracts only validated images, checks archive paths and size limits, and invokes COLMAP with argument lists rather than a shell. It retains partial work on failure and never deletes an existing reconstruction. On Windows, point `--colmap` to the executable `colmap.exe` in your installed distribution, with its dependency directory on `PATH`; the helper intentionally does not launch `.bat` or `.cmd` wrappers. COLMAP&#x27;s official distribution may require its documented environment setup.
+
+## Inspect the output
+
+Open **`bedroom-reconstruction/sparse.ply`** using the app&#x27;s PLY import. This is the component with the most registered images, with point count used to break ties. The helper also exports `sparse-001.ply`, `sparse-002.ply`, etc. if COLMAP finds disconnected components; it does not pretend those components share an aligned room coordinate system.
+
+The folder also contains:
+
+| Output | Purpose |
+| --- | --- |
+| `images/` | Captured source images |
+| `database.db` | COLMAP features and matches |
+| `sparse/` | Native camera/pose/point reconstruction models |
+| `logs/` | Command output for each completed/failed stage |
+| `reconstruction-report.json` | Registered-image counts, point counts, component paths, status and limitations |
+
+The report distinguishes **computational completion** from **room completeness**. Even if every image registers, the system has not seen behind furniture or through walls. Inspect the cloud before attaching important annotations. The axes and unit scale are arbitrary until you align/calibrate them. A known measured reference can establish scale; the helper does not do that calibration automatically.
+
+The app&#x27;s original photo-depth clues belong to their source frames. This helper **does not transfer their coordinates** into the new COLMAP world. Import the reconstruction and pin clues again. A later transfer pipeline would need source pixels/masks, camera calibration and poses, and depth or ray-to-geometry correspondence. Keep the capture ZIP for that provenance.
+
+## Optional dense room point cloud
+
+On a machine with a compatible GPU and COLMAP build:
+
+```bash
+python3 reconstruct.py bedroom.zip bedroom-dense --single-camera --dense
+```
+
+Import **`bedroom-dense/dense/fused.ply`** when successful. The sparse output is exported first and remains available if dense reconstruction fails.
+
+COLMAP dense stereo traditionally requires **NVIDIA CUDA**. Current development installation docs also describe **HIP/ROCm** support for suitable AMD GPUs and corresponding source builds. A regular macOS/CPU installation does not supply either backend. Distribution packages may omit GPU support, so installing a package is not enough to establish dense capability. Check the [current installation instructions](https://colmap.github.io/install.html) for your exact build and hardware. The helper does not provision cloud GPUs, silently switch providers, or incur service charges.
+
+Dense stereo can consume substantial RAM/VRAM and take much longer than a browser preview. `--max-image-size 1200` lowers processing resolution if memory is constrained. There is no promised processing time. The result is a point cloud; the helper does not automatically make a cleaned, watertight, textured game mesh. COLMAP provides separate meshing/texturing commands and other tools can export cleaned geometry to GLB.
+
+## What runs under the hood
+
+The helper follows the officially documented [COLMAP CLI pipeline](https://colmap.github.io/cli.html): feature extraction, feature matching, incremental mapping, and PLY export. It inspects command help to select CPU flags supported by the installed release: older versions use `SiftExtraction.use_gpu` / `SiftMatching.use_gpu`; newer versions use `FeatureExtraction.use_gpu` / `FeatureMatching.use_gpu`. It refuses to guess when no supported CPU flag is advertised.
+
+With `--dense`, it adds image undistortion, geometric-consistency PatchMatch stereo, and stereo fusion for the primary component. It does not use AI-generated image details as observations. Calibration is estimated from the images unless you undertake a separate calibrated workflow.
+
+For richer visual appearance, Gaussian splatting is another reconstruction/rendering route. A splat asset needs a suitable renderer; ordinary PLY point loading does not reproduce Gaussian scale, orientation, opacity and view-dependent appearance. For clue interactions, a separate mesh or simple collision proxy is often useful.
+
+## Limitations and failure recovery
+
+- **COLMAP not found:** install it or set `--colmap /absolute/path/to/colmap`.
+- **No registered model:** review blur, overlap, texture and camera translation. A few attractive individual images can still lack recoverable multi-view geometry.
+- **Several components:** add connecting viewpoints; the helper exports components separately.
+- **Dense stage fails:** inspect its log, check GPU-enabled build/driver/memory, and continue using `sparse.ply` if useful.
+- **Interrupted job:** partial data is retained. The helper does not resume automatically; use a new output folder, or use COLMAP&#x27;s documented resume workflow manually.
+- **Measured dimensions needed:** calibrate scale and validate against known references before treating distances as measurements.
+
+The helper has been syntax checked and its help/ZIP validation paths exercised. **A real COLMAP reconstruction has not been run in the app&#x27;s build environment**, where COLMAP and a room capture dataset were unavailable. Hardware compatibility and reconstruction quality need a run on your actual capture.
+
+## Models, software and references
+
+The helper invokes your local COLMAP installation and does not bundle it. COLMAP is distributed under its own [license](https://github.com/colmap/colmap/blob/main/COPYING.txt); its third-party dependencies carry separate terms. The browser depth preview uses separately downloaded model/runtime dependencies. The [official Depth Anything V2 repository](https://github.com/DepthAnything/Depth-Anything-V2) describes relative versus metric depth variants and publishes model-specific licenses; its Small model is Apache 2.0, while larger variants have different terms. The [ONNX model card](https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX) and [Transformers.js documentation](https://huggingface.co/docs/transformers.js/index) describe browser inference.
+
+Potential future additions are [SAM 2](https://github.com/facebookresearch/sam2) for promptable object masks, and [VGGT](https://github.com/facebookresearch/vggt) / [VGGT-Ω](https://vggt-omega.github.io/) for GPU-based learned multi-view reconstruction. These are references, not included services. Review the license of the exact checkpoint you choose; code and model weights can have different terms. The prototype makes no claims that semantic labels or inferred geometry reveal unrecorded events.
+</pre></main></body></html>

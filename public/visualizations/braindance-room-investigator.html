@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-gpu-access="private-studio">
+<head>
+  <base href="/braindance/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101618">
+  <meta name="description" content="Capture a room, explore a depth view, and leave clues in space. A browser-local webcam and Three.js investigation studio.">
+  <title>Braindance · Room Investigator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101618'/%3E%3Cpath d='M14 21h25v25H14zM25 11h25v25H25z' fill='none' stroke='%237ce7d4' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M18 9c0 5-6 11-6 11S6 14 6 9a6 6 0 0 1 12 0Z"/><circle cx="12" cy="9" r="2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+  <header class="topbar">
+    <div class="brand-block"><a class="brand" href="./" aria-label="Braindance home"><span class="brand-mark"><span></span><span></span></span><span>BRAINDANCE<small>ROOM INVESTIGATOR</small></span></a><span id="modal-connection-tagline" class="modal-connection-tagline" data-connection-state="private-studio" role="status" aria-live="polite">Modal · private studio</span></div>
+    <div class="top-middle"><span class="privacy-dot"></span> Local capture · private GPU studio</div>
+    <nav class="top-actions" aria-label="Project actions">
+      <button id="guide-button" class="button quiet"><svg><use href="#i-info"/></svg><span>Guide</span></button>
+      <button id="import-model" class="button"><svg><use href="#i-upload"/></svg><span>Import scan</span></button>
+      <button id="export-case" class="button primary"><svg><use href="#i-download"/></svg><span>Export case</span></button>
+    </nav>
+  </header>
+
+  <main class="studio">
+    <aside class="capture-panel" aria-label="Capture and reconstruction">
+      <div class="section-heading"><h1>Capture a memory.</h1><p>Turn a place into a story you can explore.</p></div>
+      <div class="capture-card">
+        <div class="camera-preview">
+          <video id="camera-video" playsinline muted autoplay aria-label="Live webcam preview"></video>
+          <div id="camera-placeholder"><svg><use href="#i-camera"/></svg><span>Your point of view</span><small>Camera is off</small></div>
+          <span id="camera-badge" class="camera-badge" hidden>LIVE · LOCAL</span>
+        </div>
+        <button id="camera-toggle" class="button primary full"><svg><use href="#i-camera"/></svg>Enable camera</button>
+        <select id="camera-select" aria-label="Choose camera" hidden></select>
+        <div class="capture-actions"><button id="capture-frame" class="button" disabled>Capture frame</button><button id="auto-capture" class="button" disabled aria-pressed="false">Auto · 2s</button></div>
+        <p id="camera-status" class="helper" role="status">Camera access starts only when you enable it. Audio is off.</p>
+      </div>
+      <button id="import-images" class="button full file-button"><svg><use href="#i-upload"/></svg>Use photos or a video</button>
+      <p class="helper capture-tip">Move between viewpoints. Keep objects visible in several overlapping frames.</p>
+
+      <section class="depth-section" aria-labelledby="depth-heading">
+        <div class="section-label"><svg><use href="#i-cube"/></svg><h2 id="depth-heading">Give it depth</h2></div>
+        <p class="helper" id="depth-description">Capture or import a frame to create an estimated 3D view.</p>
+        <button id="estimate-depth" class="button depth-button full" disabled><svg><use href="#i-spark"/></svg>Estimate this frame</button>
+        <div id="depth-progress" class="progress-area" hidden><progress id="depth-meter" max="100" aria-label="Depth processing progress"></progress><p id="depth-status" class="helper" role="status"></p><button id="cancel-depth" class="text-button">Cancel processing</button></div>
+        <p class="fine-print">Optional model download. Inference runs here in your browser.</p>
+        <button id="sample-frame" class="text-button">Try a sample frame</button>
+        <div id="depth-adjustments" hidden>
+          <label class="slider-label" for="relief">Depth relief <output id="relief-value">1.00×</output></label><input id="relief" type="range" min="0.2" max="1.8" step="0.05" value="1">
+          <label class="slider-label" for="fov">Assumed field of view <output id="fov-value">60°</output></label><input id="fov" type="range" min="35" max="100" step="1" value="60">
+          <p class="fine-print">Relative estimate · no measured scale</p>
+        </div>
+      </section>
+      <section class="selection-section" aria-labelledby="selection-heading">
+        <div class="section-label"><svg><use href="#i-pin"/></svg><h2 id="selection-heading">Select an object</h2></div>
+        <p class="helper">Pause on a captured frame. Outline an object with MediaPipe, refine it, and make it a clue.</p>
+        <button id="select-object" class="button full" disabled>Select in this frame</button>
+        <p class="fine-print">Local model download · manual brush available. Selections follow visible surfaces only.</p>
+      </section>
+      <div class="session-tools"><button id="show-demo" class="text-button">Explore the demo room</button><button id="show-model" class="text-button" hidden>View imported scan</button><button id="save-device" class="text-button">Save case on this device</button><button id="restore-device" class="text-button" hidden>Restore saved case</button><button id="import-case" class="text-button">Open a case ZIP</button></div>
+      <p class="local-note">Captures stay in this tab until you save or export them. Uploading to the private GPU studio is a separate action.</p>
+    </aside>
+
+    <section class="workspace" aria-label="3D scene and captured frames">
+      <div class="scene-toolbar">
+        <div><div class="eyebrow" id="scene-eyebrow">DEMO MEMORY</div><h2 id="scene-title">The room after midnight</h2></div>
+        <div class="view-modes" role="group" aria-label="Rendering mode"><button data-view="surface" aria-pressed="true">Scene</button><button data-view="points" aria-pressed="false">Points</button><button data-view="depth" aria-pressed="false">Depth</button></div>
+      </div>
+      <div class="scene-shell">
+        <div id="scene" role="img" aria-label="Interactive Three.js room. Drag to orbit, scroll to zoom, click a clue to inspect."></div>
+        <div class="scene-top-overlay"><span id="geometry-kind" class="scene-chip">Fictional demo · sample clues</span><span id="point-count" class="scene-chip faint"></span></div><span id="software-badge" class="software-badge" hidden>Software preview · graphics unavailable</span>
+        <div id="scene-error" class="scene-error" hidden><h3>The 3D view couldn’t start</h3><p id="scene-error-text"></p></div>
+        <div class="scene-bottom-overlay"><span id="scene-hint">Drag to orbit <span>·</span> Scroll to explore</span><div><button id="reset-view" class="icon-button" title="Reset view" aria-label="Reset view"><svg><use href="#i-reset"/></svg></button><button id="pin-mode" class="button primary" aria-pressed="false"><svg><use href="#i-pin"/></svg>Add a clue</button></div></div>
+        <div class="view-corners" aria-hidden="true"></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-header"><div><svg><use href="#i-play"/></svg><h2>Captured moments</h2><span id="frame-count">0 frames</span></div><div><button id="play-frames" class="text-button" disabled>Play</button><button id="export-cloud" class="text-button">Export PLY</button></div></div>
+        <div id="frame-strip" class="frame-strip"><div class="empty-timeline"><span class="film-squares" aria-hidden="true">▯ ▯ ▯</span><p>Your room starts with a single frame.<small>Capture a view or add your photos to begin.</small></p></div></div>
+      </div>
+      <footer class="workspace-footer"><span id="geometry-note">Explore a fictional room, then bring in your own.</span><button id="full-room-guide" class="text-button">How do I scan a whole room?</button></footer>
+    </section>
+
+    <aside class="clue-panel" aria-label="Clue annotations">
+      <div class="clue-header"><div><div class="eyebrow">THE INVESTIGATION</div><h2>Case notes <span id="clue-count">4</span></h2></div><svg><use href="#i-pin"/></svg></div>
+      <p class="helper" id="clue-context">Sample story notes. Select a marker to take a closer look.</p>
+      <div id="clue-list" class="clue-list"></div>
+      <div id="clue-editor" class="clue-editor" hidden>
+        <div class="editor-top"><span class="eyebrow">EDIT CLUE</span><button id="close-editor" class="icon-button" title="Close editor" aria-label="Close clue editor"><svg><use href="#i-close"/></svg></button></div>
+        <label for="clue-title">Title</label><input id="clue-title" type="text" maxlength="80" placeholder="A curious detail">
+        <label for="clue-kind">Note type</label><select id="clue-kind"><option value="observation">Observation</option><option value="question">Question</option><option value="hypothesis">Story idea</option></select>
+        <label for="clue-note">What did you notice?</label><textarea id="clue-note" rows="4" maxlength="2000" placeholder="Describe what you see or leave a clue for someone to discover."></textarea>
+        <p id="clue-anchor" class="fine-print"></p>
+        <button id="edit-selection" class="text-button" hidden>Refine object outline</button>
+        <div class="editor-actions"><button id="save-clue" class="button primary">Save note</button><button id="delete-clue" class="text-button danger">Delete</button></div>
+      </div>
+      <div class="clue-bottom"><span class="line-symbol" aria-hidden="true">⌖</span><p>Look closer.<br><span>The small details tell the story.</span></p></div>
+    </aside>
+  </main>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-top"><div class="eyebrow">FIELD GUIDE</div><button id="close-guide" class="icon-button" aria-label="Close guide"><svg><use href="#i-close"/></svg></button></div>
+    <h2 id="guide-title">Your room, reconstructed.</h2>
+    <p class="guide-intro">A braindance is a place you can revisit, inspect, and annotate. Start with a depth preview, or import a full scan.</p>
+    <div class="guide-grid">
+      <section><span class="guide-step">CAPTURE</span><h3>Move through the room</h3><p>Enable your camera, then capture individual frames or start Auto. Walk slowly with substantial overlap; changing position reveals depth. A still camera cannot reveal hidden surfaces.</p><p>Use steady lighting. Shiny mirrors, blank walls, blur, and moving objects make reconstruction harder. Capture several angles of each clue.</p></section>
+      <section><span class="guide-step">PREVIEW</span><h3>Explore one view in 3D</h3><p>Select a frame and choose Estimate this frame. A depth model downloads and runs locally. The result is an approximate single-view point cloud, with an assumed camera field of view.</p><p>It is relative depth, not a measured, complete room. Each frame has its own coordinate space. Unseen surfaces remain missing.</p></section>
+      <section><span class="guide-step">INVESTIGATE</span><h3>Leave a spatial clue</h3><p>Choose Add a clue, then click a visible surface. Give the pin a title and a note. Observations, questions, and fictional story ideas are kept distinct.</p><p>Frame clues remember the source image and image coordinates. Imported scans keep scene-space anchors.</p></section>
+      <section><span class="guide-step">RECONSTRUCT</span><h3>Build the whole room</h3><p>Save your case ZIP, then choose Open private GPU studio in the capture panel. Sign in, open the case there, select overlapping frames, and explicitly start reconstruction. Export the finished PLY and use Import scan here to explore it and place clues. You can also export the case ZIP. Process its overlapping photos with a multi-view reconstruction tool such as COLMAP to recover camera poses and a fused point cloud or mesh. Import a regular PLY or self-contained GLB here.</p><p>Our optional <a href="./reconstruct.py" download>local reconstruction helper</a> runs an installed COLMAP. Dense reconstruction needs a compatible GPU build. Read the <a href="./reconstruction-guide.html" target="_blank" rel="noopener">complete reconstruction guide</a>.</p></section>
+    </div>
+    <div class="guide-callout"><h3>Camera not available?</h3><p>Open this page in its own HTTPS tab on the device with your camera. Allow Camera in your browser’s site settings and check your operating system’s camera permission. Embedded museum views also need camera delegation from their parent page. Importing photos works without camera permission.</p></div>
+    <div class="guide-callout"><h3>What gets saved?</h3><p>Camera access is video-only. Capture, depth previews, and MediaPipe selection run on your device. Scripts and model weights download from their providers. The optional cloud reconstruction button uploads only your selected images to your configured service and Modal GPU worker. Clue notes and other case files are not included in that upload. Save case on this device stores a case in this browser. Export case downloads the images, estimated depth, clues, and imported model together.</p></div>
+    <p class="guide-source">This prototype provides object outlines, spatial clue pins, local per-frame depth, and an optional authenticated GPU reconstruction connection. Automatic selection needs WebGL2; the manual brush remains available. Room reconstruction uses the linked private GPU studio or your own COLMAP installation. Frame clues are not automatically transferred to a reconstructed room.</p>
+  </dialog>
+  <dialog id="selection-dialog" aria-labelledby="selection-title">
+    <div class="dialog-top"><div class="eyebrow">OBJECT SELECTION · LOCAL</div><button id="close-selection" class="icon-button" aria-label="Close object selection"><svg><use href="#i-close"/></svg></button></div>
+    <h2 id="selection-title">What caught your eye?</h2>
+    <p class="helper">Click an object for an automatic outline, or paint your own. This marks its visible pixels; it does not recover hidden surfaces.</p>
+    <div class="selection-tools" role="group" aria-label="Selection tool"><button class="button" data-selection-mode="auto" aria-pressed="true">MediaPipe click</button><button class="button" data-selection-mode="paint" aria-pressed="false">Paint</button><button class="button" data-selection-mode="erase" aria-pressed="false">Erase</button><button id="selection-undo" class="text-button" disabled>Undo</button><button id="selection-clear" class="text-button" disabled>Clear</button></div>
+    <div id="selection-brush-controls" hidden><label class="slider-label" for="selection-brush-size">Brush size</label><input id="selection-brush-size" type="range" min="4" max="80" value="24"></div>
+    <div class="selection-canvas-wrap"><canvas id="selection-canvas" width="512" height="320" aria-label="Source image selection. Click an object with MediaPipe or drag with the Paint or Erase tool."></canvas></div>
+    <p id="selection-status" class="helper" role="status">Choose a captured frame to begin.</p>
+    <div class="selection-footer"><span id="selection-summary" class="fine-print">No pixels selected</span><button id="selection-apply" class="button primary" disabled>Use selection as clue</button></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input type="file" id="images-input" accept="image/*,video/*" multiple hidden>
+  <input type="file" id="model-input" accept=".ply,.glb" hidden>
+  <input type="file" id="case-input" accept=".zip" hidden>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

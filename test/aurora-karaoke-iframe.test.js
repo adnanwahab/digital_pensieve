@@ -6,6 +6,27 @@ const base = 'https://digital-pensieve.fly.dev';
 const karaoke = '/visualizations/aurora-karaoke.html';
 const policy = (src, interactive = true) => paintingMicrophonePolicy(src, { interactive, base });
 
+test('Braindance camera permission follows only the selected original exhibit', () => {
+  const file = 'braindance-room-investigator.html';
+  const original = '/visualizations/' + file;
+  const allowed = "microphone; autoplay; fullscreen; camera 'self'";
+  const denied = "microphone 'none'; autoplay 'none'; fullscreen 'self'; camera 'none'";
+  expect(paintingFrameAllow(file, true)).toBe(allowed);
+  for (const source of [original, base + original, original + '?v=2#scene']) {
+    expect(paintingFrameAllow(file, true, source, base)).toBe(allowed);
+    expect(paintingFrameAllow(file, false, source, base)).toBe(denied);
+  }
+  for (const source of [
+    'https://outside.example' + original,
+    'https://visitor:password@digital-pensieve.fly.dev' + original,
+    original + '?edit=draft', original + '?fork=draft',
+    '/api/edits/example/file', '/visualizations/other.html', 'about:blank',
+  ]) {
+    expect(paintingFrameAllow(file, true, source, base)).toBe(denied);
+  }
+  expect(paintingFrameAllow('other.html', true)).not.toContain('camera');
+});
+
 test('microphone delegation is limited to an opened first-party Aurora exhibit', () => {
   expect(policy(karaoke)).toBe("microphone 'self'");
   expect(policy(base + karaoke)).toBe("microphone 'self'");
