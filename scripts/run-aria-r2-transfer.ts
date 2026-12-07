@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { manifestAssets } from "./mirror-aria-scenes.ts";
+import { previewAssets } from "./mirror-aria-previews.ts";
 
 const ROOT = new URL("../", import.meta.url).pathname;
 const MAX_BODY = 8192;
@@ -23,9 +24,11 @@ export function validCredentials(accessKeyId: string, secretAccessKey: string) {
 
 export async function startIntake(argv = process.argv.slice(2)) {
   const args = new Map<string, string>();
+  let previewsOnly = false;
   for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--previews-only") { previewsOnly = true; continue; }
     if (argv[i] === "--help" || argv[i] === "-h") {
-      console.log("Usage: bun scripts/run-aria-r2-transfer.ts --manifest FILE --endpoint HTTPS_R2_ORIGIN --bucket braindance-aria-scenes\nStarts a localhost-only, one-use credential form; runs smoke, full transfer, then full verification. Credentials stay in process memory and child environments.");
+      console.log("Usage: bun scripts/run-aria-r2-transfer.ts --manifest FILE --endpoint HTTPS_R2_ORIGIN --bucket braindance-aria-scenes [--previews-only]\nStarts a localhost-only, one-use credential form. Copies and verifies all originals, or the 36 prepared artifacts with --previews-only. Credentials stay in process memory and child environments.");
       return;
     }
     if (!["--manifest", "--endpoint", "--bucket"].includes(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error("Expected --manifest FILE --endpoint HTTPS_R2_ORIGIN --bucket braindance-aria-scenes.");
@@ -35,8 +38,11 @@ export async function startIntake(argv = process.argv.slice(2)) {
   const endpoint = new URL(args.get("--endpoint")!);
   if (endpoint.protocol !== "https:" || !endpoint.hostname.endsWith(".r2.cloudflarestorage.com") || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || endpoint.pathname !== "/") throw new Error("The endpoint must be a Cloudflare R2 HTTPS origin.");
   const manifest = resolve(args.get("--manifest")!);
-  const assets = manifestAssets(await Bun.file(manifest).json());
-  if (assets.length !== 84) throw new Error("The complete 84-object AriaScenes manifest is required.");
+  const manifestData = await Bun.file(manifest).json();
+  const originals = manifestAssets(manifestData);
+  if (originals.length !== 84) throw new Error("The complete 84-object AriaScenes manifest is required.");
+  const assets = previewsOnly ? await previewAssets(manifestData) : originals;
+  const script = resolve(ROOT, previewsOnly ? "scripts/mirror-aria-previews.ts" : "scripts/mirror-aria-scenes.ts");
   const nonce = randomBytes(16).toString("hex"), path = `/${nonce}`, statusPath = `${path}/status`;
   let secrets: Secrets | null = null, consumed = false, stopping = false;
   let phase: Phase = "smoke", processState = "awaiting_credentials", exitCode: number | null = null;
@@ -78,7 +84,7 @@ export async function startIntake(argv = process.argv.slice(2)) {
     phase = nextPhase; processState = "running"; exitCode = null;
     const env = { ...process.env, R2_ENDPOINT: endpoint.origin, R2_BUCKET: BUCKET,
       R2_ACCESS_KEY_ID: secrets.accessKeyId, R2_SECRET_ACCESS_KEY: secrets.secretAccessKey };
-    const child = Bun.spawn([process.execPath, resolve(ROOT, "scripts/mirror-aria-scenes.ts"), "--manifest", manifest, ...extra],
+    const child = Bun.spawn([process.execPath, script, "--manifest", manifest, ...extra],
       { cwd: ROOT, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
     activeChild = child;
     // The environment object is used only for this spawn and is never retained.
@@ -90,10 +96,15 @@ export async function startIntake(argv = process.argv.slice(2)) {
   }
   async function transfer() {
     try {
-      await run("smoke", ["--kinds", "mps_slam_summary", "--execute", "--receipt", ".aria-cache/r2-smoke.json"]);
-      await run("uploading", ["--execute", "--receipt", ".aria-cache/r2-mirror-receipt.json"]);
-      await run("verifying", ["--verify-only", "--receipt", ".aria-cache/r2-verified.json"]);
-      phase = "complete"; processState = "exited"; log("All 84 original objects uploaded and verified.");
+      if (previewsOnly) {
+        await run("uploading", ["--execute", "--receipt", ".aria-cache/r2-previews-receipt.json"]);
+        await run("verifying", ["--verify-only", "--receipt", ".aria-cache/r2-previews-receipt.json"]);
+      } else {
+        await run("smoke", ["--kinds", "mps_slam_summary", "--execute", "--receipt", ".aria-cache/r2-smoke.json"]);
+        await run("uploading", ["--execute", "--receipt", ".aria-cache/r2-mirror-receipt.json"]);
+        await run("verifying", ["--verify-only", "--receipt", ".aria-cache/r2-verified.json"]);
+      }
+      phase = "complete"; processState = "exited"; log(`All ${assets.length} ${previewsOnly ? "prepared artifacts" : "original objects"} uploaded and verified.`);
     } catch (error) { phase = "failed"; processState = "failed"; log(error instanceof Error ? error.message : "Transfer failed."); }
     finally {
       if (secrets) { secrets.accessKeyId = ""; secrets.secretAccessKey = ""; secrets = null; }

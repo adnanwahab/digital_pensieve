@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { manifestAssets, VERIFICATION } from "../scripts/mirror-aria-scenes.ts";
 import { ARIA_PREFIX, deliveryOrigin, main, publishableCatalog } from "../scripts/publish-aria-r2-catalog.ts";
+import { PREVIEW_PREFIX, previewAssets } from "../scripts/mirror-aria-previews.ts";
 
 const BASE = "https://braindance-aria-assets.account.workers.dev";
 async function fixture() {
@@ -103,4 +104,26 @@ test("CLI dry run never changes the catalog; execute atomically publishes a web-
     expect(published.scenes[0].assets.video_main_rgb.url.startsWith(BASE + "/aria-scenes/v0.2/")).toBe(true);
     expect((await stat(catalogPath)).mode & 0o777).toBe(0o644);
   } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("an optional verified preview receipt moves point and trajectory links to Cloudflare without changing measured metadata", async () => {
+  const { catalog, manifest, receipt } = await fixture();
+  const assets = await previewAssets(manifest);
+  const previewReceipt = { version: 1, bucket: receipt.bucket, endpoint: receipt.endpoint, prefix: PREVIEW_PREFIX, expectedFiles: 36,
+    expectedBytes: assets.reduce((sum, asset) => sum + asset.bytes, 0), verification: VERIFICATION, updatedAt: receipt.updatedAt,
+    objects: assets.map(asset => ({ key: asset.key, bytes: asset.bytes, sha1: asset.sha1, status: "uploaded", verification: VERIFICATION })) };
+  const updated = publishableCatalog(manifest, receipt, catalog, BASE, { receipt: previewReceipt, assets });
+  for (const scene of updated.scenes) {
+    const original = catalog.scenes.find((item: any) => item.id === scene.id);
+    expect(scene.preview.points).toBe(`${BASE}/${PREVIEW_PREFIX}/${scene.id}/points.bin`);
+    expect(scene.preview.trajectory).toBe(`${BASE}/${PREVIEW_PREFIX}/${scene.id}/trajectory.json`);
+    expect(scene.preview.pointCount).toBe(original.preview.pointCount);
+    expect(scene.preview.durationSeconds).toBe(original.preview.durationSeconds);
+    expect(scene.preview.bounds).toEqual(original.preview.bounds);
+  }
+  expect(updated.storage.previewObjectCount).toBe(36);
+  expect(updated.storage.previewByteCount).toBe(previewReceipt.expectedBytes);
+  expect(updated.storage.bytes).toBe(133175851568);
+  const incomplete = structuredClone(previewReceipt); incomplete.objects.pop();
+  expect(() => publishableCatalog(manifest, receipt, catalog, BASE, { receipt: incomplete, assets })).toThrow("incomplete");
 });

@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 /** Rewrite the viewer's source links only after all 84 R2 objects are verified. */
 import { chmod, readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { manifestAssets, VERIFICATION, sanitizeError } from "./mirror-aria-scenes.ts";
+import { previewAssets, validatePreviewReceipt, type PreviewAsset } from "./mirror-aria-previews.ts";
 
 export const ARIA_PREFIX = "aria-scenes/v0.2";
 const OBJECT_COUNT = 84;
@@ -22,7 +23,8 @@ export function deliveryOrigin(baseUrl: string) {
   return url.origin;
 }
 
-export function publishableCatalog(manifest: any, receipt: any, catalog: any, baseUrl: string) {
+export function publishableCatalog(manifest: any, receipt: any, catalog: any, baseUrl: string,
+  previews?: { receipt: any; assets: PreviewAsset[] }) {
   const origin = deliveryOrigin(baseUrl);
   if (receipt?.version !== 1 || receipt.prefix !== ARIA_PREFIX || receipt.verification !== VERIFICATION ||
       typeof receipt.bucket !== "string" || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(receipt.bucket)) {
@@ -86,6 +88,21 @@ export function publishableCatalog(manifest: any, receipt: any, catalog: any, ba
   }
   updated.storage = { provider: "Cloudflare R2", bucket: receipt.bucket, prefix: ARIA_PREFIX,
     verifiedAt: new Date(receipt.updatedAt).toISOString(), objectCount: assets.length, bytes };
+  if (previews) {
+    const verified = validatePreviewReceipt(previews.receipt, previews.assets);
+    if (verified.bucket !== receipt.bucket) throw new Error("Source and preview receipts must identify the same R2 bucket.");
+    const prepared = new Map(previews.assets.map(asset => [asset.relativePath, asset]));
+    for (const scene of updated.scenes) {
+      if (!scene.preview) throw new Error(`The viewer catalog has no prepared preview for ${scene.id}.`);
+      for (const [field, filename] of [["points", "points.bin"], ["trajectory", "trajectory.json"]] as const) {
+        const asset = prepared.get(`${scene.id}/${filename}`);
+        if (!asset) throw new Error(`The verified preview is missing ${scene.id}/${filename}.`);
+        scene.preview[field] = `${origin}/${asset.key.split("/").map(encodeURIComponent).join("/")}`;
+      }
+    }
+    Object.assign(updated.storage, { previewObjectCount: verified.objectCount, previewByteCount: verified.bytes,
+      previewPrefix: verified.prefix, previewsVerifiedAt: verified.verifiedAt });
+  }
   return updated;
 }
 
@@ -105,21 +122,30 @@ export async function main(argv = process.argv.slice(2)) {
     const flag = argv[i];
     if (flag === "--execute") execute = true;
     else if (flag === "--dry-run") dryRun = true;
-    else if (["--manifest", "--receipt", "--base-url", "--catalog"].includes(flag)) {
+    else if (["--manifest", "--receipt", "--base-url", "--catalog", "--previews-receipt", "--previews-directory"].includes(flag)) {
       if (!argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error(`Missing value for ${flag}.`);
       values.set(flag, argv[++i]);
     } else if (flag === "--help" || flag === "-h") {
-      console.log("Usage: bun scripts/publish-aria-r2-catalog.ts --manifest FILE --receipt FILE --base-url HTTPS_ORIGIN [--catalog FILE] [--dry-run | --execute]\nDefaults to dry run. Requires a complete verified receipt for all 84 source objects. Prepared point/trajectory preview links stay unchanged.");
+      console.log("Usage: bun scripts/publish-aria-r2-catalog.ts --manifest FILE --receipt FILE --base-url HTTPS_ORIGIN [--catalog FILE] [--dry-run | --execute]\n  Optional: --previews-receipt FILE [--previews-directory DIRECTORY]\nDefaults to dry run. Requires a complete verified receipt for all 84 source objects. Prepared links stay unchanged unless a complete 36-artifact preview receipt matches the local generated files.");
       return;
     } else throw new Error(`Unknown option ${flag}.`);
   }
   if (execute && dryRun) throw new Error("Choose either --dry-run or --execute.");
+  if (values.has("--previews-directory") && !values.has("--previews-receipt")) throw new Error("--previews-directory requires --previews-receipt.");
   for (const required of ["--manifest", "--receipt", "--base-url"]) if (!values.has(required)) throw new Error(`${required} is required.`);
   const catalogPath = values.get("--catalog") || CATALOG;
   const [manifest, receipt, catalog] = await Promise.all([values.get("--manifest")!, values.get("--receipt")!, catalogPath].map(async path => JSON.parse(await readFile(path, "utf8"))));
-  const updated = publishableCatalog(manifest, receipt, catalog, values.get("--base-url")!);
+  let previews;
+  if (values.has("--previews-receipt")) {
+    const [previewReceipt, assets] = await Promise.all([
+      readFile(values.get("--previews-receipt")!, "utf8").then(JSON.parse),
+      previewAssets(manifest, values.get("--previews-directory") || dirname(resolve(catalogPath))),
+    ]);
+    previews = { receipt: previewReceipt, assets };
+  }
+  const updated = publishableCatalog(manifest, receipt, catalog, values.get("--base-url")!, previews);
   if (execute) await atomicCatalog(catalogPath, updated);
-  console.log(`${execute ? "Published" : "Dry run:"} ${updated.storage.objectCount} verified source links, ${(updated.storage.bytes / 1e9).toFixed(3)} GB, through Cloudflare R2. ${execute ? "Catalog updated." : "Catalog unchanged."}`);
+  console.log(`${execute ? "Published" : "Dry run:"} ${updated.storage.objectCount} verified source links, ${(updated.storage.bytes / 1e9).toFixed(3)} GB, through Cloudflare R2.${previews ? ` Prepared artifacts: ${updated.storage.previewObjectCount}, ${(updated.storage.previewByteCount / 1e6).toFixed(2)} MB.` : ""} ${execute ? "Catalog updated." : "Catalog unchanged."}`);
 }
 
 if (import.meta.main) main().catch(error => { console.error(`AriaScenes catalog publication failed: ${sanitizeError(error)}`); process.exitCode = 1; });

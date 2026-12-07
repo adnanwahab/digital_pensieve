@@ -1,8 +1,10 @@
 # AriaScenes originals in Cloudflare R2
 
-The supplied manifest lists **84 files totaling 133,175,851,568 bytes (133.18 GB)**. The Bun transfer script copies every original to `aria-scenes/v0.2/SCENE/FILENAME` without staging the source files on local disk. It buffers one 64 MiB part, checks each part with MD5, and completes an object only after the source byte count and full SHA-1 match the manifest. Completed objects are reused only when their verified metadata and size match. A failed transfer aborts its unfinished multipart upload; rerunning resumes at the first unfinished object.
+The supplied manifest lists **84 files totaling 133,175,851,568 bytes (133.18 GB)**. The Bun transfer script copies every original to `aria-scenes/v0.2/SCENE/FILENAME` without staging the source files on local disk. It buffers one 64 MiB part, checks each part with MD5, and completes an object only after the source byte count and full SHA-1 match the manifest. Completed objects are reused only when their verified metadata and size match. A failed transfer aborts its unfinished multipart upload; transient network failures retry the affected object up to four times. Size, checksum, credential and conflict errors stop the transfer.
 
-The R2 bucket remains private. `cloudflare/aria-assets/worker.ts` is a read-only delivery endpoint for exactly these 84 original keys. It streams object bodies, supports video seeking with single byte ranges and conditional ETag reads, and allows browser CORS from `https://digital-pensieve.fly.dev`. It exposes no listing, writes, arbitrary object keys or upstream proxy. Cloudflare documents [streaming and ranged R2 reads](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/) and [R2 bindings](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/).
+The approved public delivery domain is `https://braindance-data.adnanwahab.com`, connected directly to the `braindance-aria-scenes` R2 bucket with minimum TLS 1.2. Its CORS policy allows `GET`/`HEAD` from the viewer and localhost development, including byte-range seeking. The S3 upload interface still requires bucket-scoped credentials. Public access to all 84 files was explicitly approved; the separate `r2.dev` development URL remains disabled.
+
+`cloudflare/aria-assets/worker.ts` is an optional, undeployed read-only adapter for exactly these 84 original keys. The current deployment uses the R2 custom domain and requires no Workers authorization. Cloudflare documents [public bucket custom domains](https://developers.cloudflare.com/r2/buckets/public-buckets/) and [R2 CORS](https://developers.cloudflare.com/r2/buckets/cors/).
 
 ## Set up storage access
 
@@ -42,14 +44,18 @@ The default receipt is `.aria-cache/r2-mirror-receipt.json`. It records object k
 bun scripts/publish-aria-r2-catalog.ts \
   --manifest /path/to/AriaScenes_download_urls.json \
   --receipt .aria-cache/r2-mirror-receipt.json \
-  --base-url https://assets.example.com --dry-run
+  --base-url https://braindance-data.adnanwahab.com --dry-run
 # Replace --dry-run with --execute after verification.
 ```
 
 Publication requires a complete matching receipt for all 84 files. It preserves the prepared spatial previews and records Cloudflare storage provenance.
 
+The 36 prepared scene artifacts occupy **16,875,383 bytes**. Copy them with `bun scripts/mirror-aria-previews.ts --manifest PATH --execute`, then repeat with `--verify-only`. This includes each scene's points, trajectory and preparation metadata; the catalog index is excluded to avoid a circular content hash. Add `--previews-receipt .aria-cache/r2-previews-receipt.json` to the publisher command to validate those artifacts and move the viewer's point and trajectory URLs to Cloudflare as well.
+
+`scripts/run-aria-r2-transfer.ts` provides an optional localhost-only, one-use credential form. It keeps the scoped key in process memory, runs upload and verification stages, and exposes redacted progress. Use `--previews-only` for the prepared artifacts. Neither the form nor the upload keys are saved to disk or deployed with the viewer.
+
 ## Verify delivery
 
-Run `bun test test/aria-assets-worker.test.ts` and `bunx wrangler deploy --dry-run --config cloudflare/aria-assets/wrangler.jsonc` before deployment. After upload, check a `HEAD` and a small `Range: bytes=0-1023` request against a real hosted MP4, then verify playback and seeking in Braindance. `HEAD` reads only object metadata, even for the largest recordings.
+Run `bun scripts/verify-aria-cloudflare.ts --manifest PATH --receipt .aria-cache/r2-public-verification.json` after the full upload. It checks all 84 public object sizes and content types and a 1,024-byte range with viewer CORS for each MP4. Add `--viewer-origin https://digital-pensieve.fly.dev` after deploying the updated catalog to verify its source URLs, archive totals and frontend routes. Public delivery checks do not re-hash whole files; the separate upload receipt records the source SHA-1 proof and R2 metadata verification.
 
 As of December 7, 2026, Cloudflare lists R2 Standard storage at **$0.015 per GB-month**, with **10 GB-month** included monthly and no R2 Internet egress charge. Retaining 133.18 GB for a full month is approximately **$2.00 before included storage**, plus operation and any Worker-plan charges; actual billing depends on account usage and rounding. See [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/).
