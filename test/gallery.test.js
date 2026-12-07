@@ -1,5 +1,15 @@
 import {test, expect} from 'bun:test';
 import {collection,filterCollection,artworkUrl,museumUrl} from '../public/gallery/model.js';
+test('Braindance is discoverable by webcam investigation and explains private GPU reconstruction', () => {
+ const file='braindance-room-investigator.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('Braindance Room Investigator');
+ expect(item.category).toBe('Science & discovery');
+ expect(item.description).toContain('private GPU studio');
+ expect(filterCollection([item],'webcam clues photogrammetry','Science & discovery')).toHaveLength(1);
+ expect(artworkUrl(file)).toBe('/visualizations/braindance-room-investigator.html');
+ expect(new URL(museumUrl(file),'https://museum.example').searchParams.get('painting')).toBe(file);
+});
 test('collection discovers renderable nested works, deduplicates, excludes support and unsafe paths', () => {
  const items=collection(['a.html','a.html','new/future #?.html','image.PNG','data.json','script.js','mesh.glb','../bad.html','/bad.html']);
  expect(items.map(x=>x.path).sort()).toEqual(['a.html','image.PNG','new/future #?.html'].sort());

@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'braindance-room-investigator.html': {
+    title: 'Braindance Room Investigator',
+    description: "Capture a room with your webcam, explore image layers and annotated objects in Three.js, and pin evidence as clues. Local capture and case export work in the browser. Multi-view photogrammetry continues in the owner's private GPU studio."
+  },
   'shadow-storm.html': {
     title: "Shadow Storm — Thousand Shinobi",
     description: "A Naruto-inspired 3D ninja arena with 1,000 shadow clones, Rasengan, shuriken, substitution, henge, and fireball jutsu. Select clones with the mouse, assign control groups, and coordinate squads by voice or keyboard while recovering three scrolls and defeating the rogue captain. On-device voice keeps microphone audio on your device."
@@ -267,6 +271,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'braindance-room-investigator.html') return 'Science & discovery';
   if (/^shadow-storm\.html$/i.test(path)) return 'Games & meaning';
   if (path === 'disagreement-observatory.html') return 'Memory & mind';
   if (/^witty-banter-simulator\.html$|^emberdeep\.html$/i.test(path)) return 'Games & meaning';

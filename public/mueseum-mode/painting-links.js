@@ -16,18 +16,23 @@ export const isVoicePainting = isInteractivePainting;
 export const ACTIVE_PAINTING_ALLOW = 'microphone; autoplay; fullscreen';
 export const PASSIVE_PAINTING_ALLOW = "microphone 'none'; autoplay 'none'; fullscreen 'self'";
 export function paintingFrameAllow(file, active = false, source = typeof file === 'string' ? framePath(file) : '', base = globalThis.location?.origin) {
-  if (!active || !isInteractivePainting(file)) return PASSIVE_PAINTING_ALLOW;
+  // Webcam access belongs only to the selected original Braindance exhibit.
+  // Explicit denial also prevents its inactive same-origin frames inheriting camera access.
+  const hasCamera = file === 'braindance-room-investigator.html';
+  const allowed = hasCamera ? `${ACTIVE_PAINTING_ALLOW}; camera 'self'` : ACTIVE_PAINTING_ALLOW;
+  const denied = hasCamera ? `${PASSIVE_PAINTING_ALLOW}; camera 'none'` : PASSIVE_PAINTING_ALLOW;
+  if (!active || !isInteractivePainting(file)) return denied;
   try {
     // Without a browser origin (e.g. a server-side caller), only the exact relative
     // original is trusted. A real museum also accepts cache-busting query strings.
-    if (!base) return source === paintingPath(file) ? ACTIVE_PAINTING_ALLOW : PASSIVE_PAINTING_ALLOW;
+    if (!base) return source === paintingPath(file) ? allowed : denied;
     const parent = new URL(base), target = new URL(source, parent);
     const original = new URL(paintingPath(file), parent);
     if (!/^https?:$/.test(parent.protocol) || target.origin !== parent.origin
       || target.username || target.password || target.pathname !== original.pathname
-      || target.searchParams.has('edit') || target.searchParams.has('fork')) return PASSIVE_PAINTING_ALLOW;
-    return ACTIVE_PAINTING_ALLOW;
-  } catch { return PASSIVE_PAINTING_ALLOW; }
+      || target.searchParams.has('edit') || target.searchParams.has('fork')) return denied;
+    return allowed;
+  } catch { return denied; }
 }
 
 // Legacy Aurora-specific helper retained for integrations that request only the

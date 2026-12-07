@@ -107,6 +107,7 @@ const ballotStore = new Map<string, BallotEntry>();
 const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
+  if (path.startsWith("/braindance/")) return "no-cache"; // keep the capture, worker modules and private-studio config in sync
   if (path.startsWith("/pensieve-lab/")) return "no-cache"; // keep the workspace, workers and Wasm engine in sync
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
   if (path.startsWith("/living-pensieve/")) return "no-cache";
@@ -712,6 +713,10 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
   });
   if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html" || urlPath === "/visualizations/symphonia-last-seraph.html" || urlPath === "/visualizations/disagreement-observatory.html" || urlPath === "/visualizations/living-pensieve.html" || urlPath === "/visualizations/sonic-water.html") {
     headers.set("Permissions-Policy", "microphone=(self)");
+  }
+
+  if (urlPath === "/visualizations/braindance-room-investigator.html" || urlPath === "/braindance/index.html") {
+    headers.set("Permissions-Policy", "camera=(self), microphone=()");
   }
 
   const wantsGzip = (req.headers.get("accept-encoding") ?? "").includes("gzip");
