@@ -102,7 +102,7 @@ export function installCloudPanel({ getFrames, buildArchive, loadModel, notify }
       <h3>Your room. Your private studio.</h3>
       <p>Record a short webcam walkthrough or capture overlapping stills here. Stop recording to extract frames, preview their depth, and attach clues. Full room reconstruction runs in the owner’s private, signed-in GPU studio.</p>
       <ol class="cloud-private-steps">
-        <li>Record a video walkthrough, review its extracted JPEG frames, then save the case ZIP with those frames and your clues. The original video stays on your device.</li>
+        <li>Record a video walkthrough, review the overlapping views, and choose <strong>One 3D room · all frames</strong> above to prepare a compact ZIP for reconstruction. The original video stays on your device.</li>
         <li>Open the private studio, sign in, and choose <strong>Open a case ZIP</strong>. Reconstruct the selected room views, then export the resulting PLY.</li>
         <li>Return here and choose <strong>Import scan</strong> to explore that room and add spatial clues.</li>
       </ol>
@@ -143,9 +143,13 @@ export function installCloudPanel({ getFrames, buildArchive, loadModel, notify }
     try {
       const destination = normalizePrivateStudioURL(config.privateStudioUrl);
       el('private-studio').href = destination; el('private-studio').hidden = false;
+      const fullRoomLink = document.getElementById('fusion-open-studio');
+      if (fullRoomLink) { fullRoomLink.href = destination; fullRoomLink.hidden = false; }
       el('private-status').textContent = 'No video or images are uploaded from the museum. Only selected case images are uploaded when you submit a job in the private studio.';
     } catch (error) {
       el('private-studio').removeAttribute('href'); el('private-studio').hidden = true;
+      const fullRoomLink = document.getElementById('fusion-open-studio');
+      if (fullRoomLink) { fullRoomLink.removeAttribute('href'); fullRoomLink.hidden = true; }
       el('private-status').textContent = `${error.message} Local capture, depth previews, and clues still work. No images have been uploaded.`;
     }
     const exporter = document.getElementById('export-case');
@@ -413,6 +417,8 @@ export function installCloudPanel({ getFrames, buildArchive, loadModel, notify }
     if (!privateStudioMode) { el('mode-loading').hidden = true; el('direct').hidden = false; }
     else {
       el('private-studio').removeAttribute('href'); el('private-studio').hidden = true;
+      const fullRoomLink = document.getElementById('fusion-open-studio');
+      if (fullRoomLink) { fullRoomLink.removeAttribute('href'); fullRoomLink.hidden = true; }
       el('private-status').textContent = 'The private studio link could not be verified. Local capture, depth previews, and clues remain available. No images have been uploaded.';
     }
   });
