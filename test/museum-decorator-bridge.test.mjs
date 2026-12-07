@@ -168,3 +168,75 @@ test('live scene patches reuse frame objects, preserve frame documents and reset
   assert.equal(f.entry.radius, 140);
   assert.equal(f.entry.iframe, iframe);
 });
+
+async function startupHarness({ parentOrigin = 'https://museum.example', standalone = false } = {}) {
+  const source = await readFile(new URL('../public/mueseum-mode/index.html', import.meta.url), 'utf8');
+  const script = source.match(/<script id="museum-startup-status">([\s\S]*?)<\/script>/)?.[1];
+  assert(script, 'Startup status must be installed before module imports.');
+  const messages = [], handlers = new Map();
+  const location = { origin:'https://museum.example', pathname:'/mueseum-mode/', href:'https://museum.example/mueseum-mode/?decorator=1' };
+  const panel = { hidden:true }, text = { textContent:'' }, dataset = {};
+  const parent = { location:{origin:parentOrigin}, postMessage(data, origin) { messages.push({data,origin}); } };
+  const host = { location };
+  host.parent = standalone ? host : parent;
+  const context = vm.createContext({ window:host, location, URL,
+    document:{documentElement:{dataset}, getElementById:id=>id === 'err' ? panel : id === 'errMsg' ? text : null},
+    addEventListener(type, handler) { handlers.set(type,handler); },
+  });
+  vm.runInContext(script,context);
+  return {host,parent,messages,handlers,panel,text,dataset,source};
+}
+
+test('a WebGL startup failure notifies the studio and is replayed to a late readiness ping', async () => {
+  const h = await startupHarness();
+  h.host.__museumStartup.begin();
+  h.host.__museumStartup.unavailable('webgl', 'WebGL is unavailable in this browser.');
+  assert.equal(h.messages.length,1);
+  assert.equal(h.messages[0].data.type,'pensieve:decorator:unavailable');
+  assert.equal(h.messages[0].data.reason,'webgl');
+  assert.equal(h.messages[0].origin,'https://museum.example');
+  assert.equal(h.panel.hidden,false);
+  assert.equal(h.dataset.museumStatus,'unavailable');
+  assert.equal(h.dataset.museumFailureReason,'webgl');
+  assert.match(h.text.textContent,/WebGL/);
+  h.handlers.get('message')({source:h.parent,origin:'https://museum.example',data:{type:'pensieve:decorator',action:{type:'getState'}}});
+  assert.equal(h.messages.length,2,'The studio must recover a failure emitted before its own listener was ready.');
+  h.handlers.get('error')({filename:'https://museum.example/mueseum-mode/?decorator=1'});
+  assert.equal(h.messages.length,2,'Throwing the original renderer error must not replace the useful WebGL failure.');
+  assert.match(h.source,/fail\('This browser could not start WebGL[^\n]*'webgl'\)/);
+});
+
+test('startup failure signals stay within a same-origin embedded parent', async () => {
+  for (const options of [{standalone:true},{parentOrigin:'https://outside.example'}]) {
+    const h = await startupHarness(options);
+    h.host.__museumStartup.unavailable('webgl','WebGL is unavailable.');
+    h.handlers.get('message')({source:h.parent,origin:'https://museum.example',data:{type:'pensieve:decorator'}});
+    assert.equal(h.messages.length,0);
+    assert.equal(h.panel.hidden,false,'The standalone museum should still explain why its hall is unavailable.');
+  }
+});
+
+test('only the scene module or its startup errors trigger failure, never paintings or later errors', async () => {
+  let h = await startupHarness();
+  h.handlers.get('error')({target:{tagName:'IMG',id:'museum-scene'}});
+  h.handlers.get('error')({target:{tagName:'SCRIPT',id:'calendar'}});
+  assert.equal(h.messages.length,0);
+  h.handlers.get('error')({target:{tagName:'SCRIPT',id:'museum-scene'}});
+  assert.equal(h.messages[0].data.reason,'module');
+  h = await startupHarness();
+  h.handlers.get('error')({filename:'https://museum.example/vendor/three.module.js'});
+  assert.equal(h.messages[0].data.reason,'module','A critical import can fail during evaluation before the scene begins.');
+  h = await startupHarness();
+  h.host.__museumStartup.begin();
+  h.handlers.get('error')({filename:'https://museum.example/visualizations/broken-painting.html'});
+  h.handlers.get('error')({filename:'https://museum.example/mueseum-mode/pensieve-calendar.js'});
+  h.handlers.get('unhandledrejection')({reason:{stack:'at https://museum.example/visualizations/broken-painting.html:10:4'}});
+  assert.equal(h.messages.length,0);
+  h.handlers.get('unhandledrejection')({reason:{stack:'at https://museum.example/mueseum-mode/?decorator=1:10:4'}});
+  assert.equal(h.messages[0].data.reason,'initialization');
+  h = await startupHarness();
+  h.host.__museumStartup.begin(); h.host.__museumStartup.ready();
+  h.handlers.get('error')({filename:'https://museum.example/vendor/three.module.js'});
+  assert.equal(h.messages.length,0,'Post-startup errors must not incorrectly hide a working museum.');
+  assert.equal(h.dataset.museumStatus,'ready');
+});

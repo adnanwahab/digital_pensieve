@@ -174,6 +174,62 @@ describe('code drafts', () => {
     expect(result.actions[0].html).toContain('>Second edit</h1>');
   });
 
+  test('server-owned insertion anchors add behavior without recopying minified source', async () => {
+    let request: any;
+    const inserted = '<script>document.addEventListener("DOMContentLoaded",()=>{const title=document.querySelector("#title");title.dataset.test="added";});</script>';
+    const planner = createGalleryDecorator({ env, fetch: (async (_url, init) => {
+      request = JSON.parse(String(init?.body));
+      return reply({ summary: 'Added a title behavior.', edits: [{ anchor: 'body-end', position: 'before', text: inserted }] });
+    }) as typeof fetch });
+    const result = await planner.decorateGallery('add title behavior', pub, { ...painting, mode: 'code' });
+    const context = JSON.parse(request.input);
+    expect(context.insertionAnchors).toContainEqual({ id: 'body-end', text: '</body>', description: expect.any(String) });
+    expect(context.insertionAnchors.some((anchor: any) => anchor.id === 'element:title')).toBe(true);
+    expect(request.text.format.schema.properties.edits.items.anyOf[1].properties.anchor.enum).toContain('body-end');
+    expect(result.actions[0].html).toBe(original.replace('</body>', inserted + '</body>'));
+    expect(readFileSync(join(pub, 'visualizations/nested/painting.html'), 'utf8')).toBe(original);
+  });
+
+  test('one repair receives the precise mismatch and original source, then validates corrected insertions', async () => {
+    const inputs: any[] = [];
+    const planner = createGalleryDecorator({ env, fetch: (async (_url, init) => {
+      inputs.push(JSON.parse(JSON.parse(String(init?.body)).input));
+      return reply(inputs.length === 1
+        ? { summary: 'First attempt', edits: [{ find: '<h1 id = "title">Original</h1>', replace: '<h1>incorrect copied spacing</h1>' }] }
+        : { summary: 'Repaired addition', edits: [{ anchor: 'element:title', position: 'before', text: '<button>Gold title</button>' }] });
+    }) as typeof fetch });
+    const result = await planner.decorateGallery('add a Gold title button', pub, { ...painting, mode: 'code' });
+    expect(inputs).toHaveLength(2);
+    expect(inputs[1].source).toBe(original);
+    expect(inputs[1].repair.validationError).toContain('not in the source');
+    expect(inputs[1].repair.rejectedEdits[0].find).toBe('<h1 id = "title">Original</h1>');
+    expect(result.summary).toBe('Repaired addition');
+    expect(result.actions[0].html).toContain('<button>Gold title</button><h1 id="title">Original</h1>');
+    expect(result.actions[0].html).not.toContain('incorrect copied spacing');
+  });
+
+  test('invalid anchor IDs and new-host insertions fail without repair or validation relaxation', async () => {
+    for (const [edit, code] of [
+      [{ anchor: 'invented-anchor', position: 'before', text: '<button>Wrong</button>' }, 'invalid_patch'],
+      [{ anchor: 'body-end', position: 'before', text: '<img src="https://new-host.test/p">' }, 'invalid_draft'],
+    ] as const) {
+      let calls = 0;
+      const planner = createGalleryDecorator({ env, fetch: (async () => { calls++; return reply({ summary: 'Invalid', edits: [edit] }); }) as typeof fetch });
+      expect((await errorOf(planner.decorateGallery('edit', pub, { ...painting, mode: 'code' }))).code).toBe(code);
+      expect(calls).toBe(1);
+    }
+  });
+
+  test('a second mismatched patch stops without exposing generated code', async () => {
+    let calls = 0;
+    const planner = createGalleryDecorator({ env, fetch: (async () => {
+      calls++; return reply({ summary: 'Wrong', edits: [{ find: 'PRIVATE_GENERATED_DETAIL', replace: 'bad' }] });
+    }) as typeof fetch });
+    const error = await errorOf(planner.decorateGallery('edit', pub, { ...painting, mode: 'code' }));
+    expect(error.code).toBe('patch_conflict'); expect(calls).toBe(2);
+    expect(error.message).not.toContain('PRIVATE_GENERATED_DETAIL');
+  });
+
   test('rejects ambiguous patches, newly loaded hosts, unsupported targets and large source', async () => {
     expect((await errorOf(mockPlanner({ summary: 'broken', edits: [{ find: 'not present', replace: 'x' }] } as any).decorateGallery('edit', pub, { ...painting, mode: 'code' }))).code).toBe('patch_conflict');
     const external = { summary: 'external', edits: [{ find: '</body>', replace: '<img src="https://evil.test/p"></body>' }] };
@@ -240,5 +296,18 @@ describe('bounded work and failure recovery', () => {
     })) as typeof fetch });
     expect((await errorOf(planner.decorateGallery('theme', pub))).status).toBe(504);
     expect(planner.pending()).toBe(0);
+  });
+
+  test('repair shares the total provider deadline instead of starting a new full timeout', async () => {
+    let calls = 0;
+    const planner = createGalleryDecorator({ env, timeoutMs: 1000, totalProviderMs: 12, fetch: (async (_url, init) => {
+      calls++;
+      if (calls === 1) return reply({ summary: 'Bad anchor', edits: [{ find: 'nonexistent anchor', replace: 'x' }] });
+      return new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }));
+    }) as typeof fetch });
+    const start = performance.now();
+    expect((await errorOf(planner.decorateGallery('edit', pub, { ...painting, mode: 'code' }))).status).toBe(504);
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(calls).toBe(2); expect(planner.pending()).toBe(0);
   });
 });
