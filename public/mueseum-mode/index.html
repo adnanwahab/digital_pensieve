@@ -373,7 +373,7 @@
   <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
 
   <script type="module">
-    import { paintingPath, framePath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
+    import { paintingPath, framePath, copyPaintingLink, paintingFrameAllow } from '/mueseum-mode/painting-links.js';
     const select = document.getElementById('ballotArtwork');
     const full = document.getElementById('painting-full');
     const status = document.getElementById('painting-link-status');
@@ -402,15 +402,22 @@
           const copy = document.createElement('button'); copy.textContent = 'Copy Link';
           const link = document.createElement('a'); link.textContent = 'Open Full Screen'; link.href = paintingPath(file); link.target = '_blank'; link.rel = 'noopener'; link.style.color = 'white';
           const message = document.createElement('span'); message.setAttribute('role', 'status'); copy.onclick = () => copyPaintingLink(file, message);
-          const frame = document.createElement('iframe'); frame.title = file; frame.src = framePath(file); frame.allow = 'fullscreen'; frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
+          const frame = document.createElement('iframe'); frame.title = file; frame.allow = paintingFrameAllow(file, true); frame.src = framePath(file); frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
+          dialog.addEventListener('close', () => {
+            frame.allow = paintingFrameAllow(file, false);
+            frame.src = 'about:blank'; // Stop microphone tracks when the live viewer closes.
+            dialog.remove();
+            window.dispatchEvent(new CustomEvent('museum:viewer-closed'));
+          });
           dialog.append(close, ' ', copy, ' ', link, ' ', message, frame); document.body.append(dialog); dialog.showModal();
+          window.dispatchEvent(new CustomEvent('museum:viewer-opened'));
         }
       } catch { showLinkError('Could not load painting. Open the gallery to retry.'); }
     }
   </script>
   <script type="module">
     import * as THREE from 'three';
-    import { paintingPath, framePath, copyPaintingLink, isStillImage } from '/mueseum-mode/painting-links.js';
+    import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow } from '/mueseum-mode/painting-links.js';
     import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
     const T = THREE;
@@ -940,6 +947,7 @@
       const iframe = document.createElement('iframe');
       iframe.dataset.src = srcUrl || framePath(artwork);
       iframe.dataset.active = '0';
+      iframe.allow = paintingFrameAllow(artwork, false, iframe.dataset.src);
       if (ballotArtwork) iframe.dataset.artwork = artwork;
       iframe.title = iframeTitle || `Mueseum painting ${index + 1}: ${artwork}`;
       hookIframe(iframe);
@@ -1599,6 +1607,7 @@
       const changed = activeBallotArtwork !== artwork;
       if (ballotArtworkEl.value !== artwork) ballotArtworkEl.value = artwork;
       activeBallotArtwork = artwork;
+      refreshActivePaintingAccess();
       window.dispatchEvent(new CustomEvent('museum:selection', { detail: { artwork } }));
       activeConceptIndex = conceptIndexForArtwork(artwork);
       updateVoteButtonLabel(artwork);
@@ -1779,9 +1788,29 @@
     /* ---------- iframe loading: only near + visible paintings run ---------- */
     const frustum = new T.Frustum(), projM = new T.Matrix4(), sphere = new T.Sphere();
     let nextPreload = 0;
+    function syncEchoSwarmFrameAccess(entry, active = entry.active){
+      const iframe = entry.iframe;
+      if (iframe.dataset.artwork !== 'echo-swarm.html') return false;
+      const selected = active && activeBallotArtwork === iframe.dataset.artwork
+        && !pensieveOpen && !document.getElementById('painting-viewer')?.open;
+      const allow = paintingFrameAllow(iframe.dataset.artwork, selected, iframe.dataset.src);
+      if (iframe.allow === allow) return false;
+      iframe.allow = allow;
+      return true;
+    }
+    function refreshActivePaintingAccess(){
+      for (const entry of iframeEntries) {
+        // Reload only Echo Swarm when its permission changes: browsers apply the
+        // container policy on navigation, and unloading ends any live voice call.
+        if (syncEchoSwarmFrameAccess(entry) && entry.active) entry.iframe.src = entry.iframe.dataset.src;
+      }
+    }
+    addEventListener('museum:viewer-opened', refreshActivePaintingAccess);
+    addEventListener('museum:viewer-closed', refreshActivePaintingAccess);
     function setIframeActive(entry, active){
       if (entry.active === active) return;
       const iframe = entry.iframe;
+      syncEchoSwarmFrameAccess(entry, active);
       if (active) { if (!iframe.dataset.src) return; iframe.src = iframe.dataset.src; iframe.dataset.active = '1'; }
       else { iframe.src = 'about:blank'; iframe.dataset.active = '0'; }
       entry.active = active;
@@ -2416,11 +2445,13 @@
     /* ---------- the Digital Pensieve calendar and the hall ---------- */
     addEventListener('pensieve:open', () => {
       pensieveOpen = true;
+      refreshActivePaintingAccess();
       clearKeys(); drag = null; lookButton = -1;
       if (document.pointerLockElement) document.exitPointerLock();
     });
     addEventListener('pensieve:close', () => {
       pensieveOpen = false;
+      refreshActivePaintingAccess();
       stage.focus({ preventScroll: true });
     });
     addEventListener('pensieve:walk', e => walkToRoom(e.detail?.room));
@@ -2627,7 +2658,7 @@
       const still = edit.kind === 'image' || isStillImage(edit.artwork);
       if (still) iframe.removeAttribute('sandbox'); else iframe.setAttribute('sandbox', EDIT_SANDBOX);
       const src = still ? `/mueseum-mode/image-frame.html?edit=${encodeURIComponent(edit.id)}` : edit.links.file;
-      if (iframe.dataset.src !== src) { iframe.dataset.src = src; if (entry.active) iframe.src = src; }
+      if (iframe.dataset.src !== src) { iframe.dataset.src = src; syncEchoSwarmFrameAccess(entry); if (entry.active) iframe.src = src; }
       slot.classList.add('is-fork');
       setForkTag(slot, edit);
       ed.hung = { ex, edit };
@@ -2640,7 +2671,7 @@
       const { entry, slot, originalSrc } = ed.hung.ex.frame;
       const iframe = entry.iframe;
       iframe.removeAttribute('sandbox');
-      if (originalSrc != null && iframe.dataset.src !== originalSrc) { iframe.dataset.src = originalSrc; if (entry.active) iframe.src = originalSrc; }
+      if (originalSrc != null && iframe.dataset.src !== originalSrc) { iframe.dataset.src = originalSrc; syncEchoSwarmFrameAccess(entry); if (entry.active) iframe.src = originalSrc; }
       slot.classList.remove('is-fork');
       setForkTag(slot, null);
       ed.hung = null; ed.frame = null;

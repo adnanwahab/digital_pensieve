@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'echo-swarm.html': {
+    title: 'Echo Swarm',
+    description: 'A voice-controlled particle game: sculpt glowing particles into galaxies, rings, hearts and butterflies, chain transformations, or complete five Echo Trials. Presets and typed commands run locally; connect the OpenAI backend for freeform speech.'
+  },
   'prime-radiant-dashboard.html': {
     title: 'Prime Radiant Dashboard',
     description: "Asimov's Prime Radiant built the way it could be in real life, running on a simulated country: how far reality has drifted from the Plan, how much to trust the forecast, the Seldon crisis nearly every future passes through, and the branch point where a small push matters most. Pick a policy and the 2,000 simulated futures redraw; the model's own code hangs at the foot."
@@ -196,7 +200,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
-  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash/i.test(path)) return 'Games & meaning';
+  if (/play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
