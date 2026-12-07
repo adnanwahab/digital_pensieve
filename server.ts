@@ -109,6 +109,7 @@ const ballotStore = new Map<string, BallotEntry>();
 const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
+  if (path.startsWith("/particle-compute-atlas/")) return "no-cache";
   if (path.startsWith("/braindance/")) return "no-cache"; // keep the capture, worker modules and private-studio config in sync
   if (path.startsWith("/pensieve-lab/")) return "no-cache"; // keep the workspace, workers and Wasm engine in sync
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
