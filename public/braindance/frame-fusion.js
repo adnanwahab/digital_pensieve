@@ -123,7 +123,7 @@ export async function buildRoomReconstructionCase(frames, {
     throw new Error('Source-frame clue outlines make this compact case too large. Use Export case for your notes, then prepare fewer selected views.');
   }
   entries['case.json'] = manifestBytes;
-  entries['README.txt'] = strToU8('BRAINDANCE · ONE 3D ROOM FROM ALL FRAMES\n\nOpen this ZIP in your authenticated private Braindance GPU studio. Choose Upload frames and reconstruct. Each frame is an observation, not a separate 3D scene. The GPU matches features, estimates camera poses, and fuses registered views into a shared colored PLY point cloud. Some frames may not register. Original video and full resolution captures are not in this optimized ZIP; retain them separately. Frame clues remain source-frame annotations, not registered 3D anchors.\n');
+  entries['README.txt'] = strToU8('BRAINDANCE · ONE 3D ROOM FROM ALL FRAMES\n\nOpen this ZIP in your authenticated private Braindance GPU studio. Choose Upload frames and reconstruct. Each frame is an observation, not a separate 3D scene. The GPU matches features, estimates camera poses, and fuses registered views into a shared colored PLY point cloud. Some frames may not register. The original video is never in this ZIP. The JPEG frames use their original captured resolution when the upload budget permits; otherwise they are explicitly resized. Retain source footage separately. Frame clues remain source-frame annotations, not registered 3D anchors.\n');
   onProgress({ stage: 'zipping', count: selected.length, index: selected.length });
   const archive = zipSync(entries, { level: 0 });
   if (archive.byteLength > budgetBytes) throw new Error('The final ZIP exceeds the GPU upload limit. Split the case into smaller captures.');
