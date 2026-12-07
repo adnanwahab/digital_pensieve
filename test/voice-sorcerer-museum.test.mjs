@@ -21,14 +21,14 @@ test('Voice Sorcerer is discoverable by its name, technology and spells in the g
 
 test('only the active original Voice Sorcerer frame receives microphone permission', () => {
   assert.equal(isVoicePainting(file), true);
-  assert.equal(paintingFrameAllow(file, true), "microphone 'self'; autoplay 'self'; fullscreen 'self'");
+  assert.equal(paintingFrameAllow(file, true), 'microphone; autoplay; fullscreen');
   for (const source of [framePath(file), 'about:blank', '/edits/fork/file', 'https://outside.example/visualizations/voice-sorcerer.html']) {
     assert.match(paintingFrameAllow(file, false, source), /microphone 'none'/);
   }
   for (const source of ['about:blank', '/edits/fork/file', 'https://outside.example/visualizations/voice-sorcerer.html']) {
     assert.match(paintingFrameAllow(file, true, source), /microphone 'none'/);
   }
-  assert.equal(paintingFrameAllow('other.html', true), 'fullscreen');
+  assert.equal(paintingFrameAllow('other.html', true), 'microphone; autoplay; fullscreen');
 });
 
 test('the flat museum route resolves its stylesheet, entry module, import map and relative modules', async () => {

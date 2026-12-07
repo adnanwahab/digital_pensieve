@@ -38,16 +38,16 @@ test('external origins, other paintings, forks, and opaque URLs receive no new m
   expect(paintingMicrophonePolicy(karaoke, { interactive: true, base: 'file:///museum/' })).toBe('');
 });
 
-test('the shared frame helper supports Aurora without changing Echo Swarm or other painting behavior', () => {
-  expect(paintingFrameAllow('aurora-karaoke.html', true, karaoke, base)).toBe("fullscreen; microphone 'self'");
-  expect(paintingFrameAllow('aurora-karaoke.html', false, karaoke, base)).toBe("fullscreen; microphone 'none'");
-  expect(paintingFrameAllow('aurora-karaoke.html', true, base + karaoke, base)).toBe("fullscreen; microphone 'self'");
+test('the shared frame helper delegates all three features to active first-party HTML paintings', () => {
+  expect(paintingFrameAllow('aurora-karaoke.html', true, karaoke, base)).toBe("microphone; autoplay; fullscreen");
+  expect(paintingFrameAllow('aurora-karaoke.html', false, karaoke, base)).toBe("microphone 'none'; autoplay 'none'; fullscreen 'self'");
+  expect(paintingFrameAllow('aurora-karaoke.html', true, base + karaoke, base)).toBe("microphone; autoplay; fullscreen");
   for (const source of ['https://outside.example' + karaoke, '/api/edits/example/file', 'about:blank']) {
-    expect(paintingFrameAllow('aurora-karaoke.html', true, source, base)).toBe("fullscreen; microphone 'none'");
+    expect(paintingFrameAllow('aurora-karaoke.html', true, source, base)).toBe("microphone 'none'; autoplay 'none'; fullscreen 'self'");
   }
-  expect(paintingFrameAllow('echo-swarm.html', true)).toBe("microphone 'self'; autoplay 'self'; fullscreen 'self'");
+  expect(paintingFrameAllow('echo-swarm.html', true)).toBe("microphone; autoplay; fullscreen");
   expect(paintingFrameAllow('echo-swarm.html', false)).toBe("microphone 'none'; autoplay 'none'; fullscreen 'self'");
-  expect(paintingFrameAllow('other.html', true)).toBe('fullscreen');
+  expect(paintingFrameAllow('other.html', true)).toBe('microphone; autoplay; fullscreen');
 });
 
 test('gallery previews retain their sandbox and the merged passive-device policy', () => {
@@ -62,7 +62,7 @@ test('opened museum viewer delegates narrowly, and closing karaoke releases its 
   expect(museum).toContain('frame.allow = paintingFrameAllow(file, true)');
   expect(museum).toContain('iframe.allow = paintingFrameAllow(artwork, false, iframe.dataset.src)');
   expect(museum).toMatch(/dialog\.addEventListener\('close',[\s\S]*?frame\.allow = paintingFrameAllow\(file, false\);[\s\S]*?frame\.src = 'about:blank'/);
-  expect(museum).toContain("from '/mueseum-mode/painting-links.js?v=voice-sorcerer-1'");
+  expect(museum).toContain("from '/mueseum-mode/painting-links.js?v=decorator-3'");
   expect(museum).toContain("if (!isVoicePainting(iframe.dataset.artwork)) return false;");
   expect(museum).toContain("window.dispatchEvent(new CustomEvent('museum:viewer-closed'))");
   expect(museum).not.toContain('microphone *');

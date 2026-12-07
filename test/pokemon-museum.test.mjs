@@ -7,7 +7,7 @@ import { framePath, museumLink, paintingFrameAllow, paintingMicrophonePolicy, is
 import { POKEMON, TYPE_COLORS } from '../public/kanto-voice/data/pokemon.js';
 
 const exhibit = 'pokemon-voice-particles.html';
-const allowed = "microphone 'self'; autoplay 'self'; fullscreen 'self'";
+const allowed = "microphone; autoplay; fullscreen";
 const denied = "microphone 'none'; autoplay 'none'; fullscreen 'self'";
 
 test('Kanto is a single discoverable Pokémon voice game with its permanent filename', () => {
@@ -50,8 +50,8 @@ test('Kanto roster remains exactly 150 with valid types and local or inline spri
   }
 });
 
-test('only active original Kanto, Echo Swarm and battleground exhibits receive microphone delegation', () => {
-  for (const file of [exhibit, 'echo-swarm.html', 'voice-warsong-gulch.html', 'voice-arathi-basin.html']) {
+test('active original HTML paintings, including new games and nested catalog paths, receive microphone delegation', () => {
+  for (const file of [exhibit, 'echo-swarm.html', 'voice-warsong-gulch.html', 'voice-arathi-basin.html', 'contraption-lab.html', 'voice-sorcerer.html', 'other.html', 'nested/' + exhibit]) {
     assert.equal(isVoicePainting(file), true);
     assert.equal(paintingFrameAllow(file, true), allowed);
     assert.equal(paintingFrameAllow(file, false), denied);
@@ -59,13 +59,13 @@ test('only active original Kanto, Echo Swarm and battleground exhibits receive m
       'https://elsewhere.example/visualizations/' + file,
       '/edits/untrusted-fork/file',
       'about:blank',
-      '/visualizations/other.html',
+      '/visualizations/not-this-painting.html',
       framePath(file) + '?edit=untrusted',
     ]) assert.equal(paintingFrameAllow(file, true, source), denied, source);
   }
-  for (const file of ['other.html', 'nested/' + exhibit, '/edits/pokemon-voice-particles.html', undefined]) {
+  for (const file of ['../outside.html', '/edits/pokemon-voice-particles.html', 'image.png', undefined]) {
     assert.equal(isVoicePainting(file), false);
-    assert.equal(paintingFrameAllow(file, true), 'fullscreen');
+    assert.equal(paintingFrameAllow(file, true), denied);
   }
 });
 
@@ -78,12 +78,12 @@ test('upstream Aurora metadata and its canonical same-origin microphone policy r
   const path = '/visualizations/aurora-karaoke.html';
   for (const source of [path, base + path, path + '?demo=1#stage']) {
     assert.equal(paintingMicrophonePolicy(source, {interactive:true,base}), "microphone 'self'");
-    assert.equal(paintingFrameAllow(aurora.path, true, source, base), "fullscreen; microphone 'self'");
-    assert.equal(paintingFrameAllow(aurora.path, false, source, base), "fullscreen; microphone 'none'");
+    assert.equal(paintingFrameAllow(aurora.path, true, source, base), "microphone; autoplay; fullscreen");
+    assert.equal(paintingFrameAllow(aurora.path, false, source, base), "microphone 'none'; autoplay 'none'; fullscreen 'self'");
   }
   for (const source of ['https://outside.example' + path, '/edits/untrusted-fork/file', 'about:blank', 'https://user:password@museum.example' + path]) {
     assert.equal(paintingMicrophonePolicy(source, {interactive:true,base}), '');
-    assert.equal(paintingFrameAllow(aurora.path, true, source, base), "fullscreen; microphone 'none'");
+    assert.equal(paintingFrameAllow(aurora.path, true, source, base), "microphone 'none'; autoplay 'none'; fullscreen 'self'");
   }
 });
 
@@ -106,7 +106,7 @@ test('museum selection, overlays, inactive frames and forks revoke voice access 
   assert.equal(kanto.iframe.allow, allowed);
   assert.equal(kanto.iframe.src, framePath(exhibit));
   assert.equal(echo.iframe.allow, denied);
-  assert.equal(ordinary.iframe.src, 'about:blank', 'nonvoice frames must not be reloaded');
+  assert.equal(ordinary.iframe.src, 'about:blank', 'unselected frames must not be reloaded');
   context.activeBallotArtwork = 'echo-swarm.html'; context.refresh();
   assert.equal(kanto.iframe.allow, denied);
   assert.equal(echo.iframe.allow, allowed);
@@ -123,9 +123,9 @@ test('museum selection, overlays, inactive frames and forks revoke voice access 
   context.activeBallotArtwork = 'aurora-karaoke.html'; context.refresh();
   assert.equal(echo.iframe.allow, denied);
   for (const battleground of battlegrounds) assert.equal(battleground.iframe.allow, denied);
-  assert.equal(aurora.iframe.allow, "fullscreen; microphone 'self'");
+  assert.equal(aurora.iframe.allow, "microphone; autoplay; fullscreen");
   viewerOpen = true; context.refresh();
-  assert.equal(aurora.iframe.allow, "fullscreen; microphone 'none'");
+  assert.equal(aurora.iframe.allow, "microphone 'none'; autoplay 'none'; fullscreen 'self'");
   viewerOpen = false; context.activeBallotArtwork = exhibit; context.pensieveOpen = true; context.refresh();
   assert.equal(kanto.iframe.allow, denied);
   context.pensieveOpen = false; kanto.active = false; context.refresh();

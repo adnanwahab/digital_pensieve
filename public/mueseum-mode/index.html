@@ -373,7 +373,7 @@
   <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
 
   <script type="module">
-    import { paintingPath, framePath, copyPaintingLink, paintingFrameAllow } from '/mueseum-mode/painting-links.js?v=voice-sorcerer-1';
+    import { paintingPath, framePath, copyPaintingLink, paintingFrameAllow } from '/mueseum-mode/painting-links.js?v=decorator-3';
     const select = document.getElementById('ballotArtwork');
     const full = document.getElementById('painting-full');
     const status = document.getElementById('painting-link-status');
@@ -417,7 +417,8 @@
   </script>
   <script type="module">
     import * as THREE from 'three';
-    import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow, isVoicePainting } from '/mueseum-mode/painting-links.js?v=voice-sorcerer-1';
+    import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow, isVoicePainting } from '/mueseum-mode/painting-links.js?v=decorator-3';
+    import { installMuseumDecoratorBridge } from '/mueseum-mode/decorator-bridge.js?v=decorator-3';
     import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
     const T = THREE;
@@ -756,6 +757,9 @@
     [-200, 200].forEach(x => addBox(7, 5, L - 150, railMat, x, H - 2.5, Z_MID, false, false));
 
     /* ---------- lights ---------- */
+    // Display state is applied to existing scene objects. The animation loop keeps
+    // honoring it, without rebuilding the museum or restarting any painting.
+    const museumAppearance = { intensity: 1, sky: null, background: null };
     const hemi = new T.HemisphereLight(0x5a6e8a, 0x15100c, .32); scene.add(hemi);
     const LDIR = new T.Vector3(5, 22, 6).normalize();
     const sky = new T.DirectionalLight(0x9db8ff, .95);
@@ -910,10 +914,11 @@
       const g = new T.Group(); g.position.copy(pos); g.rotation.y = rotY; scene.add(g);
       const fw = frame === 'gold' ? 12 : 8, depth = 8;
       const fmat = frame === 'gold' ? goldMat : frame === 'wood' ? woodMat : blackMat;
+      const surround = new T.Group(); g.add(surround);
       [[w + 2 * fw, fw, 0, h / 2 + fw / 2], [w + 2 * fw, fw, 0, -h / 2 - fw / 2], [fw, h, -w / 2 - fw / 2, 0], [fw, h, w / 2 + fw / 2, 0]]
-        .forEach(([bw, bh, bx, by]) => { const m = mesh(new T.BoxGeometry(bw, bh, depth), fmat); m.position.set(bx, by, depth / 2); g.add(m); });
-      const back = mesh(new T.BoxGeometry(w, h, depth * .5), woodMat); back.position.z = depth * .25; g.add(back);
-      const hole = new T.Mesh(new T.PlaneGeometry(w - 1, h - 1), holeMat); hole.position.z = depth * .52; hole.renderOrder = 1; g.add(hole);
+        .forEach(([bw, bh, bx, by]) => { const m = mesh(new T.BoxGeometry(bw, bh, depth), fmat); m.position.set(bx, by, depth / 2); surround.add(m); });
+      const back = mesh(new T.BoxGeometry(w, h, depth * .5), woodMat); back.position.z = depth * .25; surround.add(back);
+      const hole = new T.Mesh(new T.PlaneGeometry(w - 1, h - 1), holeMat); hole.position.z = depth * .52; hole.renderOrder = 1; surround.add(hole);
 
       const ex = {
         kind: 'painting', artwork: ballotArtwork ? artwork : null, index,
@@ -973,7 +978,8 @@
       exhibits.push(ex);
       const entry = { iframe, center: ex.center, radius: Math.hypot(w, h) / 2, active: false, lastSeen: 0 };
       iframeEntries.push(entry);
-      ex.frame = { entry, slot, originalSrc: null };   // /edits swaps forks into this frame
+      ex.frame = { entry, slot, originalSrc: null, object: obj, surround, plaque: plq,
+        baseScale: scale, baseWidth: w, baseHeight: h, baseBorder: fw, baseRadius: entry.radius };
       ex.group = g; ex.dims3 = { w, h, fw };           // and hangs a "✦ n forks" badge under it
     }
 
@@ -1393,7 +1399,7 @@
           const free = want.find(s => !basinLights.some(o => o.userData.slot === s));
           if (free) { u.slot = free; u.f = 0; l.position.set(free.xc, UP + 150, free.bz); l.color.set(free.room.color || '#a9c4ff'); }
         } else if (want.includes(u.slot)) u.f = Math.min(1, u.f + dt * 1.5);
-        l.intensity = 1.5 * u.f;
+        l.intensity = 1.5 * u.f * museumAppearance.intensity;
       });
     }
 
@@ -1664,7 +1670,13 @@
     let modeKey = 'moon';
     const cur = { sky: modes.moon.sky.clone(), skyI: modes.moon.skyI, bg: modes.moon.bg.clone(), hemi: modes.moon.hemi, shaft: modes.moon.shaft.clone(), shaftS: modes.moon.shaftS, exp: modes.moon.exp, dim: modes.moon.dim };
     const bMoon = document.getElementById('b-moon'), bSun = document.getElementById('b-sun'), bBeams = document.getElementById('b-beams');
-    function setMode(k){ modeKey = k; bMoon.setAttribute('aria-pressed', k === 'moon'); bSun.setAttribute('aria-pressed', k === 'sun'); }
+    function setMode(k, keepAppearance = false){
+      modeKey = k;
+      // The museum's own daylight/moonlight controls keep working after a voice
+      // theme. They take back the light palette without touching wall colors.
+      if (!keepAppearance) { museumAppearance.sky = null; museumAppearance.background = null; }
+      bMoon.setAttribute('aria-pressed', k === 'moon'); bSun.setAttribute('aria-pressed', k === 'sun');
+    }
     bMoon.addEventListener('click', () => setMode('moon'));
     bSun.addEventListener('click', () => setMode('sun'));
     bBeams.addEventListener('click', () => {
@@ -1800,7 +1812,7 @@
     }
     function refreshActivePaintingAccess(){
       for (const entry of iframeEntries) {
-        // Reload only trusted voice exhibits when permission changes: browsers apply the
+        // Reload only the old/new selected original when permission changes: browsers apply the
         // container policy on navigation, and unloading ends any live voice call.
         if (syncVoicePaintingFrameAccess(entry) && entry.active) entry.iframe.src = entry.iframe.dataset.src;
       }
@@ -2405,7 +2417,7 @@
 
       nearT += dt; if (nearT > .2 && !glide) { nearT = 0; showPlacard(nearestExhibit()); }
       spotT += dt; if (spotT > .25) { spotT = 0; assignStatueSpots(pos.z); }
-      statueSpots.forEach(s => { s.userData.f = Math.min(1, s.userData.f + dt * 1.5); s.intensity = 4.2 * s.userData.f; });
+      statueSpots.forEach(s => { s.userData.f = Math.min(1, s.userData.f + dt * 1.5); s.intensity = 4.2 * s.userData.f * museumAppearance.intensity; });
       placeSky(Math.round(pos.z / 400) * 400);
 
       ticks.forEach(fn => fn(t));
@@ -2421,11 +2433,11 @@
       }
 
       const m = modes[modeKey], a = 1 - Math.pow(.04, dt);
-      cur.sky.lerp(m.sky, a); cur.bg.lerp(m.bg, a); cur.shaft.lerp(m.shaft, a);
+      cur.sky.lerp(museumAppearance.sky || m.sky, a); cur.bg.lerp(museumAppearance.background || m.bg, a); cur.shaft.lerp(museumAppearance.sky || m.shaft, a);
       cur.skyI += (m.skyI - cur.skyI) * a; cur.hemi += (m.hemi - cur.hemi) * a; cur.shaftS += (m.shaftS - cur.shaftS) * a;
       cur.exp += (m.exp - cur.exp) * a; cur.dim += (m.dim - cur.dim) * a;
-      sky.color.copy(cur.sky); sky.intensity = cur.skyI; scene.background.copy(cur.bg); hemi.intensity = cur.hemi;
-      shaftMat.uniforms.color.value.copy(cur.shaft); shaftMat.uniforms.strength.value = cur.shaftS;
+      sky.color.copy(cur.sky); sky.intensity = cur.skyI * museumAppearance.intensity; scene.background.copy(cur.bg); hemi.intensity = cur.hemi * museumAppearance.intensity;
+      shaftMat.uniforms.color.value.copy(cur.shaft); shaftMat.uniforms.strength.value = cur.shaftS * museumAppearance.intensity;
       gl.toneMappingExposure = cur.exp; holeMat.uniforms.dim.value = cur.dim;
 
       gl.render(scene, camera);
@@ -3068,6 +3080,58 @@
       if (deep) openEdits({ id: deep[1] || null });
       else loadEdits();
     }
+
+    /* ---------- decorator: update live scene state, never navigate ---------- */
+    const baseStoneColor = stoneMat.color.clone();
+    const appearanceStrengths = new Map();
+    scene.traverse(object => {
+      for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
+        const uniform = material?.uniforms?.strength;
+        if (uniform && typeof uniform.value === 'number') appearanceStrengths.set(uniform, uniform.value);
+      }
+    });
+    function applyMuseumAppearance(state, palette) {
+      wallMat.color.set(state.wallColor);
+      wingWallMat.color.set(state.wallColor === palette.wall ? palette.wing : state.wallColor);
+      floorMat.color.set(state.floorColor);
+      stoneMat.color.copy(baseStoneColor).multiply(new T.Color(state.floorColor));
+      ceilMat.color.set(palette.ceiling); pilMat.color.set(palette.pilaster);
+      scene.fog.color.set(palette.fog);
+      museumAppearance.intensity = state.lightIntensity;
+      museumAppearance.sky = new T.Color(palette.sky);
+      museumAppearance.background = new T.Color(palette.background);
+      setMode(palette.mode, true);
+      // The first displayed frame already has the new light/color values; later
+      // frames retain ordinary museum animation and the visitor's camera pose.
+      cur.sky.copy(museumAppearance.sky); cur.bg.copy(museumAppearance.background);
+      cur.shaft.copy(museumAppearance.sky);
+      for (const key of ['skyI', 'hemi', 'shaftS', 'exp', 'dim']) cur[key] = modes[palette.mode][key];
+      for (const [uniform, strength] of appearanceStrengths) uniform.value = strength * state.lightIntensity;
+      for (const ex of exhibits) {
+        if (!ex.frame) continue;
+        const f = ex.frame, scale = state.frameScale;
+        f.surround.scale.set(scale, scale, 1);
+        f.object.scale.set(f.baseScale * scale, f.baseScale * scale, f.baseScale);
+        f.plaque.position.x = (f.baseWidth / 2 + f.baseBorder) * scale + 32;
+        f.entry.radius = f.baseRadius * scale;
+        ex.dims3 = { w: f.baseWidth * scale, h: f.baseHeight * scale, fw: f.baseBorder * scale };
+        if (ex.forkBadge) ex.forkBadge.mesh.position.y = -(ex.dims3.h / 2 + ex.dims3.fw + 12);
+      }
+      document.documentElement.dataset.museumTheme = state.theme;
+    }
+    const decoratorBridge = installMuseumDecoratorBridge({
+      applyState: applyMuseumAppearance,
+      selectPainting(painting) {
+        if (!catalogFiles.includes(painting)) return false;
+        const ex = findExhibitByArtwork(painting);
+        if (!ex) return false;
+        document.getElementById('painting-viewer')?.close();
+        goTo(ex);
+        return true;
+      },
+      getSelection: () => activeBallotArtwork,
+    });
+    addEventListener('museum:selection', event => decoratorBridge.notifySelection(event.detail?.artwork));
 
     requestAnimationFrame(frame);
   </script>

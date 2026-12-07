@@ -6,22 +6,32 @@ export const isStillImage = file => /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(fil
 export const framePath = file => isStillImage(file)
   ? '/mueseum-mode/image-frame.html?src=' + encodeURIComponent(file)
   : paintingPath(file);
-// Voice permission belongs to the selected original exhibit, never a background
-// instance, remote navigation, or an editable fork that reuses the painting frame.
-export const isVoicePainting = file => ['echo-swarm.html', 'pokemon-voice-particles.html', 'voice-warsong-gulch.html', 'voice-arathi-basin.html', 'voice-sorcerer.html', 'aurora-karaoke.html'].includes(file);
+// Any original catalog HTML painting can have voice controls. Keep permission tied
+// to the selected original, rather than a list that excludes each new voice game.
+export const isInteractivePainting = file => typeof file === 'string' && /\.html?$/i.test(file)
+  && !/[\\\u0000-\u001f:]/.test(file)
+  && file.split('/').every(part => part && part !== '.' && part !== '..');
+// Kept for callers that used the original capability helper's name.
+export const isVoicePainting = isInteractivePainting;
+export const ACTIVE_PAINTING_ALLOW = 'microphone; autoplay; fullscreen';
+export const PASSIVE_PAINTING_ALLOW = "microphone 'none'; autoplay 'none'; fullscreen 'self'";
 export function paintingFrameAllow(file, active = false, source = typeof file === 'string' ? framePath(file) : '', base = globalThis.location?.origin) {
-  if (file === 'aurora-karaoke.html') {
-    const microphonePolicy = paintingMicrophonePolicy(source, { interactive: active, base });
-    return `fullscreen; ${microphonePolicy || "microphone 'none'"}`;
-  }
-  if (!isVoicePainting(file)) return 'fullscreen';
-  return active && source === paintingPath(file)
-    ? "microphone 'self'; autoplay 'self'; fullscreen 'self'"
-    : "microphone 'none'; autoplay 'none'; fullscreen 'self'";
+  if (!active || !isInteractivePainting(file)) return PASSIVE_PAINTING_ALLOW;
+  try {
+    // Without a browser origin (e.g. a server-side caller), only the exact relative
+    // original is trusted. A real museum also accepts cache-busting query strings.
+    if (!base) return source === paintingPath(file) ? ACTIVE_PAINTING_ALLOW : PASSIVE_PAINTING_ALLOW;
+    const parent = new URL(base), target = new URL(source, parent);
+    const original = new URL(paintingPath(file), parent);
+    if (!/^https?:$/.test(parent.protocol) || target.origin !== parent.origin
+      || target.username || target.password || target.pathname !== original.pathname
+      || target.searchParams.has('edit') || target.searchParams.has('fork')) return PASSIVE_PAINTING_ALLOW;
+    return ACTIVE_PAINTING_ALLOW;
+  } catch { return PASSIVE_PAINTING_ALLOW; }
 }
 
-// Scope the permission change to this first-party exhibit. Its passive previews
-// cannot request a microphone; every other painting keeps its existing policy.
+// Legacy Aurora-specific helper retained for integrations that request only the
+// microphone directive. The shared frame helper above covers all original HTML.
 export function paintingMicrophonePolicy(src, { interactive = false, base = globalThis.location?.origin } = {}) {
   try {
     const parent = new URL(base);
