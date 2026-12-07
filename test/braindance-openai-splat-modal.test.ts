@@ -48,7 +48,7 @@ describe('Braindance Gaussian splats in the OpenAI video modal', () => {
     const client=await read('public/braindance/openai-scene-client.js');
     const transpiler=new Bun.Transpiler({loader:'js'});
     expect(transpiler.transformSync(client).length).toBeGreaterThan(1000);
-    expect(client).toContain("splatViewer?.dispose()");
+    expect(client).toContain("if(splatViewer){splatViewer.dispose();splatViewer=null;}");
     expect(client).toContain("scene=result.scene;previewMode='openai'");
     expect(client).toContain("if(previewMode==='splat'&&splatFile)");
   });
