@@ -59,8 +59,8 @@
       <p class="helper capture-tip">Walk sideways and around furniture, keeping each object in several frames. Rotating from a fixed spot gives little triangulation information.</p>
 
       <section class="openai-section" aria-labelledby="openai-section-heading">
-        <div class="section-label"><svg><use href="#i-spark"/></svg><h2 id="openai-section-heading">Two-photo scene reconstruction</h2></div>
-        <p class="helper">Send two overlapping photos to OpenAI and compare them side by side with an editable, approximate Three.js room. Unlike multi-view photogrammetry, this is visual inference—not measured geometry.</p>
+        <div class="section-label"><svg><use href="#i-spark"/></svg><h2 id="openai-section-heading">Video / multi-photo scene reconstruction</h2></div>
+        <p class="helper">Record a webcam walkthrough in this modal, import a video, or choose captured photos. Send 2–12 selected keyframes to OpenAI and compare them against an editable, inferred Three.js room. This is not measured geometry.</p>
         <button id="openai-open" type="button" class="button full">Scene reconstruction w/ OpenAI</button>
         <p class="fine-print">Requires a configured server-side OpenAI API key. You explicitly choose and authorize both photos before upload. Uses a limited paid request budget.</p>
       </section>
@@ -155,43 +155,66 @@
   </dialog>
   <dialog id="openai-scene-dialog" class="openai-scene-dialog" aria-labelledby="openai-scene-heading">
     <div class="dialog-top">
-      <div class="eyebrow">BRAINDANCE · TWO-PHOTO OPENAI SCENE</div>
-      <button id="openai-close" class="icon-button" aria-label="Close OpenAI scene comparison"><svg><use href="#i-close"/></svg></button>
+      <div class="eyebrow">BRAINDANCE · VIDEO / MULTI-PHOTO OPENAI SCENE</div>
+      <button id="openai-close" class="icon-button" aria-label="Close OpenAI video scene comparison"><svg><use href="#i-close"/></svg></button>
     </div>
-    <h2 id="openai-scene-heading">Two photos → editable Three.js room</h2>
-    <p class="guide-intro">Compare the source photographs against an OpenAI-inferred scene. Orbit the 3D view, inspect objects, export a GLB, or transfer the scene into Braindance for clue annotations.</p>
+    <h2 id="openai-scene-heading">Video frames → editable Three.js room</h2>
+    <p class="guide-intro">Record a webcam video, import an existing video, or select photos. Review 2–12 keyframes on the left and compare them with one generated Three.js scene on the right. Orbit, inspect, export GLB, or annotate clues in Braindance.</p>
     <div class="openai-compare-grid">
-      <section class="openai-photo-column" aria-label="Original source images">
-        <h3>Original photographs</h3>
-        <label for="openai-select-a">Photo A · captured frame</label>
-        <select id="openai-select-a" aria-label="First captured room frame"></select>
-        <div class="openai-photo"><img id="openai-photo-a" alt="First selected room photograph" hidden><span id="openai-placeholder-0">Choose the first image</span></div>
-        <label for="openai-select-b">Photo B · another viewpoint</label>
-        <select id="openai-select-b" aria-label="Second captured room frame"></select>
-        <div class="openai-photo"><img id="openai-photo-b" alt="Second selected room photograph" hidden><span id="openai-placeholder-1">Choose the second image</span></div>
-        <label class="openai-upload-label" for="openai-photo-files">Or upload exactly two photos</label>
-        <input id="openai-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-        <label for="openai-notes">Additional reconstruction priorities</label>
-        <textarea id="openai-notes" rows="4" maxlength="900" placeholder="Mention important furniture and the layout to preserve."></textarea>
+      <section class="openai-photo-column" aria-label="Webcam video, photographs and selected reference frames">
+        <h3>Webcam video / source photos</h3>
+        <div class="openai-source-actions" role="group" aria-label="Choose a recording or photo source">
+          <button id="openai-use-captured" type="button" class="button">Use captured frames</button>
+          <label class="button openai-upload-trigger" for="openai-video-file">Import video</label>
+          <label class="button openai-upload-trigger" for="openai-photo-files">Import photos</label>
+        </div>
+        <input id="openai-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+        <input id="openai-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <div class="openai-video-stage">
+          <video id="openai-live-video" autoplay muted playsinline aria-label="Live webcam preview for OpenAI video scene recording" hidden></video>
+          <video id="openai-clip-video" controls muted playsinline aria-label="Locally recorded or imported video walkthrough" hidden></video>
+          <div id="openai-video-placeholder">Enable webcam to record, import a video, or choose photos from your capture timeline.</div>
+          <span id="openai-recording-indicator" hidden>● RECORDING · NO AUDIO</span>
+        </div>
+        <div class="openai-camera-actions">
+          <button id="openai-camera-toggle" type="button" class="button">Enable webcam</button>
+          <button id="openai-record-toggle" type="button" class="button primary" disabled>Record video</button>
+          <button id="openai-download-recording" type="button" class="text-button" hidden>Download original video</button>
+        </div>
+        <p id="openai-video-status" class="helper" role="status">Video is captured and sampled locally. Nothing is sent to OpenAI until you approve and submit the selected frames.</p>
+        <div class="openai-frame-heading">
+          <strong>Keyframe timeline</strong><span id="openai-selected-count">0 selected · 0 available</span>
+        </div>
+        <div class="openai-frame-actions">
+          <button id="openai-select-even" type="button" class="text-button">Select evenly spaced</button>
+          <button id="openai-select-none" type="button" class="text-button">Clear selection</button>
+        </div>
+        <div id="openai-frame-list" class="openai-frame-list" aria-label="Select up to twelve reference video frames"></div>
+        <div class="openai-reference-pair" aria-label="First and last selected reference views">
+          <div class="openai-photo"><img id="openai-photo-a" alt="First selected reference frame" hidden><span id="openai-placeholder-0">First selected frame</span></div>
+          <div class="openai-photo"><img id="openai-photo-b" alt="Last selected reference frame" hidden><span id="openai-placeholder-1">Last selected frame</span></div>
+        </div>
+        <label for="openai-notes">Reconstruction priorities</label>
+        <textarea id="openai-notes" rows="3" maxlength="900" placeholder="What matters about this room or its furniture?"></textarea>
         <div id="openai-access-code-wrap" hidden><label for="openai-access-code">Optional owner access code</label><input type="password" id="openai-access-code" autocomplete="off" placeholder="Only if configured on the server"></div>
-        <label class="openai-consent"><input id="openai-consent" type="checkbox"><span>I agree to send these two selected images to the OpenAI API for a paid, approximate room reconstruction. No automatic uploads.</span></label>
+        <label class="openai-consent"><input id="openai-consent" type="checkbox"><span>I agree to upload only the checked reference frames (2–12) to the OpenAI API for this paid, approximate room reconstruction. The original video stays in my browser.</span></label>
         <button id="openai-run" type="button" class="button primary full" disabled>Scene reconstruction w/ OpenAI</button>
-        <p id="openai-scene-status" class="helper" role="status">Choose exactly two photos to begin.</p>
+        <p id="openai-scene-status" class="helper" role="status">Record a video or choose at least two overlapping room frames.</p>
       </section>
       <section class="openai-view-column" aria-label="Generated Three.js scene">
         <div class="openai-view-heading"><h3>Generated Three.js scene</h3><small>Drag to orbit · scroll to zoom · click an object</small></div>
         <div class="openai-view-stage" id="openai-scene-viewport">
-          <div id="openai-viewer-empty" class="openai-viewer-empty">Your generated 3D room will appear here beside its source photographs.</div>
+          <div id="openai-viewer-empty" class="openai-viewer-empty">Your inferred 3D room will appear here beside the selected video frames.</div>
         </div>
         <div class="openai-compare-actions">
           <button id="openai-download-glb" class="button" type="button" disabled>Export GLB</button>
           <button id="openai-use-scene" class="button primary" type="button" disabled>Use scene in Braindance</button>
         </div>
-        <p id="openai-object-detail" class="helper">Select an object in the generated scene for its description and confidence.</p>
-        <h3>Editable objects</h3>
+        <p id="openai-object-detail" class="helper">Select an object in the generated scene for its description and evidence.</p>
+        <h3>Selectable objects</h3>
         <div id="openai-object-list" class="openai-object-list"></div>
         <div id="openai-scene-note-list" class="openai-scene-notes"></div>
-        <p class="fine-print">This is a synthetic spatial interpretation generated from two photographs. Positions, hidden surfaces, and object dimensions are not measured. For spatial accuracy, use the separate COLMAP multi-view reconstruction.</p>
+        <p class="fine-print">OpenAI estimates the room from sampled photographs. Even with many frames this is visual inference, not calibrated multi-view geometry. Use the separate Modal/COLMAP path for measured-style reconstruction.</p>
       </section>
     </div>
   </dialog>
