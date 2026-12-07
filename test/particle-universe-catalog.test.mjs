@@ -58,6 +58,8 @@ describe('Particle Universe authored configurations',()=>{
    p.controls.forEach((v,i)=>{const c=mode.controls[i];expect(Number.isFinite(v)).toBe(true);expect(v).toBeGreaterThanOrEqual(c.min-1e-8);expect(v).toBeLessThanOrEqual(c.max+1e-8);expect(v===c.value||Math.abs((v-c.min)/c.step-Math.round((v-c.min)/c.step))<1e-5).toBe(true);});
    expect([4096,16384,32768,65536]).toContain(p.count);expect(Number.isInteger(p.seed)).toBe(true);expect(p.expected.length).toBeGreaterThan(80);expect(p.description.length).toBeGreaterThan(80);
    expect(p.previewPath).toBe(`/particle-universe/previews/${p.id}.webp`);expect(Object.values(p.camera).every(Number.isFinite)).toBe(true);
+   if(p.previewSteps){expect(p.previewSteps.length).toBe(4);expect(p.previewSteps.every((v,i)=>Number.isInteger(v)&&v>0&&(i===0||v>p.previewSteps[i-1]))).toBe(true);}
+   if(p.interaction){expect(Number.isFinite(p.interaction.x)&&Number.isFinite(p.interaction.y)).toBe(true);expect(typeof p.interaction.down).toBe('boolean');expect(typeof p.interaction.inside).toBe('boolean');}
    const url=new URL(p.url,'https://museum.example');expect(url.pathname).toBe('/visualizations/particle-universe.html');expect(url.searchParams.get('preset')).toBe(p.id);expect(url.searchParams.get('demo')).toBe(p.demo);expect(JSON.parse(url.searchParams.get('controls'))).toEqual(p.controls);expect(Number(url.searchParams.get('seed'))).toBe(p.seed);expect(Number(url.searchParams.get('count'))).toBe(p.count);
    expect(typeof p.status.gpuPresetVerified).toBe('boolean');expect(typeof p.status.visuallyDistinctVerified).toBe('boolean');expect(typeof p.status.previewVerified).toBe('boolean');
   }

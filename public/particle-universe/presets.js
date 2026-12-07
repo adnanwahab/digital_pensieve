@@ -14519,7 +14519,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.03,
-      0.066,
+      0.055,
       0.16,
       0.08,
       0.9
@@ -14529,17 +14529,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Gray–Scott autocatalysis · Resisted growth. Feed 0.030 and kill 0.055 retain autocatalytic competition instead of the previously captured activator burnout; compare the evolving spot or labyrinth boundary.",
     "focus": {
       "controlIndex": 0,
       "label": "Feed rate",
       "value": 0.03,
       "contextIndex": 1,
       "contextLabel": "Kill rate",
-      "contextValue": 0.066
+      "contextValue": 0.055
     },
     "previewPath": "/particle-universe/previews/gray-scott-autocatalysis--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=gray-scott-autocatalysis--resisted-growth&demo=reaction-diffusion&seed=42&count=4096&controls=%5B0.03%2C0.066%2C0.16%2C0.08%2C0.9%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=gray-scott-autocatalysis--resisted-growth&demo=reaction-diffusion&seed=42&count=4096&controls=%5B0.03%2C0.055%2C0.16%2C0.08%2C0.9%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14548,7 +14548,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Gray–Scott autocatalysis · Resisted growth. Feed 0.030 and kill 0.055 retain autocatalytic competition instead of the previously captured activator burnout; compare the evolving spot or labyrinth boundary."
   },
   {
     "id": "gray-scott-autocatalysis--balanced-onset",
@@ -14679,7 +14679,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.072,
-      0.071,
+      0.058,
       0.16,
       0.08,
       0.9
@@ -14689,17 +14689,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Gray–Scott autocatalysis · Strong competition. Feed 0.072 and kill 0.058 keep this high-throughput comparison below the previously captured complete activator loss; inspect the reacting domains rather than a uniform recovered bath.",
     "focus": {
       "controlIndex": 0,
       "label": "Feed rate",
       "value": 0.072,
       "contextIndex": 1,
       "contextLabel": "Kill rate",
-      "contextValue": 0.071
+      "contextValue": 0.058
     },
     "previewPath": "/particle-universe/previews/gray-scott-autocatalysis--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=gray-scott-autocatalysis--strong-competition&demo=reaction-diffusion&seed=42&count=4096&controls=%5B0.072%2C0.071%2C0.16%2C0.08%2C0.9%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=gray-scott-autocatalysis--strong-competition&demo=reaction-diffusion&seed=42&count=4096&controls=%5B0.072%2C0.058%2C0.16%2C0.08%2C0.9%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -14708,7 +14708,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Localized spots, fronts or labyrinths grow out of seeded chemical patches. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Gray–Scott autocatalysis · Strong competition. Feed 0.072 and kill 0.058 keep this high-throughput comparison below the previously captured complete activator loss; inspect the reacting domains rather than a uniform recovered bath."
   },
   {
     "id": "gray-scott-autocatalysis--dominant-process",
@@ -18761,7 +18761,7 @@ export const presets=[
       2.35,
       1.5,
       0.55,
-      0.72,
+      0.28,
       0.25
     ],
     "camera": {
@@ -18769,17 +18769,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "A connected electrical leader advances toward the ground electrode. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Potential-weighted leader selection · Strong competition. The voltage and growth probability now have a distinct product below the 0.95 acceptance cap, so the sampled leader timing measures different stochastic growth rather than the same saturated decision.",
     "focus": {
       "controlIndex": 0,
       "label": "Applied voltage",
       "value": 2.35,
       "contextIndex": 3,
       "contextLabel": "Growth probability",
-      "contextValue": 0.72
+      "contextValue": 0.28
     },
     "previewPath": "/particle-universe/previews/dielectric-leader-selection--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=dielectric-leader-selection--strong-competition&demo=lightning-propagation&seed=42&count=4096&controls=%5B2.35%2C1.5%2C0.55%2C0.72%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=dielectric-leader-selection--strong-competition&demo=lightning-propagation&seed=42&count=4096&controls=%5B2.35%2C1.5%2C0.55%2C0.28%2C0.25%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -18788,7 +18788,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A connected electrical leader advances toward the ground electrode. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Potential-weighted leader selection · Strong competition. The voltage and growth probability now have a distinct product below the 0.95 acceptance cap, so the sampled leader timing measures different stochastic growth rather than the same saturated decision."
   },
   {
     "id": "dielectric-leader-selection--dominant-process",
@@ -18801,7 +18801,7 @@ export const presets=[
       2.7,
       1.5,
       0.55,
-      0.38,
+      0.29,
       0.25
     ],
     "camera": {
@@ -18809,17 +18809,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "A connected electrical leader advances toward the ground electrode. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Potential-weighted leader selection · Dominant process. The voltage and growth probability now have a distinct product below the 0.95 acceptance cap, so the sampled leader timing measures different stochastic growth rather than the same saturated decision.",
     "focus": {
       "controlIndex": 0,
       "label": "Applied voltage",
       "value": 2.7,
       "contextIndex": 3,
       "contextLabel": "Growth probability",
-      "contextValue": 0.38
+      "contextValue": 0.29
     },
     "previewPath": "/particle-universe/previews/dielectric-leader-selection--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=dielectric-leader-selection--dominant-process&demo=lightning-propagation&seed=42&count=4096&controls=%5B2.7%2C1.5%2C0.55%2C0.38%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=dielectric-leader-selection--dominant-process&demo=lightning-propagation&seed=42&count=4096&controls=%5B2.7%2C1.5%2C0.55%2C0.29%2C0.25%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -18828,7 +18828,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A connected electrical leader advances toward the ground electrode. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Potential-weighted leader selection · Dominant process. The voltage and growth probability now have a distinct product below the 0.95 acceptance cap, so the sampled leader timing measures different stochastic growth rather than the same saturated decision."
   },
   {
     "id": "dielectric-leader-selection--bounded-extreme",
@@ -18841,7 +18841,7 @@ export const presets=[
       2.95,
       1.5,
       0.55,
-      0.59,
+      0.31,
       0.25
     ],
     "camera": {
@@ -18849,17 +18849,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "A connected electrical leader advances toward the ground electrode. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Potential-weighted leader selection · Bounded extreme. The voltage and growth probability now have a distinct product below the 0.95 acceptance cap, so the sampled leader timing measures different stochastic growth rather than the same saturated decision.",
     "focus": {
       "controlIndex": 0,
       "label": "Applied voltage",
       "value": 2.95,
       "contextIndex": 3,
       "contextLabel": "Growth probability",
-      "contextValue": 0.59
+      "contextValue": 0.31
     },
     "previewPath": "/particle-universe/previews/dielectric-leader-selection--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=dielectric-leader-selection--bounded-extreme&demo=lightning-propagation&seed=42&count=4096&controls=%5B2.95%2C1.5%2C0.55%2C0.59%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=dielectric-leader-selection--bounded-extreme&demo=lightning-propagation&seed=42&count=4096&controls=%5B2.95%2C1.5%2C0.55%2C0.31%2C0.25%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -18868,7 +18868,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A connected electrical leader advances toward the ground electrode. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Potential-weighted leader selection · Bounded extreme. The voltage and growth probability now have a distinct product below the 0.95 acceptance cap, so the sampled leader timing measures different stochastic growth rather than the same saturated decision."
   },
   {
     "id": "sparse-channel-forking--near-off",
@@ -21549,9 +21549,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.45,
+      0.25,
       0.225,
-      1.3,
+      1.1,
       38
     ],
     "camera": {
@@ -21559,17 +21559,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Bounded inherited mutation · Focused drive. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.225,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.45
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--focused-drive&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.45%2C0.225%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--focused-drive&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.225%2C1.1%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21578,7 +21578,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Related lineages diversify while traits remain finite. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Bounded inherited mutation · Focused drive. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "bounded-mutation--strong-competition",
@@ -21589,9 +21595,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.5,
+      0.25,
       0.27,
-      1.3,
+      1.1,
       38
     ],
     "camera": {
@@ -21599,17 +21605,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime.",
+    "expected": "Bounded inherited mutation · Strong competition. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.27,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.5
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.5%2C0.27%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.27%2C1.1%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21618,7 +21624,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Related lineages diversify while traits remain finite. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime."
+    "description": "Bounded inherited mutation · Strong competition. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "bounded-mutation--dominant-process",
@@ -21629,9 +21641,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.475,
+      0.25,
       0.31,
-      1.3,
+      1.1,
       38
     ],
     "camera": {
@@ -21639,17 +21651,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime.",
+    "expected": "Bounded inherited mutation · Dominant process. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.31,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.475
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.475%2C0.31%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.31%2C1.1%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21658,7 +21670,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Related lineages diversify while traits remain finite. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime."
+    "description": "Bounded inherited mutation · Dominant process. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "bounded-mutation--bounded-extreme",
@@ -21669,9 +21687,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.525,
+      0.25,
       0.345,
-      1.3,
+      1.1,
       38
     ],
     "camera": {
@@ -21679,17 +21697,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime.",
+    "expected": "Bounded inherited mutation · Bounded extreme. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.345,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.525
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.525%2C0.345%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.345%2C1.1%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21698,7 +21716,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Related lineages diversify while traits remain finite. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime."
+    "description": "Bounded inherited mutation · Bounded extreme. Resource supply, metabolic coefficient 0.25 and birth threshold 1.1 permit actual offspring before mutation is assessed. The preview follows 1, 10, 40 and 100 simulated seconds so inherited trait changes and subsequent foraging trajectories can appear.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "age-senescence--near-off",
@@ -21949,9 +21973,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.45,
+      0.25,
       0.06,
-      1.3,
+      1.1,
       61
     ],
     "camera": {
@@ -21959,17 +21983,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Chronological senescence · Focused drive. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 61,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.45
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/age-senescence--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--focused-drive&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.45%2C0.06%2C1.3%2C61%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--focused-drive&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.06%2C1.1%2C61%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21978,7 +22002,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Older cohorts leave vacancies for later generations. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Chronological senescence · Focused drive. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "age-senescence--strong-competition",
@@ -21989,9 +22019,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.5,
+      0.25,
       0.06,
-      1.3,
+      1.1,
       71
     ],
     "camera": {
@@ -21999,17 +22029,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime.",
+    "expected": "Chronological senescence · Strong competition. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 71,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.5
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/age-senescence--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.5%2C0.06%2C1.3%2C71%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.06%2C1.1%2C71%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22018,7 +22048,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Older cohorts leave vacancies for later generations. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics. The metabolic context remains below the previously measured full-collapse regime."
+    "description": "Chronological senescence · Strong competition. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "age-senescence--dominant-process",
@@ -22029,9 +22065,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.475,
+      0.25,
       0.06,
-      1.3,
+      1.1,
       81
     ],
     "camera": {
@@ -22039,17 +22075,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime.",
+    "expected": "Chronological senescence · Dominant process. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 81,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.475
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/age-senescence--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.475%2C0.06%2C1.3%2C81%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--dominant-process&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.06%2C1.1%2C81%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22058,7 +22094,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Older cohorts leave vacancies for later generations. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates. The metabolic context remains below the previously measured full-collapse regime."
+    "description": "Chronological senescence · Dominant process. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "age-senescence--bounded-extreme",
@@ -22069,9 +22111,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.525,
+      0.25,
       0.06,
-      1.3,
+      1.1,
       88
     ],
     "camera": {
@@ -22079,17 +22121,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Older cohorts leave vacancies for later generations. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime.",
+    "expected": "Chronological senescence · Bounded extreme. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
     "focus": {
       "controlIndex": 4,
       "label": "Lifespan (seconds)",
       "value": 88,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.525
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/age-senescence--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=age-senescence--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.525%2C0.06%2C1.3%2C88%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=age-senescence--bounded-extreme&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.06%2C1.1%2C88%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22098,7 +22140,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Older cohorts leave vacancies for later generations. Compare the upper viable context range with continued resource renewal. The metabolic context remains below the previously measured full-collapse regime."
+    "description": "Chronological senescence · Bounded extreme. Metabolic coefficient 0.25 and birth threshold 1.1 support replacement generations. The preview follows 1, 10, 40 and 100 simulated seconds, extending beyond the configured lifespan so mortality and renewal are observed rather than merely named.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "leaky-spiking-refractory-state--near-off",
@@ -22352,7 +22400,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Local pulses propagate in recurring spiking waves. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Leaky integrate-and-fire state · Focused drive. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
     "focus": {
       "controlIndex": 2,
       "label": "Firing threshold",
@@ -22362,7 +22410,7 @@ export const presets=[
       "contextValue": 2.25
     },
     "previewPath": "/particle-universe/previews/leaky-spiking-refractory-state--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=leaky-spiking-refractory-state--focused-drive&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2.25%2C1.6%2C1.375%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=leaky-spiking-refractory-state--focused-drive&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2.25%2C1.6%2C1.375%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22371,7 +22419,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Local pulses propagate in recurring spiking waves. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Leaky integrate-and-fire state · Focused drive. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "previewSteps": [
+      15,
+      45,
+      120,
+      360
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "leaky-spiking-refractory-state--strong-competition",
@@ -22430,7 +22490,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Local pulses propagate in recurring spiking waves. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Leaky integrate-and-fire state · Dominant process. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
     "focus": {
       "controlIndex": 2,
       "label": "Firing threshold",
@@ -22440,7 +22500,7 @@ export const presets=[
       "contextValue": 3.75
     },
     "previewPath": "/particle-universe/previews/leaky-spiking-refractory-state--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=leaky-spiking-refractory-state--dominant-process&demo=neural-particle-brain&seed=42&count=4096&controls=%5B3.75%2C1.6%2C1.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=leaky-spiking-refractory-state--dominant-process&demo=neural-particle-brain&seed=42&count=4096&controls=%5B3.75%2C1.6%2C1.8%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22449,7 +22509,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Local pulses propagate in recurring spiking waves. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Leaky integrate-and-fire state · Dominant process. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "previewSteps": [
+      15,
+      45,
+      120,
+      360
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "leaky-spiking-refractory-state--bounded-extreme",
@@ -22469,7 +22541,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Local pulses propagate in recurring spiking waves. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Leaky integrate-and-fire state · Bounded extreme. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
     "focus": {
       "controlIndex": 2,
       "label": "Firing threshold",
@@ -22479,7 +22551,7 @@ export const presets=[
       "contextValue": 5.9
     },
     "previewPath": "/particle-universe/previews/leaky-spiking-refractory-state--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=leaky-spiking-refractory-state--bounded-extreme&demo=neural-particle-brain&seed=42&count=4096&controls=%5B5.9%2C1.6%2C1.975%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=leaky-spiking-refractory-state--bounded-extreme&demo=neural-particle-brain&seed=42&count=4096&controls=%5B5.9%2C1.6%2C1.975%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22488,7 +22560,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Local pulses propagate in recurring spiking waves. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Leaky integrate-and-fire state · Bounded extreme. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "previewSteps": [
+      15,
+      45,
+      120,
+      360
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "signed-synaptic-coupling--near-off",
@@ -22586,7 +22670,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Signed synaptic transmission · Gentle isolation. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
@@ -22596,7 +22680,7 @@ export const presets=[
       "contextValue": 1.2
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.2%2C1.2%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.2%2C1.2%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22605,7 +22689,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Signed synaptic transmission · Gentle isolation. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "previewSteps": [
+      15,
+      45,
+      120,
+      360
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "signed-synaptic-coupling--resisted-growth",
@@ -22625,7 +22721,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Signed synaptic transmission · Resisted growth. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
@@ -22635,7 +22731,7 @@ export const presets=[
       "contextValue": 4.8
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C4.8%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C4.8%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22644,7 +22740,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Signed synaptic transmission · Resisted growth. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "previewSteps": [
+      15,
+      45,
+      120,
+      360
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "signed-synaptic-coupling--balanced-onset",
@@ -22898,7 +23006,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Repeatedly active pathways gain influence relative to quiet ones. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Activity-dependent plasticity · Near-off response. Apply a constant local stimulus at (−0.6, 0) and inspect 1, 6, 30 and 60 simulated seconds. This supplies actual activation for the gain-adaptation rule; compare synaptic-gain and spike-response measurements alongside the rendered sites.",
     "focus": {
       "controlIndex": 3,
       "label": "Plasticity rate",
@@ -22908,7 +23016,7 @@ export const presets=[
       "contextValue": 1.1
     },
     "previewPath": "/particle-universe/previews/activity-dependent-plasticity--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=activity-dependent-plasticity--near-off&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.1%2C1.6%2C0.8%2C0.05%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=activity-dependent-plasticity--near-off&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.1%2C1.6%2C0.8%2C0.05%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22917,7 +23025,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Repeatedly active pathways gain influence relative to quiet ones. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Activity-dependent plasticity · Near-off response. Apply a constant local stimulus at (−0.6, 0) and inspect 1, 6, 30 and 60 simulated seconds. This supplies actual activation for the gain-adaptation rule; compare synaptic-gain and spike-response measurements alongside the rendered sites.",
+    "previewSteps": [
+      60,
+      360,
+      1800,
+      3600
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "activity-dependent-plasticity--weak-coupling",
@@ -22976,7 +23096,7 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Repeatedly active pathways gain influence relative to quiet ones. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Activity-dependent plasticity · Gentle isolation. Apply a constant local stimulus at (−0.6, 0) and inspect 1, 6, 30 and 60 simulated seconds. This supplies actual activation for the gain-adaptation rule; compare synaptic-gain and spike-response measurements alongside the rendered sites.",
     "focus": {
       "controlIndex": 3,
       "label": "Plasticity rate",
@@ -22986,7 +23106,7 @@ export const presets=[
       "contextValue": 1.6
     },
     "previewPath": "/particle-universe/previews/activity-dependent-plasticity--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=activity-dependent-plasticity--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.6%2C1.6%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=activity-dependent-plasticity--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.6%2C1.6%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22995,7 +23115,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Repeatedly active pathways gain influence relative to quiet ones. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Activity-dependent plasticity · Gentle isolation. Apply a constant local stimulus at (−0.6, 0) and inspect 1, 6, 30 and 60 simulated seconds. This supplies actual activation for the gain-adaptation rule; compare synaptic-gain and spike-response measurements alongside the rendered sites.",
+    "previewSteps": [
+      60,
+      360,
+      1800,
+      3600
+    ],
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    }
   },
   {
     "id": "activity-dependent-plasticity--resisted-growth",
@@ -23325,7 +23457,7 @@ export const presets=[
     "controls": [
       0.65,
       1.6,
-      1.2,
+      0.25,
       0.3
     ],
     "camera": {
@@ -23339,17 +23471,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Localized pacemaker drive · Weak coupling. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 0.65,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 1.2
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--weak-coupling&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.65%2C1.6%2C1.2%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--weak-coupling&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.65%2C1.6%2C0.25%2C0.3%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23358,7 +23490,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Localized pacemaker drive · Weak coupling. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "previewSteps": [
+      30,
+      120,
+      600,
+      1800
+    ]
   },
   {
     "id": "localized-pacemaker--gentle-isolation",
@@ -23415,7 +23553,7 @@ export const presets=[
     "controls": [
       2,
       1.6,
-      1.65,
+      0.325,
       0.3
     ],
     "camera": {
@@ -23429,17 +23567,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Localized pacemaker drive · Resisted growth. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 2,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 1.65
+      "contextValue": 0.325
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C1.6%2C1.65%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C1.6%2C0.325%2C0.3%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23448,7 +23586,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Localized pacemaker drive · Resisted growth. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "previewSteps": [
+      30,
+      120,
+      600,
+      1800
+    ]
   },
   {
     "id": "localized-pacemaker--balanced-onset",
@@ -23505,7 +23649,7 @@ export const presets=[
     "controls": [
       4.15,
       1.6,
-      1.35,
+      0.425,
       0.3
     ],
     "camera": {
@@ -23519,17 +23663,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Localized pacemaker drive · Coupled transition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 4.15,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 1.35
+      "contextValue": 0.425
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--coupled-transition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B4.15%2C1.6%2C1.35%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--coupled-transition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B4.15%2C1.6%2C0.425%2C0.3%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23538,7 +23682,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Localized pacemaker drive · Coupled transition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "previewSteps": [
+      30,
+      120,
+      600,
+      1800
+    ]
   },
   {
     "id": "localized-pacemaker--focused-drive",
@@ -23595,7 +23745,7 @@ export const presets=[
     "controls": [
       6.15,
       1.6,
-      1.825,
+      0.6,
       0.3
     ],
     "camera": {
@@ -23609,17 +23759,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Localized pacemaker drive · Strong competition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 6.15,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 1.825
+      "contextValue": 0.6
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--strong-competition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B6.15%2C1.6%2C1.825%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--strong-competition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B6.15%2C1.6%2C0.6%2C0.3%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23628,7 +23778,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Localized pacemaker drive · Strong competition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "previewSteps": [
+      30,
+      120,
+      600,
+      1800
+    ]
   },
   {
     "id": "localized-pacemaker--dominant-process",
