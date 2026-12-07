@@ -122,6 +122,7 @@ function newUnit(team,index){
 }
 function fresh(seed){rnd=randFactory(seed);time=0;tick=0;reinf=[600,600];kills=[0,0];logs=[];status='ready';chosen=null;camFollow=false;lastHud=-1;
  nodes=LOCATIONS.map((d,i)=>({id:i,name:d[0],x:d[1],z:d[2],kind:d[3],owner:d[4],progress:0,attacker:-1,burning:0,burned:false}));
+ objectiveGroups.forEach((group,i)=>{group.userData.node=nodes[i]});
  agents=[];for(let t=0;t<2;t++)for(let i=0;i<100;i++)agents.push(newUnit(t,i));
  bosses[0].hp=bosses[0].max;bosses[1].hp=bosses[1].max;
  eventLine('Two armies assemble. The battle begins when you press Start.');
@@ -167,6 +168,7 @@ function cast(u,a,target,manual=false){if(!able(u,a))return false;const kind=a.k
  else if(kind==='dot'){damage(u,target,amount*.45);target.dot=Math.max(target.dot,5);target.dotSource=u}
  else if(kind==='aoe'){let hits=0;for(const v of agents)if(v.alive&&v.team!==u.team&&distance(v,target)<7){damage(u,v,amount*.78);hits++;if(hits>=6)break}}
  else damage(u,target,amount*(/Execute|Kill Shot|Soul Reaper|Hammer of Wrath|Shadowburn/i.test(a.name)&&target.hp/target.max<.36?2.3:1));
+ if(u.cl==='Mage'&&a.name==='Arcane Barrage'){damage(u,target,7*u.charges);u.charges=0}
  if(u.cl==='Warrior'&&a.cost===0)u.rage=clamp(u.rage+18,0,100);
  if(u.cl==='Rogue'&&a.resource==='energy')u.combo=Math.min(5,u.combo+1);
  if(u.cl==='Hunter'&&a.name==='Steady Shot')u.focus=Math.min(100,u.focus+24);
@@ -176,7 +178,7 @@ function cast(u,a,target,manual=false){if(!able(u,a))return false;const kind=a.k
  if(u.cl==='Death Knight'&&a.resource==='runic')u.runic=Math.min(100,u.runic+4);
  if(manual||rnd()<.025)eventLine(u.name+' used '+a.name+(target?' on '+target.name:'')+'.');
  burst(u,target,kind);return true}
-function respawn(u){const gy=nearestNode({x:0,z:u.team===0?-100:100},n=>n.kind==='gy'&&n.owner===u.team);
+function respawn(u){const gy=nearestNode({x:u.x,z:u.z},n=>n.kind==='gy'&&n.owner===u.team);
  u.x=(gy?gy.x:0)+(rnd()-.5)*9;u.z=(gy?gy.z:u.team===0?-101:101)+(rnd()-.5)*7;u.hp=u.max;u.alive=true;u.rage=10;u.energy=100;u.focus=100;u.mana=800;u.runic=20;u.combo=0;u.holy=0;u.stun=0;u.shield=0;u.dot=0;u.runeCd=[0,0,0,0,0,0];}
 function targetPoint(u){
  if(u.order==='general')return bosses[1-u.team];
