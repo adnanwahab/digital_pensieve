@@ -27,7 +27,7 @@ describe('clone mouse selection', () => {
     clones[1].henge = true;
     const disguise = cloneScreenPoint(clones[1], camera, viewport);
     expect(cloneAtPoint(clones, camera, viewport, disguise)).toBe(1);
-    expect(disguise.y).toBeGreaterThan(target.y);
+    expect(disguise.y).toBeLessThan(target.y);
   });
   test('hidden, dead, and behind-camera clones cannot be selected', () => {
     const { camera, viewport, clones } = scene();

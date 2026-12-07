@@ -6,7 +6,7 @@ const projected = new Vector3();
 // Project a clone's visible torso into CSS pixels, independent of render resolution.
 export function cloneScreenPoint(clone, camera, viewport) {
   if (!clone.alive || clone.hidden) return null;
-  point.set(clone.x, (clone.y || 0) + (clone.henge ? .45 : 1), clone.z);
+  point.set(clone.x, (clone.y || 0) + (clone.henge ? 1.2 : 1), clone.z);
   projected.copy(point).project(camera);
   if (!Number.isFinite(projected.x + projected.y + projected.z) || projected.z < -1 || projected.z > 1) return null;
   return {

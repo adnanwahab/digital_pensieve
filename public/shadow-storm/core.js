@@ -4,7 +4,7 @@ export const ABILITIES = Object.freeze({
   clones: { id: 'clones', name: 'Shadow clones', key: '2', cost: 40, cooldown: 12, description: 'Summon a thousand shadows, divided into three squads.' },
   shuriken: { id: 'shuriken', name: 'Shuriken', key: '3', cost: 5, cooldown: .55, description: 'Throw a homing fan of three shuriken.' },
   substitution: { id: 'substitution', name: 'Substitution', key: '4', cost: 16, cooldown: 4, description: 'Leave a log behind and evade with a burst of smoke.' },
-  henge: { id: 'henge', name: 'Henge', key: '5', cost: 18, cooldown: 7, description: 'Disguise yourself as a stone and confuse nearby enemies.' },
+  henge: { id: 'henge', name: 'Henge', key: '5', cost: 18, cooldown: 7, description: 'Transform into a glamorous adult kunoichi and confuse nearby enemies.' },
   fireball: { id: 'fireball', name: 'Fireball', key: '6', cost: 20, cooldown: 4.5, description: 'Launch an explosive fire technique at your target.' },
 });
 
@@ -379,7 +379,7 @@ export class Game {
       p.invulnerable = 1;
       for (const enemy of this.enemies) if (distance(p, enemy) < 32) enemy.confused = 5;
       this.effect('smoke', p.x, p.z, 4, 1);
-      this.emit('cast', 'Henge · stone disguise for 5 seconds', { ability: id });
+      this.emit('cast', 'Henge · kunoichi disguise for 5 seconds', { ability: id });
     } else if (id === 'fireball') {
       this.projectile('fireball', angle, 24, 66, 3.2, target?.id);
       p.attacking = .6;

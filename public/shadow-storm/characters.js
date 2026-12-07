@@ -1,10 +1,11 @@
 import * as THREE from './vendor/three.module.min.js';
+import { createHengeForm } from './henge-form.js';
 
 export function createCharacters(scene) {
   const root = new THREE.Group(); root.name='Shinobi and techniques'; scene.add(root);
   const material=(color,more={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...more});
-  const m={navy:material(0x202b35),orange:material(0xf18a30),skin:material(0xf0bf8d),hair:material(0xf7cb4c),band:material(0x223943),metal:material(0xa7bdbe,{metalness:.75,roughness:.35}),black:material(0x15212b),blue:material(0x6fb9c9),white:material(0xe5e5d7),red:material(0x8d3e38),redLight:material(0xc66b52),enemySkin:material(0x8b958c),gold:material(0xf1c971,{emissive:0x967336,emissiveIntensity:.3}),paper:material(0xe8d9ad),wood:material(0x75513a),rock:material(0x758274),cyan:material(0x60def7,{emissive:0x31c1f5,emissiveIntensity:1.4}),fire:material(0xffbe48,{emissive:0xff7627,emissiveIntensity:1.4})};
-  const box=new THREE.BoxGeometry(1,1,1),sphere=new THREE.SphereGeometry(1,10,7),rock=new THREE.DodecahedronGeometry(1,0),cylinder=new THREE.CylinderGeometry(1,1,1,8);
+  const m={navy:material(0x202b35),orange:material(0xf18a30),skin:material(0xf0bf8d),hair:material(0xf7cb4c),band:material(0x223943),metal:material(0xa7bdbe,{metalness:.75,roughness:.35}),black:material(0x15212b),blue:material(0x6fb9c9),white:material(0xe5e5d7),red:material(0x8d3e38),redLight:material(0xc66b52),enemySkin:material(0x8b958c),gold:material(0xf1c971,{emissive:0x967336,emissiveIntensity:.3}),paper:material(0xe8d9ad),wood:material(0x75513a),cyan:material(0x60def7,{emissive:0x31c1f5,emissiveIntensity:1.4}),fire:material(0xffbe48,{emissive:0xff7627,emissiveIntensity:1.4})};
+  const box=new THREE.BoxGeometry(1,1,1),sphere=new THREE.SphereGeometry(1,10,7),cylinder=new THREE.CylinderGeometry(1,1,1,8);
   // A crown of individually angled triangular spikes reads clearly at distance.
   function spikeGeometry(){
     const positions=[];
@@ -47,7 +48,7 @@ export function createCharacters(scene) {
   const zipper=addMesh(box,m.metal,playerGroup);zipper.position.set(0,1.07,.219);zipper.scale.set(.025,.43,.025);
   const pouch=addMesh(box,m.wood,playerGroup);pouch.position.set(-.34,.75,-.1);pouch.scale.set(.2,.25,.25);
   const forehead=addMesh(new THREE.TorusGeometry(.039,.009,3,12),m.band,playerGroup);forehead.position.set(0,1.88,.251);
-  const playerRock=addMesh(rock,m.rock);playerRock.scale.set(.85,.7,.75);playerRock.visible=false;
+  const hengeForm=createHengeForm(root);
   const rasengan=addMesh(sphere,m.cyan,playerGroup);rasengan.position.set(.58,1.12,.32);rasengan.scale.setScalar(.32);rasengan.visible=false;
   const auraMaterial=new THREE.MeshBasicMaterial({color:0x87eafa,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
   const aura=addMesh(new THREE.TorusGeometry(.44,.025,5,32),auraMaterial,rasengan);aura.rotation.x=.8;
@@ -59,7 +60,6 @@ export function createCharacters(scene) {
     if(!mat){mat=def.m.clone();mat.color.lerp(new THREE.Color(0x5d9bac),.24);cloneMaterials.set(def.m,mat);}
     const mesh=new THREE.InstancedMesh(def.g,mat,1000);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);return{...def,mesh};
   });
-  const disguise=new THREE.InstancedMesh(cylinder,m.wood,1000);disguise.castShadow=true;disguise.frustumCulled=false;disguise.count=0;root.add(disguise);
   const squadMat=new THREE.MeshBasicMaterial({color:0x8af7ed,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});
   const squadGeo=new THREE.RingGeometry(.43,.52,20);squadGeo.rotateX(-Math.PI/2);
   const squadRings=new THREE.InstancedMesh(squadGeo,squadMat,1000);squadRings.count=0;squadRings.frustumCulled=false;root.add(squadRings);
@@ -135,7 +135,7 @@ export function createCharacters(scene) {
       if(part.limb){part.mesh.position.z-=swing*part.limb*.22;part.mesh.rotation.x=-swing*part.limb;if(p.attacking>0&&part.limb===1){part.mesh.position.z+=.23;part.mesh.rotation.x=-1.1;}}
       if(part.scarf){part.mesh.rotation.x=Math.sin(time*7)*.15;part.mesh.rotation.y=Math.sin(time*4)*.2;}
     }
-    playerRock.visible=!!p.henge;playerRock.position.set(p.x,.6,p.z);
+    hengeForm.updatePlayer(p,time);
     playerGroup.visible=playerGroup.visible&&(p.invulnerable<=0||Math.floor(time*15)%3!==0);
   }
   return {
@@ -149,12 +149,12 @@ export function createCharacters(scene) {
       for(let i=0;i<clones.length&&i<1000;i++){
         const c=clones[i];if(!c.alive||c.hidden)continue;
         if(c.henge){
-          dummy.position.set(c.x,.45,c.z);dummy.rotation.set(0,c.yaw,Math.PI/2);dummy.scale.set(.32,1.5,.32);dummy.updateMatrix();disguise.setMatrixAt(disguiseCount++,dummy.matrix);
+          hengeForm.writeClone(disguiseCount++,c,time);
         }else{writeNinja(cloneParts,ninjaCount++,c,time,.88);}
         if(!preview&&game.selectedCloneIds?.has(c.id)){dummy.position.set(c.x,.07,c.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();squadRings.setMatrixAt(ringCount++,dummy.matrix);}
       }
       for(const part of cloneParts){part.mesh.count=ninjaCount;part.mesh.instanceMatrix.needsUpdate=true;}
-      disguise.count=disguiseCount;disguise.instanceMatrix.needsUpdate=true;squadRings.count=ringCount;squadRings.instanceMatrix.needsUpdate=true;
+      hengeForm.setCloneCount(disguiseCount);squadRings.count=ringCount;squadRings.instanceMatrix.needsUpdate=true;
       let enemyCount=0;
       for(const e of game.enemies){if(e.hp<=0||enemyCount>=32)continue;
         const scale=e.boss?1.65:1.06;writeNinja(enemyParts,enemyCount,e,time,scale,true);

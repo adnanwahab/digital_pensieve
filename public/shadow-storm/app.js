@@ -1,10 +1,10 @@
 import * as THREE from './vendor/three.module.min.js';
-import { Game, ABILITIES } from './core.js?v=3';
+import { Game, ABILITIES } from './core.js?v=4';
 import { createWorld } from './world.js';
-import { createCharacters } from './characters.js?v=3';
+import { createCharacters } from './characters.js?v=4';
 import { VoiceController, parseCommand } from './voice.js?v=3';
 import { LocalVoiceController } from './local-voice.js?v=3';
-import { cloneAtPoint, clonesInRectangle } from './selection.js?v=3';
+import { cloneAtPoint, clonesInRectangle } from './selection.js?v=4';
 import { GameAudio } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -113,7 +113,7 @@ const icons = {
   clones: '<path d="M13 33v-7c0-5 14-5 14 0v7M6 30v-7c0-3 4-5 7-4m21 11v-7c0-3-4-5-7-4"/><circle cx="20" cy="13" r="6"/><path d="M9 8a5 5 0 0 0 0 10m22-10a5 5 0 0 1 0 10"/>',
   shuriken: '<path d="m20 3 4 12 12-3-8 10 6 12-14-5-9 8 1-14-10-7 14-2Z"/><circle cx="20" cy="21" r="4"/>',
   substitution: '<path d="m12 12 17 17M10 15l5-5 19 19-5 5Z"/><path d="M5 23c-5-9 0-16 8-18m-2 24c3 7 13 8 19 4M21 5l-8-1 2 8m15 13 2 8 6-6"/>',
-  henge: '<path d="m7 28 4-10 8-7 10 4 5 13-8 5H14Z"/><path d="m11 18 12 2 6-5m-6 5 3 13m-19-5 16-8"/><path d="m8 5 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm23-2 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>',
+  henge: '<path d="M13 18c-4-14 17-17 17-3v10M13 18v9m2-11c0 11 11 11 11 0M14 14c5 2 9-2 10-5l4 7M10 35c1-11 20-11 21 0M16 23v5m8-5v5M17 18h1m5 0h1m-6 4h4"/><path d="m6 5 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm27 21 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
   fireball: '<path d="M21 3c3 12 14 11 12 24-1 9-17 13-23 3-4-7 1-12 4-16 0 7 4 7 5 1 1-4-1-8 2-12Z"/><path d="M21 20c0 5-7 6-5 11 2 5 11 3 10-3-1-3-4-3-5-8Z"/>',
 };
 const colors = { rasengan: '#7de9ed', clones: '#ffb375', shuriken: '#d7e2e0', substitution: '#acd396', henge: '#d4b2f7', fireball: '#ff8053' };
