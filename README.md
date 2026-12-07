@@ -1,3 +1,9 @@
+# Symphonia · The Last Seraph
+
+[Play the Symphonia battle](https://digital-pensieve.fly.dev/visualizations/symphonia-last-seraph.html) or [open its museum painting](https://digital-pensieve.fly.dev/?painting=symphonia-last-seraph.html). Command Lloyd, Genis, Colette, and Raine against Mithos through three phases, with elemental artes, party switching, Unison attacks, and optional voice incantations.
+
+Three.js WebGPU with a WebGL2 fallback, original procedural art and audio, and locally bundled assets. No API key or game-specific backend is needed. See [controls, party abilities, voice, and development](docs/symphonia-last-seraph.md).
+
 # Aurora Karaoke
 
 [Sing in Aurora Karaoke](https://digital-pensieve.fly.dev/visualizations/aurora-karaoke.html) or [open its museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=aurora-karaoke.html). Three original songs combine local Web Audio pitch detection, a Three.js particle stage, a D3 melody timeline, streaks, sustain bonuses, and star power.
