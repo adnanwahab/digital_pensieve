@@ -13,6 +13,64 @@
 
 **Future research:** Explore aligning ambient sensors and other available, consented sensor streams with existing hippocampal recordings, where such research data is available. A suitable brain–computer interface, including a possible future Neuralink interface, could help navigate or study these aligned records. Current [Neuralink Telepathy](https://neuralink.com/trials/device-control/) supports movement-based computer control; it does not provide a readable archive of hippocampal memories. See the [Braindance research proposal](https://adnanwahab.com/blog/braindance-sensors-memory).
 
+### Science-fiction memory systems: inspirations and roadmap
+
+**Vision:** Combine the **Pensieve** (explorable recollections), **Braindance** (sensor replay), **Holodeck** (interactive simulation), and **Minority Report** (alternative future scenarios) in a *Living Memory Engine*. Preserve the critical distinction between what was **recorded**, what a person **remembers**, what a model **inferred**, and what was **simulated**.
+
+| Fictional memory system | Work | Capability to learn from | Important limitation |
+| --- | --- | --- | --- |
+| Pensieve | Harry Potter | Walk through and interrogate a spatial memory | Recollection can be incomplete or edited |
+| Braindance | Cyberpunk 2077 | Synchronized audio/video/sensor timeline with selectable clues and viewpoints | Unseen details cannot be observed directly |
+| The Grain | Black Mirror: *The Entire History of You* | Search and replay personal audiovisual history | Privacy, consent, obsessive replay, surveillance |
+| Animus | Assassin's Creed | Interactive historical reconstruction | DNA does not encode cinematic ancestral memories |
+| Precognition archive | Minority Report | Explore competing future scenarios | Forecasts are not facts |
+| Rekall | Total Recall | Simulate vivid experiences | Vividness does not prove authenticity |
+| Selective erasure | Eternal Sunshine of the Spotless Mind | Let people forget, archive and revoke access | Deletion and consent matter as much as retention |
+| Cortical stacks | Altered Carbon | Portable identities and versioned histories | Copying data is not proven continuity of consciousness |
+| Holodeck | Star Trek | Explorable collaborative simulations | Generated environments must carry source labels |
+| SQUID | Strange Days | First-person immersive experience recordings | Capturing another person's subjectivity is not established |
+| Imago | A Memory Called Empire | Expert mentorship and externalized knowledge | An assistant is not an actual transferred personality |
+| Memory remixing | Remember Me | Explore how altered narratives affect beliefs | Editing a narrative does not change historical truth |
+| Partitioned memory | Severance | Compartmentalized access and identity | Strict privacy and autonomy concerns |
+| Other Memory | Dune | Compare perspectives spanning generations | Inherited autobiographical memory is fiction |
+| Mind scanning | SOMA | Question digital identity and copying | A digital replica is not proven conscious |
+
+#### What is plausible, and when?
+
+These are **speculative forecasts as of December 2026**, not guarantees or product schedules:
+
+- **Now / 2026–2029:** Searchable personal archives, speech/transcript indexing, multimodal timelines, camera-based 3D reconstruction (e.g. photogrammetry, radiance fields / Gaussian splatting), and exploratory Three.js/WebGPU memory rooms.
+- **2028–2035 (possible):** More seamless multi-sensor capture, collaborative immersive replay, and better reconstruction from moving cameras. Completeness still depends on sensor coverage and calibration.
+- **2035–2050+ (highly uncertain):** More capable neural sensory decoding and targeted memory interventions. Existing brain-computer interfaces and memory-stimulation studies do **not** amount to reading out arbitrary remembered experiences.
+- **Unknown / perhaps impossible:** Full first-person subjective memory transfer, ancestral genetic memory playback, reliable implantation of detailed autobiographical experiences, or consciousness copying.
+
+Relevant starting points: [Meta Project Aria](https://www.projectaria.com/), [COLMAP](https://colmap.github.io/), [3D Gaussian Splatting research](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), and the local [Braindance video capture](docs/braindance-webcam-video.md) / [Gaussian splat upgrade](docs/braindance-gaussian-splats.md) designs.
+
+#### Living Memory Engine — proposed architecture
+
+```text
+Opt-in capture: video / audio / photos / sensors / documents
+    → Timestamp, authenticate, preserve originals and consent metadata
+    → Synchronize and index observations, transcripts and events
+    → Reconstruct 3D geometry and time-varying objects (with uncertainty)
+    → Explore: Three.js/WebGPU first-person scene + D3 timeline / evidence graph
+    → Ask questions / compare witnesses / challenge interpretations
+    → Simulate alternative explanations and possible futures in a separate mode
+    → Export provenance-linked findings, not an artificially certain narrative
+```
+
+**Five product capabilities:**
+
+1. **Memory theater:** Navigate reconstructed places, select whole semantic objects and inspect evidence for each item's geometry, label, timestamp and inferred properties.
+2. **Sensory timeline:** Scrub all available frames and toggle synchronized audio, tracked objects, cameras, sensor measurements, transcripts and documents.
+3. **Truth inspector:** Label each assertion **recorded / witness-reported / inferred / simulated**, with citations or frame ranges, uncertainty, model version and editable corrections.
+4. **Alternative histories:** Compare competing explanations and policy scenarios without overwriting source observations or presenting simulation as fact.
+5. **Shared memory room:** Consent-based multi-user annotation, granular sharing, access revocation and export or deletion controls.
+
+**Design safeguards:** Preserve immutable source originals where appropriate and lawful; maintain chain of custody for evidentiary workflows; separate raw evidence from model-generated reconstructions; display missing views and ambiguous geometry; allow privacy-sensitive retention settings and consent withdrawal; never imply that a plausible 3D render proves an event occurred. Recorded dialogue may verify words without proving intention, tone or motive. These tools aid investigation and understanding, not replace independent verification or legal judgment.
+
+**North star:** *Remember what was recorded. Show what was inferred. Explore what might have happened. Never confuse the three.*
+
 ### Two-photo room reconstruction with OpenAI
 
 [Open the Braindance museum exhibit](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html) and choose **Scene reconstruction w/ OpenAI**. Select two different captured frames or upload exactly two photographs, edit the reconstruction priorities, consent to sending those two photos, then generate. A **side-by-side comparison** shows Photo A and Photo B on the left and an orbitable **Three.js geometry reconstruction** on the right. Select individual meshes to inspect their inferred labels, evidence and uncertainty; export a self-contained GLB or click **Use scene in Braindance** to add clue annotations.
