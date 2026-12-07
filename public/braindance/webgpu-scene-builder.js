@@ -5,8 +5,54 @@ import * as THREE from 'three/webgpu';
 const Y=new THREE.Vector3(0,1,0);
 const v=a=>new THREE.Vector3(...a);
 const C=s=>new THREE.Color(s);
-const surface=(color,roughness=.72,metalness=.12,opacity=1,emissive=null)=>{
-  const m=new THREE.MeshStandardMaterial({color,roughness,metalness,transparent:opacity<1,opacity,side:THREE.DoubleSide});
+// Deterministic, original procedurally painted PBR textures; no copyrighted game textures.
+// Reused between scenes so material changes do not continuously allocate GPU textures.
+const textureCache=new Map();
+function paintedTexture(kind,hex){
+  const key=kind+'|'+hex;
+  if(textureCache.has(key))return textureCache.get(key);
+  const size=256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const base=new THREE.Color(hex);
+  const br=Math.round(255*base.r),bg=Math.round(255*base.g),bb=Math.round(255*base.b);
+  let seed=2166136261;for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const pixels=ctx.createImageData(size,size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=(y*size+x)*4,noise=(rand()-.5)*35;
+    let detail=0;
+    if(kind==='polished-tile'){const grout=x%64<2||y%64<2;detail=grout?-42:Math.sin((x+y)*.07)*5;}
+    else if(kind==='planks'){detail=Math.sin(y*.44+Math.sin(x*.13)*2)*13+(y%52<2?-43:0)+Math.sin(x*.009)*8;}
+    else if(kind==='barn-dirt'){detail=Math.sin(x*.05)*12+Math.cos(y*.07)*10+(rand()>.996?45:0);}
+    else if(kind==='concrete'){detail=Math.sin(x*.13+y*.11)*9+(Math.floor(x/47)+Math.floor(y/73))%3*5;}
+    else if(kind==='masonry'){detail=(y%54<3||x%112<2?-37:0)+Math.sin(y*.19)*6;}
+    else if(kind==='fabric'){detail=((x%5===0||y%5===0)?-14:2)+Math.sin(x*.42+y*.4)*5;}
+    else if(kind==='brushed-metal'){detail=Math.sin(y*.91)*10+(rand()>.99?-29:0);}
+    else if(kind==='scuffed-leather'){detail=Math.sin(x*.13)*3+Math.sin(y*.17)*5;}
+    const shade=Math.max(.45,Math.min(1.25,1+(noise+detail)/150));
+    pixels.data[i]=Math.max(0,Math.min(255,Math.round(br*shade)));
+    pixels.data[i+1]=Math.max(0,Math.min(255,Math.round(bg*shade)));
+    pixels.data[i+2]=Math.max(0,Math.min(255,Math.round(bb*shade)));
+    pixels.data[i+3]=255;
+  }
+  ctx.putImageData(pixels,0,0);
+  ctx.globalAlpha=.2;
+  if(kind==='barn-dirt'||kind==='concrete'){
+    for(let i=0;i<65;i++){
+      const r=1+rand()*18;ctx.fillStyle=rand()>.5?'#181a1c':'#a8b0a2';
+      ctx.beginPath();ctx.ellipse(rand()*size,rand()*size,r,r*.24,rand()*3,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,3);
+  tex.anisotropy=4;tex.userData.braindanceShared=true;
+  textureCache.set(key,tex);return tex;
+}
+const surface=(color,roughness=.72,metalness=.12,opacity=1,emissive=null,pattern=null)=>{
+  const map=pattern?paintedTexture(pattern,color):null;
+  const m=new THREE.MeshStandardMaterial({color:map?'#ffffff':color,map,
+    roughness,metalness,transparent:opacity<1,opacity,side:THREE.DoubleSide});
   if(emissive){m.emissive=new THREE.Color(emissive);m.emissiveIntensity=.42;}
   return m;
 };
@@ -44,12 +90,14 @@ function item(o,style){
   const g=new THREE.Group();g.position.copy(v(o.position));
   const [w,h,d]=o.size;const trim=surface(style.trim,.4,.52),walls=surface(style.walls),floor=surface(style.floor);
   const mint=emissive(style.key,.83),faint=emissive('#92d8d2',.58),hot=emissive('#ff6d83',.8);
-  const wood=surface(o.color||'#53656b',.75,.15),metal=surface('#687e86',.34,.75),dark=surface('#18252a',.55,.7);
+  const wood=surface(o.color||'#53656b',.82,.08,1,null,'scuffed-leather');
+  const metal=surface('#687e86',.34,.68,1,null,'brushed-metal');
+  const dark=surface('#18252a',.55,.50,1,null,'brushed-metal');
   const glow=surface(style.key,.42,.38,.87,style.key);
   // Positions are relative to the object root. Layout is intentionally synthetic.
   switch(o.kind){
     case 'person':{
-      const skin=surface('#af9c83',.88,.03),cloth=surface(o.color||'#4b7e83',.66,.17);
+      const skin=surface('#af9c83',.86,.03),cloth=surface(o.color||'#4b7e83',.85,.03,1,null,'fabric');
       tube(g,.22,.95,0,1.04,0,cloth,.29);
       orb(g,0,1.69,0,.19,.24,.19,skin);
       for(const sign of [-1,1]){
@@ -240,7 +288,14 @@ function item(o,style){
 }
 function architecture(world,spec){
  const [w,h,d]=spec.dimensions_m,sty=spec.palette;
- const floor=surface(sty.floor,.9,.06),wall=surface(sty.walls,.92,.04),metal=surface(sty.trim,.46,.45),trace=emissive(sty.fill,.18);
+ const barn=spec.template.includes('barn');
+ const hotel=spec.template==='luxury_suite';
+ const floorPattern=hotel?'polished-tile':barn?'barn-dirt':spec.template==='school_cafeteria'?'polished-tile':'concrete';
+ const wallPattern=barn?'planks':spec.template==='pacifica_church'?'masonry':hotel?'fabric':'concrete';
+ const floor=surface(sty.floor,hotel?.19:.87,hotel?.22:.02,1,null,floorPattern);
+ const wall=surface(sty.walls,.85,.04,1,null,wallPattern);
+ const metal=surface(sty.trim,.39,.63,1,null,'brushed-metal');
+ const trace=emissive(sty.fill,.07);
  // Open front for an inspectable diorama; real-world dimensions are NOT claimed.
  box(world,w,.16,d,0,-.13,0,floor);
  box(world,w,h,.14,0,h*.5,-d*.5,wall);
@@ -340,7 +395,7 @@ export function createBraindanceDiorama(sceneDoc){
    world.traverse(x=>{
      if(x.geometry)x.geometry.dispose();
      const ms=x.material?(Array.isArray(x.material)?x.material:[x.material]):[];
-     for(const m of ms){if(m.map)m.map.dispose();m.dispose();}
+     for(const m of ms){if(m.map&&!m.map.userData?.braindanceShared)m.map.dispose();m.dispose();}
    });
  }
  return {world,focus,tick,positionAt,markers,dispose,spawnCamera:spec.camera};
