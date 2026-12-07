@@ -29,7 +29,7 @@ describe('Braindance registered-room case preparation', () => {
     expect(realRoomFrames(frames).map(frame => frame.id)).toEqual(['v1', 'v2', 'photo']);
     expect(roomFrameSummary(frames)).toMatchObject({ count: 3, videoFrames: 2, otherFrames: 1, ready: true });
     expect(roomFrameSummary([]).ready).toBe(false);
-    expect(roomFrameSummary(Array.from({ length: MAX_ROOM_FRAMES + 1 }, (_, i) => makeFrame(String(i))).ready).toBe(false);
+    expect(roomFrameSummary(Array.from({ length: MAX_ROOM_FRAMES + 1 }, (_, i) => makeFrame(String(i)))).ready).toBe(false);
   });
 
   test('exports one compatible case with every room image but no unaligned depth or old model', async () => {
