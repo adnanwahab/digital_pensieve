@@ -124,12 +124,13 @@ async function processMessage(value){
   const prior=history.slice(-12);addMessage('user',message);history.push({role:'user',content:message});
   $('#message-input').value='';$('#message-input').style.height='44px';
   if(recActive) try{recognition.abort();}catch{}
+  const localControl=/^(?:please\s+)?(?:freeze|pause(?: the particles)?|hold still|resume|unfreeze|keep moving|scatter|explode|burst|disperse|brighter|more glow|more light|dimmer|less glow|less light)[.!?\s]*$/i.test(message);
   let pending;
   try{
     let result;
-    if(state.aiEnabled){pending=addMessage('assistant','Thinking in little sparks…',true);const response=await fetch('/api/living-pensieve/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:prior,scene:state.scene}),signal:AbortSignal.timeout(30000)});const body=await response.json();if(!response.ok)throw new Error(body.error?.message||'AI conversation is unavailable. Try a scene below.');result=body;state.energy=result.energy;state.palette=result.palette;chooseScene(result.scene,{labels:result.labels});}
+    if(state.aiEnabled&&!localControl){pending=addMessage('assistant','Thinking in little sparks…',true);const response=await fetch('/api/living-pensieve/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:prior,scene:state.scene}),signal:AbortSignal.timeout(30000)});const body=await response.json();if(!response.ok)throw new Error(body.error?.message||'AI conversation is unavailable. Try a scene below.');result=body;state.energy=result.energy;state.palette=result.palette;chooseScene(result.scene,{labels:result.labels});}
     else result=guidedReply(message);
-    pending?.remove();addMessage('assistant',result.reply);history.push({role:'assistant',content:result.reply});history=history.slice(-12);
+    pending?.remove();const replyMessage=addMessage('assistant',result.reply);if(localControl&&state.aiEnabled)replyMessage.querySelector('.message-label').textContent='PENSIEVE · CONTROLS';history.push({role:'assistant',content:result.reply});history=history.slice(-12);
     if(state.spoken) speak(result.reply);
   }catch(error){pending?.remove();addMessage('notice',error.name==='TimeoutError'?'The reply took too long. Your scene controls are still ready to explore.':error.message);}
   finally{state.busy=false;$('#send-button').disabled=false;if(desiredListening && !speaking)scheduleRecognition();}
