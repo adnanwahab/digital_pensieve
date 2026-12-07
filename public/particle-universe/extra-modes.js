@@ -115,4 +115,109 @@ const wave=mode('wave-interference','Wave interference','Wave mechanics',
  fieldColor:`fn fieldColor(f:vec4f)->vec4f{let signedWave=clamp(f.x*.65,-1.,1.);return vec4f(vec3f(.015,.035,.08)+vec3f(.1,.75,1.)*max(signedWave,0.)+vec3f(1.,.27,.4)*max(-signedWave,0.)+vec3f(.04,.06,.1)*clamp(f.z*.2,0.,1.),1.);}`,
 });
 
-export const modes=[kuramoto,fhn,brusselator,schnakenberg,cyclic,cahn,allen,ising,xyspin,wave];
+
+const quantum=mode('schrodinger-packet','Schrödinger wave packet','Complex wave mechanics',
+ 'Alternating nearest-neighbor bonds mix complex amplitudes with an exactly unitary two-site rotation. A local potential rotates phase and scatters a moving Gaussian packet at a barrier.',
+ 'A split-step lattice Schrödinger teaching model: each bond and potential substep preserves total probability to floating-point precision. It is not a continuum quantum measurement or a calibrated physical system.',
+ [c('Hopping angle',.02,.6,.01,.22),c('Barrier height',0,3,.05,.8),c('Packet momentum',.05,1.5,.025,.65),c('Packet width',3,16,1,7)],
+ ['complex amplitude real','complex amplitude imaginary','potential barrier','probability density'], 'A coherent packet spreads, reflects and transmits while represented probability remains bounded.',{
+ fieldInit:(x,y,r,a)=>{const amp=Math.exp(-((x-30)**2+(y-64)**2)/(2*a[3]**2)),phase=a[2]*x;return [amp*Math.cos(phase),amp*Math.sin(phase),Math.exp(-((x-66)**2)/12)*a[1],amp*amp];},
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{let phase=p.frame%4u;let shift=i32(phase&1u);var offset=vec2i(0);if(phase<2u){offset.x=select(1,-1,((xy.x+shift)&1)==1);}else{offset.y=select(1,-1,((xy.y+shift)&1)==1);}let other=universeAt(xy+offset).xy;let h=clamp(p.dt*60.,0.,1.);let theta=p.controls.x*h;let mixed=cos(theta)*f.xy+sin(theta)*vec2f(other.y,-other.x);let phi=f.z*h*.08;let amplitude=vec2f(mixed.x*cos(phi)+mixed.y*sin(phi),mixed.y*cos(phi)-mixed.x*sin(phi));return vec4f(amplitude,f.z,dot(amplitude,amplitude));}`,
+ particle:sampler('f.w','atan2(f.y,f.x)','f.w'),
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let phase=atan2(f.y,f.x);let rgb=.5+.45*cos(vec3f(0.,2.094,4.188)+phase);let brightness=1.-exp(-f.w*7.);return vec4f(vec3f(.008,.02,.045)+rgb*brightness+vec3f(.1,.025,.04)*clamp(f.z,0.,1.),1.);}`,
+});
+
+const sandpile=mode('abelian-sandpile','Abelian sandpile','Critical avalanches',
+ 'Integer grains arrive near a source. Sites above a threshold topple simultaneously, sending one grain to each cardinal neighbor; open edges and optional bulk sinks dissipate grains.',
+ 'Parallel Abelian toppling at threshold four; larger thresholds dissipate extra grains and bulk sinks break exact conservation. Integer state and an open 128² domain make avalanche activity inspectable.',
+ [c('Grain arrival probability',0,1,.01,.18),c('Topple threshold',4,8,1,4),c('Bulk sink probability',0,.1,.002,0),c('Source radius',.02,.5,.01,.08)],
+ ['integer grain height','current toppling activity','cumulative topplings','source intensity'], 'Slow loading produces intermittent cascades of local threshold failures.',{
+ fieldInit:(x,y,r)=>[Math.floor(r()*4)+(Math.hypot(x-64,y-64)<3?8:0),0,0,0],
+ field:`fn pileAt(q:vec2i)->vec4f{if(any(q<vec2i(0))||any(q>vec2i(127))){return vec4f(0.);}return fieldIn[u32(q.y*128+q.x)];}
+ fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}let threshold=p.controls.y;let own=floor(f.x/threshold);var incoming=0.;for(var d=0;d<4;d++){var off=vec2i(1,0);if(d==1){off=vec2i(-1,0);}if(d==2){off=vec2i(0,1);}if(d==3){off=vec2i(0,-1);}incoming+=floor(pileAt(xy+off).x/threshold);}let world=(vec2f(xy)+.5)/64.-1.;let source=exp(-dot(world,world)/max(.0001,p.controls.w*p.controls.w));let grain=select(0.,1.,rand(k*31u)<p.controls.x*source);var height=f.x-threshold*own+incoming+grain;if(rand(k*53u)<p.controls.z){height=max(0.,height-1.);}return vec4f(height,own,min(99999.,f.z+own),source);}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let h=clamp(f.x/4.,0.,1.);return vec4f(mix(vec3f(.025,.03,.08),vec3f(.15,.7,.8),h)+vec3f(1.,.4,.08)*min(1.,f.y),1.);}`,
+});
+
+const forest=mode('forest-fire','Forest-fire percolation','Stochastic ecosystems',
+ 'Empty ground regrows trees, burning trees ignite neighbors, and rare lightning starts new fires. Regrowth and rapid contagion compete through local connectivity.',
+ 'Synthetic three-state forest-fire cellular model on a periodic lattice. Spread and regrowth probabilities are dimensionless; this is not wildfire forecasting.',
+ [c('Neighbor ignition probability',.05,1,.025,.8),c('Initial tree cover',.1,.95,.025,.65),c('Regrowth probability',.0005,.05,.0005,.004),c('Lightning probability',.00001,.005,.00001,.00006)],
+ ['ground/tree/fire state','state age','burn scar intensity','ignition event'], 'Connected stands carry fronts, while gaps arrest fire and regrowth creates new fuel.',{
+ fieldInit:(x,y,r,a)=>[Math.hypot(x-62,y-64)<2?2:r()<a[1]?1:0,0,0,0],
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}var adjacent=0.;for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){if(x==0&&y==0){continue;}adjacent+=select(0.,1.,universeAt(xy+vec2i(x,y)).x>1.5);}}var state=f.x;if(state>1.5){state=0.;}else if(state>.5){if(rand(k*37u)<1.-pow(1.-p.controls.x,adjacent)||rand(k*61u)<p.controls.w){state=2.;}}else if(rand(k*83u)<p.controls.z){state=1.;}let changed=state!=f.x;return vec4f(state,select(f.y+p.dt,0.,changed),max(f.z*.985,select(0.,1.,f.x>1.5)),select(0.,1.,state>1.5&&f.x<1.5));}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{var rgb=vec3f(.025,.035,.045)+vec3f(.12,.045,.015)*f.z;if(f.x>.5){rgb=vec3f(.08,.55,.23);}if(f.x>1.5){rgb=vec3f(1.,.42,.07);}return vec4f(rgb,1.);}`,
+});
+
+const eden=mode('eden-growth','Eden stochastic growth','Random growth fronts',
+ 'Empty sites attach only beside an occupied front. Local contact number, directional bias and fixed substrate barriers determine stochastic attachment; the cluster keeps its growth history.',
+ 'Eden-type lattice growth with quenched obstacles and attachment cooperativity. Occupancy is irreversible; this is an abstract growth process rather than diffusion-limited crystal attachment.',
+ [c('Attachment probability',.02,.9,.02,.25),c('Directional bias',-.8,.8,.025,.1),c('Blocked substrate fraction',0,.5,.025,.08),c('Contact cooperativity',.25,3,.05,1)],
+ ['irreversible occupancy','arrival time','quenched substrate noise','front contact number'], 'A connected rough frontier expands and detours around blocked substrate.',{
+ fieldInit:(x,y,r)=>[Math.hypot(x-64,y-64)<2?1:0,0,Math.hypot(x-64,y-64)<3?1:r(),0],
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}if(f.x>.5){return f;}let n=universeAt(xy+vec2i(1,0)).x+universeAt(xy-vec2i(1,0)).x+universeAt(xy+vec2i(0,1)).x+universeAt(xy-vec2i(0,1)).x;let vertical=(f32(xy.y)-64.)/64.;let chance=p.controls.x*pow(n*.25,p.controls.w)*exp(p.controls.y*vertical);let attach=n>.5&&f.z>=p.controls.z&&rand(k*71u)<min(.98,chance);return vec4f(select(0.,1.,attach),select(0.,p.time,attach),f.z,n);}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let blocked=select(0.,1.,f.z<p.controls.z);let age=.5+.5*cos(f.y*.6);return vec4f(vec3f(.015,.025,.055)+vec3f(.08,.035,.025)*blocked+f.x*mix(vec3f(.95,.4,.15),vec3f(.25,.85,.8),age),1.);}`,
+});
+
+const ballistic=mode('ballistic-deposition','Ballistic surface deposition','Surface growth',
+ 'Incoming grains stick at the highest contacted column surface. Lateral shadowing, incidence bias and weak surface relaxation create a rough growing skyline rather than a diffusing occupancy front.',
+ 'One-dimensional ballistic column deposition, replicated across display rows for a 2D height plot. Fractional surface units and bounded heights permit long teaching runs; relaxation is an optional added smoothing process.',
+ [c('Deposition probability',.01,.8,.01,.2),c('Lateral shadowing',0,1,.025,.8),c('Surface relaxation',0,.15,.005,.005),c('Incidence bias',-.8,.8,.025,.1)],
+ ['column height','deposition event','display row','cumulative deposited material'], 'Random arrivals build a correlated rough interface and overtake valleys through lateral contacts.',{
+ fieldInit:(x,y,r)=>[2+Math.sin(x*.17)*.5,0,y,0],
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}let left=universeAt(xy-vec2i(1,0)).x;let right=universeAt(xy+vec2i(1,0)).x;let arrival=rand(u32(xy.x)*47u)<p.controls.x;let contact=max(f.x,max(left*(1.-max(p.controls.w,0.)*.02),right*(1.+min(p.controls.w,0.)*.02)));var height=f.x;if(arrival){height=mix(f.x,contact,p.controls.y)+.25;}height+=(left+right-2.*f.x)*p.controls.z;return vec4f(clamp(height,0.,120.),select(0.,1.,arrival),f32(xy.y),f.w+select(0.,.25,arrival));}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let filled=1.-smoothstep(f.x-.5,f.x+.5,f.z);let surface=exp(-abs(f.z-f.x)*.6);return vec4f(vec3f(.015,.025,.055)+filled*vec3f(.17,.38,.5)+surface*vec3f(.95,.64,.21),1.);}`,
+});
+
+const lenia=mode('lenia','Lenia continuous cellular growth','Continuous automata',
+ 'A ring-shaped neighborhood kernel measures local mass. A narrow bell-shaped growth response adds mass near its preferred neighborhood density and removes it elsewhere, producing continuous cellular structures.',
+ 'A finite-radius continuous cellular automaton with bounded mass in [0,1]. This small-kernel Lenia teaching family is an artistic rule system, not a biological organism or validated life model.',
+ [c('Kernel radius',2,7,1,5),c('Preferred neighborhood mass',.08,.4,.005,.18),c('Growth bandwidth',.01,.12,.005,.04),c('Growth step',.01,.18,.005,.07)],
+ ['bounded cell mass','neighborhood potential','growth response','reserved'], 'Mass patches grow, contract, split or die according to their local density band.',{
+ fieldInit:(x,y,r)=>{const dx=x-64,dy=y-64;const blob=Math.exp(-(dx*dx/200+dy*dy/120));return [blob*(.5+.35*Math.cos(Math.hypot(dx,dy)*.7))+(r()*.02),0,0,0];},
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{let radius=p.controls.x;var total=0.;var weights=0.;for(var y=-7;y<=7;y++){for(var x=-7;x<=7;x++){let r=length(vec2f(f32(x),f32(y)))/radius;if(r<1.){let weight=exp(-pow((r-.6)/.18,2.)*.5);total+=universeAt(xy+vec2i(x,y)).x*weight;weights+=weight;}}}let potential=total/max(weights,.00001);let growth=2.*exp(-pow((potential-p.controls.y)/p.controls.z,2.)*.5)-1.;let h=clamp(p.dt*60.,0.,1.)*p.controls.w;return vec4f(clamp(f.x+h*growth,0.,1.),potential,growth,0.);}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{return vec4f(vec3f(.015,.02,.05)+vec3f(.22,.8,.67)*f.x+vec3f(.44,.08,.38)*max(f.z,0.)*f.x,1.);}`,
+});
+
+const life=mode('conway-life','Conway and Life-like cellular automata','Discrete automata',
+ 'Binary sites are born at an exact neighbor count and survive within a neighbor-count interval. The default B3/S23 rule is Conway Life; changing the counts explores explicit alternative birth and survival laws.',
+ 'Synchronous periodic 128² binary cellular automaton. Count controls change the rule itself; default values are the standard B3/S23 rule. Initial density is seeded and does not identify a new mechanism.',
+ [c('Birth neighbor count',2,4,1,3),c('Survival minimum',1,3,1,2),c('Survival maximum',2,5,1,3),c('Initial live density',.05,.6,.025,.23)],
+ ['binary live state','living age','cumulative state changes','neighbor count'], 'Local birth and survival produce oscillators, still lifes and moving fronts.',{
+ fieldInit:(x,y,r,a)=>[r()<a[3]?1:0,0,0,0],
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}var count=0.;for(var y=-1;y<=1;y++){for(var x=-1;x<=1;x++){if(x==0&&y==0){continue;}count+=universeAt(xy+vec2i(x,y)).x;}}let survives=count>=p.controls.y&&count<=p.controls.z;let alive=select(count==p.controls.x,survives,f.x>.5);let state=select(0.,1.,alive);return vec4f(state,select(0.,f.y+p.dt,alive),f.z+select(0.,1.,state!=f.x),count);}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let age=1.-exp(-f.y*.5);return vec4f(vec3f(.012,.025,.05)+f.x*mix(vec3f(.3,.95,.75),vec3f(.3,.55,1.),age),1.);}`,
+});
+
+const margolus=mode('margolus-gas','Margolus reversible block gas','Lattice gases',
+ 'Alternating disjoint 2×2 blocks apply particle-count-preserving permutations. Isolated particles rotate; diagonal two-particle collisions switch diagonals. The shifted partition carries matter between blocks.',
+ 'Each chosen block operation is a bijection, so the microscopic update is reversible given the block partition and stochastic gate history. This is a binary lattice gas, not a hydrodynamic pressure solver.',
+ [c('Initial occupancy',.05,.8,.025,.22),c('Block clock probability',.1,1,.025,1),c('Diagonal scattering probability',0,1,.025,1),c('Rotation direction',-1,1,1,1)],
+ ['binary particle occupancy','local collision activity','block population','reserved'], 'Conserved particles stream through alternating blocks and scatter at encounters.',{
+ fieldInit:(x,y,r,a)=>[r()<a[0]?1:0,0,0,0],
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}let shift=i32(p.frame&1u);let relative=(xy-vec2i(shift)+vec2i(128))%vec2i(128);let base=(relative/2)*2+vec2i(shift);let local=relative%2;let a=universeAt(base).x;let b=universeAt(base+vec2i(1,0)).x;let c0=universeAt(base+vec2i(1,1)).x;let d=universeAt(base+vec2i(0,1)).x;let pop=a+b+c0+d;let blockKey=u32((base.y%128)*128+(base.x%128));if(rand(blockKey*29u)>p.controls.y){return vec4f(f.x,f.y*.9,pop,0.);}let diagonal=(a>.5&&c0>.5&&b<.5&&d<.5)||(b>.5&&d>.5&&a<.5&&c0<.5);if(diagonal&&rand(blockKey*67u)<p.controls.z){return vec4f(1.-f.x,1.,pop,0.);}var from=local;if(p.controls.w>.5){from=vec2i(local.y,1-local.x);}else if(p.controls.w<-.5){from=vec2i(1-local.y,local.x);}let state=universeAt(base+from).x;return vec4f(state,select(f.y*.9,1.,state!=f.x),pop,0.);}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{return vec4f(vec3f(.012,.025,.06)+f.x*vec3f(.3,.8,.95)+f.x*f.y*vec3f(.4,.15,.02),1.);}`,
+});
+
+const traffic=mode('traffic-flow','NaSch exclusion traffic','Transport networks',
+ 'Vehicles accelerate, respect the next vehicle’s gap, randomly brake and move simultaneously on periodic lanes. A slower road segment creates stop-and-go queues without allowing overtaking or overlap.',
+ 'Nagel–Schreckenberg-style one-lane cellular traffic, with independent parallel rings. Speeds are integer cells per tick and road space is exclusive; this synthetic traffic toy is not a transport forecast.',
+ [c('Maximum speed',1,7,1,5),c('Random braking probability',0,.8,.025,.18),c('Initial car density',.05,.8,.025,.22),c('Bottleneck speed cap',1,7,1,2)],
+ ['vehicle occupancy','integer vehicle speed','cumulative local passages','blocked vehicle flag'], 'A local speed restriction and random braking generate backward-moving jam waves.',{
+ fieldInit:(x,y,r,a)=>{const occupied=r()<a[2];return [occupied?1:0,occupied?Math.floor(r()*(a[0]+1)):0,0,0];},
+ field:at+`fn vehicleSpeed(q:vec2i)->i32{let own=universeAt(q);if(own.x<.5){return -1;}var gap=8;for(var d=1;d<=8;d++){if(universeAt(q+vec2i(d,0)).x>.5){gap=d;break;}}let roadX=(q.x+256)%128;let cap=select(p.controls.x,min(p.controls.x,p.controls.w),roadX>=48&&roadX<80);var speed=min(min(i32(own.y)+1,i32(cap)),gap-1);let key=u32(((q.y+128)%128)*128+roadX);if(speed>0&&rand(key*71u)<p.controls.y){speed-=1;}return max(0,speed);}
+ fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}var occupied=0.;var velocity=0.;for(var back=0;back<=7;back++){let from=xy-vec2i(back,0);let speed=vehicleSpeed(from);if(speed==back){occupied=1.;velocity=f32(speed);break;}}return vec4f(occupied,velocity,min(99999.,f.z+occupied),select(0.,1.,occupied>.5&&velocity<.5));}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{let moving=clamp(f.y/max(1.,p.controls.x),0.,1.);return vec4f(vec3f(.015,.025,.045)+f.x*mix(vec3f(1.,.3,.12),vec3f(.15,.8,1.),moving),1.);}`,
+});
+
+const logistic=mode('coupled-logistic','Coupled logistic-map chaos','Spatiotemporal chaos',
+ 'Each site applies a nonlinear logistic map. Neighbor coupling mixes the mapped values, while fixed local growth disorder competes with synchronization and creates spatiotemporal chaos.',
+ 'A discrete coupled-map lattice x↦rx(1−x), with convex local coupling and bounded state [0,1]. It is an abstract dynamical system, not a population forecast or a measured chaotic material.',
+ [c('Logistic growth r',2.8,4,.025,3.9),c('Neighbor coupling',0,1,.025,.16),c('Quenched growth disorder',0,.25,.005,.04),c('Initial heterogeneity',.005,.9,.005,.4)],
+ ['bounded map value','quenched growth offset','temporal variation','local logarithmic sensitivity'], 'Nonlinear sites form correlated chaotic patches or synchronize under stronger coupling.',{
+ fieldInit:(x,y,r,a)=>[.5+(r()-.5)*a[3],r()*2-1,0,0],
+ field:at+`fn mapped(q:vec2i)->f32{let f=universeAt(q);let rate=clamp(p.controls.x+f.y*p.controls.z,0.,4.);return rate*f.x*(1.-f.x);}
+ fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{${slow}let localMap=mapped(xy);let nearby=(mapped(xy+vec2i(1,0))+mapped(xy-vec2i(1,0))+mapped(xy+vec2i(0,1))+mapped(xy-vec2i(0,1)))*.25;let value=clamp(mix(localMap,nearby,p.controls.y),0.,1.);let sensitivity=log(max(.00001,abs(p.controls.x*(1.-2.*f.x))));return vec4f(value,f.y,abs(value-f.x),sensitivity);}`,
+ fieldColor:`fn fieldColor(f:vec4f)->vec4f{return vec4f(vec3f(.015,.02,.05)+vec3f(.15,.7,1.)*f.x+vec3f(.9,.16,.3)*clamp(f.z*2.,0.,1.),1.);}`,
+});
+
+export const modes=[kuramoto,fhn,brusselator,schnakenberg,cyclic,cahn,allen,ising,xyspin,wave,quantum,sandpile,forest,eden,ballistic,lenia,life,margolus,traffic,logistic];
