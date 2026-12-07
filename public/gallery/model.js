@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'voice-sorcerer.html': {
+    title: 'Voice Sorcerer',
+    description: 'Speak spells to sculpt one million Three.js WebGPU compute particles into a dragon, tornado, shield or galaxy. Layer fire, frost, lightning and forces to discover ten combinations. Voice, typed commands and spellbook controls; reduced WebGL preview when needed.'
+  },
   'voice-warsong-gulch.html': {
     title: 'Warsong Gulch — Voice Battleground',
     description: 'Command ten different fantasy classes against ten CPU opponents in a 3D capture-the-flag game. One hundred spells, tactical pause, autonomous teammates, voice or typed orders, and microphone permission diagnostics.'
@@ -216,7 +220,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
-  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin/i.test(path)) return 'Games & meaning';
+  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';

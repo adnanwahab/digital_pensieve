@@ -106,6 +106,7 @@ const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
+  if (path.startsWith("/voice-sorcerer/")) return "no-cache"; // keep spell modules and the exhibit in sync
   if (path.startsWith("/aurora-karaoke/")) return "no-cache"; // keep the game and detector in sync after a deploy
   if (path.endsWith(".html") || path === "/") return "no-cache";
   return "public, max-age=3600";
@@ -700,7 +701,7 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Referrer-Policy": "strict-origin-when-cross-origin",
     Vary: "Accept-Encoding",
   });
-  if (urlPath === "/visualizations/aurora-karaoke.html") {
+  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html") {
     headers.set("Permissions-Policy", "microphone=(self)");
   }
 
