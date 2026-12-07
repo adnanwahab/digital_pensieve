@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ASSETS = [
     '/voice-agent-gallery-decorator.html',
     '/voice-decorator/app.js',
+    '/voice-decorator/code-editor.js',
+    '/voice-decorator/fork-view.js',
     '/voice-decorator/model.js',
     '/voice-decorator/style.css',
     '/voice-decorator/validation.js',

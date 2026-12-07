@@ -31,7 +31,19 @@ Other local commands include dark/light/warm/midnight/forest themes, background/
 
 A recognized local command does not call an AI provider. Other requests in Live changes mode are translated server-side to a validated plan grounded in the actual selected document and its exposed controls. The planner cannot return executable JavaScript in this mode.
 
-## Actual painting code edits
+## Edit source directly
+
+Choose an HTML painting, then press **Edit code** above the preview. The editor opens the painting's HTML, including its inline CSS and JavaScript, or its latest saved code draft. Type your changes and press **Apply changes** (Ctrl/Cmd+Enter) to run them in the isolated preview. Direct editing needs no AI provider. Tab inserts indentation.
+
+Unapplied text stays in its painting's buffer when you close the editor or choose another painting. **Discard changes** reloads the latest applied source; **Download HTML** exports the current buffer, including unapplied edits. Applied changes use the same **Undo**, **Redo**, browser draft storage and sandbox as AI edits. If an AI edit, undo or reset changes the applied source while your buffer has unfinished changes, the editor preserves your text and asks you to reconcile it before applying.
+
+## Compare five forks
+
+Press **Fork ×5** to make five independent starting copies side by side. They start from your current source buffer, including unapplied text, or the selected painting's latest source. Edit each copy through **Edit source** and **Update preview**. These copies use the same isolated preview and need no AI provider.
+
+To explore different directions, enter a request and press **Generate 5 variations**. Each AI variation starts from the same baseline and receives a distinct direction; generation runs in order. A failed variation keeps its previous preview while the others continue. **Keep this fork** adopts one version as the painting's browser draft, with Undo available. **Download HTML** exports an individual fork. Closing and reopening the comparison retains its current work for the session; mobile screens scroll across the five previews inside the comparison strip.
+
+## AI painting code edits
 
 Select an HTML painting, then choose **Edit painting code** and describe the change, for example:
 

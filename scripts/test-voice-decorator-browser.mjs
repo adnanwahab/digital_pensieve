@@ -16,13 +16,14 @@ import { chromium } from 'playwright';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [
   'voice-agent-gallery-decorator.html', 'voice-decorator/app.js',
-  'voice-decorator/model.js', 'voice-decorator/validation.js', 'voice-decorator/style.css',
+  'voice-decorator/model.js', 'voice-decorator/validation.js', 'voice-decorator/style.css', 'voice-decorator/code-editor.js', 'voice-decorator/fork-view.js',
   'gallery/model.js', 'mueseum-mode/painting-links.js', 'mueseum-mode/decorator-bridge.js',
 ];
 const assets = new Map(await Promise.all(files.map(async name => [`/${name}`, await readFile(`${root}public/${name}`)])));
 const pendingResponses = new Set();
 const receivedCommands = [];
-let server, browser, notifySlowRequest, failures = 0;
+let server, browser, notifySlowRequest, notifyRetryForkRequest, releaseRetryForkRequest;
+let failures = 0, passed = 0, activeForkRequests = 0, maxForkRequests = 0;
 
 const painting = (title, edited = false) => `<!doctype html><html lang="en"><head><title>${title}</title>
 <style>@keyframes drift{from{transform:translateX(0)}to{transform:translateX(8px)}}#orb{animation:drift 2s infinite alternate;width:20px;height:20px;background:gold}</style></head>
@@ -53,6 +54,21 @@ async function route(request, response) {
   if (url.pathname === '/api/gallery-decorator') {
     let raw = ''; for await (const chunk of request) raw += chunk;
     const body = JSON.parse(raw); receivedCommands.push(body);
+    if (body.command.includes('FORK_CANCEL_SLOW')) {
+      pendingResponses.add(response); response.once('close', () => pendingResponses.delete(response)); notifySlowRequest?.(); return;
+    }
+    if (body.command.includes('FORK_RETRY')) {
+      const variation = receivedCommands.filter(item => item.command.includes('FORK_RETRY')).length;
+      if (variation === 1) await new Promise(resolve => { releaseRetryForkRequest = resolve; notifyRetryForkRequest?.(); });
+      return json(response, { summary: `Retry fork ${variation}`, actions: [{ type: 'draft', painting: body.context.painting, html: painting(`Retry ${variation}`, true).replace('Edited moon', `Retry fork ${variation}`) }] });
+    }
+    if (body.command.includes('FORK_TEST')) {
+      const variation = receivedCommands.filter(item => item.command.includes('FORK_TEST')).length;
+      activeForkRequests++; maxForkRequests = Math.max(maxForkRequests, activeForkRequests);
+      await new Promise(resolve => setTimeout(resolve, 30)); activeForkRequests--;
+      if (variation === 3) return respond(response, JSON.stringify({ error: 'Fixture fork failed' }), 'application/json', 502);
+      return json(response, { summary: `Generated fork ${variation}`, actions: [{ type: 'draft', painting: body.context.painting, html: painting(`Fork ${variation}`, true).replace('Edited moon', `Generated fork ${variation}`), summary: `Generated fork ${variation}` }] });
+    }
     if (body.command === 'Please begin a slow edit') {
       // Deliberately never finish this request: the cancellation test must abort
       // its fetch, drop later queued commands, then permit a new local command.
@@ -151,7 +167,7 @@ async function test(name, check, options = {}) {
       watchdog = setTimeout(() => reject(Error('Browser regression exceeded 45 seconds.')), 45000);
     })]);
     assert.deepEqual(studio.errors, [], 'Unexpected browser exceptions');
-    console.log(`PASS ${name}`);
+    passed++; console.log(`PASS ${name}`);
   } catch (error) {
     failures++; console.error(`FAIL ${name}\n${error.stack || error}`);
     if (studio) console.error('Command log:', await studio.page.locator('#commandLog').innerText().catch(() => '(unavailable)'));
@@ -280,6 +296,246 @@ try {
     assert.equal(await draft.locator('body').evaluate(() => window.__documentId), before);
   });
 
+  await test('direct source edits run without AI, stay isolated and preserve voice, history and saved drafts', async page => {
+    await command(page, 'Open orbit study');
+    await page.locator('#voiceBtn').click();
+    const studioId = await page.evaluate(() => window.__studioId);
+    const aiRequests = receivedCommands.length;
+    await page.locator('#editCodeBtn').click();
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('Published painting'));
+    assert.equal(await page.locator('#editCodeBtn').getAttribute('aria-expanded'), 'true');
+    const original = await page.locator('#codeInput').inputValue();
+    const html = original.replace('Published painting', 'Written by hand').replace('</body>', `<script>
+      window.__sourceRan = true;
+      try { parent.document.body.dataset.sourceEscaped = 'yes'; } catch { window.__parentBlocked = true; }
+      document.querySelector('#edit-marker').style.color = 'rgb(123, 45, 67)';
+    </script></body>`);
+    await page.locator('#codeInput').fill(html);
+    await page.locator('#applyCode').click();
+    const draft = page.frameLocator('#codeFrame');
+    await draft.locator('#edit-marker').waitFor({ state: 'visible' });
+    await idle(page);
+    assert.equal(await draft.locator('#edit-marker').textContent(), 'Written by hand');
+    assert.equal(await draft.locator('#edit-marker').evaluate(node => getComputedStyle(node).color), 'rgb(123, 45, 67)');
+    assert.deepEqual(await draft.locator('body').evaluate(() => ({ ran: window.__sourceRan, blocked: window.__parentBlocked, base: document.baseURI })), { ran: true, blocked: true, base: base + '/visualizations/orbit-study.html' });
+    assert.equal(await page.locator('body').getAttribute('data-source-escaped'), null);
+    assert(!(await page.locator('#codeFrame').getAttribute('sandbox')).includes('allow-same-origin'));
+    assert.equal(receivedCommands.length, aiRequests, 'Direct source edits must not invoke a paid model');
+    await clickQueueButton(page, '#undoBtn');
+    assert(await page.locator('#paintingFrame').isVisible());
+    assert.equal(await page.locator('#codeInput').inputValue(), original, 'Undo refreshes a clean source buffer');
+    await clickQueueButton(page, '#redoBtn');
+    assert.equal(await draft.locator('#edit-marker').textContent(), 'Written by hand');
+    assert.equal(await page.locator('#codeInput').inputValue(), html);
+    assert.deepEqual(await page.evaluate(() => ({ id: window.__studioId, starts: window.__voiceStarts, stops: window.__voiceStops })), { id: studioId, starts: 1, stops: 0 });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#catalogCount').textContent === '2 paintings');
+    await command(page, 'Open orbit study');
+    await page.locator('#editCodeBtn').click();
+    await page.waitForFunction(source => document.querySelector('#codeInput').value === source, html);
+  });
+
+  await test('source buffers survive closing and changing paintings; discard and AI changes keep the right source', async page => {
+    await command(page, 'Open orbit study');
+    await page.locator('#editCodeBtn').click();
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('Published painting'));
+    const original = await page.locator('#codeInput').inputValue();
+    const unfinished = original.replace('Published painting', 'Unapplied orbit idea');
+    await page.locator('#codeInput').fill(unfinished);
+    await page.locator('#closeCodeEditor').click();
+    assert(await page.locator('#codeEditor').isHidden());
+    await page.locator('#editCodeBtn').click();
+    assert.equal(await page.locator('#codeInput').inputValue(), unfinished);
+    await command(page, 'Open wave study');
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('/visualizations/wave-study.html'));
+    assert(!(await page.locator('#codeInput').inputValue()).includes('Unapplied orbit idea'));
+    await command(page, 'Open orbit study');
+    await page.waitForFunction(source => document.querySelector('#codeInput').value === source, unfinished);
+    await page.locator('#discardCode').click();
+    await page.waitForFunction(source => document.querySelector('#codeInput').value === source, original);
+    assert.equal(await page.locator('#codeInput').inputValue(), original);
+    await command(page, 'Add a moon', 'code');
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('Edited moon'));
+    const aiSource = await page.locator('#codeInput').inputValue();
+    await page.locator('#codeInput').fill(aiSource.replace('Edited moon', 'Unapplied manual follow-up'));
+    await command(page, 'Undo');
+    assert((await page.locator('#codeInput').inputValue()).includes('Unapplied manual follow-up'), 'Undo must preserve an unfinished manual buffer');
+    await page.locator('#discardCode').click();
+    await page.waitForFunction(source => document.querySelector('#codeInput').value === source, original);
+    assert.equal(await page.locator('#codeInput').inputValue(), original);
+  });
+
+  await test('source keyboard controls, validation, download and mobile layout work', async page => {
+    await command(page, 'Open orbit study');
+    await page.locator('#editCodeBtn').click();
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('Published painting'));
+    const input = page.locator('#codeInput');
+    const original = await input.inputValue();
+    await input.evaluate(node => { node.focus(); node.setSelectionRange(0, 0); });
+    await input.press('Tab');
+    const indented = await input.inputValue();
+    assert(indented.length > original.length && /^\s+<!doctype/i.test(indented), 'Tab inserts indentation instead of leaving the editor');
+    await page.locator('#discardCode').click();
+    await page.waitForFunction(source => document.querySelector('#codeInput').value === source, original);
+    const edited = original.replace('Published painting', 'Keyboard edit');
+    await input.fill(edited);
+    await input.press('ControlOrMeta+Enter');
+    await page.frameLocator('#codeFrame').getByText('Keyboard edit', { exact: true }).waitFor();
+    await idle(page);
+    for (const invalid of ['', 'x'.repeat(200001)]) {
+      await input.fill(invalid);
+      if (await page.locator('#applyCode').isEnabled()) {
+        await page.locator('#applyCode').click();
+        await idle(page);
+        assert((await page.locator('#codeEditorStatus').textContent()).trim(), 'Invalid source gets an explanation');
+      }
+      assert.equal(await page.frameLocator('#codeFrame').locator('#edit-marker').textContent(), 'Keyboard edit', 'Invalid source preserves the last working preview');
+    }
+    await input.fill(edited.replace('Keyboard edit', 'Download this buffer'));
+    const downloaded = page.waitForEvent('download');
+    await page.locator('#downloadSource').click();
+    const download = await downloaded;
+    assert.match(download.suggestedFilename(), /orbit-study.*\.html$/);
+    assert.equal(await readFile(await download.path(), 'utf8'), await input.inputValue(), 'Download includes the current unapplied source');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(await input.isVisible()); assert(await page.locator('#applyCode').isVisible());
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'The source editor must fit a narrow screen');
+    const bounds = await input.boundingBox();
+    assert(bounds.width >= 250 && bounds.height >= 100, 'Source stays usable on a phone');
+    await page.locator('#discardCode').click();
+  });
+
+  await test('a delayed source fetch cannot overwrite a newly selected painting', async page => {
+    await command(page, 'Open orbit study');
+    let release, announce;
+    const arrived = new Promise(resolve => { announce = resolve; });
+    const released = new Promise(resolve => { release = resolve; });
+    await page.route('**/visualizations/orbit-study.html', async route => {
+      if (route.request().resourceType() !== 'fetch') return route.continue();
+      announce(); await released;
+      await route.fulfill({ status: 200, contentType: 'text/html', body: painting('/visualizations/orbit-study.html') }).catch(() => {});
+    });
+    try {
+      await page.locator('#editCodeBtn').click();
+      await arrived;
+      await command(page, 'Open wave study');
+      await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('/visualizations/wave-study.html'));
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: 'wait' });
+    }
+    assert((await page.locator('#codeInput').inputValue()).includes('/visualizations/wave-study.html'));
+  });
+
+  await test('five local forks start from unsaved source and edit independently without losing voice or the original', async page => {
+    await command(page, 'Open orbit study');
+    await page.locator('#voiceBtn').click();
+    const studioId = await page.evaluate(() => window.__studioId);
+    const originalId = await page.locator('#paintingFrame').evaluate(frame => frame.contentWindow.__documentId);
+    await page.locator('#editCodeBtn').click();
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('Published painting'));
+    const source = (await page.locator('#codeInput').inputValue()).replace('Published painting', 'Unsaved fork base');
+    await page.locator('#codeInput').fill(source);
+    const requests = receivedCommands.length;
+    await page.locator('#forkCodeBtn').click();
+    const cards = page.locator('#forkGrid .fork-card');
+    await page.waitForFunction(() => document.querySelectorAll('#forkGrid .fork-card').length === 5);
+    assert.equal(await cards.count(), 5);
+    const boxes = await cards.evaluateAll(nodes => nodes.map(node => ({ x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y })));
+    assert(boxes.every((box, index) => box.y === boxes[0].y && (!index || box.x > boxes[index - 1].x)), 'All five forks share a side-by-side comparison row');
+    await page.locator('#expandForks').click();
+    const expanded = await page.locator('#forkComparison').boundingBox();
+    assert(expanded.width > 1000, 'Expanded comparison uses the desktop width');
+    const expandedFrames = await cards.locator('iframe').evaluateAll(nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return { left: box.left, right: box.right, width: box.width }; }));
+    assert(expandedFrames.every(box => box.width > 180 && box.left >= 0 && box.right <= page.viewportSize().width), 'All five expanded previews fit side by side in the desktop viewport');
+    await page.locator('#expandForks').click();
+    for (let index = 0; index < 5; index++) {
+      await page.frameLocator(`#forkGrid .fork-card:nth-child(${index + 1}) iframe`).getByText('Unsaved fork base', { exact: true }).waitFor();
+      assert(!(await cards.nth(index).locator('iframe').getAttribute('sandbox')).includes('allow-same-origin'));
+    }
+    const first = cards.nth(0);
+    await first.getByRole('button', { name: 'Edit source', exact: true }).click();
+    const firstInput = first.getByRole('textbox', { name: 'Variation 1 source code' });
+    assert.equal(await firstInput.inputValue(), source);
+    await firstInput.fill(source.replace('Unsaved fork base', 'Only the first fork'));
+    await first.getByRole('button', { name: 'Update preview', exact: true }).click();
+    await page.frameLocator('#forkGrid .fork-card:nth-child(1) iframe').getByText('Only the first fork', { exact: true }).waitFor();
+    for (let index = 1; index < 5; index++) assert.equal(await page.frameLocator(`#forkGrid .fork-card:nth-child(${index + 1}) iframe`).locator('#edit-marker').textContent(), 'Unsaved fork base');
+    assert.equal(receivedCommands.length, requests, 'Local snapshots and source editing use no AI');
+    await page.locator('#closeForks').click();
+    assert(await page.locator('#forkComparison').isHidden());
+    await page.locator('#forkCodeBtn').click();
+    assert.equal(await page.frameLocator('#forkGrid .fork-card:nth-child(1) iframe').locator('#edit-marker').textContent(), 'Only the first fork', 'Reopening keeps fork work');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Forks must not expand the mobile page width');
+    assert(await page.locator('#forkGrid').evaluate(node => node.scrollWidth > node.clientWidth), 'Five mobile forks scroll inside their comparison strip');
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await first.getByRole('button', { name: 'Keep this fork', exact: true }).click();
+    await page.frameLocator('#codeFrame').getByText('Only the first fork', { exact: true }).waitFor({ state: 'attached' });
+    await idle(page);
+    if (await page.locator('#forkComparison').isVisible()) await page.locator('#closeForks').click();
+    await clickQueueButton(page, '#undoBtn');
+    assert(await page.locator('#paintingFrame').isVisible());
+    assert.equal(await page.frameLocator('#paintingFrame').locator('#edit-marker').textContent(), 'Published painting');
+    assert.equal(await page.locator('#paintingFrame').evaluate(frame => frame.contentWindow.__documentId), originalId);
+    assert.deepEqual(await page.evaluate(() => ({ id: window.__studioId, starts: window.__voiceStarts, stops: window.__voiceStops })), { id: studioId, starts: 1, stops: 0 });
+  });
+
+  await test('AI generates five independent forks from one baseline and keeps successes when one variation fails', async page => {
+    await command(page, 'Open orbit study');
+    await page.locator('#editCodeBtn').click();
+    await page.waitForFunction(() => document.querySelector('#codeInput').value.includes('Published painting'));
+    const baseline = await page.locator('#codeInput').inputValue();
+    await page.locator('#forkCodeBtn').click();
+    const previous = receivedCommands.length;
+    await page.locator('#forkInstruction').fill('FORK_TEST: create five distinct visual treatments');
+    await page.locator('#generateForks').click();
+    await page.waitForFunction(() => !document.querySelector('#generateForks').disabled, undefined, { timeout: 20000 });
+    const requests = receivedCommands.slice(previous);
+    assert.equal(requests.length, 5, 'All five variations are attempted even after one failure');
+    assert.equal(maxForkRequests, 1, 'Variation generation sends one request at a time');
+    assert(requests.every(request => request.context.mode === 'code' && request.context.painting === 'orbit-study.html' && request.context.draftHtml === baseline), 'Each fork receives the same original baseline, never a previous fork result');
+    for (const index of [0, 1, 3, 4]) {
+      await page.frameLocator(`#forkGrid .fork-card:nth-child(${index + 1}) iframe`).getByText(`Generated fork ${index + 1}`, { exact: true }).waitFor();
+    }
+    const failed = page.locator('#forkGrid .fork-card').nth(2);
+    assert.match(await failed.textContent(), /Fixture fork failed/);
+    assert.equal(await page.frameLocator('#forkGrid .fork-card:nth-child(3) iframe').locator('#edit-marker').textContent(), 'Published painting', 'A failed variation keeps its previous working preview');
+    assert.equal(await page.frameLocator('#paintingFrame').locator('#edit-marker').textContent(), 'Published painting');
+    await page.locator('#forkGrid .fork-card').nth(3).getByRole('button', { name: 'Keep this fork', exact: true }).click();
+    await page.frameLocator('#codeFrame').getByText('Generated fork 4', { exact: true }).waitFor({ state: 'attached' });
+    await idle(page);
+    if (await page.locator('#forkComparison').isVisible()) await page.locator('#closeForks').click();
+    await clickQueueButton(page, '#undoBtn');
+    assert(await page.locator('#paintingFrame').isVisible());
+  });
+
+  await test('canceling fork generation cannot clear or overwrite an immediate retry', async page => {
+    await command(page, 'Open orbit study');
+    await page.locator('#forkCodeBtn').click();
+    await page.locator('#forkInstruction').fill('FORK_CANCEL_SLOW: explore alternatives');
+    const slowArrived = new Promise(resolve => { notifySlowRequest = resolve; });
+    await page.locator('#generateForks').click();
+    await slowArrived; notifySlowRequest = null;
+    const retryArrived = new Promise(resolve => { notifyRetryForkRequest = resolve; });
+    try {
+      await page.evaluate(() => {
+        document.querySelector('#cancelQueue').click();
+        document.querySelector('#forkInstruction').value = 'FORK_RETRY: explore alternatives';
+        document.querySelector('#generateForks').click();
+      });
+      await retryArrived;
+      assert(await page.locator('#generateForks').isDisabled(), 'An old canceled generator must not reenable a new active request');
+      assert(await page.locator('#forkGrid .fork-card').first().getByRole('button', { name: 'Keep this fork', exact: true }).isDisabled());
+    } finally {
+      releaseRetryForkRequest?.(); notifyRetryForkRequest = null; releaseRetryForkRequest = null;
+    }
+    await idle(page);
+    for (let index = 0; index < 5; index++) await page.frameLocator(`#forkGrid .fork-card:nth-child(${index + 1}) iframe`).getByText(`Retry fork ${index + 1}`, { exact: true }).waitFor();
+    assert(await page.locator('#generateForks').isEnabled());
+    assert.match(await page.locator('#forkStatus').textContent(), /5 of 5/);
+  });
+
   await test('cancel aborts slow AI request, drops pending commands and allows new ones', async page => {
     const before = receivedCommands.length;
     const arrived = new Promise(resolve => { notifySlowRequest = resolve; });
@@ -309,7 +565,7 @@ try {
   });
 
   if (failures) throw Error(`${failures} Voice Studio browser regression(s) failed.`);
-  console.log('Voice Studio: all 9 hermetic browser regressions passed. Speech-device access and production AI are outside this test.');
+  console.log(`Voice Studio: all ${passed} hermetic browser regressions passed. Speech-device access and production AI are outside this test.`);
 } finally {
   await browser?.close();
   for (const response of pendingResponses) response.destroy();
