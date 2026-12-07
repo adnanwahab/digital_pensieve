@@ -133,6 +133,10 @@ const featuredMetadata = Object.freeze({
     title: 'Same Deck, Different Planet',
     description: 'One all-hands deck, two rooms of stick figures, zero shared understanding. Pick any two of seven audiences (engineers, executives, marketing, legal, interns, cats, aliens) and watch each hear something different on every slide, from "Quick sync?" to a lone thumbs-up, while a meter scores the miscommunication.'
   },
+  'contraption-voice-workshop.html': {
+    title: 'Contraption Lab — Voice Workshop',
+    description: 'Build Rube Goldberg machines with 57 parts, Jolt physics and Three.js. Try three starter machines or an empty workbench, then place parts and control the experiment with typed or voice commands.'
+  },
   'contraption-lab.html': {
     title: 'Contraption Lab — Chain-Reaction Workshop',
     description: 'A Rube Goldberg puzzle game on a pegboard: place planks, dominoes, seesaws, fans and conveyors, then run the machine on Jolt physics in three.js WebGPU. Eight machines from one plank to a full chain, plus a sandbox.'
@@ -255,7 +259,7 @@ export function categoryFor(path) {
   if (path === 'planetary-consensus.html') return 'Society & democracy';
   if (/^sonic-water\.html$/i.test(path)) return 'Science & discovery';
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';
-  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer|symphonia-last-seraph/i.test(path)) return 'Games & meaning';
+  if (/aurora-karaoke|play-why-|contraption-lab|contraption-voice-workshop|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer|symphonia-last-seraph/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';
