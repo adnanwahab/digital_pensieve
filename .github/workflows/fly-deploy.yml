@@ -6,6 +6,7 @@ on:
     paths:
       - 'public/**'
       - 'server.ts'
+      - 'echo-swarm/**'
       - 'Dockerfile'
       - 'fly.toml'
       - '.dockerignore'
@@ -39,6 +40,39 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: flyctl deploy --remote-only --app digital-pensieve --config fly.toml
+      - name: Verify Echo Swarm frontend and voice backend
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import time
+          import urllib.request
+
+          base = 'https://digital-pensieve.fly.dev'
+          expected = pathlib.Path('public/visualizations/echo-swarm.html').read_bytes()
+
+          def get(path):
+              with urllib.request.urlopen(base + path, timeout=25) as response:
+                  return response.read()
+
+          for attempt in range(12):
+              try:
+                  assert get('/healthz').strip() == b'ok', 'Museum health check failed'
+                  assert get('/visualizations/echo-swarm.html') == expected, 'Echo Swarm frontend differs from deployed source'
+                  catalog = json.loads(get('/api/visualizations'))
+                  assert 'echo-swarm.html' in catalog.get('files', []), 'Echo Swarm is missing from the museum catalog'
+                  health = json.loads(get('/api/echo-swarm/health'))
+                  assert isinstance(health.get('configured'), bool), 'Voice health route is not available'
+                  assert isinstance(health.get('accessCodeRequired'), bool), 'Voice configuration response is invalid'
+                  assert health.get('realtimeModel') and health.get('commandModel'), 'Voice model configuration is missing'
+                  print('Echo Swarm frontend, catalog, and backend verified. OpenAI configured:', health['configured'])
+                  break
+              except Exception as error:
+                  if attempt == 11:
+                      raise
+                  print('Waiting for Echo Swarm rollout:', str(error))
+                  time.sleep(5)
+          PY
       - name: Verify production health, museum gallery and periodic table
         shell: bash
         run: |

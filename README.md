@@ -1,3 +1,9 @@
+# Echo Swarm
+
+[Play Echo Swarm](https://digital-pensieve.fly.dev/visualizations/echo-swarm.html) or [find it in the museum](https://digital-pensieve.fly.dev/?painting=echo-swarm.html). Speak or type to choreograph up to 24,000 particles, combine formations and colors, or complete five Echo Trials.
+
+The frontend is one standalone HTML file. The existing Bun server hosts the OpenAI Realtime and typed-command endpoints at `/api/echo-swarm/*`, using its server-side `OPENAI_API_KEY`. See [Echo Swarm setup, development, and microphone troubleshooting](docs/echo-swarm.md).
+
 # Charmed Circle voice input
 
 Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P73SFuynQ5ooChp68AVWPL). Code: [`public/charmed-circle/voice.js`](public/charmed-circle/voice.js) plus a command table at the bottom of each fight.

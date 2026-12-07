@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
 import { decorateGallery } from "./mini-symphony.ts";
+import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -39,6 +40,7 @@ loadDotEnvFile(join(PROJECT_ROOT, ".env.local"));
 const ROOT = join(PROJECT_ROOT, "public");
 const VISUALIZATIONS_DIR = join(ROOT, "visualizations");
 const PORT = Number(process.env.PORT ?? 8080);
+const echoSwarm = createEchoSwarmHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
 const gzCache = new Map<string, ArrayBuffer>();
@@ -762,6 +764,10 @@ const server = Bun.serve({
     const { pathname } = url;
 
     if (pathname === "/healthz") return new Response("ok\n");
+
+    // Keep the voice game's paid API isolated from existing museum routes.
+    const swarmResponse = await echoSwarm(req, { clientIp: clientIp(req, server) });
+    if (swarmResponse) return swarmResponse;
 
     // /api/edits*, /edits/<id>/file
     const editResponse = await edits.handle(req, url);

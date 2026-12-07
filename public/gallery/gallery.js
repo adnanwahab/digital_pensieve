@@ -54,6 +54,7 @@ function render() {
       frame.loading = 'lazy';
       frame.setAttribute('title', item.title);
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      frame.setAttribute('allow', "microphone 'none'; camera 'none'");
       preview.append(frame, make('span','kind','LIVE EXHIBIT · IFRAME'));
     } else {
       const img=make('img');img.alt=item.image?item.title:'';img.loading='lazy';img.decoding='async';img.src=item.image?artworkUrl(item.path):illustratedThumbnail(item);img.onerror=()=>{img.onerror=null;img.src=illustratedThumbnail(item);};preview.append(img,make('span','kind',item.image?'IMAGE':'LIVE EXHIBIT · ILLUSTRATED THUMBNAIL'));
