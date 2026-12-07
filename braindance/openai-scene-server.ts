@@ -1,25 +1,27 @@
-/** Two-photo, semantic Three.js scene reconstruction through OpenAI vision.
+/** Multi-frame, semantic Three.js scene reconstruction through OpenAI vision.
  * No user-submitted code is ever executed; only a bounded JSON scene graph is returned.
  */
 const OPENAI_RESPONSES = "https://api.openai.com/v1/responses";
-const MAX_JSON_BYTES = 4 * 1024 * 1024;
-const MAX_IMAGE_BYTES = 1500 * 1024;
+const MAX_JSON_BYTES = 16 * 1024 * 1024;
+export const MIN_SCENE_IMAGES = 2;
+export const MAX_SCENE_IMAGES = 12;
+const MAX_IMAGE_BYTES = 1024 * 1024;
 const MAX_REQUESTS_PER_DAY = 12;
 const MAX_REQUESTS_PER_IP_HOUR = 2;
 const MAX_OBJECTS = 36;
 
 export const BRAINDANCE_SCENE_PROMPT = `
 You are an expert environment artist and careful photogrammetry analyst.
-Given exactly TWO photographs of the SAME physical room, produce ONE consistent,
+Given 2–12 ordered reference frames from a video walkthrough or overlapping photographs of the SAME physical room, produce ONE consistent,
 interactive THREE.JS-compatible semantic scene graph made from primitive objects.
 The goal is to reconstruct the shared architecture and furnishings as faithfully
 as the images allow, for a Braindance / Pensieve memory-investigation experience.
-The user wants to compare source photographs against the generated Three.js scene
+The user wants to compare the source video frames/photographs against the generated Three.js scene
 side by side, orbit the room, click on whole objects (especially a bed, mattress,
 pillows, furniture, desk, shelving, windows and doors), annotate them as clues,
 and iteratively improve the approximation with additional references.
 
-Use both viewpoints: identify corresponding objects, preserve relative positions,
+Use ALL available viewpoints and timestamps: identify corresponding objects, preserve relative positions,
 proportions, material colors, major shapes and distinctive layout. Build a usable
 floor, four walls and a ceiling from the room box; do not add them as objects.
 Coordinate convention: floor at Y=0, Y increases upward; X increases to the
@@ -33,8 +35,7 @@ Favor a coherent, walkable interior over many tiny invented details.
 
 IMPORTANT: This is an INFERRED visual reconstruction, NOT measured camera geometry.
 Do not claim exact metric accuracy, hidden sides, identity, or forensic certainty.
-Use evidence "both" if clearly in both photographs, "one"/"two" if only visible
-in one, and "inferred" for plausible geometry you had to guess. State
+Use evidence "both" for objects visible in multiple reference frames, "one"/"two" for objects specifically visible in only the first/second frame, "single" for objects seen in only one other frame, and "inferred" for plausible geometry you had to guess. State
 uncertainties/occlusions in the notes. Do not invent windows, people, brands,
 text, physical events, or hidden objects not supported by the images.
 Materials are simple labels: fabric, wood, metal, glass, plastic, paint, stone.
@@ -66,7 +67,7 @@ export const sceneSchema = {
           color: { type: "string" },
           material: { type: "string", enum: ["fabric","wood","metal","glass","plastic","paint","stone"] },
           confidence: { type: "number" },
-          evidence: { type: "string", enum: ["both","one","two","inferred"] },
+          evidence: { type: "string", enum: ["both","one","two","single","inferred"] },
           description: { type: "string" }
         },
         required: ["id","label","shape","position","dimensions","rotationY","color","material","confidence","evidence","description"]
@@ -100,7 +101,7 @@ const label = (v, max) => String(v ?? "").slice(0,max).replace(/[\u0000-\u001f\u
 const color = v => /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : "#899b9b";
 const allowedShapes = new Set(["box","sphere","cylinder","plane"]);
 const allowedMaterials = new Set(["wood","fabric","plastic","glass","metal","paint","stone"]);
-const evidenceKinds = new Set(["both","one","two","inferred"]);
+const evidenceKinds = new Set(["both","one","two","single","inferred"]);
 export function validateBraindanceScene(raw) {
   if (!raw || typeof raw !== "object" || !raw.room || !Array.isArray(raw.objects)) throw Error("Invalid scene format");
   const r=raw.room;
@@ -193,7 +194,7 @@ export function createBraindanceSceneHandler({env=process.env, fetchImpl=fetch, 
     if(pathname!=="/api/braindance/openai-scene" && pathname!=="/api/braindance/openai-scene/status") return null;
     if(pathname.endsWith("/status") && req.method==="GET") return success({
       available:Boolean(env.OPENAI_API_KEY), model:env.BRAINDANCE_OPENAI_SCENE_MODEL||"gpt-4.1",
-      maxImages:2, dailyCap:MAX_REQUESTS_PER_DAY, perIpHour:MAX_REQUESTS_PER_IP_HOUR,
+      minImages:MIN_SCENE_IMAGES, maxImages:MAX_SCENE_IMAGES, maxBodyBytes:MAX_JSON_BYTES, dailyCap:MAX_REQUESTS_PER_DAY, perIpHour:MAX_REQUESTS_PER_IP_HOUR,
       accessCodeRequired:Boolean(env.BRAINDANCE_SCENE_ACCESS_TOKEN)
     });
     if(req.method!=="POST" || pathname.endsWith("/status")) return fail("Method not allowed.",405);
@@ -211,14 +212,16 @@ export function createBraindanceSceneHandler({env=process.env, fetchImpl=fetch, 
     if(validTimes.length>=MAX_REQUESTS_PER_IP_HOUR) return fail("Hourly scene limit reached. Try later.",429);
     let payload;
     try { payload=await readJsonLimited(req); }
-    catch(e) { return fail(e.message==="too_large"?"Two images must total less than 4 MB.":"Invalid JSON.", e.message==="too_large"?413:400); }
-    if(!payload || !Array.isArray(payload.images) || payload.images.length!==2) return fail("Select exactly two photographs.",400);
+    catch(e) { return fail(e.message==="too_large"?"Selected frames exceed the 16 MiB upload limit.":"Invalid JSON.", e.message==="too_large"?413:400); }
+    if(!payload || !Array.isArray(payload.images) || payload.images.length<MIN_SCENE_IMAGES || payload.images.length>MAX_SCENE_IMAGES) return fail("Select 2–12 overlapping video frames or photographs.",400);
     const images=payload.images.map(validImage);
-    if(images.some(x=>!x)) return fail("Both images must be JPEG, PNG or WebP, each smaller than 1.5 MB.",400);
+    if(images.some(x=>!x)) return fail("Each selected frame must be JPEG, PNG or WebP, smaller than 1 MiB.",400);
+    const frameTimes = payload.frameTimes;
+    if(frameTimes!==undefined && (!Array.isArray(frameTimes) || frameTimes.length!==images.length || frameTimes.some(v => v!==null && (typeof v!=="number" || !Number.isFinite(v) || v<0 || v>3600)))) return fail("Frame times are invalid.",400);
     const extra=label(payload.notes,900);
     history.set(ip,[...validTimes,t]); usedToday++; inFlight++;
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),65000);
+    const timer=setTimeout(()=>controller.abort(),90000);
     try {
       const model=env.BRAINDANCE_OPENAI_SCENE_MODEL||"gpt-4.1";
       const body={
@@ -226,11 +229,13 @@ export function createBraindanceSceneHandler({env=process.env, fetchImpl=fetch, 
         store:false,
         instructions:BRAINDANCE_SCENE_PROMPT,
         input:[{role:"user",content:[
-          {type:"input_text",text:"Photo 1 (first view), followed by Photo 2 (second view). Reconstruct the shared interior, not two separate rooms. "+(extra?"Additional user details: "+extra:"")},
-          {type:"input_image",image_url:images[0],detail:"high"},
-          {type:"input_image",image_url:images[1],detail:"high"}
+          {type:"input_text",text:`The next ${images.length} images are overlapping views of ONE room in video/capture order. Use shared features across the entire sequence to infer ONE editable room. Camera positions are NOT measured. `+(extra?"Additional user reconstruction priorities: "+extra:"")},
+          ...images.flatMap((image,i)=>[
+            {type:"input_text",text:`Frame ${i+1}/${images.length}`+(typeof frameTimes?.[i]==="number"?` · ${frameTimes[i].toFixed(2)}s from recording`:"")},
+            {type:"input_image",image_url:image,detail:"high"}
+          ])
         ]}],
-        max_output_tokens:4500,
+        max_output_tokens:6500,
         text:{format:{type:"json_schema",name:"braindance_room_scene",strict:true,schema:sceneSchema}}
       };
       const response=await fetchImpl(OPENAI_RESPONSES,{
@@ -243,7 +248,7 @@ export function createBraindanceSceneHandler({env=process.env, fetchImpl=fetch, 
       const raw=extractText(output);
       if(!raw || raw.length>160000) return fail("The scene description could not be read.",502);
       const scene=validateBraindanceScene(JSON.parse(raw));
-      return success({scene,model,source:"two-image-visual-inference",warning:"Illustrative 3D inference from two photos; not calibrated photogrammetry or forensic geometry."});
+      return success({scene,model,frameCount:images.length,source:images.length===2?"two-image-visual-inference":"video-keyframe-visual-inference",warning:"Illustrative 3D inference from overlapping frames; not calibrated photogrammetry or forensic geometry."});
     } catch(e) {
       console.warn("[braindance] OpenAI scene request failed",{kind:e?.name||"Error"});
       return fail(e?.name==="AbortError"?"Scene request timed out.":"Scene reconstruction failed. Try clearer overlapping photos.",502);
