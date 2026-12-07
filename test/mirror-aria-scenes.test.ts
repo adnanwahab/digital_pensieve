@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { expectedMetadata, manifestAssets, mirrorAsset, verifiedHead, VERIFICATION, type Asset, type Store } from "../scripts/mirror-aria-scenes.ts";
+import { expectedMetadata, manifestAssets, mirrorAsset, mirrorAssetWithRetry, transientTransferError, verifiedHead, VERIFICATION, type Asset, type Store } from "../scripts/mirror-aria-scenes.ts";
 
 function fixture(bytes = new TextEncoder().encode("one source object across several streamed parts")) {
   const asset: Asset = { scene: "sunroom", kind: "video_main_rgb", filename: "preview.mp4", bytes: bytes.length,
@@ -90,4 +90,35 @@ test("manifest planning preserves the exact 84-file, 133.18GB upload without emb
   expect(() => manifestAssets(manifest, "../outside")).toThrow();
   manifest.sequences.sunroom.video_main_rgb.filename = "../escape.mp4";
   expect(() => manifestAssets(manifest)).toThrow();
+});
+
+test("transient source socket failures retry only the failed object with bounded exponential backoff", async () => {
+  const { asset, source } = fixture(), mock = storeFixture(asset), delays: number[] = [];
+  let calls = 0;
+  const retryingSource = (async (...args: Parameters<typeof fetch>) => {
+    if (++calls < 4) throw new Error("The socket connection was closed unexpectedly.");
+    return source(...args);
+  }) as typeof fetch;
+  const result = await mirrorAssetWithRetry(asset, mock.store, { partBytes: 8, fetch: retryingSource, sleep: async ms => { delays.push(ms); } });
+  expect(result.status).toBe("uploaded"); expect(calls).toBe(4); expect(delays).toEqual([1000, 2000, 4000]);
+  expect(mock.events.filter(event => event === "complete")).toHaveLength(1);
+});
+
+test("transient HTTP responses retry, while authorization and checksum failures stop immediately", async () => {
+  const { asset, source } = fixture();
+  for (const status of [429, 500, 503]) {
+    const mock = storeFixture(asset); let calls = 0;
+    await mirrorAssetWithRetry(asset, mock.store, { partBytes: 8, sleep: async () => {}, fetch: (async (...args: Parameters<typeof fetch>) => ++calls === 1 ? new Response(null, { status }) : source(...args)) as typeof fetch });
+    expect(calls).toBe(2);
+  }
+  for (const status of [401, 403, 404]) {
+    const mock = storeFixture(asset); let calls = 0;
+    await expect(mirrorAssetWithRetry(asset, mock.store, { sleep: async () => {}, fetch: (async () => { calls++; return new Response(null, { status }); }) as typeof fetch })).rejects.toThrow(`HTTP ${status}`);
+    expect(calls).toBe(1);
+  }
+  const bad = { ...asset, sha1: "0".repeat(40) }, mock = storeFixture(bad); let calls = 0;
+  await expect(mirrorAssetWithRetry(bad, mock.store, { partBytes: 8, sleep: async () => {}, fetch: (async (...args: Parameters<typeof fetch>) => { calls++; return source(...args); }) as typeof fetch })).rejects.toThrow("SHA-1 mismatch");
+  expect(calls).toBe(1); expect(mock.aborted).toBe(true);
+  expect(transientTransferError(new Error("Conflicting remote object, not replaced"))).toBe(false);
+  expect(transientTransferError({ code: "ECONNRESET" })).toBe(true);
 });

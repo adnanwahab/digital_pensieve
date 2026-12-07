@@ -30,6 +30,10 @@ export type Store = {
   abort(key: string, uploadId: string): Promise<void>;
 };
 export type MirrorResult = { key: string; bytes: number; sha1: string; etag?: string; status: "uploaded" | "skipped"; verification: string };
+export type MirrorOptions = {
+  partBytes?: number; signal?: AbortSignal; fetch?: typeof fetch;
+  progress?: (completedBytes: number, totalBytes: number) => void;
+};
 
 function safeSegment(value: string) { return /^[A-Za-z0-9_.-]+$/.test(value) && value !== "." && value !== ".."; }
 export function manifestAssets(manifest: any, prefix = "aria-scenes/v0.2"): Asset[] {
@@ -66,18 +70,17 @@ function contentType(filename: string) {
   return "application/octet-stream";
 }
 
-export async function mirrorAsset(asset: Asset, store: Store, options: {
-  partBytes?: number; signal?: AbortSignal; fetch?: typeof fetch;
-  progress?: (completedBytes: number, totalBytes: number) => void;
-} = {}): Promise<MirrorResult> {
+export async function mirrorAsset(asset: Asset, store: Store, options: MirrorOptions = {}): Promise<MirrorResult> {
   const existing = await store.head(asset.key);
   if (verifiedHead(existing, asset)) return { key: asset.key, bytes: asset.bytes, sha1: asset.sha1, etag: existing!.etag, status: "skipped", verification: VERIFICATION };
   if (existing) throw new Error(`An unverified or conflicting object already exists: ${asset.key}. It was not replaced.`);
   const partBytes = options.partBytes ?? DEFAULT_PART_BYTES;
   if (!Number.isSafeInteger(partBytes) || partBytes <= 0 || Math.ceil(asset.bytes / partBytes) > 10_000) throw new Error("Invalid multipart part size or too many parts.");
   options.signal?.throwIfAborted();
-  const response = await (options.fetch || fetch)(asset.sourceUrl, { signal: options.signal, headers: { "Accept-Encoding": "identity" } });
-  if (!response.ok || !response.body) { await response.body?.cancel(); throw new Error(`Source returned HTTP ${response.status} for ${asset.filename}.`); }
+  // Bun documents keepalive:false as opening a fresh HTTP/1.1 connection.
+  // Source objects can be far apart while R2 parts upload; avoid stale sockets.
+  const response = await (options.fetch || fetch)(asset.sourceUrl, { signal: options.signal, keepalive: false, headers: { "Accept-Encoding": "identity" } });
+  if (!response.ok || !response.body) { await response.body?.cancel(); throw Object.assign(new Error(`Source returned HTTP ${response.status} for ${asset.filename}.`), { statusCode: response.status }); }
   const length = response.headers.get("content-length");
   if (length !== null && Number(length) !== asset.bytes) { await response.body.cancel(); throw new Error(`Source byte count differs from the manifest for ${asset.filename}.`); }
   const reader = response.body.getReader();
@@ -134,6 +137,36 @@ export async function mirrorAsset(asset: Asset, store: Store, options: {
   }
 }
 
+export function transientTransferError(error: any) {
+  const status = error?.$metadata?.httpStatusCode ?? error?.statusCode ?? error?.status;
+  if (Number.isInteger(status)) return status === 429 || (status >= 500 && status <= 599);
+  const message = String(error?.message || error || "");
+  if (/checksum|SHA-1|manifest size|byte count|exceeded|credentials|access.?denied|permission|forbidden|signature|conflicting|unverified|not replaced|could not be aborted/i.test(message)) return false;
+  const sourceStatus = message.match(/Source returned HTTP (\d{3})/);
+  if (sourceStatus) { const code = Number(sourceStatus[1]); return code === 429 || (code >= 500 && code <= 599); }
+  return /^(ECONNRESET|ECONNABORTED|ECONNREFUSED|ETIMEDOUT|EPIPE|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT|ConnectionClosed|TimeoutError|RequestTimeout)$/i.test(String(error?.code || error?.name || "")) ||
+    /socket.*(closed|reset|hang.?up)|connection.*(closed unexpectedly|reset)|network (error|failure)|fetch failed|timed?\s*out|timeout/i.test(message);
+}
+
+export async function mirrorAssetWithRetry(asset: Asset, store: Store, options: MirrorOptions & {
+  attempts?: number; sleep?: (milliseconds: number) => Promise<void>;
+  onRetry?: (nextAttempt: number, delayMilliseconds: number) => void;
+} = {}) {
+  const attempts = options.attempts ?? 4;
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > 10) throw new Error("Transfer attempts must be an integer from 1 through 10.");
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    options.signal?.throwIfAborted();
+    try { return await mirrorAsset(asset, store, options); }
+    catch (error) {
+      if (options.signal?.aborted || attempt === attempts || !transientTransferError(error)) throw error;
+      const delay = Math.min(30_000, 1000 * 2 ** (attempt - 1));
+      options.onRetry?.(attempt + 1, delay);
+      await (options.sleep || Bun.sleep)(delay);
+    }
+  }
+  throw new Error("Transfer attempts exhausted.");
+}
+
 export async function s3Store(config: { endpoint: string; bucket: string; accessKeyId: string; secretAccessKey: string; signal?: AbortSignal }): Promise<Store> {
   // Kept deferred so a dry run and fixture tests need no SDK or credentials.
   const sdk = await import("@aws-sdk/client-s3");
@@ -176,11 +209,11 @@ export async function main(argv = process.argv.slice(2)) {
     else if (flag === "--verify-only") verifyOnly = true;
     else if (flag === "--dry-run") dryRun = true;
     else if (flag === "--json") json = true;
-    else if (["--manifest", "--endpoint", "--bucket", "--prefix", "--part-mib", "--scenes", "--kinds", "--receipt"].includes(flag)) {
+    else if (["--manifest", "--endpoint", "--bucket", "--prefix", "--part-mib", "--scenes", "--kinds", "--receipt", "--attempts"].includes(flag)) {
       if (!argv[i + 1] || argv[i + 1].startsWith("--")) throw new Error(`Missing value for ${flag}.`);
       args.set(flag, argv[++i]);
     } else if (flag === "--help" || flag === "-h") {
-      console.log("Usage: bun scripts/mirror-aria-scenes.ts --manifest FILE [--dry-run | --execute | --verify-only]\n  --endpoint URL --bucket NAME (or R2_ENDPOINT/R2_BUCKET)\n  --prefix aria-scenes/v0.2 --part-mib 64 --scenes sunroom,garden --kinds video_main_rgb,main_vrs\n  --receipt .aria-cache/r2-mirror-receipt.json --json\nLive operations read R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY (or AWS equivalents) from the environment. No credentials are printed.");
+      console.log("Usage: bun scripts/mirror-aria-scenes.ts --manifest FILE [--dry-run | --execute | --verify-only]\n  --endpoint URL --bucket NAME (or R2_ENDPOINT/R2_BUCKET)\n  --prefix aria-scenes/v0.2 --part-mib 64 --scenes sunroom,garden --kinds video_main_rgb,main_vrs\n  --receipt .aria-cache/r2-mirror-receipt.json --attempts 4 --json\nLive operations read R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY (or AWS equivalents) from the environment. No credentials are printed.");
       return;
     } else throw new Error(`Unknown option ${flag}.`);
   }
@@ -199,6 +232,8 @@ export async function main(argv = process.argv.slice(2)) {
   const bytes = assets.reduce((n, a) => n + a.bytes, 0), endpoint = args.get("--endpoint") || process.env.R2_ENDPOINT, bucket = args.get("--bucket") || process.env.R2_BUCKET;
   const partMiB = Number(args.get("--part-mib") || 64);
   if (!Number.isInteger(partMiB) || partMiB < 5 || partMiB > 512) throw new Error("--part-mib must be an integer from 5 through 512.");
+  const attempts = Number(args.get("--attempts") || 4);
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > 10) throw new Error("--attempts must be an integer from 1 through 10.");
   const plan = { files: assets.length, bytes, gigabytes: Number((bytes / 1e9).toFixed(3)), bucket: bucket || null, prefix, partMiB, localSourceBytes: 0 };
   if (!execute && !verifyOnly) {
     console.log(json ? JSON.stringify({ mode: "dry-run", ...plan, objects: assets.map(({ key, bytes, sha1 }) => ({ key, bytes, sha1 })) }, null, 2) : `Dry run: ${assets.length} objects, ${(bytes / 1e9).toFixed(3)} GB; one ${partMiB} MiB part at a time; no source files staged on disk.\nTarget bucket: ${bucket || "not configured"}; prefix: ${prefix}.`);
@@ -227,7 +262,8 @@ export async function main(argv = process.argv.slice(2)) {
         result = { key: asset.key, bytes: asset.bytes, sha1: asset.sha1, etag: head!.etag, status: "skipped", verification: VERIFICATION };
       } else {
         let lastLog = Date.now();
-        result = await mirrorAsset(asset, store, { partBytes: partMiB * 1024 * 1024, signal: controller.signal,
+        result = await mirrorAssetWithRetry(asset, store, { partBytes: partMiB * 1024 * 1024, attempts, signal: controller.signal,
+          onRetry(nextAttempt, delay) { console.log(`  Transient connection failure; retrying this object in ${delay / 1000}s (attempt ${nextAttempt}/${attempts}).`); },
           progress(done, total) { if (Date.now() - lastLog >= 30_000 || done === total) { console.log(`  ${(100 * done / total).toFixed(1)}% · ${(done / 1e9).toFixed(3)} / ${(total / 1e9).toFixed(3)} GB`); lastLog = Date.now(); } } });
       }
       receipt.objects.push(result); receipt.updatedAt = new Date().toISOString();
