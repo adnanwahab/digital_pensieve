@@ -89,6 +89,16 @@ The default prompt reuses this accessible Braindance conversation's goal of a co
 
 **Local development:** run `bun run server.ts` in the repository with your own `OPENAI_API_KEY` in `.env.local` (never commit it), then open `http://localhost:8080/visualizations/braindance-room-investigator.html`. Browser camera permissions normally work on localhost. See [video and OpenAI scene architecture](docs/braindance-openai-two-photo.md) and [multi-view GPU scanning](docs/braindance-webcam-video.md).
 
+
+## CatCam Atlas — 100 cats reconstruct one neighborhood
+
+[Open CatCam Atlas](https://digital-pensieve.fly.dev/visualizations/catcam-neighborhood.html) · [See the museum painting](https://digital-pensieve.fly.dev/?painting=catcam-neighborhood.html)
+
+A Three.js neighborhood has **100 independently roaming simulated cats and 100 virtual camera views**, plus a live synthetic RGB-D stitch map and a holographic field showing camera cones, observation overlap and coverage. Choose **Real Video / SLAM** to attach **actual local webcam feeds, uploaded video clips or photos**: extract overlapping real video keyframes, browse their per-camera capture timeline, and export a Braindance v1 ZIP that the existing **private COLMAP GPU studio** can import. After private reconstruction, import a COLMAP colored PLY, text-exported `images.txt` camera trajectories, or a separately trained Gaussian-splat PLY/SPZ and orbit the real scene.
+
+**Grounding:** The original 100-camera scene uses known simulated poses; the real-media input does not acquire 3D geometry in-browser. Registered geometry is estimated by **offline COLMAP structure-from-motion**, not live SLAM. Gaussian-splat training requires a separate authorized GPU step and is **not automatically deployed** by this static exhibit. Real camera source footage never uploads without the user's explicit action in the private studio. Capture is capped at 60 sample frames per job. [Implementation, privacy, source limits and setup](docs/catcam-multicamera-reconstruction.md).
+
+
 # Emberdeep — cellular spellcraft exploration
 
 Open `/emberdeep/` or its museum painting at `/visualizations/emberdeep.html` for a Noita-inspired pixel cavern. Recover three sigils and awaken the far gate. Five spells change the actual material grid: fire burns timber and oil, water flows and quenches flame into steam, frost freezes pools, lightning conducts through connected water and crystal, and Burrow excavates stone with falling sand debris.
