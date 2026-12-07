@@ -97,21 +97,46 @@ function item(o,style){
   // Positions are relative to the object root. Layout is intentionally synthetic.
   switch(o.kind){
     case 'person':{
-      const skin=surface('#af9c83',.86,.03),cloth=surface(o.color||'#4b7e83',.85,.03,1,null,'fabric');
-      tube(g,.22,.95,0,1.04,0,cloth,.29);
-      orb(g,0,1.69,0,.19,.24,.19,skin);
+      const skin=surface('#b99683',.9,.01),cloth=surface(o.color||'#4b7e83',.86,.03,1,null,'fabric');
+      const hair=surface('#24252b',.82,.03),shoe=surface('#171c21',.36,.2);
+      // Approximate clothed anatomical silhouette with sleeve/leg articulation, collar and hair.
+      const chest=orb(g,0,1.22,0,.31,.46,.21,cloth);
+      orb(g,0,.81,0,.245,.22,.19,cloth);
+      tube(g,.092,.17,0,1.63,0,skin);
+      orb(g,0,1.81,0,.19,.23,.19,skin);
+      orb(g,0,1.965,-.06,.20,.12,.20,hair);
       for(const sign of [-1,1]){
-        tube(g,.095,.84,sign*.36,1.11,0,cloth);
-        tube(g,.105,.85,sign*.13,.44,0,dark);
-        box(g,.3,.09,.32,sign*.13,.06,.06,dark);
+        const upper=tube(g,.095,.48,sign*.34,1.36,0,cloth);
+        upper.rotation.z=sign*.18;
+        const forearm=tube(g,.077,.45,sign*.385,.96,.08,cloth);
+        forearm.rotation.z=sign*.07;
+        orb(g,sign*.4,.73,.1,.09,.11,.09,skin);
+        tube(g,.125,.66,sign*.14,.42,0,cloth);
+        orb(g,sign*.14,.77,0,.13,.17,.12,cloth);
+        box(g,.27,.1,.42,sign*.14,.06,.08,shoe);
       }
+      // Two chest seams + simple collar contours improve close inspection.
+      const collar=surface('#d5d6d3',.94,.02,1,null,'fabric');
+      box(g,.24,.025,.025,0,1.55,.19,collar);
       break;
     }
     case 'cow':{
-      orb(g,0,1.13,0,w*.47,h*.32,d*.49,wood);
-      orb(g,w*.41,1.3,0,.43,.38,.36,wood);
-      for(const x of [-.6,.6])for(const z of [-.28,.28])tube(g,.11,.75,x,.46,z,wood);
-      for(const z of [-.22,.22])tube(g,.045,.27,w*.53,1.68,z,metal);
+      const hide=surface(o.color||'#b6aca0',.95,.01,1,null,'fabric');
+      orb(g,0,1.13,0,w*.47,h*.32,d*.49,hide);
+      orb(g,w*.41,1.3,0,.43,.38,.36,hide);
+      orb(g,w*.64,1.18,0,.19,.14,.22,skinLike());
+      for(const x of [-.6,.6])for(const z of [-.28,.28]){
+        tube(g,.12,.75,x,.46,z,hide);
+        box(g,.27,.15,.25,x,.09,z,dark);
+      }
+      for(const z of [-.22,.22]){
+        tube(g,.045,.27,w*.53,1.68,z,metal);
+        orb(g,w*.51,1.46,z*.8,.12,.13,.10,hide);
+      }
+      // Painted patches and visible udder / tail, still only an approximation.
+      orb(g,-w*.22,1.19,d*.42,.23,.14,.015,dark);
+      orb(g,0,.67,0,.18,.15,.16,surface('#ba8c86'));
+      const tail=tube(g,.035,.65,-w*.48,1.11,0,hide);tail.rotation.z=.6;
       break;
     }
     case 'patient':{
@@ -137,9 +162,16 @@ function item(o,style){
       break;
     }
     case 'sofa':{
-      box(g,w,h*.54,d,0,h*.32,0,wood);
-      box(g,w,h*.65,.3,0,h*.63,-d*.37,wood);
-      for(const x of [-w*.44,w*.44])box(g,.22,.65,d*.95,x,.45,0,wood);
+      const cloth=surface(o.color||'#a1a3a1',.95,.01,1,null,'fabric');
+      box(g,w,h*.3,d,0,h*.23,0,dark);
+      box(g,w*.99,h*.35,d*.85,0,h*.48,0,cloth);
+      box(g,w*.99,h*.65,d*.26,0,h*.62,-d*.4,cloth);
+      for(const x of [-w*.43,w*.43])box(g,.22,h*.61,d*.86,x,h*.44,0,cloth);
+      for(let n=0;n<3;n++){
+        const cx=(n-1)*w*.27;
+        orb(g,cx,h*.58,d*.15,w*.14,.10,d*.22,cloth);
+        box(g,.012,.012,d*.85,cx+w*.12,h*.62,0,wood);
+      }
       break;
     }
     case 'bed':{
@@ -286,6 +318,14 @@ function item(o,style){
   g.userData={id:o.id,kind:o.kind,label:o.label||o.id,authoring:"procedural_not_source_geometry"};
   return g;
 }
+function skinLike(){return surface('#bca5a2',.96,.01);}
+function hotIntensity(template){
+ if(template==='luxury_suite')return 22;
+ if(template==='childhood_barn')return 12;
+ if(template==='industrial_barn')return 18;
+ if(template==='scav_editing_room')return 16;
+ return 20;
+}
 function architecture(world,spec){
  const [w,h,d]=spec.dimensions_m,sty=spec.palette;
  const barn=spec.template.includes('barn');
@@ -301,6 +341,33 @@ function architecture(world,spec){
  box(world,w,h,.14,0,h*.5,-d*.5,wall);
  box(world,.14,h,d,-w*.5,h*.5,0,wall);
  box(world,.14,h,d,w*.5,h*.5,0,wall);
+// Physical room accents. These are original scene dressing, not extracted game meshes.
+ const trimBase=surface(sty.trim,.47,.40,1,null,'brushed-metal');
+ for(const x of [-w*.497,w*.497])box(world,.10,.14,d,x,.06,0,trimBase);
+ box(world,w,.14,.10,0,.06,-d*.497,trimBase);
+ for(let i=0;i<3;i++){
+   const x=(-.30+i*.30)*w,z=(-.30+(i%2)*.17)*d;
+   const fixture=new THREE.PointLight(i%2===0?sty.key:sty.fill,hotIntensity(spec.template),Math.min(22,d*.86),2);
+   fixture.position.set(x,h*.89,z);world.add(fixture);
+   const diffuser=surface('#e2eff1',.42,.12,.86,sty.key);
+   box(world,.74,.06,.28,x,h*.94,z,diffuser);
+ }
+ // Small surface imperfections and ambient occlusion approximations.
+ // The procedural stains carry no semantic clue or measured coordinates.
+ if(barn||spec.template==='scav_editing_room'||spec.template==='city_hall_security'){
+   let seed=123;
+   for(const char of spec.template)seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
+   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+   const mat=new THREE.MeshBasicMaterial({color:sty.walls,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
+   for(let i=0;i<34;i++){
+     const blot=new THREE.Mesh(new THREE.CircleGeometry(.05+rand()*.36,9),mat);
+     blot.rotation.x=-Math.PI/2;
+     blot.scale.set(1.2+rand()*2,.3+rand(),1);
+     blot.position.set((rand()-.5)*w*.92,.003,(rand()-.5)*d*.92);
+     world.add(blot);
+   }
+ }
+
  for(let x=-w/2;x<w/2;x+=1.2)box(world,.013,.012,d,x,.012,0,trace);
  for(let z=-d/2;z<d/2;z+=1.2)box(world,w,.012,.013,0,.015,z,trace);
  const beamCount=Math.max(3,Math.ceil(d/3));
