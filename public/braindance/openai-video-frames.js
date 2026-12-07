@@ -16,7 +16,10 @@ export function sampleTimestamps(duration, maximum = MAX_VIDEO_CANDIDATES) {
   if (!Number.isFinite(duration) || duration <= 0 || duration > 60 * 60) {
     throw new Error('The video has no usable duration. Please use an MP4 or WebM file with a seekable timeline.');
   }
-  const end = Math.min(duration, MAX_LOCAL_VIDEO_SECONDS);
+  if (duration > MAX_LOCAL_VIDEO_SECONDS) {
+    throw new Error('This demo accepts video clips up to 2 minutes. Trim the file locally before importing.');
+  }
+  const end = duration;
   const desired = Math.max(MIN_OPENAI_SCENE_FRAMES, Math.min(MAX_VIDEO_CANDIDATES, maximum, Math.ceil(end/2)+1));
   if (end < .1) return [0, Math.max(0,end*.75)];
   const first = Math.min(.15,end*.1);
