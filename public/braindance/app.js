@@ -100,6 +100,7 @@ function updateFrameControls() {
   $('depth-adjustments').hidden = !isFrame || !f?.depth;
   $('play-frames').disabled = state.frames.length < 2;
   $('frame-count').textContent = `${state.frames.length} frame${state.frames.length === 1 ? '' : 's'}`;
+  $('import-images').disabled = state.importing || roomVideoRecorder.active;
   $('capture-frame').disabled = !state.stream || state.frames.length >= MAX_FRAMES || state.importing || roomVideoRecorder.active;
   $('auto-capture').disabled = !state.stream || state.frames.length >= MAX_FRAMES || state.importing || roomVideoRecorder.active;
   const recordingAvailable = Boolean(state.stream) && state.frames.length < MAX_FRAMES - 2 && !state.importing;
@@ -284,6 +285,7 @@ function captureFrame() {
   else if (!state.autoTimer) toast(`Captured frame ${state.frames.length}.`);
 }
 async function importMedia(files) {
+  if (roomVideoRecorder.active) { toast('Stop the camera recording before importing another video.'); return 0; }
   if (state.importing) return 0;
   state.importing = true; stopPlayback(); stopAuto(); updateFrameControls(); let lastId; let imported = 0;
   busyButton($('import-images'), true, 'Importing…');
