@@ -8,6 +8,7 @@
   <title>Braindance · Room Investigator</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101618'/%3E%3Cpath d='M14 21h25v25H14zM25 11h25v25H25z' fill='none' stroke='%237ce7d4' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./openai-scene.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"}}</script>
 </head>
 <body>
@@ -57,6 +58,12 @@
       <button id="import-images" class="button full file-button"><svg><use href="#i-upload"/></svg>Use photos or a video</button>
       <p class="helper capture-tip">Walk sideways and around furniture, keeping each object in several frames. Rotating from a fixed spot gives little triangulation information.</p>
 
+      <section class="openai-section" aria-labelledby="openai-section-heading">
+        <div class="section-label"><svg><use href="#i-spark"/></svg><h2 id="openai-section-heading">Two-photo scene reconstruction</h2></div>
+        <p class="helper">Send two overlapping photos to OpenAI and compare them side by side with an editable, approximate Three.js room. Unlike multi-view photogrammetry, this is visual inference—not measured geometry.</p>
+        <button id="openai-open" type="button" class="button full">Scene reconstruction w/ OpenAI</button>
+        <p class="fine-print">Requires a configured server-side OpenAI API key. You explicitly choose and authorize both photos before upload. Uses a limited paid request budget.</p>
+      </section>
       <section class="fusion-section" aria-labelledby="fusion-heading">
         <div class="section-label"><svg><use href="#i-cube"/></svg><h2 id="fusion-heading">One 3D room · all frames</h2></div>
         <p class="helper">Combine every sampled frame in your current room capture (up to 60 views) into one shared-coordinate 3D scene. Unlike the quick preview below, this requires camera alignment and multi-view reconstruction on the private GPU. A video contains many more raw frames than this demo samples.</p>
@@ -145,6 +152,48 @@
     <div class="guide-callout"><h3>Camera not available?</h3><p>Open this page in its own HTTPS tab on the device with your camera. Allow Camera in your browser’s site settings and check your operating system’s camera permission. Embedded museum views also need camera delegation from their parent page. Importing photos works without camera permission.</p></div>
     <div class="guide-callout"><h3>What gets saved?</h3><p>Camera access is video-only (no microphone). The original recording stays in memory unless you download it; exported cases contain camera-source JPEG frames rather than the video file. The compact all-frames reconstruction ZIP may resize the JPEGs if needed to satisfy the GPU upload limit, but it never modifies your originals. Capture, video sampling, depth previews, and MediaPipe selection run on your device. Scripts and model weights download from their providers. The optional cloud reconstruction button uploads only your selected images to your configured service and Modal GPU worker. Clue notes and other case files are not included in that upload. Save case on this device stores a case in this browser. Export case downloads the images, estimated depth, clues, and imported model together.</p></div>
     <p class="guide-source">This prototype provides object outlines, spatial clue pins, local per-frame depth, and an optional authenticated GPU reconstruction connection. Automatic selection needs WebGL2; the manual brush remains available. Room reconstruction uses the linked private GPU studio or your own COLMAP installation. Frame clues are not automatically transferred to a reconstructed room. Gaussian splat imports use the Spark renderer, require WebGL2, and can be picked approximately by ray-splat intersections; these are not precision measurements.</p>
+  </dialog>
+  <dialog id="openai-scene-dialog" class="openai-scene-dialog" aria-labelledby="openai-scene-heading">
+    <div class="dialog-top">
+      <div class="eyebrow">BRAINDANCE · TWO-PHOTO OPENAI SCENE</div>
+      <button id="openai-close" class="icon-button" aria-label="Close OpenAI scene comparison"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <h2 id="openai-scene-heading">Two photos → editable Three.js room</h2>
+    <p class="guide-intro">Compare the source photographs against an OpenAI-inferred scene. Orbit the 3D view, inspect objects, export a GLB, or transfer the scene into Braindance for clue annotations.</p>
+    <div class="openai-compare-grid">
+      <section class="openai-photo-column" aria-label="Original source images">
+        <h3>Original photographs</h3>
+        <label for="openai-select-a">Photo A · captured frame</label>
+        <select id="openai-select-a" aria-label="First captured room frame"></select>
+        <div class="openai-photo"><img id="openai-photo-a" alt="First selected room photograph" hidden><span id="openai-placeholder-0">Choose the first image</span></div>
+        <label for="openai-select-b">Photo B · another viewpoint</label>
+        <select id="openai-select-b" aria-label="Second captured room frame"></select>
+        <div class="openai-photo"><img id="openai-photo-b" alt="Second selected room photograph" hidden><span id="openai-placeholder-1">Choose the second image</span></div>
+        <label class="openai-upload-label" for="openai-photo-files">Or upload exactly two photos</label>
+        <input id="openai-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <label for="openai-notes">Additional reconstruction priorities</label>
+        <textarea id="openai-notes" rows="4" maxlength="900" placeholder="Mention important furniture and the layout to preserve."></textarea>
+        <div id="openai-access-code-wrap" hidden><label for="openai-access-code">Optional owner access code</label><input type="password" id="openai-access-code" autocomplete="off" placeholder="Only if configured on the server"></div>
+        <label class="openai-consent"><input id="openai-consent" type="checkbox"><span>I agree to send these two selected images to the OpenAI API for a paid, approximate room reconstruction. No automatic uploads.</span></label>
+        <button id="openai-run" type="button" class="button primary full" disabled>Scene reconstruction w/ OpenAI</button>
+        <p id="openai-scene-status" class="helper" role="status">Choose exactly two photos to begin.</p>
+      </section>
+      <section class="openai-view-column" aria-label="Generated Three.js scene">
+        <div class="openai-view-heading"><h3>Generated Three.js scene</h3><small>Drag to orbit · scroll to zoom · click an object</small></div>
+        <div class="openai-view-stage" id="openai-scene-viewport">
+          <div id="openai-viewer-empty" class="openai-viewer-empty">Your generated 3D room will appear here beside its source photographs.</div>
+        </div>
+        <div class="openai-compare-actions">
+          <button id="openai-download-glb" class="button" type="button" disabled>Export GLB</button>
+          <button id="openai-use-scene" class="button primary" type="button" disabled>Use scene in Braindance</button>
+        </div>
+        <p id="openai-object-detail" class="helper">Select an object in the generated scene for its description and confidence.</p>
+        <h3>Editable objects</h3>
+        <div id="openai-object-list" class="openai-object-list"></div>
+        <div id="openai-scene-note-list" class="openai-scene-notes"></div>
+        <p class="fine-print">This is a synthetic spatial interpretation generated from two photographs. Positions, hidden surfaces, and object dimensions are not measured. For spatial accuracy, use the separate COLMAP multi-view reconstruction.</p>
+      </section>
+    </div>
   </dialog>
   <dialog id="selection-dialog" aria-labelledby="selection-title">
     <div class="dialog-top"><div class="eyebrow">OBJECT SELECTION · LOCAL</div><button id="close-selection" class="icon-button" aria-label="Close object selection"><svg><use href="#i-close"/></svg></button></div>
