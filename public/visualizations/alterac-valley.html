@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Alterac Valley tactical simulation: 100 Alliance and 100 Horde autonomous agents, ten classes, 30 moves per class, resource-based combat, graveyards, towers and battleground strategy.">
+<title>Alterac Valley · 200-Agent Battleground</title>
+<style>
+:root{color-scheme:dark;--bg:#09131d;--panel:#13222c;--edge:#334957;--muted:#9fb3bc;--gold:#e5c68b;--a:#6caef4;--h:#ed8278}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:#edf5f5;font:13px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,select,input{font:inherit;background:#142936;color:inherit;border:1px solid #516778;border-radius:6px;padding:7px 9px;max-width:100%}button{cursor:pointer}button:hover{border-color:#e6c68b}button:disabled{opacity:.45;cursor:not-allowed}button.active{border-color:var(--gold);background:#46523d;color:#fff}
+h1,h2,h3,p{margin:0}h1{font:27px Georgia,serif;letter-spacing:.2px;color:#f5e7c9}h2{font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:.11em;margin:0 0 8px}
+small,.muted{color:var(--muted)}.app{min-height:100%;display:flex;flex-direction:column}
+header{padding:10px 17px;background:linear-gradient(110deg,#16272e,#1b2933 60%,#402d2d);border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+header p{font-size:11px;color:var(--muted)}.controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.controls label{color:var(--muted);font-size:12px}.controls input{width:72px}.primary{background:#b89b66;color:#0c1d25;border-color:#e8d5aa;font-weight:700}
+.scoreboard{display:flex;gap:15px;align-items:center;background:#0d1c27;padding:9px 17px;border-bottom:1px solid var(--edge);justify-content:space-between;flex-wrap:wrap}
+.score{display:flex;gap:11px;align-items:center}.score strong{font:24px Georgia,serif}.score b{display:block;font-size:11px;font-weight:500}.alliance{color:var(--a)}.horde{color:var(--h)}.meter{height:8px;width:min(240px,30vw);background:#35414c;overflow:hidden;border-radius:12px}.meter>span{display:block;height:100%;background:var(--a)}.meter.h>span{background:var(--h)}.clock{font-variant-numeric:tabular-nums;font-size:14px;color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 335px;min-height:0;flex:1}.stage{position:relative;min-height:610px;background:radial-gradient(ellipse at 45% 40%,#445967,#0b1825);overflow:hidden}
+#battlefield{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none}.stage-top{position:absolute;z-index:2;left:12px;top:12px;display:flex;gap:6px;pointer-events:none;flex-wrap:wrap}.chip{background:#0a1b27dd;border:1px solid #70859577;border-radius:5px;padding:4px 8px;font-size:11px}
+.stage-help{position:absolute;bottom:8px;left:10px;right:10px;pointer-events:none;color:#d3dfd6;font-size:11px;text-shadow:0 2px 3px black}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;text-align:center;background:#10232bed;border:1px solid var(--gold);padding:22px 30px;max-width:360px;border-radius:10px;box-shadow:0 10px 70px #000b}
+#message h2{font:30px Georgia,serif;text-transform:none;letter-spacing:0}#message p{margin:9px 0 15px}
+.sidebar{border-left:1px solid var(--edge);background:#101e28;max-height:calc(100vh - 125px);overflow:auto}.pane{padding:12px 13px;border-bottom:1px solid #2c4252}
+.tiny{font-size:11px}.objective{display:flex;align-items:center;gap:6px;justify-content:space-between;width:100%;text-align:left;padding:5px 7px;font-size:11px;margin-bottom:3px}.objective .owned{font-size:14px}.objective .kind{font-size:10px;color:#9cb0bf}
+#objectives{max-height:184px;overflow:auto}#roster{max-height:150px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.agent{font-size:10px;padding:5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agent.selected{outline:2px solid var(--gold);background:#405061}.agent.dead{opacity:.4}
+#unitName{font:20px Georgia,serif;margin-bottom:4px}.bar{height:7px;border-radius:5px;background:#32414d;margin:5px 0;overflow:hidden}.bar>span{display:block;background:#75c791;height:100%}.bar.res>span{background:#cfac6f}
+#spellbook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:250px;overflow:auto}
+.spell{padding:6px;text-align:left;min-height:43px;font-size:10px;line-height:1.3}.spell em{display:block;color:var(--muted);font-style:normal}
+#events{max-height:106px;overflow:auto;font-size:10px;color:#cbd6db;display:flex;flex-direction:column;gap:4px}.event{border-left:2px solid #8eabbb;padding-left:6px}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.toolbar select{flex:1;min-width:0}
+.footer{background:#0b1922;border-top:1px solid #263b45;padding:6px 13px;display:flex;gap:12px;justify-content:space-between;font-size:11px;color:var(--muted)}.footer a{color:#cee8ed}
+@media(max-width:850px){.layout{display:block}.stage{height:55vh;min-height:370px}.sidebar{max-height:none;border-left:0}.scoreboard{gap:8px}.meter{width:90px}header{padding:10px}.controls{gap:4px}#spellbook{max-height:230px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body><div class="app">
+<header><div><h1>⚔ Alterac Valley</h1><p>200 autonomous combatants · 10 classes · 300 unique abilities · a fan-made tactical simulation</p></div>
+<div class="controls">
+<button id="play" class="primary">▶ Start battle</button><button id="reset">↺ Rematch</button>
+<label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+<label for="seed">Seed</label><input id="seed" type="number" value="42" min="1" max="999999" aria-label="Simulation seed">
+<button id="overview">Overview</button><button id="follow">Follow agent</button>
+</div></header>
+<section class="scoreboard" aria-label="Battleground scores">
+<div class="score alliance"><span>◆</span><div><b>Alliance</b><strong id="aScore">600</strong></div><div class="meter"><span id="aFill" style="width:100%"></span></div></div>
+<div class="clock"><span id="clock">00:00</span> · <span id="state">Ready</span></div>
+<div class="score horde"><div class="meter h"><span id="hFill" style="width:100%"></span></div><div><b>Horde</b><strong id="hScore">600</strong></div><span>◆</span></div>
+</section>
+<div class="layout"><section class="stage" aria-label="Interactive 3D battleground">
+<canvas id="battlefield" aria-label="3D snowy valley with Alliance and Horde soldiers"></canvas>
+<div class="stage-top"><span class="chip" id="living">200 active</span><span class="chip" id="kills">0 eliminations</span><span class="chip">Click a soldier or flag to inspect · drag to orbit · scroll to zoom</span></div>
+<div id="message"><h2>Storm the Valley</h2><p>One hundred Alliance face one hundred Horde. Capture graveyards, destroy towers, and defeat the opposing general. Inspect every soldier's resources and spellbook.</p><button id="introStart" class="primary">Begin simulation</button></div>
+<div class="stage-help">Original procedural 3D battlefield · deterministic seeded simulation · simplified mixed-era class rules. No microphone or login required.</div>
+</section><aside class="sidebar">
+<section class="pane"><h2>Tactical objectives</h2><div id="objectives"></div></section>
+<section class="pane"><h2>Squad orders</h2><div class="toolbar"><select id="squad" aria-label="Squad faction"><option value="0">Alliance squad</option><option value="1">Horde squad</option></select>
+<select id="order" aria-label="Squad order"><option value="advance">Advance front</option><option value="defend">Defend held flag</option><option value="heal">Protect healers</option><option value="general">Attack enemy general</option></select><button id="issue">Issue</button></div>
+<p class="muted tiny" id="orderStatus">Choose a faction and order to redirect its autonomous agents.</p></section>
+<section class="pane"><h2>Inspect a soldier</h2>
+<div class="toolbar"><select id="teamFilter" aria-label="Roster faction"><option value="0">Alliance</option><option value="1">Horde</option></select><select id="classFilter" aria-label="Roster class"><option value="all">All classes</option></select></div>
+<div id="roster" aria-label="Agent roster"></div><div style="margin-top:10px" id="unitName">Select an agent</div><div id="unitInfo" class="tiny muted">Click a unit in the battlefield or choose from the roster.</div>
+<div class="bar"><span id="hpFill" style="width:0%"></span></div><div class="bar res"><span id="powerFill" style="width:0%"></span></div>
+</section>
+<section class="pane"><h2>Spellbook · <span id="abilityCount">30</span> moves</h2><p class="tiny muted" style="margin-bottom:7px">Click a ready move to command the selected agent. The rest are chosen autonomously.</p><div id="spellbook"></div></section>
+<section class="pane"><h2>Battle dispatches</h2><div id="events" role="log" aria-live="off"></div></section>
+</aside></div><footer class="footer"><span>Not affiliated with Blizzard Entertainment. Simplified tactics and abilities, not an exact WoW rules emulator.</span><a href="/?painting=alterac-valley.html">Open in Digital Pensieve</a></footer>
+</div>
+<script type="application/json" id="ability-data">{"Warrior":{"color":"#c89d71","power":"rage","names":["Charge","Mortal Strike","Slam","Heroic Strike","Overpower","Execute","Whirlwind","Cleave","Bladestorm","Thunder Clap","Shockwave","Rend","Deep Wounds","Hamstring","Intimidating Shout","Pummel","Shield Bash","Spell Reflection","Shield Wall","Last Stand","Rallying Cry","Ignore Pain","Battle Shout","Berserker Rage","Intervene","Heroic Leap","Victory Rush","Bloodthirst","Revenge","Avatar"]},"Paladin":{"color":"#e3a8bc","power":"mana","names":["Crusader Strike","Judgment","Templar's Verdict","Divine Storm","Hammer of Wrath","Consecration","Wake of Ashes","Blade of Justice","Shield of the Righteous","Avenger's Shield","Holy Shock","Flash of Light","Holy Light","Word of Glory","Light of Dawn","Lay on Hands","Blessing of Protection","Divine Shield","Ardent Defender","Guardian of Ancient Kings","Hand of Freedom","Cleanse","Rebuke","Hammer of Justice","Repentance","Turn Evil","Blessing of Sacrifice","Aura Mastery","Divine Steed","Beacon of Light"]},"Hunter":{"color":"#a9cb75","power":"focus","names":["Steady Shot","Aimed Shot","Arcane Shot","Rapid Fire","Multi-Shot","Kill Shot","Chimera Shot","Cobra Shot","Explosive Shot","Barrage","Serpent Sting","Black Arrow","Tar Trap","Freezing Trap","Explosive Trap","Binding Shot","Concussive Shot","Scatter Shot","Counter Shot","Disengage","Aspect of the Turtle","Aspect of the Cheetah","Feign Death","Misdirection","Bestial Wrath","Kill Command","Mend Pet","Intimidation","Flare","Volley"]},"Rogue":{"color":"#f2da72","power":"energy","names":["Sinister Strike","Backstab","Ambush","Mutilate","Garrote","Hemorrhage","Shiv","Fan of Knives","Shuriken Storm","Poisoned Knife","Eviscerate","Envenom","Rupture","Kidney Shot","Between the Eyes","Slice and Dice","Crimson Tempest","Secret Technique","Shadow Dance","Shadowstep","Sprint","Evasion","Cloak of Shadows","Vanish","Blind","Sap","Cheap Shot","Kick","Feint","Recuperate"]},"Priest":{"color":"#e2edf8","power":"mana","names":["Smite","Mind Blast","Shadow Word: Pain","Vampiric Touch","Mind Flay","Devouring Plague","Shadow Crash","Mind Spike","Holy Fire","Penance","Flash Heal","Heal","Greater Heal","Prayer of Healing","Circle of Healing","Renew","Power Word: Shield","Power Word: Radiance","Guardian Spirit","Pain Suppression","Divine Hymn","Power Infusion","Psychic Scream","Silence","Mind Control","Dispel Magic","Purify","Leap of Faith","Angelic Feather","Shadowform"]},"Shaman":{"color":"#4599f0","power":"mana","names":["Lightning Bolt","Chain Lightning","Lava Burst","Earth Shock","Frost Shock","Flame Shock","Stormstrike","Lava Lash","Crash Lightning","Sundering","Healing Wave","Healing Surge","Chain Heal","Riptide","Healing Rain","Spirit Link Totem","Healing Stream Totem","Earth Shield","Astral Shift","Shamanistic Rage","Wind Shear","Capacitor Totem","Earthbind Totem","Hex","Purge","Ghost Wolf","Spiritwalker's Grace","Bloodlust","Feral Spirit","Earthquake"]},"Mage":{"color":"#87d5ed","power":"mana","names":["Fireball","Pyroblast","Fire Blast","Scorch","Flamestrike","Phoenix Flames","Combustion","Frostbolt","Ice Lance","Blizzard","Frozen Orb","Cone of Cold","Frost Nova","Ice Block","Ice Barrier","Arcane Blast","Arcane Missiles","Arcane Barrage","Arcane Explosion","Arcane Power","Counterspell","Polymorph","Blink","Shimmer","Mirror Image","Invisibility","Spellsteal","Slow","Alter Time","Time Warp"]},"Warlock":{"color":"#a18be5","power":"mana","names":["Shadow Bolt","Incinerate","Chaos Bolt","Conflagrate","Soul Fire","Rain of Fire","Seed of Corruption","Immolate","Corruption","Agony","Unstable Affliction","Drain Life","Drain Soul","Haunt","Malefic Rapture","Shadowburn","Hand of Gul'dan","Demonbolt","Call Dreadstalkers","Summon Infernal","Summon Darkglare","Summon Felguard","Fear","Howl of Terror","Mortal Coil","Banish","Unending Resolve","Dark Pact","Healthstone","Demonic Circle"]},"Druid":{"color":"#e89c4d","power":"mana","names":["Wrath","Starfire","Moonfire","Sunfire","Starsurge","Starfall","Typhoon","Solar Beam","Entangling Roots","Cyclone","Rake","Shred","Rip","Ferocious Bite","Swipe","Thrash","Mangle","Maul","Ironfur","Frenzied Regeneration","Rejuvenation","Regrowth","Healing Touch","Wild Growth","Tranquility","Swiftmend","Barkskin","Survival Instincts","Dash","Stampeding Roar"]},"Death Knight":{"color":"#d16d93","power":"runes","names":["Icy Touch","Plague Strike","Obliterate","Frost Strike","Howling Blast","Remorseless Winter","Frostwyrm's Fury","Death Strike","Heart Strike","Marrowrend","Blood Boil","Death and Decay","Scourge Strike","Festering Strike","Epidemic","Death Coil","Soul Reaper","Apocalypse","Army of the Dead","Raise Dead","Anti-Magic Shell","Icebound Fortitude","Vampiric Blood","Rune Tap","Death Grip","Chains of Ice","Mind Freeze","Asphyxiate","Dark Command","Lichborne"]}}</script>
+<script type="module">
+import * as T from '../vendor/three-r170/three.module.min.js';
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const BOOK=JSON.parse($('ability-data').textContent);
+const NAMES=Object.keys(BOOK),CLASS_COLORS=NAMES.map(c=>BOOK[c].color);
+const RAD=Math.PI/180, TEAM_COLORS=[0x6bb9f6,0xef776f], TEAM_LABELS=['Alliance','Horde'];
+const randFactory=seed=>{let n=(seed>>>0)||42;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}};
+let rnd=randFactory(42),agents=[],nodes=[],status='ready',time=0,tick=0,reinf=[600,600],kills=[0,0],chosen=null,speed=4,frames=0,logs=[],lastHud=-1,camFollow=false;
+let renderer,scene,camera,bodyMeshes=[],headMeshes=[],flags=[],objectiveGroups=[],selectionRing,terrain,particles=[];
+const TYPES={
+ heal:/heal|renew|rejuven|regrowth|mend pet|swiftmend|light of dawn|word of glory|flash of light|lay on hands|holy shock|riptide|prayer of|divine hymn|wild growth|tranquility|frenzied regeneration|recuperate|healthstone|victory rush|death strike|vampiric blood/i,
+ shield:/shield wall|divine shield|blessing of protection|ice block|ice barrier|power word: shield|astral shift|anti-magic shell|icebound fortitude|barkskin|survival instincts|ignore pain|evasion|cloak of shadows|unending resolve|dark pact|feint|ardent defender|guardian spirit|pain suppression|ironfur|rune tap/i,
+ stun:/shockwave|stun|intimidat|hamstring|pummel|kick|silence|counterspell|spell lock|rebuke|hammer of justice|repentance|freeze|frost nova|fear|polymorph|sap|blind|cheap shot|kidney shot|asphyxiate|mind freeze|hex|psychic scream|capacitor|concussive|scatter|binding|chains of ice|slow|cyclone|entangling|solar beam|turn evil|death grip|scatter shot/i,
+ dot:/rend|deep wounds|serpent sting|black arrow|rupture|garrote|hemorrhage|shadow word: pain|vampiric touch|devouring plague|flame shock|moonfire|sunfire|rake|rip|thrash|immolate|corruption|agony|unstable affliction|plague strike|icy touch|death and decay/i,
+ aoe:/whirlwind|cleave|bladestorm|thunder clap|divine storm|consecration|wake of ashes|multi-shot|barrage|fan of knives|shuriken storm|crimson tempest|prayer of healing|circle of healing|holy nova|chain lightning|crash lightning|sundering|chain heal|healing rain|flamestrike|blizzard|frozen orb|cone of cold|arcane explosion|rain of fire|seed of corruption|starfall|swipe|earthquake|blood boil|howling blast|remorseless winter|epidemic|frostwyrm|shadow crash/i,
+ summon:/mirror image|army of the dead|raise dead|infernal|felguard|dreadstalkers|darkglare|feral spirit|bestial wrath|kill command|summon|apocalypse/i,
+ move:/charge|intervene|heroic leap|divine steed|disengage|sprint|shadowstep|blink|shimmer|ghost wolf|dash|stampeding roar|leap of faith|angelic feather|demonic circle|aspect of the cheetah/i,
+ buff:/battle shout|berserker rage|avatar|rallying cry|aura mastery|beacon of light|bloodlust|power infusion|combustion|arcane power|time warp|shadowform|slice and dice|shadow dance|bestial wrath|aspect of|feral spirit|shamanistic rage|lichborne|last stand/i
+};
+const ROGUE_FINISH=new Set(['Eviscerate','Envenom','Rupture','Kidney Shot','Between the Eyes','Crimson Tempest','Secret Technique']);
+const PAL_HOLY=new Set(["Templar's Verdict","Divine Storm","Word of Glory","Shield of the Righteous"]);
+const LOCK_SHARDS=new Set(['Chaos Bolt','Hand of Gul\'dan','Summon Infernal','Malefic Rapture','Call Dreadstalkers']);
+const DK_RUNIC=new Set(['Frost Strike','Death Coil','Death Strike','Epidemic','Blood Boil']);
+const DRU_CAT=/rake|shred|rip|ferocious bite|swipe|dash/i,DRU_BEAR=/thrash|mangle|maul|ironfur|frenzied regeneration|survival instincts/i;
+function classify(name){for(const [type,re] of Object.entries(TYPES))if(re.test(name))return type;return 'damage'}
+for(const c of NAMES){BOOK[c].abilities=BOOK[c].names.map((name,i)=>{let kind=classify(name),resource=BOOK[c].power;
+ if(c==='Death Knight')resource=DK_RUNIC.has(name)?'runic':'runes';
+ if(c==='Rogue'&&ROGUE_FINISH.has(name))resource='combo';
+ if(c==='Paladin'&&PAL_HOLY.has(name))resource='holy';
+ if(c==='Warlock'&&LOCK_SHARDS.has(name))resource='shards';
+ if(c==='Druid'&&(DRU_CAT.test(name)||DRU_BEAR.test(name)))resource=DRU_CAT.test(name)?'energy':'rage';
+ let cost=resource==='mana'?45+((i*13)%65):resource==='runes'?1:resource==='shards'?1:resource==='holy'?3:resource==='combo'?1:resource==='runic'?28:kind==='buff'||kind==='move'?8:18+((i*7)%18);
+ if(name==='Steady Shot'||name==='Charge'||name==='Battle Shout')cost=0;
+ let cd=kind==='shield'?22:kind==='stun'?16:kind==='buff'?24:kind==='summon'?22:kind==='move'?10:kind==='heal'?6:kind==='aoe'?9:2.8+(i%5)*.7;
+ return{name,kind,resource,cost,cd,range:(c==='Warrior'||c==='Rogue'||c==='Paladin'||c==='Death Knight')?5:18,power:13+((i*11)%25),index:i};});}
+const LOCATIONS=[
+['Dun Baldar South Bunker',-12,-92,'tower',0],['Stormpike Aid Station',0,-105,'gy',0],
+['Dun Baldar North Bunker',12,-86,'tower',0],['Stormpike Graveyard',0,-71,'gy',0],
+['Stonehearth Bunker',-16,-52,'tower',0],['Stonehearth Graveyard',5,-43,'gy',0],
+['Irondeep Mine',-28,-19,'mine',0],['Snowfall Graveyard',0,0,'gy',-1],
+['Coldtooth Mine',29,18,'mine',1],['Iceblood Graveyard',-5,37,'gy',1],
+['Iceblood Tower',14,48,'tower',1],['Tower Point',-16,64,'tower',1],
+['Frostwolf Graveyard',0,78,'gy',1],['Frostwolf Relief Hut',0,104,'gy',1],
+['East Frostwolf Tower',15,89,'tower',1],['West Frostwolf Tower',-16,95,'tower',1]
+];
+const bosses=[{name:'Vanndar Stormpike',team:0,x:0,z:-113,hp:4500,max:4500},{name:"Drek'Thar",team:1,x:0,z:113,hp:4500,max:4500}];
+function eventLine(text){logs.unshift({t:time,text});logs.length=Math.min(45,logs.length)}
+function terrainY(x,z){return .5+2.1*Math.sin(x*.13+z*.015)**2+1.3*Math.sin(z*.035)**2+Math.max(0,(Math.abs(x)-23)*.65)}
+function nearestNode(u,filter){let best=null,d=Infinity;for(const n of nodes){if(filter&&!filter(n))continue;let a=(u.x-n.x)**2+(u.z-n.z)**2;if(a<d){d=a;best=n}}return best}
+function newUnit(team,index){
+ const name=NAMES[index%10], cl=BOOK[name], isHealer=['Paladin','Priest','Shaman','Druid'].includes(name)&&index%3===0;
+ let mx=255+(name==='Warrior'||name==='Death Knight'?95:0),x=(rnd()-.5)*28,z=(team===0?-102:102)+(rnd()-.5)*11;
+ return{id:team*100+index,team,index,name:TEAM_LABELS[team]+' '+name+' '+String(index+1).padStart(2,'0'),cl:name,role:isHealer?'healer':(index%5===0?'tank':'damage'),x,z,max:mx,hp:mx,alive:true,respawn:0,cd:new Float32Array(30),swing:0,decision:0,cast:0,regen:0,rage:15,energy:100,focus:100,mana:1000,runic:25,runeCd:[0,0,0,0,0,0],combo:0,holy:0,shards:2,charges:0,form:'caster',shield:0,stun:0,boost:0,dot:0,dotSource:null,healDot:0,pet:0,order:'advance',objective:null,kills:0,deaths:0,damage:0,healing:0};
+}
+function fresh(seed){rnd=randFactory(seed);time=0;tick=0;reinf=[600,600];kills=[0,0];logs=[];status='ready';chosen=null;camFollow=false;lastHud=-1;
+ nodes=LOCATIONS.map((d,i)=>({id:i,name:d[0],x:d[1],z:d[2],kind:d[3],owner:d[4],progress:0,attacker:-1,burning:0,burned:false}));
+ agents=[];for(let t=0;t<2;t++)for(let i=0;i<100;i++)agents.push(newUnit(t,i));
+ bosses[0].hp=bosses[0].max;bosses[1].hp=bosses[1].max;
+ eventLine('Two armies assemble. The battle begins when you press Start.');
+ $('message').hidden=false;$('message').querySelector('h2').textContent='Storm the Valley';$('message').querySelector('p').textContent='100 Alliance versus 100 Horde. Capture flags, secure graveyards, burn towers, and defeat the enemy general.';
+ $('play').textContent='▶ Start battle';updateRoster();updateHud(true)}
+function powerState(u){if(u.cl==='Warrior')return ['Rage',u.rage,100];if(u.cl==='Rogue')return ['Energy',u.energy,100];if(u.cl==='Hunter')return ['Focus',u.focus,100];if(u.cl==='Death Knight')return ['Runic power',u.runic,100];if(u.cl==='Druid'&&u.form==='cat')return ['Energy',u.energy,100];if(u.cl==='Druid'&&u.form==='bear')return ['Rage',u.rage,100];return ['Mana',u.mana,1000]}
+function able(u,a){if(!u.alive||u.cd[a.index]>0||u.stun>0)return false;const n=a.cost;switch(a.resource){
+ case 'runes':return u.runeCd.some(x=>x<=0);
+ case 'combo':return u.combo>=n&&u.energy>=18;
+ case 'holy':return u.holy>=n;
+ case 'shards':return u.shards>=n;
+ default:return u[a.resource]>=n;
+}}
+function spend(u,a){if(!able(u,a))return false;u.cd[a.index]=a.cd;const n=a.cost;
+ if(a.resource==='runes'){const i=u.runeCd.findIndex(x=>x<=0);u.runeCd[i]=9;u.runic=clamp(u.runic+13,0,100)}
+ else if(a.resource==='combo'){u.combo=0;u.energy-=18}
+ else if(a.resource==='holy')u.holy-=n;
+ else if(a.resource==='shards')u.shards-=n;
+ else u[a.resource]-=n;
+ return true}
+function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function nearestEnemy(u,maxRange=18){let best=null,min=maxRange;for(const v of agents)if(v.alive&&v.team!==u.team){const d=distance(u,v);if(d<min){min=d;best=v}}return best}
+function weakestAlly(u,range=18){let best=null,hp=.72;for(const v of agents)if(v.alive&&v.team===u.team&&distance(u,v)<range){const pct=v.hp/v.max;if(pct<hp){best=v;hp=pct}}return best}
+function damage(from,target,n){if(!target||!target.alive)return;const amount=Math.max(2,n*(target.shield>0?.42:1)*(target.boost>0?.96:1));target.hp-=amount;from.damage+=amount;
+ if(target.cl==='Warrior'||(target.cl==='Druid'&&target.form==='bear'))target.rage=clamp(target.rage+amount*.1,0,100);
+ if(target.hp<=0){target.alive=false;target.hp=0;target.respawn=9+rnd()*4;target.deaths++;from.kills++;kills[from.team]++;reinf[target.team]=Math.max(0,reinf[target.team]-1);if(chosen===target)eventLine(target.name+' has fallen. Respawn at a held graveyard.');if(rnd()<.1)eventLine(from.name+' defeated '+target.name+'.')}}
+function heal(u,target,n){if(!target||!target.alive)return;const before=target.hp;target.hp=Math.min(target.max,target.hp+n);u.healing+=target.hp-before}
+function cast(u,a,target,manual=false){if(!able(u,a))return false;const kind=a.kind;
+ if(u.cl==='Druid'){if(a.resource==='energy')u.form='cat';else if(a.resource==='rage')u.form='bear';else u.form='caster'}
+ if(!able(u,a))return false;
+ const own=kind==='heal'||kind==='shield'||kind==='buff'||kind==='summon'||kind==='move';
+ if(!own&&(!target||!target.alive||target.team===u.team||distance(u,target)>a.range+1))return false;
+ const ally=kind==='heal'?(target&&target.team===u.team?target:weakestAlly(u,18)||u):u;
+ if(kind==='heal'&&distance(u,ally)>18)return false;
+ if(!spend(u,a))return false;
+ const amount=a.power*(.82+rnd()*.4)*(u.boost>0?1.22:1);
+ if(kind==='heal'){heal(u,ally,amount*2.4);if(/renew|riptide|rejuvenation/i.test(a.name))ally.healDot=9}
+ else if(kind==='shield'){u.shield=Math.max(u.shield,6+(a.index%3)*2);heal(u,u,amount*.5)}
+ else if(kind==='buff'){u.boost=Math.max(u.boost,8);if(u.cl==='Paladin')u.holy=Math.min(5,u.holy+1)}
+ else if(kind==='summon'){u.pet=Math.max(u.pet,18);u.boost=Math.max(u.boost,8)}
+ else if(kind==='move'){let toward=target||nearestNode(u,n=>n.owner!==u.team);if(toward){let dx=toward.x-u.x,dz=toward.z-u.z,l=Math.hypot(dx,dz)||1;u.x=clamp(u.x+dx/l*7,-26,26);u.z=clamp(u.z+dz/l*7,-114,114)}}
+ else if(kind==='stun'){damage(u,target,amount*.45);target.stun=Math.max(target.stun,2.5)}
+ else if(kind==='dot'){damage(u,target,amount*.45);target.dot=Math.max(target.dot,5);target.dotSource=u}
+ else if(kind==='aoe'){let hits=0;for(const v of agents)if(v.alive&&v.team!==u.team&&distance(v,target)<7){damage(u,v,amount*.78);hits++;if(hits>=6)break}}
+ else damage(u,target,amount*(/Execute|Kill Shot|Soul Reaper|Hammer of Wrath|Shadowburn/i.test(a.name)&&target.hp/target.max<.36?2.3:1));
+ if(u.cl==='Warrior'&&a.cost===0)u.rage=clamp(u.rage+18,0,100);
+ if(u.cl==='Rogue'&&a.resource==='energy')u.combo=Math.min(5,u.combo+1);
+ if(u.cl==='Hunter'&&a.name==='Steady Shot')u.focus=Math.min(100,u.focus+24);
+ if(u.cl==='Paladin'&&a.resource==='mana')u.holy=Math.min(5,u.holy+(a.index%4===0?2:1));
+ if(u.cl==='Warlock'&&a.resource==='mana'&&rnd()<.38)u.shards=Math.min(5,u.shards+1);
+ if(u.cl==='Mage'&&a.name.includes('Arcane')&&a.resource==='mana')u.charges=Math.min(4,u.charges+1);
+ if(u.cl==='Death Knight'&&a.resource==='runic')u.runic=Math.min(100,u.runic+4);
+ if(manual||rnd()<.025)eventLine(u.name+' used '+a.name+(target?' on '+target.name:'')+'.');
+ burst(u,target,kind);return true}
+function respawn(u){const gy=nearestNode({x:0,z:u.team===0?-100:100},n=>n.kind==='gy'&&n.owner===u.team);
+ u.x=(gy?gy.x:0)+(rnd()-.5)*9;u.z=(gy?gy.z:u.team===0?-101:101)+(rnd()-.5)*7;u.hp=u.max;u.alive=true;u.rage=10;u.energy=100;u.focus=100;u.mana=800;u.runic=20;u.combo=0;u.holy=0;u.stun=0;u.shield=0;u.dot=0;u.runeCd=[0,0,0,0,0,0];}
+function targetPoint(u){
+ if(u.order==='general')return bosses[1-u.team];
+ if(u.order==='defend')return nearestNode(u,n=>n.owner===u.team&&n.kind==='gy');
+ if(u.order==='heal'){const healer=agents.find(a=>a.alive&&a.team===u.team&&a.role==='healer'&&a!==u);if(healer)return healer}
+ const candidates=nodes.filter(n=>n.owner!==u.team&&!n.burned);
+ if(!candidates.length)return bosses[1-u.team];
+ candidates.sort((a,b)=>((Math.abs(a.z-u.z)+Math.abs(a.x-u.x)*1.2)+(a.kind==='gy'?-14:0))-((Math.abs(b.z-u.z)+Math.abs(b.x-u.x)*1.2)+(b.kind==='gy'?-14:0)));
+ return candidates[Math.min(candidates.length-1,Math.floor((u.index%10)/4))]||candidates[0];
+}
+function simulate(dt){if(status!=='running')return;time+=dt;tick++;
+ for(const u of agents){
+  for(let i=0;i<30;i++)if(u.cd[i]>0)u.cd[i]=Math.max(0,u.cd[i]-dt);
+  for(let i=0;i<6;i++)if(u.runeCd[i]>0)u.runeCd[i]=Math.max(0,u.runeCd[i]-dt);
+  if(!u.alive){u.respawn-=dt;if(u.respawn<=0&&reinf[u.team]>0)respawn(u);continue}
+  u.stun=Math.max(0,u.stun-dt);u.shield=Math.max(0,u.shield-dt);u.boost=Math.max(0,u.boost-dt);u.pet=Math.max(0,u.pet-dt);
+  u.rage=clamp(u.rage-.55*dt,0,100);u.energy=clamp(u.energy+10*dt,0,100);u.focus=clamp(u.focus+7*dt,0,100);u.mana=clamp(u.mana+8.5*dt,0,1000);u.runic=clamp(u.runic-1.2*dt,0,100);
+  if(u.healDot>0){heal(u,u,dt*5);u.healDot-=dt}
+  if(u.dot>0){u.dot-=dt;if(u.dotSource)damage(u.dotSource,u,dt*5)}
+  if(u.stun>0)continue;
+  const enemy=nearestEnemy(u,20), ally=u.role==='healer'?weakestAlly(u,18):null;
+  let goal=targetPoint(u),range=enemy?(u.role==='healer'?14:BOOK[u.cl].power==='mana'?15:4):0;
+  if(enemy&&distance(u,enemy)<20&&(!ally||distance(u,enemy)<6))goal=enemy;
+  if(ally&&distance(u,ally)<16)goal=ally;
+  if(goal&&distance(u,goal)>Math.max(2,range)){let dx=goal.x-u.x,dz=goal.z-u.z,l=Math.hypot(dx,dz)||1,s=(u.cl==='Rogue'?11:9)*(u.boost>0?1.15:1)*dt;u.x=clamp(u.x+dx/l*Math.min(s,l),-29,29);u.z=clamp(u.z+dz/l*Math.min(s,l),-117,117)}
+  u.swing-=dt;u.decision-=dt;
+  if(enemy&&distance(u,enemy)<(BOOK[u.cl].power==='mana'||u.cl==='Hunter'?16:4.8)&&u.swing<=0){damage(u,enemy,7+(u.role==='tank'?2:5));u.swing=1.65;if(u.cl==='Warrior'||(u.cl==='Druid'&&u.form==='bear'))u.rage=clamp(u.rage+9,0,100)}
+  if(u.pet>0&&enemy&&distance(u,enemy)<14&&u.swing<.6)damage(u,enemy,dt*10);
+  if(u.decision<=0){u.decision=.85+rnd()*.75;const arr=BOOK[u.cl].abilities, options=[];
+   for(const a of arr){if(!able(u,a))continue;
+    if(a.kind==='heal'&&(ally||u.hp<u.max*.66))options.push([a,ally||u,12]);
+    else if(a.kind==='shield'&&u.hp<u.max*.45)options.push([a,u,10]);
+    else if(a.kind==='buff'&&u.boost<=0)options.push([a,u,5]);
+    else if(a.kind==='summon'&&u.pet<=0)options.push([a,u,4]);
+    else if(a.kind==='move'&&goal&&distance(u,goal)>12)options.push([a,enemy,2]);
+    else if(enemy&&distance(u,enemy)<=a.range&&['damage','aoe','dot','stun'].includes(a.kind))options.push([a,enemy,a.kind==='aoe'?5:3]);
+   }
+   if(options.length){let total=options.reduce((s,x)=>s+x[2],0),r=rnd()*total;for(const choice of options){r-=choice[2];if(r<=0){cast(u,choice[0],choice[1]);break}}}
+  }
+ }
+ for(const n of nodes){
+  if(n.burned)continue;
+  let a=0,h=0;for(const u of agents)if(u.alive&&Math.abs(u.z-n.z)<11&&Math.abs(u.x-n.x)<11){if(u.team===0)a++;else h++}
+  const contender=a>h?0:h>a?1:-1;
+  if(contender!==-1&&contender!==n.owner){if(n.attacker!==contender){n.attacker=contender;n.progress=0}n.progress+=dt*clamp((contender===0?a:h)/3,.65,2.2)/14;
+   if(n.progress>=1){n.owner=contender;n.attacker=-1;n.progress=0;eventLine(TEAM_LABELS[contender]+' captured '+n.name+'.');if(n.kind==='tower')n.burning=38}}
+  else if(contender===n.owner){n.attacker=-1;n.progress=Math.max(0,n.progress-dt*.5)}
+  if(n.kind==='tower'&&n.burning>0){n.burning-=dt;if(n.burning<=0&&!n.burned){n.burned=true;const loser=1-n.owner;reinf[loser]=Math.max(0,reinf[loser]-55);eventLine(n.name+' burned! '+TEAM_LABELS[loser]+' loses 55 reinforcements.')}}}
+ if(tick%60===0){for(const n of nodes)if(n.kind==='mine'&&n.owner!==-1)reinf[n.owner]=Math.min(600,reinf[n.owner]+1)}
+ for(const b of bosses){let attackers=0;for(const u of agents)if(u.alive&&u.team!==b.team&&distance(u,b)<14)attackers++;
+  if(attackers>0){let guardians=0;for(const u of agents)if(u.alive&&u.team===b.team&&distance(u,b)<16)guardians++;if(attackers>guardians)b.hp-=dt*(attackers-guardians)*13;
+  if(b.hp<=0){finish(1-b.team, b.name+' defeated');return}}}
+ if(reinf[0]<=0||reinf[1]<=0)finish(reinf[0]>reinf[1]?0:1,'reinforcements depleted');
+ else if(time>1800)finish(reinf[0]>=reinf[1]?0:1,'time limit');
+}
+function finish(w,reason){status='ended';eventLine(TEAM_LABELS[w]+' wins — '+reason+'.');$('message').hidden=false;$('message').querySelector('h2').textContent=TEAM_LABELS[w]+' victory';$('message').querySelector('p').textContent=reason+'. Total eliminations: '+(kills[0]+kills[1])+'. Choose Rematch to replay or change the seed.';$('introStart').textContent='Rematch';$('play').textContent='▶ Start'}
+function issueOrder(){const team=+$('squad').value,ord=$('order').value;agents.filter(u=>u.team===team).forEach(u=>u.order=ord);$('orderStatus').textContent=TEAM_LABELS[team]+': '+ord+' order given to all 100 agents.';eventLine($('orderStatus').textContent)}
+function selectUnit(u){chosen=u;$('teamFilter').value=String(u.team);$('classFilter').value='all';updateRoster();updateInspector(true)}
+function updateRoster(){let t=+$('teamFilter').value,c=$('classFilter').value,html='';for(const u of agents)if(u.team===t&&(c==='all'||u.cl===c))html+='<button class="agent'+(u===chosen?' selected':'')+(u.alive?'':' dead')+'" data-agent="'+u.id+'" title="'+u.name+'">'+(u.index+1)+'. '+u.cl+'</button>';$('roster').innerHTML=html;
+ $('roster').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>selectUnit(agents[+b.dataset.agent])));}
+function updateInspector(spellRefresh=false){const u=chosen;if(!u)return;let [label,p,max]=powerState(u);
+ $('unitName').textContent=u.name;$('unitName').style.color=BOOK[u.cl].color;
+ $('unitInfo').textContent=u.role+' · '+(u.alive?'active':'respawning '+Math.ceil(u.respawn)+'s')+' · HP '+Math.ceil(u.hp)+'/'+u.max+' · '+label+' '+Math.round(p)+'/'+max+
+ (u.cl==='Rogue'?' · '+u.combo+' combo':u.cl==='Death Knight'?' · '+u.runeCd.filter(x=>x<=0).length+'/6 runes':u.cl==='Paladin'?' · '+u.holy+' holy power':u.cl==='Warlock'?' · '+u.shards+' shards':u.cl==='Mage'?' · '+u.charges+' arcane charges':u.cl==='Druid'?' · '+u.form+' form':'')+
+ ' · '+u.kills+' K / '+u.deaths+' D · '+u.order;
+ $('hpFill').style.width=clamp(u.hp/u.max*100,0,100)+'%';$('powerFill').style.width=clamp(p/max*100,0,100)+'%';
+ if(spellRefresh){$('abilityCount').textContent=BOOK[u.cl].abilities.length;$('spellbook').innerHTML=BOOK[u.cl].abilities.map(a=>'<button class="spell" data-ability="'+a.index+'"><strong>'+(a.index+1)+'. '+a.name+'</strong><em>'+a.kind+' · '+a.cost+' '+a.resource+'</em></button>').join('');
+ $('spellbook').querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=BOOK[chosen.cl].abilities[+b.dataset.ability];const foe=nearestEnemy(chosen,a.range+1);let target=a.kind==='heal'?weakestAlly(chosen,a.range)||chosen:foe;if(cast(chosen,a,target,true))updateInspector();else eventLine('Cannot cast '+a.name+': need resources, range, or cooldown.')});}
+ $('spellbook').querySelectorAll('button').forEach(b=>{const a=BOOK[u.cl].abilities[+b.dataset.ability];b.disabled=!able(u,a);b.title='Cooldown '+u.cd[a.index].toFixed(1)+'s · '+a.kind+' · '+a.resource;});
+}
+function updateHud(force=false){if(!force&&time-lastHud<.35)return;lastHud=time;
+ $('aScore').textContent=reinf[0];$('hScore').textContent=reinf[1];$('aFill').style.width=reinf[0]/6+'%';$('hFill').style.width=reinf[1]/6+'%';
+ $('clock').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');$('state').textContent=status[0].toUpperCase()+status.slice(1);
+ $('living').textContent=agents.filter(a=>a.alive).length+' active / 200';$('kills').textContent=(kills[0]+kills[1])+' eliminations';
+ $('objectives').innerHTML=nodes.map(n=>'<button class="objective" data-node="'+n.id+'"><span><span class="owned" style="color:'+(n.owner===0?'#6caef4':n.owner===1?'#ed8278':'#e4c38d')+'">◆</span> '+n.name+' <span class="kind">'+n.kind+'</span></span><span>'+(n.burned?'Burned':n.attacker!==-1?Math.round(n.progress*100)+'%':'')+'</span></button>').join('');
+ $('objectives').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=nodes[+b.dataset.node];$('orderStatus').textContent=n.name+' · '+(n.owner===-1?'Neutral':TEAM_LABELS[n.owner])+(n.burned?' · burned':'');focusAt(n.x,n.z)});
+ $('events').innerHTML=logs.slice(0,9).map(e=>'<div class="event">['+String(Math.floor(e.t/60)).padStart(2,'0')+':'+String(Math.floor(e.t%60)).padStart(2,'0')+'] '+e.text+'</div>').join('');
+ if(chosen){updateInspector();if(tick%10===0)updateRoster()}
+}
+let mouse={down:false,x:0,y:0,moved:false},picked=new T.Raycaster(),cursor=new T.Vector2(),dummy=new T.Object3D(),scratch=new T.Color(),orbit={yaw:0,pitch:.85,dist:230,tx:0,tz:0};
+function focusAt(x,z){orbit.tx=x;orbit.tz=z;camFollow=false}
+function createWorld(){
+ scene=new T.Scene();scene.background=new T.Color('#0c1b29');scene.fog=new T.Fog('#0c1b29',145,360);
+ camera=new T.PerspectiveCamera(49,1,.1,1000);
+ renderer=new T.WebGLRenderer({canvas:$('battlefield'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;
+ scene.add(new T.HemisphereLight('#e4edff','#4d6572',2.1));let sun=new T.DirectionalLight('#fff0cb',2.4);sun.position.set(-40,75,22);scene.add(sun);
+ let geom=new T.PlaneGeometry(84,248,24,80);geom.rotateX(-Math.PI/2);let pos=geom.attributes.position;for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i);pos.setY(i,terrainY(x,z)-.15)}geom.computeVertexNormals();
+ terrain=new T.Mesh(geom,new T.MeshStandardMaterial({color:'#c2d2d8',roughness:.95,flatShading:true}));scene.add(terrain);
+ const path=new T.Mesh(new T.PlaneGeometry(15,232),new T.MeshBasicMaterial({color:'#647c8a',transparent:true,opacity:.35,depthWrite:false}));path.rotation.x=-Math.PI/2;path.position.y=.67;scene.add(path);
+ const peakG=new T.ConeGeometry(11,38,5),peakM=new T.MeshStandardMaterial({color:'#93a7b5',roughness:1,flatShading:true}),trees=new T.InstancedMesh(new T.ConeGeometry(1.1,5,5),new T.MeshStandardMaterial({color:'#1c4b4b',flatShading:true,roughness:1}),410);
+ let treeDummy=new T.Object3D(),j=0;for(let i=0;i<14;i++){let z=-118+i*18;for(let side of [-1,1]){let p=new T.Mesh(peakG,peakM);p.position.set(side*(44+(i%3)*4),9,z+(rnd()-.5)*8);p.scale.set(1+rnd()*.4,1+rnd()*.5,1+rnd()*.5);scene.add(p)}}
+ for(let i=0;i<410;i++){let x=(rnd()<.5?-1:1)*(17+rnd()*23),z=(rnd()-.5)*235;treeDummy.position.set(x,terrainY(x,z)+1.8,z);treeDummy.rotation.y=rnd()*6.28;let s=.6+rnd()*1.7;treeDummy.scale.set(s,s,s);treeDummy.updateMatrix();trees.setMatrixAt(j++,treeDummy.matrix)}trees.instanceMatrix.needsUpdate=true;scene.add(trees);
+ const makeLabel=(name)=>{const c=document.createElement('canvas');c.width=512;c.height=64;const g=c.getContext('2d');g.fillStyle='#07131ec9';g.fillRect(0,4,512,54);g.font='bold 25px system-ui';g.textAlign='center';g.fillStyle='#f8f3e4';g.fillText(name,256,39);let tx=new T.CanvasTexture(c);let m=new T.SpriteMaterial({map:tx,transparent:true,depthTest:false});let sp=new T.Sprite(m);sp.scale.set(22,2.8,1);return sp};
+ const ringG=new T.RingGeometry(3.1,3.5,40);ringG.rotateX(-Math.PI/2);selectionRing=new T.Mesh(ringG,new T.MeshBasicMaterial({color:0xf4db8b,side:T.DoubleSide,depthTest:false}));scene.add(selectionRing);
+ for(const n of nodes){const group=new T.Group();group.position.set(n.x,terrainY(n.x,n.z)+1.3,n.z);const tower=new T.Mesh(new T.CylinderGeometry(n.kind==='tower'?2.2:1.4,2.4,n.kind==='tower'?10:4,8),new T.MeshStandardMaterial({color:n.kind==='mine'?'#99896f':'#6e8393',flatShading:true}));tower.position.y=n.kind==='tower'?3.5:1;group.add(tower);
+ const flag=new T.Mesh(new T.BoxGeometry(3.6,2,0.25),new T.MeshStandardMaterial({color:TEAM_COLORS[n.owner]||0xd7b86b}));flag.position.set(2.4,n.kind==='tower'?8:4,0);group.add(flag);const label=makeLabel(n.name);label.position.y=n.kind==='tower'?12:7;group.add(label);group.userData.node=n;scene.add(group);objectiveGroups.push(group);flags.push(flag)}
+ for(let t=0;t<2;t++){const base=new T.Group();base.position.set(0,terrainY(0,t===0?-114:114),t===0?-114:114);for(const x of [-8,0,8]){const keep=new T.Mesh(new T.BoxGeometry(5,x===0?10:6,6),new T.MeshStandardMaterial({color:t===0?'#486f92':'#844b4c',roughness:.9}));keep.position.set(x,(x===0?5:3),0);base.add(keep)}scene.add(base)}
+ const geo=new T.CylinderGeometry(.55,.65,1.75,6),head=new T.SphereGeometry(.48,6,6);
+ for(let t=0;t<2;t++){let mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:0xffffff,roughness:.7}),100);let heads=new T.InstancedMesh(head,new T.MeshStandardMaterial({color:t===0?'#ceeafc':'#ffc4b8',roughness:.6}),100);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);heads.instanceMatrix.setUsage(T.DynamicDrawUsage);
+ for(let i=0;i<100;i++)mesh.setColorAt(i,new T.Color(CLASS_COLORS[i%10]));scene.add(mesh,heads);bodyMeshes.push(mesh);headMeshes.push(heads)}
+}
+function burst(u,target,kind){if(particles.length>90)particles.shift();const origin=target||u;particles.push({x:origin.x,z:origin.z,t:.9,kind})}
+function view3d(){
+ if(!renderer)return;const w=$('battlefield').clientWidth,h=$('battlefield').clientHeight;if(w>0&&h>0&& (renderer.domElement.width!==Math.round(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ if(camFollow&&chosen&&chosen.alive){orbit.tx+=(chosen.x-orbit.tx)*.12;orbit.tz+=(chosen.z-orbit.tz)*.12}
+ const dist=orbit.dist,p=orbit.pitch,y=orbit.yaw;camera.position.set(orbit.tx+Math.sin(y)*Math.cos(p)*dist,Math.sin(p)*dist,orbit.tz+Math.cos(y)*Math.cos(p)*dist);camera.lookAt(orbit.tx,0,orbit.tz);
+ for(let t=0;t<2;t++){let mesh=bodyMeshes[t],heads=headMeshes[t];for(let i=0;i<100;i++){const u=agents[t*100+i];dummy.position.set(u.x,terrainY(u.x,u.z)+.95,u.z);dummy.rotation.set(0,u.team===0?0:Math.PI,0);dummy.scale.set(u.alive?1:0,u.alive?1:0,u.alive?1:0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);dummy.position.y+=.92;dummy.scale.setScalar(u.alive?1:0);dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true}
+ for(let i=0;i<nodes.length;i++){let n=nodes[i];flags[i].material.color.setHex(n.burned?0x3d4145:n.owner===0?TEAM_COLORS[0]:n.owner===1?TEAM_COLORS[1]:0xd7b86b)}
+ selectionRing.visible=!!(chosen&&chosen.alive);if(selectionRing.visible)selectionRing.position.set(chosen.x,terrainY(chosen.x,chosen.z)+.15,chosen.z);
+ renderer.render(scene,camera);
+}
+function onPick(e){const rect=$('battlefield').getBoundingClientRect();cursor.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);picked.setFromCamera(cursor,camera);const hits=picked.intersectObjects([...bodyMeshes,...objectiveGroups],true);
+ for(const hit of hits){if(hit.instanceId!==undefined&&bodyMeshes.includes(hit.object)){selectUnit(agents[bodyMeshes.indexOf(hit.object)*100+hit.instanceId]);return}
+ let obj=hit.object;while(obj&&!obj.userData.node)obj=obj.parent;if(obj&&obj.userData.node){let n=obj.userData.node;focusAt(n.x,n.z);$('orderStatus').textContent=n.name+' · '+(n.owner===-1?'Neutral':TEAM_LABELS[n.owner]);return}}
+}
+const cnv=$('battlefield');cnv.addEventListener('pointerdown',e=>{mouse.down=true;mouse.moved=false;mouse.x=e.clientX;mouse.y=e.clientY;cnv.setPointerCapture(e.pointerId)});
+cnv.addEventListener('pointermove',e=>{if(!mouse.down)return;let dx=e.clientX-mouse.x,dy=e.clientY-mouse.y;if(Math.abs(dx)+Math.abs(dy)>3)mouse.moved=true;mouse.x=e.clientX;mouse.y=e.clientY;if(mouse.moved){orbit.yaw-=dx*.004;orbit.pitch=clamp(orbit.pitch+dy*.003,.35,1.38);camFollow=false}});
+cnv.addEventListener('pointerup',e=>{if(!mouse.moved)onPick(e);mouse.down=false});cnv.addEventListener('wheel',e=>{e.preventDefault();orbit.dist=clamp(orbit.dist*(e.deltaY>0?1.08:.92),24,320);camFollow=false},{passive:false});
+$('play').onclick=()=>{if(status==='ended'){fresh(+$('seed').value||42)}status=status==='running'?'paused':'running';$('message').hidden=true;$('play').textContent=status==='running'?'Ⅱ Pause':'▶ Resume';updateHud(true)};
+$('introStart').onclick=()=>{if(status==='ended')fresh(+$('seed').value||42);status='running';$('message').hidden=true;$('play').textContent='Ⅱ Pause'};
+$('reset').onclick=()=>fresh(+$('seed').value||42);
+$('speed').onchange=()=>speed=+$('speed').value;
+$('issue').onclick=issueOrder;
+$('overview').onclick=()=>{orbit={yaw:0,pitch:.85,dist:235,tx:0,tz:0};camFollow=false};
+$('follow').onclick=()=>{if(!chosen)selectUnit(agents[0]);camFollow=!camFollow;orbit.dist=45;orbit.pitch=.72};
+$('teamFilter').onchange=updateRoster;$('classFilter').onchange=updateRoster;
+for(const name of NAMES){const op=document.createElement('option');op.value=name;op.textContent=name;$('classFilter').append(op)}
+$('seed').value=String(Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get('seed'))||42)));
+try{fresh(+$('seed').value);createWorld();selectUnit(agents[0]);view3d()}catch(err){console.error(err);$('message').hidden=false;$('message').querySelector('h2').textContent='3D unavailable';$('message').querySelector('p').textContent='This exhibit needs WebGL and the museum’s locally hosted Three.js module. '+err.message}
+let prev=performance.now(),acc=0;function loop(now){requestAnimationFrame(loop);const elapsed=Math.min(.12,(now-prev)/1000);prev=now;if(status==='running'){acc+=elapsed*speed;let steps=0;while(acc>=.1&&steps++<40){simulate(.1);acc-=.1}if(steps>=40)acc=0}if(renderer){view3d();updateHud()} }
+requestAnimationFrame(loop);
+</script></body></html>
