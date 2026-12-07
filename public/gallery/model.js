@@ -24,9 +24,9 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
-  'pensieve-terminal.html': {
-    title: 'Pensieve Terminal — A Hundred Possible Futures',
-    description: 'A terminal, voice commands and shared visual controls for a real WebAssembly simulation. Compare matched synthetic futures, search memories in local SQLite, choose a 1–5 GB collection budget, export experiments and synchronize a folder you control.'
+  'voice-diagnostics.html': {
+    title: 'Voice Lab — Microphone Diagnostics',
+    description: 'Troubleshoot voice games: check browser permissions, iframe policy, actual microphone input with a local audio meter, and speech recognition separately. Includes Chrome, macOS and cloud browser setup.'
   },
   'voice-sorcerer.html': {
     title: 'Voice Sorcerer',
@@ -55,6 +55,10 @@ const featuredMetadata = Object.freeze({
   'prime-radiant-dashboard.html': {
     title: 'Prime Radiant Dashboard',
     description: "Asimov's Prime Radiant built the way it could be in real life, running on a simulated country: how far reality has drifted from the Plan, how much to trust the forecast, the Seldon crisis nearly every future passes through, and the branch point where a small push matters most. Pick a policy and the 2,000 simulated futures redraw; the model's own code hangs at the foot."
+  },
+  'pensieve-terminal.html': {
+    title: 'Pensieve Terminal — A Hundred Possible Futures',
+    description: 'A terminal, voice commands and shared visual controls for a real WebAssembly simulation. Compare matched synthetic futures, search memories in local SQLite, choose a 1–5 GB collection budget, export experiments and synchronize a folder you control.'
   },
   'area-51-telepathy.html': {
     title: 'Area 51 — The Night Telepathy Was Invented',
@@ -223,7 +227,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
-  if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
+  if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';
   if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';

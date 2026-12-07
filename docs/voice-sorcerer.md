@@ -22,6 +22,8 @@ Only the selected original museum exhibit receives same-origin microphone delega
 
 An embedded game exposes **Open full page**. If an outer frame's Permissions Policy blocks microphone access, that link offers a direct page; the application cannot override the outer policy. On the direct page, use the browser's site controls to allow microphone access if necessary. Typed spells always remain available.
 
+The shared [Voice Lab](/visualizations/voice-diagnostics.html) is a museum tool under Tools & craft. It checks secure context, browser microphone permission and the effective iframe policy, runs an explicit eight-second local audio meter test, and separately tests browser speech recognition. Tests stop when hidden or closed. Open the diagnostics in a direct tab to distinguish frame restrictions from browser or OS denial. It does not change permissions automatically.
+
 ## Rendering
 
 Three.js TSL compute shaders integrate GPU-resident positions and velocities against procedural target shapes, with damping, turbulence, optional forces, and elements. A small second rendering pass adds halos around sampled particles. No JavaScript particle loop or position readback runs during WebGPU animation. Target generation happens once at startup.
