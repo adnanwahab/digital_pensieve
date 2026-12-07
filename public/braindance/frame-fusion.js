@@ -118,7 +118,11 @@ export async function buildRoomReconstructionCase(frames, {
       };
     }),
   };
-  entries['case.json'] = strToU8(JSON.stringify(manifest));
+  const manifestBytes = strToU8(JSON.stringify(manifest));
+  if (manifestBytes.byteLength > 4 * 1024 * 1024) {
+    throw new Error('Source-frame clue outlines make this compact case too large. Use Export case for your notes, then prepare fewer selected views.');
+  }
+  entries['case.json'] = manifestBytes;
   entries['README.txt'] = strToU8('BRAINDANCE · ONE 3D ROOM FROM ALL FRAMES\n\nOpen this ZIP in your authenticated private Braindance GPU studio. Choose Upload frames and reconstruct. Each frame is an observation, not a separate 3D scene. The GPU matches features, estimates camera poses, and fuses registered views into a shared colored PLY point cloud. Some frames may not register. Original video and full resolution captures are not in this optimized ZIP; retain them separately. Frame clues remain source-frame annotations, not registered 3D anchors.\n');
   onProgress({ stage: 'zipping', count: selected.length, index: selected.length });
   const archive = zipSync(entries, { level: 0 });
