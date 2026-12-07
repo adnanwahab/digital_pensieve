@@ -42,7 +42,7 @@ aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;over
 <div id="loader" hidden role="status" aria-live="polite"></div>
 <header>
   <div class="brand"><div class="eyebrow">DIGITAL PENSIEVE / BRAINDANCE</div><h1>Memory &amp; Evidence Editor</h1><p>WebGPU room explorer + speculative investigation casebook</p></div>
-  <div class="toplinks"><button id="compare-video" type="button">Compare gameplay</button><a href="/braindance/">Capture studio</a><a href="/mueseum-mode/">Museum</a><button id="sample">Try sample splat</button><button class="primary" id="import">Import SPZ</button></div>
+  <div class="toplinks"><button id="compare-video" type="button">Compare gameplay</button><a href="./pixel-compare.html" title="Export actual side-by-side screenshots and difference heatmaps">Pixel diff lab</a><button id="capture-frame" type="button" title="Save the current WebGPU scene canvas to PNG">Capture scene PNG</button><a href="/braindance/">Capture studio</a><a href="/mueseum-mode/">Museum</a><button id="sample">Try sample splat</button><button class="primary" id="import">Import SPZ</button></div>
 </header>
 <main>
 <aside>
@@ -68,6 +68,7 @@ aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;over
 <div class="refbar"><strong>Original video reference · separate playback clock</strong><button id="compare-close" type="button">Close</button></div>
 <iframe id="reference-video" title="Cyberpunk gameplay reference" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
 <div class="refnote">The YouTube video and 3D recreation are not synchronized or camera-calibrated.</div>
+<div class="refnote"><a id="reference-guide-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open published gameplay reference still ↗</a></div>
 <div class="refbar"><span id="reference-name">Upload a local screenshot for transparent overlay.</span><label for="compare-opacity">Opacity <span id="opacity-value">50%</span></label></div>
 <input id="compare-opacity" type="range" min="0" max="100" value="50">
 </div>
@@ -209,6 +210,26 @@ el('file-input').addEventListener('change',async e=>{
  const blobUrl=URL.createObjectURL(file);
  try{await loadScan(blobUrl,file.name,true);}finally{URL.revokeObjectURL(blobUrl);e.target.value='';}
 });
+el('capture-frame').addEventListener('click',()=>{
+  const canvas=renderer.domElement;
+  try{
+    canvas.toBlob(blob=>{
+      if(!blob||blob.size<1500){
+        statusMessage('Canvas export returned no usable screenshot. Use your browser or system screenshot tool, then upload the resulting image in Pixel diff lab.');
+        return;
+      }
+      const objectUrl=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=objectUrl;
+      const id=current?.id||'scene';
+      link.download='braindance-'+id+'-render.png';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+      statusMessage('Saved a WebGPU frame. Open Pixel diff lab and pair it with a screenshot from the matching gameplay video. These images remain local.');
+    },'image/png');
+  }catch(e){
+    statusMessage('Your browser cannot capture this GPU canvas directly ('+e.message+'). Use your system screenshot tool and Pixel diff lab instead.');
+  }
+});
 el('sample').addEventListener('click',()=>loadScan('https://threejs.org/examples/models/spz/lion.v3.spz','Three.js public lion sample',false));
 el('overview').addEventListener('click',()=>{
  if(sceneMode==='case'){showCaseCamera();return;}
@@ -292,6 +313,10 @@ function setScene(id){
  el('scene-title').textContent=current.title;el('scene-question').textContent=current.question;
  el('timeline').max=current.duration_s_approx||100;el('duration').textContent=toTime(current.duration_s_approx);
  el('video-link').href=current.video_url;
+ const still=el('reference-guide-link');
+ const screenshot=current.visual_audit?.reference_frame;
+ still.hidden=!screenshot?.source_page;
+ if(screenshot?.source_page)still.href=screenshot.source_page;
  if(caseDiorama){scene.remove(caseDiorama.world);caseDiorama.dispose();caseDiorama=null;}
  try{
    caseDiorama=createBraindanceDiorama(current);scene.add(caseDiorama.world);
@@ -335,7 +360,16 @@ try{
  const r=await fetch('./webgpu-casebook.json');if(!r.ok)throw Error('HTTP '+r.status);
  casebook=await r.json();
  const sel=el('scene-select');for(const s of casebook.scenes){const opt=document.createElement('option');opt.value=s.id;opt.textContent=s.title;sel.append(opt);}
- sel.addEventListener('change',()=>setScene(sel.value));setScene(casebook.scenes[0].id);
+ const search=new URLSearchParams(location.search);
+ const requestedScene=search.get('scene');
+ const initialScene=casebook.scenes.some(x=>x.id===requestedScene)?requestedScene:casebook.scenes[0].id;
+ sel.value=initialScene;
+ sel.addEventListener('change',()=>{
+   setScene(sel.value);
+   const u=new URL(location.href);u.searchParams.set('scene',sel.value);
+   history.replaceState(null,'',u);
+ });
+ setScene(initialScene);
 }catch(e){el('scene-title').textContent='Casebook unavailable';el('scene-question').textContent=e.message;}
 try{
  await renderer.init();

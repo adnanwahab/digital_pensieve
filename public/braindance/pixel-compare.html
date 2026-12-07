@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Braindance · Frame Difference Lab — Digital Pensieve</title>
+<meta name="description" content="Private browser-based screenshot comparison for WebGPU Braindance case scenes with alignment, pixel-difference heatmap, and export.">
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;color:#e4f1f7;background:#061119}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}a{color:#8be0e0;text-decoration:none}a:hover{text-decoration:underline}
+header{padding:16px clamp(16px,4vw,50px);display:flex;gap:12px;align-items:center;justify-content:space-between;background:#0b202b;border-bottom:1px solid #325665}
+.headerlinks{display:flex;gap:8px;flex-wrap:wrap}header a{padding:8px 11px;border:1px solid #395b65;border-radius:8px;background:#14323d;font-size:12px}
+.brand{font-size:12px;letter-spacing:1.2px;font-weight:750;color:#9fe7e4}.brand h1{font-size:21px;letter-spacing:-.6px;color:#f1ffff;margin:3px 0 0}
+main{max-width:1600px;margin:auto;padding:20px clamp(14px,3vw,44px)}
+.lede{font-size:13px;color:#a5c3cc;max-width:850px;line-height:1.7}
+.summary{padding:12px 16px;border:1px solid #325465;border-radius:10px;margin:14px 0;color:#b1d4dc;background:#0b202a;font-size:12px;line-height:1.6}
+.controls{margin:18px 0;display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:12px}
+.item{border:1px solid #2a4b5b;border-radius:9px;background:#0b222d;padding:13px}
+.item label{display:block;font-weight:600;font-size:11px;color:#b1dbe2;margin-bottom:8px}
+.item input[type=range]{width:100%;accent-color:#52d5ce}
+.item input[type=file],select{width:100%;max-width:100%;background:#102f3b;color:#e6fafc;border:1px solid #3a6973;border-radius:8px;padding:8px;font:inherit;font-size:11px}
+.item output{float:right;font-size:11px;font-variant-numeric:tabular-nums;color:#90efdc}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.frame{border:1px solid #375d69;background:#091823;border-radius:12px;overflow:hidden}
+.frame figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b2935;border-bottom:1px solid #3a5c67;padding:10px 13px;margin:0;font-size:11px;font-weight:700;color:#9ed9e3}
+.frame canvas{display:block;width:100%;aspect-ratio:16/9;background:#041018;image-rendering:auto}
+.wide{margin-top:14px}
+h2{font-size:17px;margin:12px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.stat{border:1px solid #345563;background:#0d2630;padding:10px 14px;border-radius:8px;min-width:180px}
+.stat strong{display:block;font-size:23px;color:#f0ffff;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.stat span{font-size:11px;color:#9bbdc8}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{background:#164d5a;color:#edffff;border:1px solid #4e8d96;border-radius:8px;padding:11px 15px;font:inherit;font-weight:600;font-size:12px;cursor:pointer}
+button:hover{background:#1d6270}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#166b74;border-color:#6ae2d1}
+.note{font-size:11px;color:#9ab6c1;line-height:1.6}
+#status{color:#9fe8cf;font-size:12px;margin:8px 0}
+.ref-quests{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.ref-quests select{max-width:400px}
+details{border:1px solid #294e5b;border-radius:8px;padding:12px;margin-top:18px;background:#0a202b}
+details summary{font-weight:700;cursor:pointer}
+@media(max-width:920px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.brand h1{font-size:18px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head><body>
+<header><div class="brand">DIGITAL PENSIEVE / BRAINDANCE<h1>Visual Fidelity · Frame Difference Lab</h1></div>
+<div class="headerlinks"><a href="./webgpu-lab.html">3D WebGPU Lab</a><a href="/braindance/">Capture studio</a><a href="/mueseum-mode/">Museum</a></div></header>
+<main>
+<p class="lede">Compare an original gameplay frame with a screenshot of the WebGPU scene, at the same camera position and time. Files stay in your browser; nothing is uploaded. A real pixel-difference score requires screenshots from both sources—the tool does not invent reference images or claim pixel accuracy without them.</p>
+<div class="summary">For a fair comparison: select a matching quest/video chapter, pause the gameplay, capture one gameplay screenshot, open the same scene in the WebGPU lab, align its camera and field of view, capture the rendered frame, then load both PNGs here. Crop out different HUDs if possible. The videos' timestamps and the Braindance editor's timestamps use <strong>different clocks</strong>.</div>
+<div class="ref-quests"><label for="quest">Reference video</label>
+<select id="quest">
+<option value="QmCSfg5jyik|816">The Information · tutorial · 13:36</option>
+<option value="QmCSfg5jyik|1319">The Information · Konpeki Plaza · 21:59</option>
+<option value="081wk6DwVzc|902">Disasterpiece · scans · 15:02</option>
+<option value="2wQCtvV7C48|316">Double Life · chapel · 5:16</option>
+<option value="2wQCtvV7C48|562">Double Life · phone · 9:22</option>
+<option value="ln_dNy0lz8k|220">I Fought the Law · BD · 3:40</option>
+<option value="SySMZd90s_k|2742">The Hunt · school · 45:42</option>
+<option value="SySMZd90s_k|2955">The Hunt · childhood barn · 49:15</option>
+<option value="SySMZd90s_k|3169">The Hunt · adult barn · 52:49</option>
+</select><a id="video" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=QmCSfg5jyik&t=816s">Open exact video chapter ↗</a></div>
+<div class="grid" style="margin-top:15px">
+ <div class="item"><label for="original">1. Gameplay frame (PNG/JPG/WebP)</label><input id="original" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ <div class="item"><label for="rendered">2. Three.js/WebGPU screenshot</label><input id="rendered" type="file" accept="image/png,image/jpeg,image/webp"></div>
+</div>
+<div class="controls">
+ <div class="item"><label for="shift-x">Horizontal alignment <output id="shift-x-value">0 px</output></label><input id="shift-x" type="range" min="-250" max="250" step="1" value="0"></div>
+ <div class="item"><label for="shift-y">Vertical alignment <output id="shift-y-value">0 px</output></label><input id="shift-y" type="range" min="-150" max="150" step="1" value="0"></div>
+ <div class="item"><label for="zoom">Render scale <output id="zoom-value">100%</output></label><input id="zoom" type="range" min="50" max="175" step="1" value="100"></div>
+ <div class="item"><label for="opacity">Overlay opacity <output id="opacity-value">50%</output></label><input id="opacity" type="range" min="0" max="100" step="1" value="50"></div>
+ <div class="item"><label for="center-crop">Central comparison ROI <output id="center-crop-value">80%</output></label><input id="center-crop" type="range" min="30" max="100" step="1" value="80"></div>
+</div>
+<div class="grid">
+ <figure class="frame"><figcaption><span>REFERENCE · Gameplay screenshot</span><span id="label-original">Not provided</span></figcaption><canvas id="canvas-original" width="960" height="540"></canvas></figure>
+ <figure class="frame"><figcaption><span>CURRENT · Aligned WebGPU render</span><span id="label-rendered">Not provided</span></figcaption><canvas id="canvas-rendered" width="960" height="540"></canvas></figure>
+</div>
+<div class="grid wide">
+ <figure class="frame"><figcaption><span>ALPHA OVERLAY · Look for doubled edges</span><span>Manual camera calibration</span></figcaption><canvas id="canvas-overlay" width="960" height="540"></canvas></figure>
+ <figure class="frame"><figcaption><span>ABSOLUTE PIXEL DIFFERENCE · Color heatmap</span><span id="roi-label">Central 80% ROI</span></figcaption><canvas id="canvas-diff" width="960" height="540"></canvas></figure>
+</div>
+<div class="stats">
+ <div class="stat"><strong id="mae">—</strong><span>Mean absolute RGB error / 255 (lower is better)</span></div>
+ <div class="stat"><strong id="psnr">—</strong><span>PSNR in dB (higher is better)</span></div>
+ <div class="stat"><strong id="coverage">—</strong><span>Pixels with mean RGB difference over 32/255</span></div>
+</div>
+<div class="buttons">
+ <button class="primary" id="save-png" disabled>Export side-by-side + diff PNG</button>
+ <button id="save-json" disabled>Export measurement JSON</button>
+ <button id="reset" type="button">Reset image alignment</button>
+</div>
+<p id="status" role="status">Choose a game screenshot and a render screenshot to calculate genuine differences.</p>
+<details><summary>How to interpret the comparison</summary><p class="note">MAE and PSNR are comparisons of image pixels, not a judgment of 3D reconstruction fidelity by themselves. Differences may arise from unequal camera angles, different aspect ratios, letterboxing, unaligned time, motion, lighting, color grading and game UI. A fair geometry comparison needs calibrated camera pose/FOV, matched target resolution and matched source moment. This tool uses bilinear canvas resampling and simple center cropping for display. It does not perform optical-flow registration or perceptual similarity.</p></details>
+</main>
+<script>
+(()=>{'use strict';
+ const W=960,H=540,$=id=>document.getElementById(id);
+ const canvas={reference:$('canvas-original'),rendered:$('canvas-rendered'),overlay:$('canvas-overlay'),diff:$('canvas-diff')};
+ const contexts=Object.fromEntries(Object.entries(canvas).map(([k,c])=>[k,c.getContext('2d',{willReadFrequently:true})]));
+ let bitmaps={reference:null,rendered:null},srcLabels={reference:null,rendered:null},frameResult=null;
+ const state={x:0,y:0,scale:1,opacity:.5,roi:.8};
+ const quest=$('quest');function seekLink(){const [id,t]=quest.value.split('|');$('video').href='https://www.youtube.com/watch?v='+id+'&t='+t+'s'}
+ quest.addEventListener('change',seekLink);
+ const params=new URLSearchParams(location.search), q=params.get('quest');
+ if(q){const opt=[...quest.options].find(o=>o.textContent.toLowerCase().includes(q.toLowerCase())||o.value.split('|')[0]===q);if(opt)quest.value=opt.value;}
+ seekLink();
+ function printStatus(x){$('status').textContent=x}
+ async function load(key,file){
+  if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){printStatus('Unsupported file format. Use PNG, JPEG or WEBP.');return;}
+  if(file.size>30*1024*1024){printStatus('Choose an image under 30 MB.');return;}
+  try{
+   const img=await createImageBitmap(file,{imageOrientation:'from-image'});
+   if(bitmaps[key])bitmaps[key].close();
+   bitmaps[key]=img;srcLabels[key]=file.name;
+   $('label-'+(key==='reference'?'original':'rendered')).textContent=img.width+'×'+img.height;
+   draw();
+  }catch(e){printStatus('Could not decode '+file.name+': '+e.message)}
+ }
+ $('original').addEventListener('change',e=>load('reference',e.target.files?.[0]));
+ $('rendered').addEventListener('change',e=>load('rendered',e.target.files?.[0]));
+ const labels=[['shift-x','x',v=>v+' px',v=>v],['shift-y','y',v=>v+' px',v=>v],['zoom','scale',v=>v+'%',v=>v/100],['opacity','opacity',v=>v+'%',v=>v/100],['center-crop','roi',v=>v+'%',v=>v/100]];
+ for(const [id,key,fmt,fn] of labels){$(id).addEventListener('input',e=>{let v=Number(e.target.value);state[key]=fn(v);$(id+'-value').textContent=fmt(v);draw()})}
+ $('reset').addEventListener('click',()=>{for(const [id,key,fmt,fn] of labels){const value={'shift-x':0,'shift-y':0,'zoom':100,'opacity':50,'center-crop':80}[id];$(id).value=value;state[key]=fn(value);$(id+'-value').textContent=fmt(value)}draw()});
+ function paintBase(ctx,img,{dx=0,dy=0,scale=1}={}){
+   ctx.clearRect(0,0,W,H);ctx.fillStyle='#041018';ctx.fillRect(0,0,W,H);
+   if(!img){ctx.fillStyle='#8fa5af';ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('Choose a screenshot above',W/2,H/2);return}
+   const fill=Math.max(W/img.width,H/img.height)*scale;let w=img.width*fill,h=img.height*fill;
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(img,(W-w)/2+dx,(H-h)/2+dy,w,h);
+ }
+ function draw(){
+   paintBase(contexts.reference,bitmaps.reference);
+   paintBase(contexts.rendered,bitmaps.rendered,{dx:state.x,dy:state.y,scale:state.scale});
+   contexts.overlay.clearRect(0,0,W,H);
+   contexts.overlay.drawImage(canvas.reference,0,0);
+   contexts.overlay.globalAlpha=state.opacity;
+   contexts.overlay.drawImage(canvas.rendered,0,0);
+   contexts.overlay.globalAlpha=1;
+   $('roi-label').textContent='Central '+Math.round(state.roi*100)+'% ROI';
+   const cx=contexts.diff;
+   cx.clearRect(0,0,W,H);cx.fillStyle='#041018';cx.fillRect(0,0,W,H);
+   if(!(bitmaps.reference&&bitmaps.rendered)){
+     frameResult=null;$('mae').textContent='—';$('psnr').textContent='—';$('coverage').textContent='—';
+     $('save-png').disabled=true;$('save-json').disabled=true;
+     printStatus('Choose a game screenshot and a render screenshot to calculate real differences.');return;
+   }
+   let a=contexts.reference.getImageData(0,0,W,H).data,b=contexts.rendered.getImageData(0,0,W,H).data;
+   let out=cx.createImageData(W,H);
+   const left=Math.round(W*(1-state.roi)/2),top=Math.round(H*(1-state.roi)/2);
+   const right=W-left,bottom=H-top;
+   let n=0,sumAbs=0,sumSq=0,fail=0;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const k=(y*W+x)*4;
+    const dr=Math.abs(a[k]-b[k]),dg=Math.abs(a[k+1]-b[k+1]),db=Math.abs(a[k+2]-b[k+2]);
+    const avg=(dr+dg+db)/3;
+    const relative=avg/255;
+    out.data[k]=Math.round(Math.min(255,relative*420));out.data[k+1]=Math.round(Math.min(255,relative*relative*360));out.data[k+2]=Math.round(Math.max(0,160-relative*420));out.data[k+3]=255;
+    if(x>=left&&x<right&&y>=top&&y<bottom){
+      n++;sumAbs+=dr+dg+db;sumSq+=dr*dr+dg*dg+db*db;
+      if(avg>32)fail++;
+    }else{
+      out.data[k]=Math.round(out.data[k]*.28);out.data[k+1]=Math.round(out.data[k+1]*.28);out.data[k+2]=Math.round(out.data[k+2]*.28);
+    }
+   }
+   cx.putImageData(out,0,0);cx.strokeStyle='#c9f4ee';cx.lineWidth=2;cx.strokeRect(left,top,right-left,bottom-top);
+   const mae=sumAbs/(n*3),mse=sumSq/(n*3);
+   const psnr=mse===0?'∞':(10*Math.log10(255*255/mse)).toFixed(2);
+   frameResult={schema:'braindance-screenshot-difference/1.0',quest:quest.options[quest.selectedIndex].textContent,reference_video:$('video').href,reference_file:srcLabels.reference,render_file:srcLabels.rendered,frame_size:[W,H],source_dimensions:{reference:[bitmaps.reference.width,bitmaps.reference.height],render:[bitmaps.rendered.width,bitmaps.rendered.height]},manual_alignment:{render_shift_x_px:state.x,render_shift_y_px:state.y,render_scale:state.scale,reference_overlay_alpha:state.opacity,roi_center_fraction:state.roi},metrics:{mae_rgb_0_255:mae,psnr_db:psnr,percent_pixels_rgb_mean_error_over_32:100*fail/n},warning:'Camera/viewpoint and time not independently calibrated. Pixel metrics do not establish 3D fidelity.'};
+   $('mae').textContent=mae.toFixed(2);$('psnr').textContent=String(psnr);$('coverage').textContent=(100*fail/n).toFixed(1)+'%';
+   $('save-png').disabled=false;$('save-json').disabled=false;
+   printStatus('Actual screenshots compared. Match camera angle/FOV and hide mismatched HUDs before interpreting these numbers.');
+ }
+ function downloadBlob(blob,name){
+  if(!blob){printStatus('Screenshot export unavailable on this browser.');return;}
+  const link=document.createElement('a'),u=URL.createObjectURL(blob);link.href=u;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(u),1500);
+ }
+ $('save-json').addEventListener('click',()=>{if(!frameResult)return;downloadBlob(new Blob([JSON.stringify(frameResult,null,2)],{type:'application/json'}),'braindance-frame-diff.json')});
+ $('save-png').addEventListener('click',()=>{
+  if(!frameResult)return;
+  const image=document.createElement('canvas');image.width=1920;image.height=1188;
+  const ctx=image.getContext('2d');
+  ctx.fillStyle='#081923';ctx.fillRect(0,0,image.width,image.height);
+  ctx.fillStyle='#d7fffc';ctx.font='bold 24px system-ui';ctx.fillText('BRAINDANCE // SIDE-BY-SIDE FRAME AUDIT',20,34);
+  ctx.font='17px system-ui';ctx.fillStyle='#96c7d0';
+  ctx.fillText(quest.options[quest.selectedIndex].textContent,20,63);
+  ctx.fillText('REFERENCE GAME FRAME',20,100);ctx.fillText('RECONSTRUCTED VIEW',980,100);
+  ctx.drawImage(canvas.reference,0,114);ctx.drawImage(canvas.rendered,960,114);
+  ctx.fillStyle='#96c7d0';ctx.fillText('ALPHA OVERLAY',20,686);ctx.fillText('ABSOLUTE PIXEL DIFFERENCE',980,686);
+  ctx.drawImage(canvas.overlay,0,700);ctx.drawImage(canvas.diff,960,700);
+  ctx.fillStyle='#f7ffff';ctx.font='16px system-ui';
+  ctx.fillText('ROI MAE '+frameResult.metrics.mae_rgb_0_255.toFixed(2)+' / 255   ·   PSNR '+frameResult.metrics.psnr_db+' dB   ·   uncalibrated viewpoint',20,1144);
+  image.toBlob(blob=>downloadBlob(blob,'braindance-side-by-side-difference.png'),'image/png');
+ });
+ draw();
+})();
+</script></body></html>
