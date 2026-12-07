@@ -705,7 +705,7 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Access-Control-Allow-Origin": "*",
     Vary: "Accept-Encoding",
   });
-  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html") {
+  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html") {
     headers.set("Permissions-Policy", "microphone=(self)");
   }
 
