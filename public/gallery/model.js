@@ -32,6 +32,10 @@ const featuredMetadata = Object.freeze({
     title: 'Sonic Water — Voice Ripple Lab',
     description: 'Speak, hum or play music into a field of water. Drag up to eight speakers, route bass, mids and treble, and watch ripples interfere. Native WebGPU analyzes 512 frequency bins and drives a 65,536-cell water simulation. Includes a silent demo signal, optional test tone, overhead view, three water materials and an explicitly labeled CPU compatibility mode. Microphone audio stays on your device.'
   },
+  'disagreement-observatory.html': {
+    title: 'Disagreement Observatory — Conversation & Memory Lab',
+    description: 'Voice debate with D–8, three fictional scenarios, 18 branching memories, editable needs and wants portraits, disagreement pyramid, Toulmin structure, persuasion cues, conversational moves and disposition meters. Discover memories through questions and export your round. Local rules, no AI judge.'
+  },
   'living-pensieve.html': {
     title: 'Living Pensieve — Thoughts Made of Light',
     description: 'A luminous particle companion that transforms into a human presence, firefly forest, spiral galaxy, moonlit ocean, phoenix and connected memory diagram. Native WebGPU compute shaders animate up to 262,144 particles. Speak or type a thought, scatter and reform the light, adjust the atmosphere, and save visual moments. Guided controls work locally; optional OpenAI conversation uses the museum backend.'
@@ -251,6 +255,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'disagreement-observatory.html') return 'Memory & mind';
   if (/^emberdeep\.html$/i.test(path)) return 'Games & meaning';
   if (path === 'planetary-consensus.html') return 'Society & democracy';
   if (/^sonic-water\.html$/i.test(path)) return 'Science & discovery';
