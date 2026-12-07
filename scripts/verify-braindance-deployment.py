@@ -1,5 +1,6 @@
 """Verify the public Braindance release without camera access or paid GPU calls."""
 import json
+import hashlib
 import pathlib
 import time
 import urllib.request
@@ -11,6 +12,10 @@ ASSETS = (
     "/braindance/index.html",
     "/braindance/app.js",
     "/braindance/viewer.js",
+    "/braindance/aria-scenes.js",
+    "/braindance/aria-scenes.css",
+    "/braindance/aria-model.js",
+    "/braindance/data/catalog.json",
     "/braindance/cloud-client.js",
     "/braindance/cloud.css",
     "/braindance/styles.css",
@@ -37,6 +42,15 @@ def verify_once(fetch=get):
     for asset in ASSETS:
         expected = (ROOT / "public" / asset.lstrip("/")).read_bytes()
         assert fetch(asset) == expected, f"Deployed asset differs from source: {asset}"
+    aria = json.loads(fetch("/braindance/data/catalog.json"))
+    assert len(aria["scenes"]) == 12, "AriaScenes catalog must include all twelve scenes"
+    for scene in aria["scenes"]:
+        assert scene.get("preview"), f"Missing prepared Aria scene: {scene['id']}"
+        directory = ROOT / "public/braindance/data" / scene["id"]
+        preview = json.loads((directory / "preview.json").read_text())
+        for kind, filename in (("points", "points.bin"), ("trajectory", "trajectory.json")):
+            body = fetch(f"/braindance/data/{scene['id']}/{filename}")
+            assert hashlib.sha1(body).hexdigest() == preview["outputSha1"][kind], f"Deployed Aria preview differs: {scene['id']}/{filename}"
     catalog = json.loads(fetch("/api/visualizations"))
     assert "braindance-room-investigator.html" in catalog.get("files", []), "Missing museum painting"
     config = json.loads(fetch("/braindance/gpu-config.json"))
@@ -54,7 +68,7 @@ def main():
     for attempt in range(12):
         try:
             verify_once()
-            print("Braindance exhibit, 12 supporting assets, catalog, museum link and private GPU handoff verified.")
+            print("Braindance exhibit, supporting assets, all 12 AriaScenes previews, museum link and private GPU handoff verified.")
             return
         except Exception as error:
             if attempt == 11:

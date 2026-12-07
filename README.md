@@ -29,6 +29,8 @@
 2. Cooking with Mom.
 3. Talking to a computer and using an iframe for productivity improvements, including keybindings and Day9 feedback.
 
+**AriaScenes captures:** The [Braindance Room Investigator](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html?aria=sunroom) opens 12 Project Aria v0.2 scenes with measured sparse point clouds, device trajectories, video playback and spatial clues. All 84 originals (133.18 GB) and 36 prepared artifacts (16.88 MB) are archived in Cloudflare R2 and verified with Bun. The viewer uses stable Cloudflare URLs; large originals stay outside the application image. See [scene preparation](docs/braindance-aria-scenes.md) and [Bun transfer, Cloudflare storage and verification](docs/braindance-cloudflare-r2.md).
+
 **Future research:** Explore aligning ambient sensors and other available, consented sensor streams with existing hippocampal recordings, where such research data is available. A suitable brain–computer interface, including a possible future Neuralink interface, could help navigate or study these aligned records. Current [Neuralink Telepathy](https://neuralink.com/trials/device-control/) supports movement-based computer control; it does not provide a readable archive of hippocampal memories. See the [Braindance research proposal](https://adnanwahab.com/blog/braindance-sensors-memory).
 
 ### Science-fiction memory systems: inspirations and roadmap

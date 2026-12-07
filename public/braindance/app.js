@@ -3,6 +3,8 @@ import { DepthEstimator } from './depth-client.js';
 import { SelectionDialog, decodeSelection, encodeSelection } from './selection-client.js';
 import { RoomVideoRecorder, videoSampleTimes, MAX_RECORDING_SECONDS } from './video-capture.js';
 import { roomFrameSummary, realRoomFrames, buildRoomReconstructionCase } from './frame-fusion.js';
+import { installAriaScenes } from './aria-scenes.js';
+import { ariaSceneId, validateTrajectory } from './aria-model.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_FRAMES = 60;
@@ -10,6 +12,7 @@ const MAX_ZIP_BYTES = 180 * 1024 * 1024;
 const state = { frames: [], clues: [], selectedId: null, activeFrameId: null, sceneKind: 'demo', sceneId: 'demo-room-v1', model: null, stream: null, lastVideo: null, autoTimer: null, playTimer: null, pinMode: false, dirty: false, importing: false, preparingFusion: false, preparedFusionSignature: null, loadToken: 0 };
 let viewer = null;
 let cloudPanel = null;
+let ariaPanel = null;
 let openaiComparisonPromise = null;
 let demoClues = [];
 let toastTimer;
@@ -130,6 +133,7 @@ function updateFrameControls() {
   cloudPanel?.refresh();
 }
 function renderFrames() {
+  ariaPanel?.setActiveScene(state.sceneId);
   const strip = $('frame-strip');
   strip.replaceChildren();
   if (!state.frames.length) {
@@ -389,6 +393,40 @@ async function loadModelFile(file) {
   $('geometry-kind').textContent = 'Imported geometry · scale from source'; $('geometry-note').textContent = 'Clues attach to this scan. Its units and reconstruction quality come from the source.';
   changed(); renderFrames(); renderClues(); toast(`Loaded ${result?.name || file.name}. You can place clues on visible geometry.`);
 }
+async function loadAriaScene({ scene, buffer, trajectory, token }) {
+  if (!viewer || token !== state.loadToken) return false;
+  const file = new File([buffer], `AriaScenes_v0.2_${scene.id}_sparse_preview.ply`, { type: 'application/octet-stream' });
+  const result = await viewer.loadModel(file);
+  if (!result || token !== state.loadToken) return false;
+  state.model = {
+    id: ariaSceneId(scene.id), name: file.name, buffer, ariaTrajectory: trajectory,
+    reconstructionReport: {
+      sourceType: 'AriaScenes-v0.2', sceneId: scene.id, title: scene.title,
+      pointCount: scene.preview.pointCount, sourcePointCount: scene.preview.sourcePointCount,
+      sourceProject: 'https://github.com/facebookresearch/egocentric_splats',
+      sourceAssets: Object.fromEntries(Object.entries(scene.assets).map(([kind, asset]) => [kind, { filename: asset.filename, bytes: asset.bytes, sha1: asset.sha1 }])),
+      coordinateNotes: 'Measured sparse SLAM points in meters. Source Aria world Z-up rotated to viewer Y-up: x,z,-y. Display colors encode height, not RGB.',
+      videoAlignment: 'Approximate elapsed tracking time; not calibrated video synchronization.'
+    }
+  };
+  state.sceneKind = 'model'; state.sceneId = state.model.id; state.selectedId = null;
+  $('clue-editor').hidden = true; setPinMode(false);
+  describeAriaModel(state.model);
+  changed(); renderFrames(); renderClues();
+  return true;
+}
+function describeAriaModel(model) {
+  const report = model?.reconstructionReport;
+  if (report?.sourceType !== 'AriaScenes-v0.2') return;
+  $('scene-eyebrow').textContent = 'ARIASCENES · MEASURED CAPTURE';
+  $('scene-title').textContent = report.title || model.name;
+  $('geometry-kind').textContent = 'Sparse SLAM points · meters';
+  $('geometry-note').textContent = 'Measured camera-tracked surfaces; colors show height. Missing surfaces remain unknown. Add clues to visible points.';
+  if (model.ariaTrajectory) {
+    viewer?.setAriaTrajectory(validateTrajectory(model.ariaTrajectory));
+    ariaPanel?.restoreScene(report.sceneId, model.ariaTrajectory);
+  }
+}
 async function loadSplatFile(file) {
   if (!viewer) { toast('Wait for the 3D viewer to load.'); return; }
   if (file.size > 80 * 1024 * 1024) throw new Error('Choose a Gaussian splat smaller than 80 MB.');
@@ -420,6 +458,7 @@ async function showRetainedModel() {
     $('scene-eyebrow').textContent = model.format === 'gaussian-splat' ? 'GAUSSIAN-SPLAT MEMORY' : 'IMPORTED SCAN'; $('scene-title').textContent = model.name;
     $('geometry-kind').textContent = model.format === 'gaussian-splat' ? 'Gaussian splat · photographic appearance' : 'Imported geometry · scale from source';
     $('geometry-note').textContent = model.format === 'gaussian-splat' ? 'Ray-splat selection is approximate, not a calibrated measurement.' : 'Clues attach to this scan. Its units come from the source.';
+    describeAriaModel(model);
     renderFrames(); renderClues();
   } catch (error) { toast(`Could not reopen this scan: ${error.message}`, 9000); }
 }
@@ -447,7 +486,12 @@ async function exportCase() {
       }
       manifest.frames.push(item);
     });
-    if (state.model) { const extension = state.model.name.toLowerCase().match(/\.(ply|glb|spz|splat|ksplat)$/)?.[1] || 'ply'; const path = `scene/room.${extension}`; entries[path] = new Uint8Array(state.model.buffer); manifest.model = { id: state.model.id, name: state.model.name, path, format: state.model.format || 'geometry', reconstructionReport: state.model.reconstructionReport || null }; }
+    if (state.model) {
+      const extension = state.model.name.toLowerCase().match(/\.(ply|glb|spz|splat|ksplat)$/)?.[1] || 'ply'; const path = `scene/room.${extension}`;
+      entries[path] = new Uint8Array(state.model.buffer);
+      manifest.model = { id: state.model.id, name: state.model.name, path, format: state.model.format || 'geometry', reconstructionReport: state.model.reconstructionReport || null };
+      if (state.model.ariaTrajectory) { manifest.model.ariaTrajectoryPath = 'scene/aria-trajectory.json'; entries[manifest.model.ariaTrajectoryPath] = strToU8(JSON.stringify(state.model.ariaTrajectory)); }
+    }
     entries['case.json'] = strToU8(JSON.stringify(manifest, null, 2));
     if (entries['case.json'].byteLength > 4 * 1024 * 1024) throw new Error('This case has too many detailed clue outlines for a portable ZIP. Save it on this device or remove some clues.');
     entries['README.txt'] = strToU8('BRAINDANCE CASE\nOpen this ZIP with Open a case ZIP in Braindance.\nimages/ contains captured JPEG frames for COLMAP or another multi-view reconstruction tool.\nDepth files are estimated, normalized inverse depth; they are not distances. Source-frame camera poses are not stored in this archive. Cloud reconstruction estimates poses internally; its result uses a shared, arbitrary-scale coordinate system.\nEach frame and imported scan has its own coordinate system. Clues include scene IDs and source image UV anchors.\nDo not treat fictional demo notes or model estimates as evidence of real events.\n');
@@ -538,6 +582,11 @@ async function importCaseZip(file) {
   }
   let model = null;
   if (manifest.model) { const meta = manifest.model; const bytes = entries[meta.path]; const gaussian = meta.format === 'gaussian-splat'; const allowed = gaussian ? /\.(ply|spz|splat|ksplat)$/i : /\.(ply|glb)$/i; if (!bytes || bytes.length > 80 * 1024 * 1024 || !allowed.test(meta.name)) throw new Error('Invalid imported scene.'); const report = meta.reconstructionReport; if (report != null && (typeof report !== 'object' || Array.isArray(report) || JSON.stringify(report).length > 256 * 1024)) throw new Error('Invalid reconstruction report.'); model = { id: String(meta.id), name: String(meta.name), format: gaussian ? 'gaussian-splat' : 'geometry', buffer: bytes.slice().buffer, reconstructionReport: report || null }; }
+  if (model && manifest.model.ariaTrajectoryPath) {
+    const bytes = entries[manifest.model.ariaTrajectoryPath];
+    if (!bytes || bytes.length > 12 * 1024 * 1024) throw new Error('Invalid Aria trajectory in this case.');
+    const trajectory = JSON.parse(strFromU8(bytes)); validateTrajectory(trajectory); model.ariaTrajectory = trajectory;
+  }
   await restoreCase({ ...manifest, frames, clues, model });
   toast('Case opened. Its images and clues are available locally.');
 }
@@ -565,6 +614,7 @@ async function restoreCase(data) {
     $('scene-eyebrow').textContent = state.model.format === 'gaussian-splat' ? 'GAUSSIAN-SPLAT MEMORY' : 'IMPORTED SCAN'; $('scene-title').textContent = state.model.name;
     $('geometry-kind').textContent = state.model.format === 'gaussian-splat' ? 'Gaussian splat · photographic appearance' : 'Imported geometry · scale from source';
     $('geometry-note').textContent = state.model.format === 'gaussian-splat' ? 'Ray-splat clue placement is approximate; this representation is not a calibrated mesh.' : 'Clues attach to this scan. Its units come from the source.';
+    describeAriaModel(state.model);
     $('clue-editor').hidden = true; setPinMode(false); renderFrames(); renderClues();
   } else if (data.activeScene?.kind === 'frame' && state.frames.length) await showFrame(state.frames.find(f => f.id === data.activeScene.frameId)?.id || state.frames[0].id);
   else showDemo();
@@ -724,6 +774,12 @@ async function init() {
     viewer = new module.BraindanceViewer($('scene'), { onPlace: placeClue, onSelect: clueId => selectClue(clueId), onStats: stats => { if (stats.mode === 'error') { toast(stats.message, 12000); return; } const count = stats.points || stats.count; $('point-count').textContent = count ? `${Number(count).toLocaleString()} ${stats.mode === 'points' ? 'points' : 'vertices'}` : 'THREE.JS SCENE'; if (stats.software) $('software-badge').hidden = false; } });
     $('software-badge').hidden = !viewer.softwarePreview;
     showDemo();
+    ariaPanel = installAriaScenes({
+      onBegin: () => { stopPlayback(); stopAuto(); viewer?.cancelPendingLoad(); return ++state.loadToken; },
+      onLoad: loadAriaScene,
+      onCancel: token => { if (token === state.loadToken) { ++state.loadToken; viewer?.cancelPendingLoad(); } },
+      onTime: (time, sceneId) => { if (state.sceneId === ariaSceneId(sceneId)) viewer?.setAriaTime(time); }
+    });
   } catch (error) { $('scene-error').hidden = false; $('scene-error-text').textContent = `${error.message}. Make sure WebGL and hardware acceleration are enabled and the Three.js CDN is reachable. Camera capture and case export remain available.`; console.error('Viewer startup:', error); }
   try { const saved = await readDevice(); $('restore-device').hidden = !saved; } catch { /* Private browsing can disable IndexedDB; portable ZIP export remains available. */ }
 }

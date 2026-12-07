@@ -28,7 +28,7 @@ export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectab
 const featuredMetadata = Object.freeze({
   'braindance-room-investigator.html': {
     title: 'Braindance Room Investigator',
-    description: "Capture a room with your webcam, explore image layers and annotated objects in Three.js, and pin evidence as clues. Local capture and case export work in the browser. Multi-view photogrammetry continues in the owner's private GPU studio.\n\n" + BRAINDANCE_IMPACT_NOTE
+    description: "Explore 12 real Project Aria scenes with measured sparse SLAM points, device trajectories, streamed source video and spatial clues. Capture your own room with a webcam, explore image layers and annotated objects in Three.js, and export a local case. Multi-view photogrammetry continues in the owner's private GPU studio.\n\n" + BRAINDANCE_IMPACT_NOTE
   },
   'shadow-storm.html': {
     title: "Shadow Storm — Thousand Shinobi",

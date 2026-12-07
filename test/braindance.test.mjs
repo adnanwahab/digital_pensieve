@@ -6,6 +6,7 @@ import { createModalConnectionIndicator, normalizeEndpoint } from '../public/bra
 const root = new URL('../public/', import.meta.url);
 const painting = 'braindance-room-investigator.html';
 const assets = ['app.js', 'viewer.js', 'styles.css', 'cloud-client.js', 'cloud.css',
+  'aria-scenes.js', 'aria-scenes.css', 'aria-model.js', 'data/catalog.json',
   'selection-client.js', 'selection-worker.js', 'depth-client.js', 'depth-worker.js',
   'gpu-config.json', 'gpu-setup.html', 'reconstruction-guide.html', 'reconstruct.py', 'braindance-source.zip'];
 let server, origin;
