@@ -581,9 +581,8 @@ function startVoice() {
   wantsVoice = true; failures = 0; updateVoiceButton(); voiceStatus('Connecting to your microphone…'); beginRecognition();
 }
 
-for (const name of ['museum','gallery','painting']) {
-  $(`${name}View`).addEventListener('click', () => { void showView(name).catch(error => previewStatus(error.message, true)); });
-  frames[name].addEventListener('load', () => {
+const linkedPreviewDocuments = new WeakSet();
+function handlePreviewLoad(name) {
     if (name === 'museum') {
       const museumDocument = documentFor(frames.museum);
       if (museumDocument?.documentElement.dataset.museumStatus === 'unavailable') {
@@ -598,7 +597,9 @@ for (const name of ['museum','gallery','painting']) {
     void applyTarget(key).catch(error => previewStatus(error.message, true));
     if (view === name) previewStatus(name === 'gallery' && museumFailure ? museumFallbackMessage() : name === 'museum' && !readyMuseum ? 'Building the 3D museum…' : 'Preview ready. Changes apply here without reloading the studio.', name === 'gallery' && !!museumFailure);
     const doc = documentFor(frames[name]);
-    if (doc && ['museum', 'gallery'].includes(name)) doc.addEventListener('click', event => {
+    if (doc && ['museum', 'gallery'].includes(name) && !linkedPreviewDocuments.has(doc)) {
+      linkedPreviewDocuments.add(doc);
+      doc.addEventListener('click', event => {
       const link = event.target.closest?.('a[href]'); if (!link || event.metaKey || event.ctrlKey || event.shiftKey || link.target === '_blank') return;
       const url = new URL(link.href, location.origin);
       if (url.origin !== location.origin) return;
@@ -610,8 +611,12 @@ for (const name of ['museum','gallery','painting']) {
         let painting; try { painting = decodeURIComponent(url.pathname.slice('/visualizations/'.length)); } catch { return; }
         if (items.some(item => item.path === painting)) { event.preventDefault(); void selectPainting(painting).catch(error => previewStatus(error.message, true)); }
       }
-    }, true);
-  });
+      }, true);
+    }
+}
+for (const name of ['museum','gallery','painting']) {
+  $(`${name}View`).addEventListener('click', () => { void showView(name).catch(error => previewStatus(error.message, true)); });
+  frames[name].addEventListener('load', () => handlePreviewLoad(name));
 }
 $('paintingSearch').addEventListener('input', renderCatalog);
 $('commandForm').addEventListener('submit', event => { event.preventDefault(); if (enqueue($('commandInput').value)) $('commandInput').value = ''; });
@@ -637,7 +642,15 @@ $('downloadHtml').addEventListener('click', () => {
 });
 addEventListener('pagehide', () => { stopVoice(); queue.cancel(); for (const pending of pendingBridge.values()) { clearTimeout(pending.timer); pending.reject(Error('Studio closed.')); } pendingBridge.clear(); });
 
-updateView(); updateHistory(); void loadCatalog();
+updateView(); updateHistory();
+// An inline iframe failure can finish before this module's dependencies load.
+// Observe retained status and replay the same load lifecycle now, as well as on
+// future load events. Document hooks are idempotent if a load event was queued.
+for (const name of ['museum','gallery','painting']) {
+  const doc = documentFor(frames[name]);
+  if (doc && (doc.readyState === 'complete' || doc.documentElement.dataset.museumStatus === 'unavailable')) handlePreviewLoad(name);
+}
+void loadCatalog();
 fetch('/api/gallery-decorator/health', { cache:'no-store' }).then(async response => {
   if (!response.ok) throw Error(); const data = await response.json(); aiConfigured = !!data.configured;
   $('providerStatus').textContent = aiConfigured ? 'AI connected' : 'Local commands ready';

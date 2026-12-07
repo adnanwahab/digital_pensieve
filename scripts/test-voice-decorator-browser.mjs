@@ -75,6 +75,12 @@ async function route(request, response) {
     const timer = setTimeout(() => respond(response, painting(url.pathname)), 180);
     response.once('close', () => clearTimeout(timer)); return;
   }
+  if (url.pathname === '/voice-decorator/app.js' && request.headers.cookie?.includes('test_museum_unavailable=1')) {
+    // Reproduce the real race: the iframe's inline failure and load event finish
+    // before the parent's module dependency graph has installed its listeners.
+    const timer = setTimeout(() => respond(response, assets.get(url.pathname), 'text/javascript'), 200);
+    response.once('close', () => clearTimeout(timer)); return;
+  }
   if (assets.has(url.pathname)) return respond(response, assets.get(url.pathname), url.pathname.endsWith('.js') ? 'text/javascript' : url.pathname.endsWith('.css') ? 'text/css' : 'text/html');
   return respond(response, 'Not found', 'text/plain', 404);
 }
@@ -101,11 +107,22 @@ async function openStudio({ failMuseum = false } = {}) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000); page.setDefaultNavigationTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(base + '/voice-agent-gallery-decorator.html');
-  await page.waitForFunction(() => document.querySelector('#providerStatus').textContent === 'AI connected' && document.querySelector('#catalogCount').textContent === '2 paintings');
-  if (failMuseum) await page.waitForFunction(() => document.querySelector('#galleryView').getAttribute('aria-pressed') === 'true' && document.querySelector('#previewStatus').textContent.includes('WebGL'));
-  else await page.waitForFunction(() => document.querySelector('#museumFrame')?.contentWindow?.__state?.theme === 'dark');
-  return { page, context, errors };
+  try {
+    await page.goto(base + '/voice-agent-gallery-decorator.html');
+    await page.waitForFunction(() => document.querySelector('#providerStatus').textContent === 'AI connected' && document.querySelector('#catalogCount').textContent === '2 paintings');
+    if (failMuseum) await page.waitForFunction(() => document.querySelector('#galleryView').getAttribute('aria-pressed') === 'true' && document.querySelector('#previewStatus').textContent.includes('WebGL'));
+    else await page.waitForFunction(() => document.querySelector('#museumFrame')?.contentWindow?.__state?.theme === 'dark');
+    return { page, context, errors };
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      status: document.querySelector('#previewStatus')?.textContent,
+      gallerySelected: document.querySelector('#galleryView')?.getAttribute('aria-pressed'),
+      museumStatus: document.querySelector('#museumFrame')?.contentDocument?.documentElement.dataset.museumStatus,
+      museumError: document.querySelector('#museumFrame')?.contentDocument?.querySelector('#errMsg')?.textContent,
+    })).catch(() => ({}));
+    console.error('Studio startup state:', JSON.stringify({ ...state, errors }));
+    await context.close(); throw error;
+  }
 }
 async function idle(page) { await page.waitForFunction(() => document.querySelector('#queueStatus').textContent === 'Ready'); }
 async function command(page, text, mode = 'style', expectedCount = 1, expectedStatus = 'done') {
