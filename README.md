@@ -5,7 +5,25 @@
 | Civic Synthesis | Review and decide proposed legal changes |
 | HappyBearLandia | Simulate possible future consequences |
 
+![Past: Pensieve reconstructs; present: Helios deliberates; future: HappyBearLandia simulates. Together they support evidence-informed decision-making.](docs/images/evidence-informed-decision-making.png)
+
+## Applications
+
+| Industry | Application |
+| --- | --- |
+| Software engineering | Replay coding sessions and reconstruct bugs |
+| Meetings | Revisit discussions and trace decisions |
+| Medicine | Review procedures and train practitioners |
+| Manufacturing | Reconstruct failures and identify bottlenecks |
+| Education | Replay expert demonstrations from different perspectives |
+| Insurance | Document damage and resolve factual disputes |
+| Science | Reproduce experiments with synchronized measurements |
+| Government | Trace policy decisions to evidence and deliberation |
+| Law | Compare testimony against authenticated recordings |
+
 ## Braindance — three scenes
+
+**Aim:** Reduce factual uncertainty, improve accountability and make well-supported decisions significantly easier to reach.
 
 1. Following a cat around.
 2. Cooking with Mom.
