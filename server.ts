@@ -5,6 +5,7 @@ import { readdir } from "node:fs/promises";
 import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
 import { decorateGallery } from "./mini-symphony.ts";
 import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
+import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
 import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
 
 function loadDotEnvFile(filePath: string) {
@@ -42,6 +43,7 @@ const ROOT = join(PROJECT_ROOT, "public");
 const VISUALIZATIONS_DIR = join(ROOT, "visualizations");
 const PORT = Number(process.env.PORT ?? 8080);
 const echoSwarm = createEchoSwarmHandler({ env: process.env });
+const battlegrounds = createBattlegroundsHandler({ env: process.env });
 const kantoVoice = createKantoVoiceHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
@@ -779,6 +781,9 @@ const server = Bun.serve({
     if (swarmResponse) return swarmResponse;
     const kantoResponse = await kantoVoice(req, { clientIp: clientIp(req, server) });
     if (kantoResponse) return kantoResponse;
+
+    const battlegroundResponse = await battlegrounds(req, { clientIp: clientIp(req, server) });
+    if (battlegroundResponse) return battlegroundResponse;
 
     // /api/edits*, /edits/<id>/file
     const editResponse = await edits.handle(req, url);

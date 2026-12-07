@@ -15,6 +15,13 @@ jobs:
         run: |
           bun run echo-swarm/build.mjs
           git diff --exit-code -- public/visualizations/echo-swarm.html
+      - name: Verify both standalone battleground builds and simulation rules
+        run: |
+          bun run battlegrounds/build.mjs
+          git diff --exit-code -- public/visualizations/voice-warsong-gulch.html public/visualizations/voice-arathi-basin.html
+          node battlegrounds/qa/engine-tests.cjs
+          node battlegrounds/qa/arathi-tests.cjs
+          node battlegrounds/qa/voice-tests.cjs
       - run: bun test
       - name: Verify Pokémon game state transitions
         run: bun run scripts/test-pokemon-game-state.mjs

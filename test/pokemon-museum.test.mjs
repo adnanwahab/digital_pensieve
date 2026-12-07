@@ -50,8 +50,8 @@ test('Kanto roster remains exactly 150 with valid types and local or inline spri
   }
 });
 
-test('only the active original Kanto or Echo Swarm exhibit receives microphone delegation', () => {
-  for (const file of [exhibit, 'echo-swarm.html']) {
+test('only active original Kanto, Echo Swarm and battleground exhibits receive microphone delegation', () => {
+  for (const file of [exhibit, 'echo-swarm.html', 'voice-warsong-gulch.html', 'voice-arathi-basin.html']) {
     assert.equal(isVoicePainting(file), true);
     assert.equal(paintingFrameAllow(file, true), allowed);
     assert.equal(paintingFrameAllow(file, false), denied);
@@ -93,11 +93,12 @@ test('museum selection, overlays, inactive frames and forks revoke voice access 
   assert(functions, 'the museum must use the shared trusted-voice frame gating');
   const entry = file => ({active:true, iframe:{dataset:{artwork:file,src:framePath(file)},allow:paintingFrameAllow(file,false),src:'about:blank'}});
   const kanto = entry(exhibit), echo = entry('echo-swarm.html'), aurora = entry('aurora-karaoke.html'), ordinary = entry('other.html');
+  const battlegrounds = ['voice-warsong-gulch.html', 'voice-arathi-basin.html'].map(entry);
   let viewerOpen = false;
   const context = vm.createContext({
     paintingFrameAllow:(file, active, source) => paintingFrameAllow(file, active, source, 'https://museum.example'), isVoicePainting,
     activeBallotArtwork:exhibit, pensieveOpen:false,
-    iframeEntries:[kanto,echo,aurora,ordinary],
+    iframeEntries:[kanto,echo,...battlegrounds,aurora,ordinary],
     document:{getElementById:() => ({open:viewerOpen})},
   });
   vm.runInContext(functions + ';globalThis.refresh = refreshActivePaintingAccess;', context);
@@ -109,8 +110,19 @@ test('museum selection, overlays, inactive frames and forks revoke voice access 
   context.activeBallotArtwork = 'echo-swarm.html'; context.refresh();
   assert.equal(kanto.iframe.allow, denied);
   assert.equal(echo.iframe.allow, allowed);
+  for (const selected of battlegrounds) {
+    context.activeBallotArtwork = selected.iframe.dataset.artwork; context.refresh();
+    for (const candidate of [kanto, echo, ...battlegrounds]) {
+      assert.equal(candidate.iframe.allow, candidate === selected ? allowed : denied);
+    }
+    viewerOpen = true; context.refresh();
+    assert.equal(selected.iframe.allow, denied);
+    viewerOpen = false; context.refresh();
+    assert.equal(selected.iframe.allow, allowed);
+  }
   context.activeBallotArtwork = 'aurora-karaoke.html'; context.refresh();
   assert.equal(echo.iframe.allow, denied);
+  for (const battleground of battlegrounds) assert.equal(battleground.iframe.allow, denied);
   assert.equal(aurora.iframe.allow, "fullscreen; microphone 'self'");
   viewerOpen = true; context.refresh();
   assert.equal(aurora.iframe.allow, "fullscreen; microphone 'none'");
