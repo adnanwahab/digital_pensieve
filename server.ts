@@ -3,7 +3,7 @@ import { join, normalize, extname } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
-import { decorateGallery } from "./mini-symphony.ts";
+import { decorateGallery, galleryDecoratorHealth, GalleryDecoratorError } from "./mini-symphony.ts";
 import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
 import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
@@ -107,6 +107,7 @@ const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 function cacheControl(path: string): string {
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
   if (path.startsWith("/voice-sorcerer/")) return "no-cache"; // keep spell modules and the exhibit in sync
+  if (path.startsWith("/voice-decorator/") || path === "/mueseum-mode/painting-links.js" || path === "/mueseum-mode/decorator-bridge.js") return "no-cache";
   if (path.startsWith("/aurora-karaoke/")) return "no-cache"; // keep the game and detector in sync after a deploy
   if (path.endsWith(".html") || path === "/") return "no-cache";
   return "public, max-age=3600";
@@ -699,6 +700,9 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Cache-Control": cacheControl(urlPath),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
+    // These are public static files, never API responses. Opaque sandboxed
+    // painting drafts need CORS to import the museum's local ES modules/assets.
+    "Access-Control-Allow-Origin": "*",
     Vary: "Accept-Encoding",
   });
   if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html") {
@@ -973,29 +977,65 @@ const server = Bun.serve({
       }
     }
 
-        if (pathname === "/api/gallery-decorator" && req.method === "POST") {
-      let payload: unknown;
+    if (pathname === "/api/gallery-decorator/health" && req.method === "GET") {
+      return Response.json(galleryDecoratorHealth(), { headers: apiHeaders("no-store") });
+    }
+
+    if (pathname === "/api/gallery-decorator" && req.method === "POST") {
+      // Paid edits are same-origin JSON requests. In Fly, TLS terminates at the
+      // edge; derive the external origin from server configuration, not caller
+      // Origin or forwarded-host values. Local test servers use their own URL.
+      let expectedOrigin: string;
       try {
-        payload = await req.json();
+        expectedOrigin = process.env.PUBLIC_BASE_URL
+          ? new URL(process.env.PUBLIC_BASE_URL).origin
+          : process.env.FLY_APP_NAME ? `https://${process.env.FLY_APP_NAME}.fly.dev` : url.origin;
+      } catch {
+        return Response.json({ error: "The museum's public origin is not configured correctly." }, { status: 503, headers: apiHeaders("no-store") });
+      }
+      const origin = req.headers.get("origin");
+      if (origin !== expectedOrigin || req.headers.get("sec-fetch-site") === "cross-site") {
+        return Response.json({ error: "Open the voice studio on this museum's own website to edit it." }, { status: 403, headers: apiHeaders("no-store") });
+      }
+      if (req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+        return Response.json({ error: "Expected a JSON command." }, { status: 415, headers: apiHeaders("no-store") });
+      }
+      let payload: any;
+      try {
+        const reader = req.body?.getReader();
+        if (!reader) return badRequest("Expected JSON body.");
+        const chunks: Uint8Array[] = []; let length = 0;
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          length += value.byteLength;
+          if (length > 1_000_000) {
+            await reader.cancel();
+            return Response.json({ error: "This command draft is too large." }, { status: 413, headers: apiHeaders("no-store") });
+          }
+          chunks.push(value);
+        }
+        const bytes = new Uint8Array(length); let offset = 0;
+        for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+        payload = JSON.parse(new TextDecoder().decode(bytes));
       } catch {
         return badRequest("Expected JSON body.");
       }
-      const command = typeof (payload as any)?.command === "string" ? (payload as any).command.trim() : "";
+      const command = typeof payload?.command === "string" ? payload.command.trim() : "";
       if (!command) return badRequest("Missing command.");
       try {
-        const result = await decorateGallery(command, ROOT);
+        const result = await decorateGallery(command, ROOT, payload.context);
         return Response.json(result, { headers: apiHeaders("no-store") });
       } catch (err) {
-        console.warn("[gallery-decorator] failed", err);
-        return Response.json({ error: String(err) }, { status: 500, headers: apiHeaders("no-store") });
+        const known = err instanceof GalleryDecoratorError;
+        if (!known) console.warn("[gallery-decorator] unexpected planner failure");
+        return Response.json({ error: known ? err.message : "The editing service could not finish this command. Your draft is kept.", code: known ? err.code : "planner_failed" }, { status: known ? err.status : 502, headers: apiHeaders("no-store") });
       }
     }
 
     if (pathname === "/api/gallery-decorator/save" && req.method === "POST") {
-      // Stub for now — full PR creation can reuse the edits.ts GitHub flow later.
       return Response.json(
-        { error: "Save/PR path not fully wired yet. Proposals are ready in the UI." },
-        { status: 501, headers: apiHeaders("no-store") }
+        { error: "Save or export your draft from Voice Studio. This endpoint does not publish production changes." },
+        { status: 410, headers: apiHeaders("no-store") }
       );
     }
 

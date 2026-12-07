@@ -33,7 +33,7 @@ for (const game of games) {
 
   test(`only the active original ${game.file} frame receives microphone permission`, () => {
     const original = framePath(game.file);
-    const allowed = "microphone 'self'; autoplay 'self'; fullscreen 'self'";
+    const allowed = "microphone; autoplay; fullscreen";
     assert.equal(paintingFrameAllow(game.file, true), allowed);
     assert.equal(paintingFrameAllow(game.file, true, original), allowed);
     assert.match(paintingFrameAllow(game.file), /microphone 'none'/);

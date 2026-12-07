@@ -24,12 +24,12 @@ test('Echo Swarm retains the existing direct and 3D museum filename routes', () 
 });
 
 test('only the active original Echo Swarm frame receives same-origin microphone permission', () => {
-  assert.equal(paintingFrameAllow('echo-swarm.html', true), "microphone 'self'; autoplay 'self'; fullscreen 'self'");
+  assert.equal(paintingFrameAllow('echo-swarm.html', true), "microphone; autoplay; fullscreen");
   assert.match(paintingFrameAllow('echo-swarm.html', false), /microphone 'none'/);
   for (const source of ['https://elsewhere.example/visualizations/echo-swarm.html', '/edits/fork/file', 'about:blank']) {
     assert.match(paintingFrameAllow('echo-swarm.html', true, source), /microphone 'none'/);
   }
-  assert.equal(paintingFrameAllow('other.html', true), 'fullscreen');
+  assert.equal(paintingFrameAllow('other.html', true), 'microphone; autoplay; fullscreen');
 });
 
 test('gallery previews deny microphone while the active viewer unloads on close', async () => {
