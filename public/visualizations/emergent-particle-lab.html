@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emergence Engine · 65K WebGPU Particle Laboratory</title>
+<meta name="description" content="Interactive WebGPU particle lab: 4K–65K agents with GPU spatial hashing, boid flocking, and a gravitational particle-mesh simulation.">
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#050916;color:#eaf3ff}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.panel{position:fixed;z-index:2;top:18px;left:18px;width:min(390px,calc(100vw - 36px));background:rgba(9,16,32,.88);border:1px solid rgba(141,181,255,.25);box-shadow:0 18px 50px #0008;backdrop-filter:blur(22px);border-radius:20px;padding:20px}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#70c9ff;font-weight:750}
+h1{margin:7px 0 6px;font-size:26px;letter-spacing:-.045em}
+p{font-size:12px;line-height:1.55;color:#aabbd5;margin:0 0 13px}
+.modes{display:flex;gap:8px;margin:13px 0}.modes button{flex:1}
+.btn{border:1px solid #345071;background:#172540;color:#dcefff;border-radius:10px;padding:10px 9px;cursor:pointer;font:650 12px system-ui;transition:border-color .15s,background .15s}
+.btn:hover{border-color:#79dbff}.btn:focus-visible,select:focus-visible{outline:2px solid #79dbff;outline-offset:2px}
+.btn.active{background:linear-gradient(135deg,#116899,#3542a6);border-color:#6fb9ff;color:white}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 3px;font-size:12px;color:#a9bdd6}
+.row output{font-variant-numeric:tabular-nums;color:#deedff}
+select{font:650 12px system-ui;color:#e1f2ff;border:1px solid #345071;border-radius:9px;background:#172540;padding:7px;min-width:136px}
+input[type=range]{width:100%;accent-color:#70d8ff}
+.bottom{position:fixed;bottom:18px;right:18px;z-index:2;border:1px solid #31466a;background:#071122db;border-radius:13px;padding:11px 14px;font:12px ui-monospace,monospace;color:#93b6d6;white-space:nowrap}
+.status{color:#9be1f9;font:11px ui-monospace,monospace;margin-top:11px;line-height:1.6}
+.hint{font-size:11px;color:#849cb7;margin-top:10px;line-height:1.45}
+.alert{color:#ffd3a0}
+.ghost{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:28px;pointer-events:none;color:#cbdcf4;z-index:1}
+.ghost[hidden]{display:none}.ghost div{max-width:440px;background:#0c1930ed;padding:22px;border-radius:16px;border:1px solid #33466a}
+.ghost a{color:#83dfff}
+.note{display:block;color:#829ab9;font-size:10px;line-height:1.4;margin-top:8px}
+@media(max-width:600px){.panel{padding:14px;top:9px;left:9px;width:calc(100vw - 18px)}h1{font-size:21px}.bottom{bottom:9px;right:9px;font-size:10px}.row{margin-top:9px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Interactive GPU particle simulation"></canvas>
+<div class="ghost" id="fallback" hidden><div><strong>WebGPU is unavailable.</strong><p style="margin-top:8px">Open the exhibit in recent Chrome or Edge, served over HTTPS or localhost. A WebGPU device is required for the actual compute-shader simulation.</p></div></div>
+<div class="panel">
+  <div class="eyebrow">GPU compute · Digital Pensieve exhibit</div><h1>Emergence Engine</h1>
+  <p id="description">16× more agents by default. Flocks use GPU spatial bins instead of checking every particle against every other particle.</p>
+  <div class="modes" role="group" aria-label="Simulation mode"><button class="btn active" id="boids" type="button" aria-pressed="true">01 · Flocking</button><button class="btn" id="gravity" type="button" aria-pressed="false">02 · Gravity</button></div>
+  <div class="controls"><button class="btn" id="reset" type="button">↻ New universe</button><button class="btn" id="pause" type="button">Ⅱ Pause</button></div>
+  <label class="row" for="density"><span>Particle density</span><select id="density"><option value="4096">4,096 · Lite</option><option value="16384" selected>16,384 · High</option><option value="32768">32,768 · Ultra</option><option value="65536">65,536 · Extreme</option></select></label>
+  <label class="row" for="speed"><span>Simulation speed</span><output id="speedLabel">1.00×</output></label><input id="speed" type="range" min="0.15" max="2.5" step="0.05" value="1">
+  <label class="row" for="force"><span>Field / interaction strength</span><output id="forceLabel">1.0×</output></label><input id="force" type="range" min="0.1" max="3" step="0.1" value="1">
+  <div class="status" id="status" role="status">Initializing GPU…</div>
+  <div class="hint">Move pointer to attract · Hold click / touch to repel · Space to pause · Keys 1 / 2 switch modes.</div>
+  <small class="note">Two real WGSL update shaders. Flocking uses spatial binning; gravity uses an approximate particle-mesh field (not exact all-pairs N-body). High counts depend on your GPU.</small>
+</div>
+<div class="bottom">WEBGPU · <span id="countLabel">16,384</span> PARTICLES · <span id="fps">—</span> FPS</div>
+<script type="module">
+'use strict';
+const $=s=>document.querySelector(s);
+const canvas=$('#view'),status=$('#status'),fallback=$('#fallback');
+const GW=64,GH=48,CELLS=GW*GH,SLOTS=64,FW=40,FH=30,FIELD_CELLS=FW*FH,MAX_N=65536,WG=64;
+let N=16384, device,context,format,renderPipeline,clearPipeline,binPipeline,boidPipeline,gravFieldPipeline,gravStepPipeline;
+let paramsBuffer,countsBuffer,slotsBuffer,fieldBuffer,particles=[];
+let clearGroup,binGroups=[],boidGroups=[],fieldGroup,gravStepGroups=[],renderGroups=[];
+let mode='boids',paused=false,frame=0,last=performance.now(),frames=0,fpsLast=performance.now();
+let pointer={x:0,y:0,pressed:0,inside:0},speed=1,force=1;
+function aspect(){return Math.max(.5,innerWidth/Math.max(innerHeight,1));}
+function makeParticles(){
+  const d=new Float32Array(N*8),a=aspect();
+  for(let i=0;i<N;i++){
+    const j=i*8,t=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());
+    if(mode==='gravity'){
+      const cluster=i%3,angle=cluster*Math.PI*2/3,centerX=Math.cos(angle)*a*.33,centerY=Math.sin(angle)*.4;
+      const rx=Math.cos(t)*r*.32,ry=Math.sin(t)*r*.3;
+      d[j]=centerX+rx;d[j+1]=centerY+ry;
+      d[j+2]=-ry*.5+Math.cos(t+1)*.02;d[j+3]=rx*.5+Math.sin(t+1)*.02;
+    }else{
+      const family=i%5,fx=Math.cos(family*1.2566)*a*.22,fy=Math.sin(family*1.2566)*.18;
+      d[j]=Math.cos(t)*r*a*.65+fx;d[j+1]=Math.sin(t)*r*.65+fy;
+      d[j+2]=Math.cos(t+family*.77)*(.2+Math.random()*.1);
+      d[j+3]=Math.sin(t+family*.77)*(.2+Math.random()*.1);
+    }
+    d[j+4]=i/N;d[j+5]=Math.random();d[j+6]=0;d[j+7]=0;
+  }
+  return d;
+}
+const structs=`
+struct Particle{pos:vec2f,vel:vec2f,seed:vec2f,pad:vec2f};
+struct Params{delta:f32,count:f32,aspect:f32,force:f32,mouse:vec2f,mouseDown:f32,mouseInside:f32,time:f32,mode:f32,pad:vec2f};
+fn worldBounds(p:Params)->vec2f{return vec2f(p.aspect*1.2,1.2);}
+fn cellAt(pos:vec2f,p:Params)->vec2i{
+  let normalized=(pos/worldBounds(p)+vec2f(1.))*0.5;
+  return clamp(vec2i(floor(normalized*vec2f(64.,48.))),vec2i(0),vec2i(63,47));
+}
+`;
+const clearWGSL=`@group(0) @binding(0) var<storage,read_write> counts:array<atomic<u32>>;
+@compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3u){if(id.x<${CELLS}u){atomicStore(&counts[id.x],0u);}}`;
+const binWGSL=structs+`
+@group(0) @binding(0) var<storage,read> input:array<Particle>;
+@group(0) @binding(1) var<storage,read_write> counts:array<atomic<u32>>;
+@group(0) @binding(2) var<storage,read_write> slots:array<u32>;
+@group(0) @binding(3) var<uniform> p:Params;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
+ let i=id.x;if(i>=u32(p.count)){return;}
+ let cell=cellAt(input[i].pos,p);let index=u32(cell.y)*64u+u32(cell.x);
+ let offset=atomicAdd(&counts[index],1u);
+ if(offset<${SLOTS}u){slots[index*${SLOTS}u+offset]=i;}
+}`;
+const boidsWGSL=structs+`
+@group(0) @binding(0) var<storage,read> input:array<Particle>;
+@group(0) @binding(1) var<storage,read_write> output:array<Particle>;
+@group(0) @binding(2) var<storage,read_write> counts:array<atomic<u32>>;
+@group(0) @binding(3) var<storage,read> slots:array<u32>;
+@group(0) @binding(4) var<uniform> p:Params;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
+ let i=id.x;if(i>=u32(p.count)){return;}
+ var me=input[i];let own=cellAt(me.pos,p);
+ var separation=vec2f(0.);var averageVel=vec2f(0.);var averagePos=vec2f(0.);var close=0.;
+ for(var yy:i32=-3; yy<=3; yy=yy+1){
+  let cy=own.y+yy;if(cy<0||cy>=48){continue;}
+  for(var xx:i32=-3; xx<=3; xx=xx+1){
+   let cx=own.x+xx;if(cx<0||cx>=64){continue;}
+   let cell=u32(cy)*64u+u32(cx);
+   let howMany=min(atomicLoad(&counts[cell]),${SLOTS}u);
+   for(var k:u32=0u;k<howMany;k=k+1u){
+    let j=slots[cell*${SLOTS}u+k];if(i==j){continue;}
+    let other=input[j];let delta=other.pos-me.pos;let d2=dot(delta,delta);
+    if(d2<0.018225&&d2>0.000001){
+     averageVel+=other.vel;averagePos+=other.pos;close+=1.;
+     if(d2<0.0025){separation-=delta/(d2+0.0003);}
+    }
+   }
+  }
+ }
+ var steering=vec2f(0.);
+ if(close>0.){
+   let desired=normalize(averageVel/close+vec2f(0.000001))*.35;
+   steering+=(desired-me.vel)*.75+(averagePos/close-me.pos)*1.2+separation*.0025;
+ }
+ let bounds=worldBounds(p)*vec2f(.8,.79);
+ let edge=length(me.pos/bounds);
+ if(edge>.85){steering+=-normalize(me.pos/bounds+vec2f(0.000001))*(edge-.85)*.9;}
+ if(p.mouseInside>0.5){
+  let delta=p.mouse-me.pos;let d=length(delta);
+  if(d<.65&&d>.002){steering+=normalize(delta)*select(0.8,-2.4,p.mouseDown>0.5)*p.force*(.65-d);}
+ }
+ me.vel+=steering*p.delta*p.force;
+ let v=length(me.vel);me.vel=normalize(me.vel+vec2f(0.000001))*clamp(v,.12,.75);
+ me.pos+=me.vel*p.delta;
+ let limit=worldBounds(p)*vec2f(.98,.98);
+ if(abs(me.pos.x)>limit.x){me.pos.x=clamp(me.pos.x,-limit.x,limit.x);me.vel.x=-me.vel.x*.7;}
+ if(abs(me.pos.y)>limit.y){me.pos.y=clamp(me.pos.y,-limit.y,limit.y);me.vel.y=-me.vel.y*.7;}
+ output[i]=me;
+}`;
+const gravFieldWGSL=structs+`
+@group(0) @binding(0) var<storage,read_write> counts:array<atomic<u32>>;
+@group(0) @binding(1) var<storage,read_write> field:array<vec2f>;
+@group(0) @binding(2) var<uniform> p:Params;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
+ let i=id.x;if(i>=${FIELD_CELLS}u){return;}
+ let gx=i%${FW}u,gy=i/${FW}u;
+ let bounds=worldBounds(p);
+ let target=((vec2f(f32(gx)+.5,f32(gy)+.5)/vec2f(${FW}.,${FH}.))*2.-vec2f(1.))*bounds;
+ var acceleration=vec2f(0.);
+ for(var y:u32=0u;y<${GH}u;y=y+1u){
+  for(var x:u32=0u;x<${GW}u;x=x+1u){
+   let mass=f32(atomicLoad(&counts[y*${GW}u+x]));if(mass<.5){continue;}
+   let source=((vec2f(f32(x)+.5,f32(y)+.5)/vec2f(${GW}.,${GH}.))*2.-vec2f(1.))*bounds;
+   let delta=source-target;let d2=dot(delta,delta)+.012;
+   acceleration+=delta*inverseSqrt(d2)*(mass/d2);
+  }
+ }
+ field[i]=acceleration*(.000012*16384./max(p.count,1.));
+}`;
+const gravStepWGSL=structs+`
+@group(0) @binding(0) var<storage,read> input:array<Particle>;
+@group(0) @binding(1) var<storage,read_write> output:array<Particle>;
+@group(0) @binding(2) var<storage,read> field:array<vec2f>;
+@group(0) @binding(3) var<uniform> p:Params;
+fn sampleField(pos:vec2f,p:Params)->vec2f{
+ let f=(pos/worldBounds(p)*.5+vec2f(.5))*vec2f(${FW}.,${FH}.)-vec2f(.5);
+ let base=clamp(vec2i(floor(f)),vec2i(0),vec2i(${FW-1},${FH-1}));
+ let next=min(base+vec2i(1),vec2i(${FW-1},${FH-1}));
+ let w=clamp(f-vec2f(base),vec2f(0.),vec2f(1.));
+ let a=field[u32(base.y*${FW}+base.x)];let b=field[u32(base.y*${FW}+next.x)];
+ let c=field[u32(next.y*${FW}+base.x)];let d=field[u32(next.y*${FW}+next.x)];
+ return mix(mix(a,b,w.x),mix(c,d,w.x),w.y);
+}
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
+ let i=id.x;if(i>=u32(p.count)){return;}
+ var me=input[i];var acceleration=sampleField(me.pos,p);
+ acceleration+=-me.pos*.012;
+ if(p.mouseInside>0.5){let diff=p.mouse-me.pos;let d2=dot(diff,diff)+.018;
+   acceleration+=diff*inverseSqrt(d2)*select(.7,-2.8,p.mouseDown>.5)*p.force;}
+ me.vel=(me.vel+acceleration*p.delta*p.force)*.9994;
+ let v=length(me.vel);if(v>1.3){me.vel*=1.3/v;}
+ me.pos+=me.vel*p.delta;
+ let bounds=worldBounds(p)*.97;
+ if(abs(me.pos.x)>bounds.x){me.pos.x=clamp(me.pos.x,-bounds.x,bounds.x);me.vel.x=-me.vel.x*.8;}
+ if(abs(me.pos.y)>bounds.y){me.pos.y=clamp(me.pos.y,-bounds.y,bounds.y);me.vel.y=-me.vel.y*.8;}
+ output[i]=me;
+}`;
+const renderWGSL=structs+`
+@group(0) @binding(0) var<storage,read> particles:array<Particle>;
+@group(0) @binding(1) var<uniform> p:Params;
+struct VOut{@builtin(position) position:vec4f,@location(0) color:vec3f,@location(1) uv:vec2f};
+@vertex fn vs(@builtin(vertex_index) vertex:u32,@builtin(instance_index) inst:u32)->VOut{
+ let particle=particles[inst];
+ let corner=array<vec2f,6>(vec2f(-1.,-1.),vec2f(1.,-1.),vec2f(-1.,1.),vec2f(-1.,1.),vec2f(1.,-1.),vec2f(1.,1.))[vertex];
+ let dir=normalize(particle.vel+vec2f(.00001));let side=vec2f(-dir.y,dir.x);
+ let size=select(.0056,.0069,p.mode>.5)*clamp(sqrt(16384./max(p.count,1.)),.38,1.35);
+ let offset=(dir*corner.y*1.65+side*corner.x*.7)*size;
+ let speed=length(particle.vel),phase=particle.seed.x*6.28318+speed*1.9;
+ let flockColor=vec3f(.31+.33*sin(phase+1.1)*sin(phase+1.1),.60+.36*sin(phase+2.4)*sin(phase+2.4),.92);
+ let gravityColor=vec3f(.80+.2*sin(phase),.38+.32*sin(phase+1.8),.75+.25*sin(phase+4.));
+ var o:VOut;o.position=vec4f((particle.pos+offset)/vec2f(p.aspect,1.),0.,1.);
+ o.color=select(flockColor,gravityColor,p.mode>.5);o.uv=corner;return o;
+}
+@fragment fn fs(o:VOut)->@location(0) vec4f{
+ let r2=dot(o.uv,o.uv);let alpha=exp(-r2*3.5)*.43;
+ return vec4f(o.color*alpha,alpha);
+}`;
+function createBuffer(size,usage){return device.createBuffer({size,usage});}
+function reset(){
+ if(!device)return;
+ const data=makeParticles();
+ device.queue.writeBuffer(particles[0],0,data);
+ device.queue.writeBuffer(particles[1],0,data);
+ frame=0;
+}
+function setMode(next){
+ mode=next;const isBoid=mode==='boids';
+ for(const key of ['boids','gravity']){$('#'+key).classList.toggle('active',key===mode);$('#'+key).setAttribute('aria-pressed',String(key===mode));}
+ $('#description').textContent=isBoid?
+ 'FLOCKING · Separation, alignment and cohesion. GPU spatial bins let thousands of agents find nearby neighbors.':
+ 'GRAVITY · Thousands of orbiting particles generate an approximate gravitational field on a GPU mesh; clusters, streams and collisions emerge.';
+ reset();
+}
+function setDensity(value){
+ N=Math.min(MAX_N,Math.max(4096,Number(value)||16384));
+ $('#countLabel').textContent=N.toLocaleString('en-US');
+ reset();
+}
+async function init(){
+ if(!navigator.gpu){fallback.hidden=false;status.innerHTML='<span class="alert">WebGPU not supported on this browser/device.</span>';return;}
+ try{
+  const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter available');
+  device=await adapter.requestDevice();device.lost.then(info=>{status.textContent='GPU device lost: '+info.message;fallback.hidden=false;device=null;});
+  context=canvas.getContext('webgpu');if(!context)throw Error('WebGPU canvas context unavailable');
+  format=navigator.gpu.getPreferredCanvasFormat();
+  paramsBuffer=createBuffer(48,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  particles=[createBuffer(MAX_N*32,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),createBuffer(MAX_N*32,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)];
+  countsBuffer=createBuffer(CELLS*4,GPUBufferUsage.STORAGE);
+  slotsBuffer=createBuffer(CELLS*SLOTS*4,GPUBufferUsage.STORAGE);
+  fieldBuffer=createBuffer(FIELD_CELLS*8,GPUBufferUsage.STORAGE);
+  function layout(entries){return device.createBindGroupLayout({entries});}
+  const storage=(binding,visibility,type='read-only-storage')=>({binding,visibility,buffer:{type}});
+  const uniform=(binding,visibility)=>({binding,visibility,buffer:{type:'uniform'}});
+  const compute=GPUShaderStage.COMPUTE,vertex=GPUShaderStage.VERTEX;
+  const clearL=layout([storage(0,compute,'storage')]);
+  const binL=layout([storage(0,compute),storage(1,compute,'storage'),storage(2,compute,'storage'),uniform(3,compute)]);
+  const boidL=layout([storage(0,compute),storage(1,compute,'storage'),storage(2,compute,'storage'),storage(3,compute),uniform(4,compute)]);
+  const fieldL=layout([storage(0,compute,'storage'),storage(1,compute,'storage'),uniform(2,compute)]);
+  const gravL=layout([storage(0,compute),storage(1,compute,'storage'),storage(2,compute),uniform(3,compute)]);
+  const renderL=layout([storage(0,vertex),uniform(1,vertex)]);
+  async function checkedShader(code,label){
+    const shader=device.createShaderModule({code,label});
+    const info=await shader.getCompilationInfo();
+    const problems=info.messages.filter(x=>x.type==='error');
+    if(problems.length)throw Error(label+' WGSL: '+problems.slice(0,3).map(m=>`line ${m.lineNum}:${m.linePos} ${m.message}`).join('; '));
+    return shader;
+  }
+  async function pipeline(code,L,name){
+    const shader=await checkedShader(code,name);
+    return await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[L]}),compute:{module:shader,entryPoint:'main'}});
+  }
+  clearPipeline=await pipeline(clearWGSL,clearL,'clear');binPipeline=await pipeline(binWGSL,binL,'bin');boidPipeline=await pipeline(boidsWGSL,boidL,'boids');
+  gravFieldPipeline=await pipeline(gravFieldWGSL,fieldL,'gravity field');gravStepPipeline=await pipeline(gravStepWGSL,gravL,'gravity step');
+  const renderModule=await checkedShader(renderWGSL,'particles render');
+  renderPipeline=await device.createRenderPipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[renderL]}),vertex:{module:renderModule,entryPoint:'vs'},fragment:{module:renderModule,entryPoint:'fs',targets:[{format,blend:{color:{srcFactor:'one',dstFactor:'one',operation:'add'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}}}]},primitive:{topology:'triangle-list'}});
+  function group(L,entries){return device.createBindGroup({layout:L,entries:entries.map((b,i)=>({binding:i,resource:{buffer:b}}))});}
+  clearGroup=group(clearL,[countsBuffer]);
+  fieldGroup=group(fieldL,[countsBuffer,fieldBuffer,paramsBuffer]);
+  for(let i=0;i<2;i++){
+   binGroups[i]=group(binL,[particles[i],countsBuffer,slotsBuffer,paramsBuffer]);
+   boidGroups[i]=group(boidL,[particles[i],particles[1-i],countsBuffer,slotsBuffer,paramsBuffer]);
+   gravStepGroups[i]=group(gravL,[particles[i],particles[1-i],fieldBuffer,paramsBuffer]);
+   renderGroups[i]=group(renderL,[particles[i],paramsBuffer]);
+  }
+  resize();reset();
+  status.textContent='● GPU ONLINE · 2 update shaders · spatial grid + gravity field';
+  requestAnimationFrame(tick);
+ }catch(e){console.error(e);fallback.hidden=false;fallback.querySelector('strong').textContent='WebGPU initialization or shader compilation failed.';status.innerHTML='<span class="alert">'+String(e.message).replaceAll('<','&lt;')+'</span>';}
+}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(innerWidth*dpr));canvas.height=Math.max(1,Math.floor(innerHeight*dpr));if(context&&device)context.configure({device,format,alphaMode:'opaque'});}
+function tick(now){
+ if(!device)return;
+ const dt=Math.min((now-last)/1000,.033);last=now;
+ const uniforms=new Float32Array(12);uniforms[0]=paused?0:Math.min(dt,.025)*speed;uniforms[1]=N;uniforms[2]=aspect();uniforms[3]=force;
+ uniforms[4]=pointer.x;uniforms[5]=pointer.y;uniforms[6]=pointer.pressed;uniforms[7]=pointer.inside;
+ uniforms[8]=now/1000;uniforms[9]=mode==='gravity'?1:0;
+ device.queue.writeBuffer(paramsBuffer,0,uniforms);
+ const encoder=device.createCommandEncoder();
+ if(!paused){
+  const clear=encoder.beginComputePass();clear.setPipeline(clearPipeline);clear.setBindGroup(0,clearGroup);clear.dispatchWorkgroups(Math.ceil(CELLS/256));clear.end();
+  const bin=encoder.beginComputePass();bin.setPipeline(binPipeline);bin.setBindGroup(0,binGroups[frame%2]);bin.dispatchWorkgroups(Math.ceil(N/WG));bin.end();
+  if(mode==='gravity'){
+   const grid=encoder.beginComputePass();grid.setPipeline(gravFieldPipeline);grid.setBindGroup(0,fieldGroup);grid.dispatchWorkgroups(Math.ceil(FIELD_CELLS/WG));grid.end();
+  }
+  const step=encoder.beginComputePass();step.setPipeline(mode==='boids'?boidPipeline:gravStepPipeline);step.setBindGroup(0,mode==='boids'?boidGroups[frame%2]:gravStepGroups[frame%2]);step.dispatchWorkgroups(Math.ceil(N/WG));step.end();
+  frame++;
+ }
+ const rp=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),clearValue:{r:.012,g:.023,b:.055,a:1},loadOp:'clear',storeOp:'store'}]});
+ rp.setPipeline(renderPipeline);rp.setBindGroup(0,renderGroups[frame%2]);rp.draw(6,N);rp.end();
+ device.queue.submit([encoder.finish()]);
+ frames++;
+ if(now-fpsLast>700){const fps=Math.round(frames*1000/(now-fpsLast));$('#fps').textContent=fps;frames=0;fpsLast=now;
+   status.textContent=fps<24&&N>4096?'● GPU ONLINE · Lower particle density for smoother motion':'● GPU ONLINE · 2 update shaders · spatial grid + gravity field';}
+ requestAnimationFrame(tick);
+}
+function move(e){const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width*2-1)*aspect();pointer.y=1-(e.clientY-r.top)/r.height*2;pointer.inside=1;}
+canvas.addEventListener('pointermove',move);
+canvas.addEventListener('pointerdown',e=>{move(e);pointer.pressed=1;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerup',()=>{pointer.pressed=0;});
+canvas.addEventListener('pointercancel',()=>{pointer.pressed=0;});
+canvas.addEventListener('pointerleave',()=>{if(!pointer.pressed)pointer.inside=0;});
+$('#boids').onclick=()=>setMode('boids');$('#gravity').onclick=()=>setMode('gravity');
+$('#reset').onclick=reset;$('#pause').onclick=()=>{$('#pause').textContent=(paused=!paused)?'▶ Resume':'Ⅱ Pause';};
+$('#density').onchange=e=>setDensity(e.target.value);
+$('#speed').oninput=e=>{$('#speedLabel').textContent=(speed=+e.target.value).toFixed(2)+'×';};
+$('#force').oninput=e=>{$('#forceLabel').textContent=(force=+e.target.value).toFixed(1)+'×';};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){e.preventDefault();$('#pause').click();}if(e.key==='1')setMode('boids');if(e.key==='2')setMode('gravity');});
+addEventListener('resize',resize);
+if(matchMedia('(pointer:coarse)').matches){$('#density').value='4096';N=4096;$('#countLabel').textContent='4,096';}
+init();
+</script>
+</body>
+</html>
