@@ -8,12 +8,31 @@ export const framePath = file => isStillImage(file)
   : paintingPath(file);
 // Voice permission belongs to the selected original exhibit, never a background
 // instance, remote navigation, or an editable fork that reuses the painting frame.
-export function paintingFrameAllow(file, active = false, source = typeof file === 'string' ? framePath(file) : '') {
+export function paintingFrameAllow(file, active = false, source = typeof file === 'string' ? framePath(file) : '', base = globalThis.location?.origin) {
+  if (file === 'aurora-karaoke.html') {
+    const microphonePolicy = paintingMicrophonePolicy(source, { interactive: active, base });
+    return `fullscreen; ${microphonePolicy || "microphone 'none'"}`;
+  }
   if (file !== 'echo-swarm.html') return 'fullscreen';
   return active && source === paintingPath(file)
     ? "microphone 'self'; autoplay 'self'; fullscreen 'self'"
     : "microphone 'none'; autoplay 'none'; fullscreen 'self'";
 }
+
+// Scope the permission change to this first-party exhibit. Its passive previews
+// cannot request a microphone; every other painting keeps its existing policy.
+export function paintingMicrophonePolicy(src, { interactive = false, base = globalThis.location?.origin } = {}) {
+  try {
+    const parent = new URL(base);
+    const target = new URL(src, parent);
+    if (!/^https?:$/.test(parent.protocol) || target.origin !== parent.origin) return '';
+    if (target.username || target.password || target.pathname !== '/visualizations/aurora-karaoke.html') return '';
+    return interactive ? "microphone 'self'" : "microphone 'none'";
+  } catch {
+    return '';
+  }
+}
+
 export function museumLink(file, base = location.origin) {
   const url = new URL('/mueseum-mode/', base);
   url.searchParams.set('painting', file);
