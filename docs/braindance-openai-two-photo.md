@@ -17,6 +17,12 @@ The keyframe strip allows checking/unchecking images. Up to **8 evenly spaced fr
 
 Provide **Reconstruction priorities** and explicitly check the consent box before choosing **Scene reconstruction w/ OpenAI**. The generated Three.js view appears on the right. Drag to orbit, scroll to zoom, select furniture, view observed/inferred labels, export GLB or choose **Use scene in Braindance** to place clue pins.
 
+## Where to find it in the OpenAI video modal
+
+The Gaussian-splat loader is available in **two places** on the live Braindance page: (1) the left capture panel under **One 3D room · all frames** and (2) **inside Scene reconstruction w/ OpenAI**, directly underneath the right-hand Three.js preview under the heading **Photorealistic room · Gaussian splats**. Click **Open a trained Gaussian splat** to select a trained PLY/SPZ/SPLAT/KSPLAT file. It renders beside the left-hand video keyframes using the existing Spark + Three.js implementation. Click **Use Gaussian splat in Braindance** to transfer the original splat to the main viewer and place clue pins.
+
+This is a **file importer**, not a training service. The separate OpenAI scene button still produces a primitive, inferred GLB room. The GPU/COLMAP service still returns an ordinary PLY point cloud. The separate Modal Splatfacto training script below remains experimental and has not been connected to either button. Because splats contain Gaussian scale, rotation, opacity and learned appearance, **Export GLB** is deliberately disabled when a splat is previewed.
+
 ## API contract and model selection
 
 The museum's authenticated-to-provider Bun endpoint is `POST /api/braindance/openai-scene`. It accepts JSON `{images:[dataUrl,...],frameTimes:[number|null,...],notes:"..."}` with **2–12 JPEG/PNG/WebP images**, each at most **1 MiB**, and request body at most **16 MiB**. Video keyframe time offsets are optional and may be `null` for still photographs. The browser uses at most 960px JPEG images and recompresses locally before submission.

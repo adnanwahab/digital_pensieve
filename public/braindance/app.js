@@ -668,12 +668,17 @@ $('openai-open').addEventListener('click', async () => {
           onUseScene: async file => {
             await loadModelFile(file);
             if (state.model) {
-              state.model.provenance = 'OpenAI inferred from two reference photos; not measured';
-              $('scene-eyebrow').textContent = 'OPENAI TWO-PHOTO INFERENCE';
-              $('scene-title').textContent = 'Inferred room from two photographs';
+              state.model.provenance = 'OpenAI visual inference from selected reference frames; not measured';
+              $('scene-eyebrow').textContent = 'OPENAI MULTI-FRAME INFERENCE';
+              $('scene-title').textContent = 'Inferred room from reference images';
               $('geometry-kind').textContent = 'OpenAI visual inference · illustrative Three.js geometry';
               $('geometry-note').textContent = 'Furniture shapes and spatial layout were inferred, not surveyed. Select and annotate objects; verify interpretations against the original photographs.';
             }
+          },
+          onUseSplat: async file => {
+            // Import the original splat, not a fake mesh conversion. The main
+            // Braindance viewer owns clue anchors and portable case exports.
+            await loadSplatFile(file);
           }
         }))
         .catch(error => { openaiComparisonPromise = null; throw error; });

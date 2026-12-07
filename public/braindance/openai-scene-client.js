@@ -161,10 +161,11 @@ export class TwoPhotoSceneViewer {
   }
 }
 
-export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}}={}) {
+export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{},onUseSplat=async()=>{}}={}) {
   const dialog=$('openai-scene-dialog');
   const status=$('openai-scene-status');
-  let scene=null, viewer=null, busy=false, mediaBusy=false, apiAvailable=true, requestController=null;
+  let scene=null, viewer=null, splatViewer=null, splatFile=null, splatLoading=false, previewMode='empty', splatLoadAttempt=0;
+  let busy=false, mediaBusy=false, apiAvailable=true, requestController=null;
   let candidates=[], selected=new Set(), sourceMode='captured';
   let stream=null, recorder=null, recording=false, finishingRecording=false;
   let frameTimer=null, recordedAt=0, clipFile=null, clipUrl=null, sessionTicket=0;
@@ -176,10 +177,13 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
   function updateUi() {
     const summary=candidateSummary(candidates, selected);
     $('openai-selected-count').textContent=summary.selected+' selected · '+summary.total+' available (max '+sourceMax+')';
-    $('openai-run').disabled=busy||mediaBusy||recording||finishingRecording||!apiAvailable||!summary.valid||!$('openai-consent').checked;
+    $('openai-run').disabled=busy||splatLoading||mediaBusy||recording||finishingRecording||!apiAvailable||!summary.valid||!$('openai-consent').checked;
     $('openai-run').textContent=busy?'Reconstructing with OpenAI…':'Scene reconstruction w/ OpenAI · '+summary.selected+' frames';
-    $('openai-download-glb').disabled=busy||!scene;
-    $('openai-use-scene').disabled=busy||!scene;
+    $('openai-download-glb').disabled=busy||splatLoading||previewMode!=='openai'||!scene;
+    $('openai-use-scene').disabled=busy||splatLoading||(previewMode==='splat'?!splatFile:!scene);
+    $('openai-use-scene').textContent=previewMode==='splat'?'Use Gaussian splat in Braindance':'Use scene in Braindance';
+    $('openai-splat-import').disabled=busy||splatLoading||recording||finishingRecording;
+    $('openai-splat-import').textContent=splatLoading?'Opening trained splat…':'Open a trained Gaussian splat';
     $('openai-camera-toggle').disabled=busy||mediaBusy||recording||finishingRecording;
     $('openai-camera-toggle').textContent=stream?'Turn camera off':'Enable webcam';
     $('openai-capture-still').disabled=!stream||recording||mediaBusy||busy||candidates.length>=MAX_VIDEO_CANDIDATES;
@@ -192,12 +196,70 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
   }
 
   function clearGeneratedScene() {
-    scene=null;
+    // Changing reference frames does not discard a separately imported
+    // Gaussian splat. Its source geometry belongs to the user.
+    if(previewMode==='splat')return;
+    scene=null;previewMode='empty';
     if(viewer){viewer.clear();$('openai-viewer-empty').hidden=false;}
     $('openai-object-list').replaceChildren();
     $('openai-scene-note-list').replaceChildren();
     $('openai-object-detail').textContent='Select an object in the generated scene for its description and evidence.';
     $('openai-scene-heading').textContent='Video frames → editable Three.js room';
+    $('openai-view-kind').textContent='Generated Three.js scene';
+  }
+
+  function releaseSplatPreview() {
+    ++splatLoadAttempt;
+    if(splatViewer){splatViewer.dispose();splatViewer=null;}
+    splatFile=null;splatLoading=false;
+    if(previewMode==='splat')previewMode='empty';
+  }
+
+  async function importTrainedSplat(file) {
+    if(!file||!dialog.open||busy||splatLoading||recording)return;
+    if(file.size>80*1024*1024||file.size<100){
+      $('openai-splat-status').textContent='Choose a trained Gaussian splat file under 80 MB.';
+      return;
+    }
+    const attempt=++splatLoadAttempt,session=sessionTicket;
+    splatLoading=true;updateUi();
+    $('openai-splat-status').textContent='Loading Spark and decoding your splat locally. The file is not uploaded to OpenAI or Modal…';
+    let pendingViewer=null;
+    try {
+      // Drop the previous graphics context before allocating the splat buffers.
+      if(viewer){viewer.dispose();viewer=null;}
+      if(splatViewer){splatViewer.dispose();splatViewer=null;}
+      scene=null;splatFile=null;previewMode='empty';
+      $('openai-viewer-empty').hidden=true;
+      const { BraindanceViewer }=await import('./viewer.js');
+      if(session!==sessionTicket||attempt!==splatLoadAttempt||!dialog.open)return;
+      pendingViewer=new BraindanceViewer($('openai-scene-viewport'),{
+        onStats: info => {
+          if(info.mode==='error')$('openai-splat-status').textContent=info.message;
+        }
+      });
+      const result=await pendingViewer.loadSplat(file);
+      if(session!==sessionTicket||attempt!==splatLoadAttempt||!dialog.open)return;
+      if(!result)throw new Error('The splat file did not produce an interactive 3D scene.');
+      splatViewer=pendingViewer;pendingViewer=null;
+      splatFile=file;previewMode='splat';
+      $('openai-view-kind').textContent='Gaussian-splat room · Three.js';
+      $('openai-scene-heading').textContent='Video frames + photorealistic Gaussian-splat room';
+      $('openai-object-list').replaceChildren();
+      $('openai-scene-note-list').replaceChildren();
+      $('openai-object-detail').textContent='Photographic appearance preview. Choose “Use Gaussian splat in Braindance” to place spatial clue pins on visible splats.';
+      $('openai-splat-status').textContent='Opened '+Number(result.count||0).toLocaleString()+' trained splats locally. Orbit the result beside your captured frames. Use it in Braindance to annotate clues.';
+      setStatus('Gaussian splat preview loaded; the original splat file is not converted to GLB or sent to OpenAI.');
+    }catch(error){
+      if(session===sessionTicket&&attempt===splatLoadAttempt&&dialog.open){
+        $('openai-viewer-empty').hidden=false;
+        $('openai-view-kind').textContent='Generated Three.js scene';
+        $('openai-splat-status').textContent='Could not open trained splat: '+error.message;
+      }
+    }finally{
+      pendingViewer?.dispose();
+      if(attempt===splatLoadAttempt){splatLoading=false;updateUi();}
+    }
   }
 
   function updateVideoStage() {
@@ -499,8 +561,10 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
 
   async function generate(){
     const shots=selectedFrames();
-    if(busy||mediaBusy||recording||finishingRecording||!apiAvailable||!$('openai-consent').checked||shots.length<MIN_OPENAI_SCENE_FRAMES||shots.length>MAX_OPENAI_SCENE_FRAMES)return;
-    busy=true;clearGeneratedScene();updateUi();
+    if(busy||splatLoading||mediaBusy||recording||finishingRecording||!apiAvailable||!$('openai-consent').checked||shots.length<MIN_OPENAI_SCENE_FRAMES||shots.length>MAX_OPENAI_SCENE_FRAMES)return;
+    busy=true;
+    if(previewMode!=='splat')clearGeneratedScene();
+    updateUi();
     setStatus('Submitting '+shots.length+' selected still frames to OpenAI. The raw video stays on your device. The resulting scene is an illustrative interpretation…');
     const controller=new AbortController();requestController=controller;
     const timeout=setTimeout(()=>controller.abort(),110000);
@@ -524,12 +588,15 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
       if(!res.ok)throw new Error(result.error||'The OpenAI API could not reconstruct the room.');
       if(!dialog.open)return;
       if(!result.scene?.objects?.length)throw new Error('OpenAI returned no editable objects.');
+      if(splatViewer)releaseSplatPreview();
       if(!viewer)viewer=new TwoPhotoSceneViewer($('openai-scene-viewport'),item=>{
         $('openai-object-detail').textContent=item.label+' · '+item.description+' · '+item.evidence+' evidence · '+Math.round(item.confidence*100)+'% estimated confidence';
       });
       viewer.populate(result.scene);
       $('openai-viewer-empty').hidden=true;
-      scene=result.scene;
+      scene=result.scene;previewMode='openai';
+      $('openai-view-kind').textContent='Generated Three.js scene';
+      $('openai-splat-status').textContent='Splat imports are separate from OpenAI-inferred primitive geometry. Import a trained splat to compare it instead.';
       $('openai-scene-heading').textContent=safeText(scene.title);
       $('openai-object-list').replaceChildren();
       scene.objects.forEach(item=>{
@@ -552,7 +619,7 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
   }
 
   async function toGlb(name){
-    if(!scene||!viewer)throw Error('Generate a scene first.');
+    if(previewMode!=='openai'||!scene||!viewer)throw Error('Generate an OpenAI scene to export GLB. A trained Gaussian splat must be saved in its original format.');
     return new File([await viewer.toGLB()],name,{type:'model/gltf-binary'});
   }
 
@@ -562,9 +629,19 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
   }
 
   async function useScene(){
+    if(busy||splatLoading)return;
     busy=true;updateUi();
-    try{const file=await toGlb('openai-webcam-video-room.glb');await onUseScene(file);dialog.close();}
-    catch(error){setStatus('Could not use the room in Braindance: '+error.message);}
+    try{
+      if(previewMode==='splat'&&splatFile){
+        const file=splatFile;
+        releaseSplatPreview(); // avoid two WebGL instances holding duplicate splat buffers
+        await onUseSplat(file);
+      }else{
+        const file=await toGlb('openai-webcam-video-room.glb');
+        await onUseScene(file);
+      }
+      dialog.close();
+    }catch(error){setStatus('Could not use the room in Braindance: '+error.message);}
     finally{busy=false;updateUi();}
   }
 
@@ -606,6 +683,11 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
   $('openai-photo-files').addEventListener('change',event=>{
     const files=[...event.target.files];event.target.value='';if(files.length)importPhotos(files);
   });
+  $('openai-splat-import').addEventListener('click',()=>$('openai-splat-file').click());
+  $('openai-splat-file').addEventListener('change',event=>{
+    const file=event.target.files?.[0];event.target.value='';
+    if(file)importTrainedSplat(file);
+  });
   $('openai-consent').addEventListener('change',updateUi);
   $('openai-run').addEventListener('click',generate);
   $('openai-download-glb').addEventListener('click',downloadGLB);
@@ -616,7 +698,10 @@ export function installOpenAIComparison({getFrames=()=>[],onUseScene=async()=>{}
     sessionTicket++;requestController?.abort();stopFrameTimer();
     recorder?.dispose();recorder=null;recording=false;finishingRecording=false;
     stopCamera();clearClip();
-    viewer?.dispose();viewer=null;scene=null;clearGeneratedScene();
+    viewer?.dispose();viewer=null;scene=null;
+    releaseSplatPreview();previewMode='empty';
+    clearGeneratedScene();
+    $('openai-splat-status').textContent='Splat rendering runs locally with WebGL2. Train a Gaussian splat from overlapping room frames first; the OpenAI scene button and current Modal reconstruction button do not train splats automatically.';
     candidates=[];selected.clear();busy=false;mediaBusy=false;updateUi();
   });
   return {open};
