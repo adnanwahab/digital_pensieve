@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'pensieve-and-consensus.html': {
+    title: 'Pensieve — A World of Thoughts',
+    description: 'Two WebGPU particle worlds: recall a memory as a tree of light, face, galaxy or dream, then explore planetary consensus across six synthetic communities. Scatter and reform particles, orbit the scenes, adjust open-mindedness and cross-community dialogue, and follow live opinion metrics. Automatic WebGL2 and Canvas fallbacks.'
+  },
   'voice-diagnostics.html': {
     title: 'Voice Lab — Microphone Diagnostics',
     description: 'Troubleshoot voice games: check browser permissions, iframe policy, actual microphone input with a local audio meter, and speech recognition separately. Includes Chrome, macOS and cloud browser setup.'
