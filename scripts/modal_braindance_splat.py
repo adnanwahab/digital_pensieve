@@ -52,7 +52,7 @@ def extract_room_images(data: bytes, destination: Path) -> int:
             if total > MAX_EXPANDED_BYTES or image.file_size > 18 * 1024 * 1024:
                 raise ValueError("Uncompressed frame data exceeds safety limits.")
             content = archive.read(image)
-            if not content.startswith(b"\\xff\\xd8"):
+            if not content.startswith(bytes((0xFF, 0xD8))):
                 raise ValueError("Expected encoded JPEG frames.")
             (destination / name.rsplit("/", 1)[1]).write_bytes(content)
     return len(images)
