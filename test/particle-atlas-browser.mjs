@@ -6,7 +6,7 @@ import {catalog} from '../public/particle-compute-atlas/registry.js';
 const base=process.env.PARTICLE_ATLAS_BASE||'http://127.0.0.1:8197',out=process.env.PARTICLE_ATLAS_OUT||'artifacts/particle-atlas';
 await mkdir(out,{recursive:true});
 const software=process.env.PARTICLE_ATLAS_SOFTWARE==='1';
-const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--no-sandbox','--enable-unsafe-webgpu','--enable-webgpu-developer-features',...(software?['--use-angle=swiftshader','--use-webgpu-adapter=swiftshader','--enable-unsafe-swiftshader','--enable-dawn-features=allow_unsafe_apis','--disable-gpu-sandbox','--enable-logging=stderr']:[])]});
+const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--no-sandbox','--enable-unsafe-webgpu','--enable-webgpu-developer-features',...(software?['--use-angle=vulkan','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--use-webgpu-adapter=swiftshader','--enable-unsafe-swiftshader','--enable-dawn-features=allow_unsafe_apis','--disable-gpu-sandbox','--enable-logging=stderr']:[])]});
 const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,extraHTTPHeaders:{'Accept-Encoding':'identity'},acceptDownloads:true});
 const page=await context.newPage(),errors=[];let current='init';
 page.on('pageerror',e=>errors.push({mode:current,type:'pageerror',message:e.message}));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404'))errors.push({mode:current,type:'console',message:m.text().slice(0,2000)});});
