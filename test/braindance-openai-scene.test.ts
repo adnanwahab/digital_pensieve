@@ -155,7 +155,7 @@ describe("Braindance two-photo OpenAI scene reconstruction",()=>{
     expect(frontend).toContain("new GLTFExporter()");
     expect(frontend).toContain("new TwoPhotoSceneViewer"); // fixed below if needed
     expect(app).toContain("onUseScene: async file =>");
-    expect(docs).toContain("Two-photo room reconstruction with OpenAI");
+    expect(docs).toContain("Webcam video and multi-photo reconstruction with OpenAI");
     expect(backend).toContain("createBraindanceSceneHandler");
   });
 });
