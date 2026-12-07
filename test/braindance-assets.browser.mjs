@@ -53,6 +53,9 @@ try {
  await page.locator('#overview').click();const overview=await snap(page);await page.locator('#inside').click();const inside=await snap(page);assert(dist(overview.camera.position,inside.camera.position)>1);
  await page.locator('#recorder-view').click();await page.locator('#timeline').evaluate(el=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>window.__braindanceQa.snapshot().editor_time===12);s=await snap(page);assert.equal(s.editor_time,12);
+ // Leave follow mode before testing free movement; recorder playback would
+ // otherwise overwrite the camera in the same frame as keyboard walking.
+ await page.locator('#recorder-view').click();assert.equal(await page.locator('#recorder-view').textContent(),'Recorder POV');
  await page.locator('#overview').click();await page.mouse.click(990,440);const beforeWalk=await snap(page);
  await page.keyboard.down('w');
  try{
@@ -63,10 +66,17 @@ try {
    return Math.hypot(...current.map((value,index)=>value-position[index]))>.03;
   },beforeWalk.camera.position,{timeout:20000});
  }finally{await page.keyboard.up('w');}
- const afterWalk=await snap(page);assert(dist(beforeWalk.camera.position,afterWalk.camera.position)>.03);
+ const afterWalk=await snap(page);const walkDistance=dist(beforeWalk.camera.position,afterWalk.camera.position);assert(walkDistance>.03);
+ const walkDelta=afterWalk.camera.position.map((value,index)=>value-beforeWalk.camera.position[index]);
+ const targetDelta=afterWalk.camera.target.map((value,index)=>value-beforeWalk.camera.target[index]);
+ const forward=beforeWalk.camera.target.map((value,index)=>index===1?0:value-beforeWalk.camera.position[index]);
+ const forwardDistance=walkDelta.reduce((sum,value,index)=>sum+value*forward[index],0)/Math.hypot(...forward);
+ assert(forwardDistance>.03,'W moves forward along the camera view');
+ assert(Math.abs(walkDelta[1])<.000001,'W walking stays horizontal');
+ assert(dist(walkDelta,targetDelta)<.000001,'W translates camera and orbit target together');
  await page.mouse.move(950,410);await page.mouse.down();await page.mouse.move(1100,450,{steps:10});await page.mouse.up();const afterOrbit=await snap(page);assert(dist(afterWalk.camera.position,afterOrbit.camera.position)>.01);
  await page.locator('[data-layer="audio"]').click();await page.locator('#evidence .clue').first().click();s=await snap(page);assert.equal(s.layer,'audio');assert(s.editor_time>0);
- checks.push({check:'10cm left/right, overview/inside, recorder timeline, keyboard walking, orbit dragging and audio-clue focus respond',passed:true});
+ checks.push({check:'10cm left/right, overview/inside, recorder timeline, keyboard walking, orbit dragging and audio-clue focus respond',passed:true,walking:{distance_m:walkDistance,forward_distance_m:forwardDistance,vertical_m:walkDelta[1],camera_target_displacement_error_m:dist(walkDelta,targetDelta)}});
  phase='Museum and privacy invariants';
  const wrapper=await context.request.get(BASE+'/visualizations/braindance-webgpu-lab.html');assert.equal(wrapper.status(),200);assert((await wrapper.text()).includes('src="/braindance/webgpu-lab.html"'));
  const museum=await context.request.get(BASE+'/mueseum-mode/');assert.equal(museum.status(),200);
