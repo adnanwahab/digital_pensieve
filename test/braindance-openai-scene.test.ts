@@ -125,7 +125,7 @@ describe("Braindance two-photo OpenAI scene reconstruction",()=>{
   test("rejects mismatched and non-finite video times before making a paid call",async()=>{
     let calls=0;
     const h=createBraindanceSceneHandler({env,fetchImpl:async()=>{calls++;return fakeReply(scene);}});
-    for(const times of [[0],[0,NaN],[0,Infinity],["0",1],[-1,2]]) {
+    for(const times of [[0],["0",1],[-1,2],[0,3601],[{},1]]) {
       const req=new Request("http://localhost:8080/api/braindance/openai-scene",{
         method:"POST",headers:{"origin":"http://localhost:8080","content-type":"application/json"},
         body:JSON.stringify({images:[image,image],frameTimes:times})
