@@ -54,7 +54,16 @@ try {
  await page.locator('#recorder-view').click();await page.locator('#timeline').evaluate(el=>{el.value='12';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>window.__braindanceQa.snapshot().editor_time===12);s=await snap(page);assert.equal(s.editor_time,12);
  await page.locator('#overview').click();await page.mouse.click(990,440);const beforeWalk=await snap(page);
- await page.keyboard.down('w');await page.waitForTimeout(350);await page.keyboard.up('w');const afterWalk=await snap(page);assert(dist(beforeWalk.camera.position,afterWalk.camera.position)>.03);
+ await page.keyboard.down('w');
+ try{
+  // SwiftShader can take longer than 350ms to draw one frame. Observe the
+  // walking result instead of releasing the key before that first frame.
+  await page.waitForFunction(position=>{
+   const current=window.__braindanceQa.snapshot().camera.position;
+   return Math.hypot(...current.map((value,index)=>value-position[index]))>.03;
+  },beforeWalk.camera.position,{timeout:20000});
+ }finally{await page.keyboard.up('w');}
+ const afterWalk=await snap(page);assert(dist(beforeWalk.camera.position,afterWalk.camera.position)>.03);
  await page.mouse.move(950,410);await page.mouse.down();await page.mouse.move(1100,450,{steps:10});await page.mouse.up();const afterOrbit=await snap(page);assert(dist(afterWalk.camera.position,afterOrbit.camera.position)>.01);
  await page.locator('[data-layer="audio"]').click();await page.locator('#evidence .clue').first().click();s=await snap(page);assert.equal(s.layer,'audio');assert(s.editor_time>0);
  checks.push({check:'10cm left/right, overview/inside, recorder timeline, keyboard walking, orbit dragging and audio-clue focus respond',passed:true});
