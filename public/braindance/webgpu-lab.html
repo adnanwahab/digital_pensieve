@@ -360,7 +360,16 @@ try{
  const r=await fetch('./webgpu-casebook.json');if(!r.ok)throw Error('HTTP '+r.status);
  casebook=await r.json();
  const sel=el('scene-select');for(const s of casebook.scenes){const opt=document.createElement('option');opt.value=s.id;opt.textContent=s.title;sel.append(opt);}
- sel.addEventListener('change',()=>setScene(sel.value));setScene(casebook.scenes[0].id);
+ const search=new URLSearchParams(location.search);
+ const requestedScene=search.get('scene');
+ const initialScene=casebook.scenes.some(x=>x.id===requestedScene)?requestedScene:casebook.scenes[0].id;
+ sel.value=initialScene;
+ sel.addEventListener('change',()=>{
+   setScene(sel.value);
+   const u=new URL(location.href);u.searchParams.set('scene',sel.value);
+   history.replaceState(null,'',u);
+ });
+ setScene(initialScene);
 }catch(e){el('scene-title').textContent='Casebook unavailable';el('scene-question').textContent=e.message;}
 try{
  await renderer.init();
