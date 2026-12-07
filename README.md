@@ -1,3 +1,9 @@
+# Aurora Karaoke
+
+[Sing in Aurora Karaoke](https://digital-pensieve.fly.dev/visualizations/aurora-karaoke.html) or [open its museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=aurora-karaoke.html). Three original songs combine local Web Audio pitch detection, a Three.js particle stage, a D3 melody timeline, streaks, sustain bonuses, and star power.
+
+The existing Bun backend serves the game and its local assets. No API key or audio upload is needed. Use headphones, allow the microphone when prompted, or choose the simulated demo. See [gameplay, implementation, and Chrome troubleshooting](docs/aurora-karaoke.md).
+
 # Echo Swarm
 
 [Play Echo Swarm](https://digital-pensieve.fly.dev/visualizations/echo-swarm.html) or [find it in the museum](https://digital-pensieve.fly.dev/?painting=echo-swarm.html). Speak or type to choreograph up to 24,000 particles, combine formations and colors, or complete five Echo Trials.

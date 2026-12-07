@@ -102,6 +102,7 @@ const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // pinned three.js
+  if (path.startsWith("/aurora-karaoke/")) return "no-cache"; // keep the game and detector in sync after a deploy
   if (path.endsWith(".html") || path === "/") return "no-cache";
   return "public, max-age=3600";
 }
@@ -695,6 +696,9 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Referrer-Policy": "strict-origin-when-cross-origin",
     Vary: "Accept-Encoding",
   });
+  if (urlPath === "/visualizations/aurora-karaoke.html") {
+    headers.set("Permissions-Policy", "microphone=(self)");
+  }
 
   const wantsGzip = (req.headers.get("accept-encoding") ?? "").includes("gzip");
   if (wantsGzip && COMPRESSIBLE.has(extname(filePath))) {
@@ -764,6 +768,9 @@ const server = Bun.serve({
     const { pathname } = url;
 
     if (pathname === "/healthz") return new Response("ok\n");
+    if (pathname === "/karaoke" || pathname === "/karaoke/") {
+      return new Response(null, { status: 307, headers: { Location: "/visualizations/aurora-karaoke.html", ...apiHeaders() } });
+    }
 
     // Keep the voice game's paid API isolated from existing museum routes.
     const swarmResponse = await echoSwarm(req, { clientIp: clientIp(req, server) });
