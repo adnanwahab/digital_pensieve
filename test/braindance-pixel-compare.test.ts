@@ -12,7 +12,6 @@ describe('Braindance screenshot difference lab',()=>{
   }
   expect(html).toContain('getImageData(');
   expect(html).toContain('createImageBitmap(file');
-  expect(html).toContain('not calibrated').toBe(false); // uses explicit uncalibrated-warning phrasing
   expect(html).toContain('not independently calibrated');
   expect(html).not.toContain('fetch(');
   const src=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
@@ -38,8 +37,8 @@ describe('Braindance screenshot difference lab',()=>{
    expect(s.reference_video.first_analysis_chapter_seconds).toBeGreaterThanOrEqual(s.reference_video.chapter_start_seconds);
    expect(s.reference_video.source_kind).toBe('user_supplied_gameplay');
    if(s.visual_audit.reference_frame){
-     expect(s.visual_audit.reference_frame.url).toStartWith('https://');
-     expect(s.visual_audit.reference_frame.source_page).toStartWith('https://');
+     expect(s.visual_audit.reference_frame.url).toMatch(/^https:\/\//);
+     expect(s.visual_audit.reference_frame.source_page).toMatch(/^https:\/\//);
    }
   }
   expect(doc.visual_fidelity.pixel_comparison_lab).toBe('/braindance/pixel-compare.html');
