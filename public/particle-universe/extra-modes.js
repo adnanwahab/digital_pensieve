@@ -190,7 +190,7 @@ const life=mode('conway-life','Conway and Life-like cellular automata','Discrete
 
 const margolus=mode('margolus-gas','Margolus reversible block gas','Lattice gases',
  'Alternating disjoint 2×2 blocks apply particle-count-preserving permutations. Isolated particles and holes rotate; adjacent pairs stay fixed within a block, while diagonal two-particle collisions switch diagonals. The shifted partition carries matter between blocks.',
- 'Each chosen block operation is a bijection, so the microscopic update is reversible given the block partition and stochastic gate history. This is a binary lattice gas, not a hydrodynamic pressure solver.',
+ 'Each chosen block operation is a bijection, so the binary occupancy update is reversible given the block partition and stochastic gate history. This is a binary lattice gas, not a hydrodynamic pressure solver.',
  [c('Initial occupancy',.05,.8,.025,.22),c('Block clock probability',.1,1,.025,1),c('Diagonal scattering probability',0,1,.025,1),c('Rotation direction',-1,1,1,1)],
  ['binary particle occupancy','local collision activity','block population','reserved'], 'Conserved particles stream through alternating blocks and scatter at encounters.',{
  fieldInit:(x,y,r,a)=>[r()<a[0]?1:0,0,0,0],
