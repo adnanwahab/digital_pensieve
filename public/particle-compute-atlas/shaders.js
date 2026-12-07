@@ -30,7 +30,7 @@ fn wrap(v:vec3f)->vec3f {return fract((v+1.)*.5)*2.-1.;}
 fn bounce(a:Particle)->Particle {var b=a;for(var j=0u;j<3u;j++){if(abs(b.pos[j])>.98){b.pos[j]=clamp(b.pos[j],-.98,.98);b.vel[j]=-b.vel[j]*.65;}}return b;}
 fn pointerForce(v:vec3f,s:f32)->vec3f {let d=vec3f(p.pointer.xy,0.)-v;let q=length(d);return safe(d)*s*exp(-q*q*10.)*p.pointer.w*select(.25,-1.,p.pointer.z>.5);}
 `;
-export const CLEAR=COMMON+`@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid:vec3u){let k=gid.x;if(k<4096u){atomicStore(&counts[k],0u);}if(k<16640u){atomicStore(&deposits[k].x,0u);atomicStore(&deposits[k].y,0u);atomicStore(&deposits[k].z,0u);atomicStore(&deposits[k].w,0u);}}`;
+export const CLEAR=COMMON+`@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid:vec3u){let k=gid.x;if(k<4096u){atomicStore(&counts[k],0u);}if(k<16640u){atomicStore(&deposits[k].x,0u);if(k!=16639u){atomicStore(&deposits[k].y,0u);}atomicStore(&deposits[k].z,0u);atomicStore(&deposits[k].w,0u);}}`;
 export function binShader(mode){return COMMON+(mode.deposit||`fn contribution(me:Particle)->vec4f{return vec4f(1.,0.,0.,0.);}`)+`
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid:vec3u){let i=gid.x;if(i>=p.count){return;}let me=src[i];let c=cell(me.pos.xy);let k=u32(c.y*64+c.x);let offset=atomicAdd(&counts[k],1u);if(offset<32u){slots[k*32u+offset]=i;}
  let d=idx(fieldCell(me.pos.xy));let v=vec4u(clamp(contribution(me),vec4f(0.),vec4f(8.))*1024.);
@@ -38,11 +38,11 @@ export function binShader(mode){return COMMON+(mode.deposit||`fn contribution(me
  let t=clamp(vec2i((me.pos.xy+1.)*8.),vec2i(0),vec2i(15));let coarse=16384u+u32(t.y*16+t.x);atomicAdd(&deposits[coarse].x,u32(clamp(me.aux.w,0.,100000.)*1024.));
 }`;}
 export function fieldShader(mode){return COMMON+(mode.field||`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{return f*.97+depositAt(k)*.005;}`)+`
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid:vec3u){let k=gid.x;if(k>=16384u){return;}let value=evolve(k,vec2i(i32(k%128u),i32(k/128u)),fieldIn[k]);fieldOut[k]=clamp(value,vec4f(-100000.),vec4f(100000.));}`;}
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid:vec3u){let k=gid.x;if(k>=16384u){return;}var value=evolve(k,vec2i(i32(k%128u),i32(k/128u)),fieldIn[k]);if(any(value!=value)||any(abs(value)>vec4f(100000.))){value=fieldIn[k];atomicAdd(&deposits[16639u].y,1u);}fieldOut[k]=clamp(value,vec4f(-100000.),vec4f(100000.));}`;}
 export function particleShader(mode){return COMMON+mode.particle+`
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid:vec3u){let i=gid.x;if(i>=p.count){return;}var a=update(i,src[i]);
  // Finite-range guard prevents runaway kernels from poisoning subsequent bins. GPU diagnostics count repairs separately via aux.
- if(any(abs(a.pos.xyz)>vec3f(100.))||any(a.pos.xyz!=a.pos.xyz)||any(abs(a.vel.xyz)>vec3f(1000.))||any(a.vel.xyz!=a.vel.xyz)){a=src[i];a.vel=vec4f(0.,0.,0.,a.vel.w);a.aux.z=-999.;}
+ if(any(abs(a.pos.xyz)>vec3f(100.))||any(a.pos.xyz!=a.pos.xyz)||any(abs(a.vel.xyz)>vec3f(1000.))||any(a.vel!=a.vel)||any(a.pos!=a.pos)||any(a.aux!=a.aux)||any(abs(a.aux)>vec4f(10000000.))){atomicAdd(&deposits[16639u].y,1u);a=src[i];a.vel=vec4f(0.,0.,0.,a.vel.w);a.aux.z=-999.;}
  dst[i]=a;}`;}
 export const RENDER_COMMON=`
 struct Particle {pos:vec4f,vel:vec4f,aux:vec4f};
@@ -72,9 +72,10 @@ struct Particle{pos:vec4f,vel:vec4f,aux:vec4f};
 @group(0) @binding(0) var<storage,read> a:array<Particle>;
 @group(0) @binding(1) var<storage,read_write> stats:array<atomic<u32>>;
 @group(0) @binding(2) var<storage,read> bins:array<u32>;
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){let i=id.x;if(i>=arrayLength(&a)){return;}let me=a[i];let aliveFlag=me.aux.w>0.;if(aliveFlag){atomicAdd(&stats[0],1u);atomicAdd(&stats[4u+u32(clamp(me.pos.w,0.,7.))],1u);}
+@group(0) @binding(3) var<storage,read> auditDeposits:array<vec4u>;
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){let i=id.x;if(i>=arrayLength(&a)){return;}if(i==0u){atomicStore(&stats[3],auditDeposits[16639u].y);}let me=a[i];let aliveFlag=me.aux.w>0.;if(aliveFlag){atomicAdd(&stats[0],1u);atomicAdd(&stats[4u+u32(clamp(me.pos.w,0.,7.))],1u);}
  atomicAdd(&stats[1],u32(clamp(me.aux.w,0.,100000.)*256.));atomicAdd(&stats[2],u32(clamp(length(me.vel.xyz),0.,10.)*1024.));
  if(me.aux.z== -999.||any(me.pos!=me.pos)||any(me.vel!=me.vel)||any(me.aux!=me.aux)){atomicAdd(&stats[3],1u);}
- atomicAdd(&stats[12],u32(clamp(me.aux.x+2.,0.,20.)*1024.));atomicAdd(&stats[13],u32(clamp(me.vel.w,0.,100.)*1024.));atomicAdd(&stats[14],u32(clamp(me.aux.y,0.,20.)*1024.));atomicAdd(&stats[20u+u32(clamp((me.aux.x+1.)*9.99,0.,19.))],1u);
+ atomicAdd(&stats[12],u32(clamp(me.aux.x+2.,0.,128.)*128.));atomicAdd(&stats[13],u32(clamp(me.vel.w,0.,100.)*1024.));atomicAdd(&stats[14],u32(clamp(me.aux.y,0.,20.)*1024.));atomicAdd(&stats[20u+u32(clamp((me.aux.x+1.)*9.99,0.,19.))],1u);
  if(i<4096u){atomicMax(&stats[15],bins[i]);if(bins[i]>32u){atomicAdd(&stats[16],bins[i]-32u);}}
 }`;

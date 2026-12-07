@@ -62,7 +62,7 @@ export const modes=[
  }`,
  particle:`fn update(i:u32, me0:Particle)->Particle {
  var me=me0;let own=cell(me.pos.xy);let density=max(sampleField(me.pos.xy).x,1.);var pressureForce=vec3f(0.);var viscosity=vec3f(0.);
- let h=.047;let rest=p.controls.x*max(f32(p.count)/16384.,.25);
+ let h=.047;let rest=1.+p.controls.x*max(f32(p.count)/16384.,.25);
  let ownPressure=max(density-rest,0.)*p.controls.y;
  for(var yy:i32=-1;yy<=1;yy++){for(var xx:i32=-1;xx<=1;xx++){
  let cc=own+vec2i(xx,yy);let num=neighborCount(cc);
@@ -73,7 +73,12 @@ export const modes=[
  pressureForce+=d/distance*(ownPressure+otherPressure)/(density*otherDensity)*w*w;
  viscosity+=(q.vel.xyz-me.vel.xyz)*w*w/otherDensity;
  }}}}
- var acceleration=pressureForce*.9+viscosity*p.controls.z*.2+vec3f(0.,-p.controls.w,0.);
+ // The spiky-kernel gradient supplies a length scale, while reflecting-wall
+ // ghost pressure prevents a degenerate single row at the bottom boundary.
+ var acceleration=pressureForce*4.+viscosity*p.controls.z*.8+vec3f(0.,-p.controls.w,0.);
+ let wallDistance=vec4f(me.pos.x+.98,.98-me.pos.x,me.pos.y+.98,.98-me.pos.y);
+ let wallPressure=max(vec4f(0.),vec4f(1.)-wallDistance/h);let wallForce=wallPressure*wallPressure*8.;
+ acceleration+=vec3f(wallForce.x-wallForce.y,wallForce.z-wallForce.w,0.);
  if(p.pointer.w>.5){let d=me.pos.xy-p.pointer.xy;let rr=length(d);acceleration+=vec3f(safe2(vec2f(-d.y,d.x))*p.extra.x*exp(-rr*rr*15.),0.)+pointerForce(me.pos.xyz,2.);}
  let velocity=limit((me.vel.xyz+acceleration*p.dt)*.999,1.4);let pos=me.pos.xyz+velocity*p.dt;
  me.pos=vec4f(pos,clamp(density/rest,0.,3.));me.vel=vec4f(velocity,1.);me.aux.x=density;me.aux.y=ownPressure;return bounce(me);
