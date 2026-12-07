@@ -12,11 +12,11 @@ const studio = 'https://braindance-room-investigator.shel-bernstein123.chatgpt.s
 // environment files and local credentials never enter the public directory.
 const assets = ['app.js', 'viewer.js', 'styles.css', 'cloud-client.js', 'cloud.css',
   'selection-client.js', 'selection-worker.js', 'depth-client.js', 'depth-worker.js',
-  'video-capture.js', 'frame-fusion.js', 'splat-utils.js', 'openai-scene-client.js', 'openai-scene.css', 'gpu-setup.html', 'reconstruction-guide.html', 'reconstruct.py', 'braindance-source.zip'];
+  'video-capture.js', 'frame-fusion.js', 'splat-utils.js', 'openai-scene-client.js', 'openai-video-frames.js', 'openai-scene.css', 'gpu-setup.html', 'reconstruction-guide.html', 'reconstruct.py', 'braindance-source.zip'];
 let html = await readFile(join(source, 'dist/index.html'), 'utf8');
 // Fail BEFORE modifying the public museum if the private upstream is older than
 // its local recording feature. Keep the current museum build instead of losing it.
-if (!html.includes('id="record-video"') || !html.includes('id="fusion-prepare"') || !html.includes('id="splat-input"') || !html.includes('id="openai-open"') || !html.includes('id="braindance-impact-note"')) {
+if (!html.includes('id="record-video"') || !html.includes('id="fusion-prepare"') || !html.includes('id="splat-input"') || !html.includes('id="openai-open"') || !html.includes('id="openai-record-toggle"') || !html.includes('id="openai-frame-list"') || !html.includes('id="braindance-impact-note"')) {
   throw new Error('The upstream studio lacks the museum video, Gaussian splat, or OpenAI two-image comparison UI. Update the studio first; leaving the museum build unchanged.');
 }
 await mkdir(destination, { recursive: true });

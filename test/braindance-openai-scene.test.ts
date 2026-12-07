@@ -30,7 +30,7 @@ function request(images=[image,image], extra={}, origin="http://localhost:8080")
 }
 
 describe("Braindance two-photo OpenAI scene reconstruction",()=>{
-  test("uses exactly two images, structured JSON, no stored responses and server-only API key",async()=>{
+  test("supports two images, structured JSON, no stored responses and server-only API key",async()=>{
     let seen=null, auth=null;
     const h=createBraindanceSceneHandler({
       env, fetchImpl:async (url,options)=>{seen=JSON.parse(options.body);auth=options.headers.authorization;return fakeReply(scene);}
@@ -51,11 +51,11 @@ describe("Braindance two-photo OpenAI scene reconstruction",()=>{
     expect(BRAINDANCE_SCENE_PROMPT).toContain("NOT measured");
   });
 
-  test("rejects 1 or 3 images, malformed bytes and hostile origins before requesting OpenAI",async()=>{
+  test("rejects fewer than two or more than twelve frames, invalid bytes and hostile origins before OpenAI",async()=>{
     let calls=0;
     const h=createBraindanceSceneHandler({env,fetchImpl:async()=>{calls++;return fakeReply(scene);}});
     expect((await h(request([image]),{clientIp:"a"})).status).toBe(400);
-    expect((await h(request([image,image,image]),{clientIp:"a"})).status).toBe(400);
+    expect((await h(request(Array(13).fill(image)),{clientIp:"a"})).status).toBe(400);
     expect((await h(request([image,"data:image/jpeg;base64,"+Buffer.alloc(200).toString("base64")]),{clientIp:"a"})).status).toBe(400);
     expect((await h(request([image,image],{}, "https://evil.example"),{clientIp:"a"})).status).toBe(403);
     expect(calls).toBe(0);
@@ -95,6 +95,46 @@ describe("Braindance two-photo OpenAI scene reconstruction",()=>{
     expect(sanitized.objects[0].position[2]).toBeGreaterThanOrEqual(-3);
   });
 
+  test("accepts six ordered video keyframes with timestamps and sends exactly those images", async()=>{
+    let seen=null;
+    const h=createBraindanceSceneHandler({
+      env,
+      fetchImpl:async (_url,options)=>{seen=JSON.parse(options.body);return fakeReply(scene);}
+    });
+    const body=JSON.stringify({
+      images:Array(6).fill(image),
+      frameTimes:[0,1.5,3,6,9,12.5],
+      notes:"Reconstruct the bed and desk from every view"
+    });
+    const req=new Request("http://localhost:8080/api/braindance/openai-scene",{
+      method:"POST",
+      headers:{"origin":"http://localhost:8080","content-type":"application/json"},
+      body
+    });
+    const res=await h(req,{clientIp:"video-user"});
+    expect(res.status).toBe(200);
+    const payload=await res.json();
+    expect(payload.frameCount).toBe(6);
+    expect(payload.source).toBe("video-keyframe-visual-inference");
+    expect(seen.input[0].content.filter(x=>x.type==="input_image")).toHaveLength(6);
+    const labels=seen.input[0].content.filter(x=>x.type==="input_text").map(x=>x.text);
+    expect(labels.some(x=>x.includes("Frame 6/6")&&x.includes("12.50s"))).toBe(true);
+    expect(seen.input[0].content.every(x=>x.type!=="input_video")).toBe(true);
+  });
+
+  test("rejects mismatched and non-finite video times before making a paid call",async()=>{
+    let calls=0;
+    const h=createBraindanceSceneHandler({env,fetchImpl:async()=>{calls++;return fakeReply(scene);}});
+    for(const times of [[0],["0",1],[-1,2],[0,3601],[{},1]]) {
+      const req=new Request("http://localhost:8080/api/braindance/openai-scene",{
+        method:"POST",headers:{"origin":"http://localhost:8080","content-type":"application/json"},
+        body:JSON.stringify({images:[image,image],frameTimes:times})
+      });
+      expect((await h(req,{clientIp:"invalid-times"})).status).toBe(400);
+    }
+    expect(calls).toBe(0);
+  });
+
   test("the public museum exposes the two-photo split-view, and GLB is imported through the existing viewer", async()=>{
     const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
     const [html,painting,app,frontend,docs,backend]=await Promise.all([
@@ -108,10 +148,14 @@ describe("Braindance two-photo OpenAI scene reconstruction",()=>{
     expect(html).toContain('id="openai-photo-b"');
     expect(html).toContain('id="openai-scene-viewport"');
     expect(html).toContain('id="openai-consent"');
+    expect(html).toContain('id="openai-video-file"');
+    expect(html).toContain('id="openai-live-video"');
+    expect(html).toContain('id="openai-record-toggle"');
+    expect(html).toContain('id="openai-frame-list"');
     expect(frontend).toContain("new GLTFExporter()");
     expect(frontend).toContain("new TwoPhotoSceneViewer"); // fixed below if needed
     expect(app).toContain("onUseScene: async file =>");
-    expect(docs).toContain("Two-photo room reconstruction with OpenAI");
+    expect(docs).toContain("Webcam video and multi-photo reconstruction with OpenAI");
     expect(backend).toContain("createBraindanceSceneHandler");
   });
 });

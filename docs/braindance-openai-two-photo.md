@@ -1,50 +1,53 @@
-# Braindance · Two-photo scene reconstruction with OpenAI
+# Braindance · OpenAI video and multi-photo scene reconstruction
 
-**Status:** An opt-in two-image scene-description route, visual comparison UI and GLB export. This is **semantic 3D inference**, not camera-calibrated multi-view photogrammetry, Gaussian splatting, or a substitute for measured forensic reconstruction.
+**Status:** An opt-in webcam-video / multi-photo capture modal plus a bounded OpenAI Responses API route that infers a semantic 3D scene and renders it beside the source frames in Three.js. This is **not** SLAM, calibrated photogrammetry, raw video understanding, or Gaussian-splat training.
 
-## User flow
+## What to click
 
-1. Open [Braindance](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html) directly on the museum site.
-2. Capture two overlapping photos with the webcam or press **Scene reconstruction w/ OpenAI**, then upload exactly two JPEG/PNG/WebP files.
-3. In the comparison, inspect **Photo A** and **Photo B** on the left. Change the dropdowns to select different captured frames. Photos remain in your browser until explicit confirmation.
-4. Edit **Reconstruction priorities**. Its default is based on the accessible Braindance discussion: infer **one shared room** from two views, preserve the relative positions of furniture and surfaces, emphasize the bed/mattress/pillows/headboard, desk, shelves, window and lighting where actually visible, and expose assumptions.
-5. Check the consent box and click **Scene reconstruction w/ OpenAI**. Exactly two browser-resized images (1024px maximum edge, JPEG, each under 1.5 MiB) are sent over the same-origin Bun server to the OpenAI Responses API.
-6. On the right, orbit the generated Three.js scene. Click or select furniture by name to see its description, visible/inferred provenance and approximate confidence.
-7. Click **Export GLB** to download editable geometry; or **Use scene in Braindance** to bring the scene into the main museum viewer and place narrative clues. The built-in room geometry and inference metadata are not physical measurements.
+Open [Braindance in Digital Pensieve](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html) and choose **Scene reconstruction w/ OpenAI**. The modal title is **BRAINDANCE · VIDEO / MULTI-PHOTO OPENAI SCENE**.
 
-The compare dialog is side by side on desktop and stacked on small displays. Nothing is captured or uploaded automatically. The API request is paid and can fail, especially if images have little overlap or the account key is absent.
+Four local ways to supply frames:
 
-## What the OpenAI API returns
+1. **Enable webcam**, then **Capture photo** several times while moving to new positions.
+2. **Enable webcam**, choose **Record video**, move slowly around the room, and choose **Stop recording**. The original clip stays local and can be downloaded from the modal; JPEG keyframes are saved about every two seconds (up to 36). No microphone is requested.
+3. **Import video**: choose a browser-playable MP4/WebM file under 250 MiB and at most two minutes. The browser seeks through the clip, taking at most 36 representative screenshots. You can play the original clip in the modal. A raw video file is **not sent to OpenAI**.
+4. **Import photos**: select 2–36 JPEG/PNG/WebP files; or **Use captured frames** to reuse photos and video keyframes already in the main Braindance timeline.
 
-The backend in [braindance/openai-scene-server.ts](../braindance/openai-scene-server.ts) uses two `input_image` fields, the documented `text.format.json_schema` option and `store:false`. It returns a strictly constrained JSON scene graph, **not executable JavaScript**. The scene has:
+The keyframe strip allows checking/unchecking images. Up to **8 evenly spaced frames** are selected by default; use the timeline to change which **2–12 frames** will be uploaded. The two reference photos displayed near the strip are the first/last *selected* frames; this is an overview, not a limitation to two inputs. The original video, unselected images, and unrelated case notes are not transmitted.
 
-- room `width`, `depth`, `height` and wall/floor/ceiling colors;
-- up to 36 primitive objects (`box`, `cylinder`, `sphere`, `plane`) each with position, dimensions, rotation, material, confidence, evidence ('both', 'one', 'two', 'inferred') and description;
-- viewing camera, observations and uncertainties.
+Provide **Reconstruction priorities** and explicitly check the consent box before choosing **Scene reconstruction w/ OpenAI**. The generated Three.js view appears on the right. Drag to orbit, scroll to zoom, select furniture, view observed/inferred labels, export GLB or choose **Use scene in Braindance** to place clue pins.
 
-The renderer in [public/braindance/openai-scene-client.js](../public/braindance/openai-scene-client.js) accepts only this constrained object structure and builds a Three.js scene in the browser. There is no `eval`, `Function`, model-authored JS execution, arbitrary resource loading from model output, external scripts, or handoff of the OpenAI API key.
+## API contract and model selection
 
-The default server prompt represents the *accessible current Braindance conversation*, including the two-photograph room scene, editable objects, matching floor/walls/bed and improving fidelity with later captures. The separate linked [Create Threejs Room Scene conversation](https://chatgpt.com/c/6b16f01b-5ccc-83e9-8386-91a3bda0a57f) was not readable via the available browser integration, so the code **does not claim to reproduce its exact wording or details**. Use the editable priorities to supply any important specifics from that separate thread.
+The museum's authenticated-to-provider Bun endpoint is `POST /api/braindance/openai-scene`. It accepts JSON `{images:[dataUrl,...],frameTimes:[number|null,...],notes:"..."}` with **2–12 JPEG/PNG/WebP images**, each at most **1 MiB**, and request body at most **16 MiB**. Video keyframe time offsets are optional and may be `null` for still photographs. The browser uses at most 960px JPEG images and recompresses locally before submission.
 
-## Authentication, rate limits, privacy and cost
+The server composes ordered `input_text` and `input_image` items for the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/images-vision). It uses a supported vision-capable model (default `gpt-4.1`, configurable via `BRAINDANCE_OPENAI_SCENE_MODEL`) and strict JSON-schema output with room dimensions, furniture primitives (box/cylinder/sphere/plane), colors, positions, material labels, confidences, observations and uncertainties. It validates/clamps the scene before returning JSON. **No model-authored JavaScript or HTML is executed.** Synchronous responses are limited; no persistent job queue or raw live-video endpoint is implemented.
 
-The server reads `OPENAI_API_KEY` from Fly secrets. It does not emit it to the client, and it does not log images or model-generated scene content. The POST route requires a matching browser `Origin`, JSON content type and two validated JPEG/PNG/WebP data URLs. Both input images are capped at **1.5 MiB** each and the request body at **4 MiB**. One request runs at a time, with **2 requests per IP per hour** and **12 requests per server instance per UTC day**, resetting on process restart. These in-memory caps are safeguards, not persistent authorization or a globally durable billing limit.
+No `OPENAI_API_KEY` is exposed in browser code. The application performs OpenAI calls on user action only, and calls `store:false`. It does not persist videos or source photos in the application server. Avoid recording other people's private surroundings or private documents without consent. `store:false` is not a claim that OpenAI never processes or temporarily retains request data; consult their API policy.
 
-Set `BRAINDANCE_SCENE_ACCESS_TOKEN` in Fly secrets for an optional owner access code; the code is entered manually in the dialog and sent only to the server as an HTTP request header. The page never requests an OpenAI API token. Without the optional owner code the endpoint remains anonymously callable from the same origin within its small quotas. For broader access add proper user/session authentication and persistent quota storage, ideally with usage alerts. `BRAINDANCE_OPENAI_SCENE_MODEL` defaults to `gpt-4.1` and may be changed to a supported vision-capable structured-output model.
+## Usage controls
 
-The application does not persist source images server-side. It sends them to the OpenAI API on explicit user action; API data handling is governed by OpenAI's API terms. Treat bedroom photographs as private content and avoid uploading sensitive material. `store:false` requests that OpenAI not store the response for stateful retrieval; it does not imply the API receives no data.
+The current app uses an **in-memory** budget of one in-flight request, two requests/IP/hour, and 12 requests/server process/day. These limits reset on app restart and are not an account-wide billing cap. An optional `BRAINDANCE_SCENE_ACCESS_TOKEN` protects POSTs with a private owner code; without it the public endpoint is accessible within those limits. Set cost alerts separately for the OpenAI API, especially if enabling larger image batches.
 
-A missing `OPENAI_API_KEY` produces a non-working readiness state, without the scene being mocked as an API result. The existing local depth, all-frames Modal/COLMAP, and Gaussian-splat workflows remain independent.
+## Accuracy and scene limitations
 
-## Technical limitations and improvement path
+More frames can improve correspondence of visible objects across room viewpoints, especially when the camera translates instead of pivoting. But this endpoint is **semantic inference**, not a shared-camera-pose optimization; object dimensions and occluded surfaces remain guesses. The basic Three.js room uses primitive geometry, not textures or Gaussian splats. For a measured shared point cloud, use the separate [COLMAP all-frame reconstruction](braindance-webcam-video.md). For photographic realism, see [Gaussian splat training](braindance-gaussian-splats.md).
 
-Two photos rarely constrain a complete architectural mesh, hidden surfaces, scale and furniture dimensions. This prototype prioritizes **editability and semantic coherence** with box/cylinder/sphere approximations. It cannot return a faithful dense 3D scan, photographic furniture textures or calibrated measurements from OpenAI vision alone.
+The default prompt takes design requirements from the accessible Braindance discussion: bed, mattress, pillows, headboard, desk, shelf/walls/window, shared room proportions, individually selectable geometry, visible source photos, and clue pins. The separate [Create Threejs Room Scene thread](https://chatgpt.com/c/6b16f01b-5ccc-83e9-8386-91a3bda0a57f) could not be read by the connected browser due its access restrictions, so any unique instructions from that thread must be pasted into **Reconstruction priorities**.
 
-For accuracy, combine structured semantic labels from OpenAI with COLMAP camera poses, dense geometry and known-size measurements; then position named scene objects against calibrated surfaces rather than trusting their guessed 3D coordinates. For photographic appearance, train Gaussian splats from multiple overlapping registered views or create textured meshes. Keep inferred details labeled as such. For legal/academic research, preserve originals, their provenance and explicit uncertainty.
+## Local development / verification
 
-## Further reading
+Clone the repo and install [Bun](https://bun.sh/). Then:
 
-- [OpenAI vision inputs](https://developers.openai.com/api/docs/guides/images-vision)
-- [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
-- [COLMAP](https://colmap.github.io/tutorial.html)
-- [Braindance all-frame reconstruction](./braindance-webcam-video.md)
+```bash
+bun run server.ts
+# Open: http://localhost:8080/visualizations/braindance-room-investigator.html
+```
+
+For paid OpenAI reconstruction locally, create an uncommitted `.env.local` with `OPENAI_API_KEY` and optionally `BRAINDANCE_OPENAI_SCENE_MODEL`; never paste keys into chat or commit them to Git. Camera access normally works at `localhost` as a trustworthy origin. To run tests:
+
+```bash
+bun test test/braindance-openai-scene.test.ts test/braindance-openai-video.test.ts test/braindance-openai-syntax.test.ts
+```
+
+Server: [braindance/openai-scene-server.ts](../braindance/openai-scene-server.ts). Browser: [public/braindance/openai-scene-client.js](../public/braindance/openai-scene-client.js), [openai-video-frames.js](../public/braindance/openai-video-frames.js). Camera video recorder: [video-capture.js](../public/braindance/video-capture.js).
