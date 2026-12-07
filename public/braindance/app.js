@@ -2,11 +2,12 @@ import { installCloudPanel } from './cloud-client.js';
 import { DepthEstimator } from './depth-client.js';
 import { SelectionDialog, decodeSelection, encodeSelection } from './selection-client.js';
 import { RoomVideoRecorder, videoSampleTimes, MAX_RECORDING_SECONDS } from './video-capture.js';
+import { roomFrameSummary, realRoomFrames, buildRoomReconstructionCase } from './frame-fusion.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_FRAMES = 60;
 const MAX_ZIP_BYTES = 180 * 1024 * 1024;
-const state = { frames: [], clues: [], selectedId: null, activeFrameId: null, sceneKind: 'demo', sceneId: 'demo-room-v1', model: null, stream: null, lastVideo: null, autoTimer: null, playTimer: null, pinMode: false, dirty: false, importing: false, loadToken: 0 };
+const state = { frames: [], clues: [], selectedId: null, activeFrameId: null, sceneKind: 'demo', sceneId: 'demo-room-v1', model: null, stream: null, lastVideo: null, autoTimer: null, playTimer: null, pinMode: false, dirty: false, importing: false, preparingFusion: false, preparedFusionSignature: null, loadToken: 0 };
 let viewer = null;
 let cloudPanel = null;
 let demoClues = [];
@@ -109,6 +110,21 @@ function updateFrameControls() {
   $('record-video').setAttribute('aria-pressed', String(roomVideoRecorder.active));
   $('camera-select').disabled = roomVideoRecorder.active;
   $('download-video').hidden = !state.lastVideo;
+  const summary = roomFrameSummary(state.frames);
+  const fusionButton = $('fusion-prepare');
+  const blocked = state.importing || state.preparingFusion || roomVideoRecorder.active;
+  fusionButton.disabled = blocked || !summary.ready;
+  fusionButton.textContent = state.preparingFusion ? 'Preparing reconstruction archive…'
+    : summary.ready ? `Prepare all ${summary.count} frames for one 3D room` : 'Prepare all frames for one 3D room';
+  $('fusion-count').textContent = summary.count
+    ? `${summary.count} room views · ${summary.videoFrames} from video · ${summary.otherFrames} still photos`
+    : '0 room views captured';
+  if (roomVideoRecorder.active) $('fusion-status').textContent = 'Recording in progress. Stop the video to preserve its source frames before preparing the shared room.';
+  else if (summary.count < 3) $('fusion-status').textContent = 'Capture at least three overlapping views of the same room. A fixed-position rotation alone provides little depth information.';
+  else if (state.preparedFusionSignature && state.preparedFusionSignature !== realRoomFrames(state.frames).map(f => f.id).join('|')) {
+    state.preparedFusionSignature = null;
+    $('fusion-status').textContent = 'The captured frames changed. Prepare a new ZIP to include every current view.';
+  }
   $('show-model').hidden = !state.model;
   cloudPanel?.refresh();
 }
@@ -421,6 +437,40 @@ async function exportCase() {
   } catch (error) { toast(`Could not export the case: ${error.message}`, 10000); }
   finally { busyButton($('export-case'), false, 'Export case'); }
 }
+async function prepareFullRoomReconstruction() {
+  if (state.preparingFusion || state.importing || roomVideoRecorder.active) return;
+  const eligible = realRoomFrames(state.frames);
+  if (eligible.length < 3) {
+    toast('Capture at least three overlapping views before reconstructing a room.');
+    return;
+  }
+  state.preparingFusion = true; updateFrameControls();
+  const status = $('fusion-status');
+  status.textContent = 'Preparing every captured view in this case for one registered 3D room…';
+  try {
+    const { zipSync, strToU8 } = await fflate();
+    const result = await buildRoomReconstructionCase(state.frames, {
+      zipSync, strToU8, clues: state.clues,
+      onProgress: ({ stage, index, count, maxEdge }) => {
+        status.textContent = stage === 'zipping'
+          ? `Packaging ${count} overlapping frames…`
+          : `Fitting ${index} / ${count} frames into the GPU upload budget (up to ${maxEdge}px)…`;
+      }
+    });
+    const blob = new Blob([result.archive], { type: 'application/zip' });
+    download(blob, `braindance-one-room-${new Date().toISOString().slice(0, 10)}.zip`);
+    state.preparedFusionSignature = eligible.map(frame => frame.id).join('|');
+    const size = (result.bytes / 1024 / 1024).toFixed(1);
+    status.textContent = `Ready: ${result.frameCount} overlapping views in a ${size} MiB ZIP${result.adjusted ? ` (resized to at most ${result.adjusted.maxEdge}px to meet the upload limit)` : ' at original captured resolution'}. Open the private GPU studio, import this ZIP, and submit the frames. No GPU job has been started here.`;
+    toast(`Prepared all ${result.frameCount} frames for one 3D scene. Open the private GPU studio to reconstruct them.`, 9000);
+  } catch (error) {
+    state.preparedFusionSignature = null;
+    status.textContent = `Could not prepare the full room: ${error.message}`;
+    toast(status.textContent, 10000);
+  } finally {
+    state.preparingFusion = false; updateFrameControls();
+  }
+}
 function validateClues(clues) {
   if (!Array.isArray(clues) || clues.length > 2000) throw new Error('Invalid or oversized clue list.');
   return clues.map(c => {
@@ -546,6 +596,7 @@ $('auto-capture').addEventListener('click', () => {
 $('import-images').addEventListener('click', () => $('images-input').click());
 $('images-input').addEventListener('change', () => importMedia([...$('images-input').files]));
 $('estimate-depth').addEventListener('click', estimateDepth);
+$('fusion-prepare').addEventListener('click', prepareFullRoomReconstruction);
 $('sample-frame').addEventListener('click', async () => {
   if (!viewer || state.importing || state.frames.length >= MAX_FRAMES) { toast('The viewer must be ready and the case must have fewer than 60 frames.'); return; }
   stopPlayback(); showDemo();
