@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071018">
+<meta name="description" content="Braindance WebGPU Lab: private in-browser Gaussian splat viewer and a Cyberpunk 2077 visual/audio/thermal clue casebook.">
+<title>Braindance · WebGPU Memory & Evidence Editor</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#051016;color:#e7f7ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden}a{color:#8eeef1;text-decoration:none}a:hover{text-decoration:underline}button,select,textarea{font:inherit}button{cursor:pointer;color:#d9f6f5;border:1px solid #345766;background:#102a37;border-radius:8px;padding:9px 12px}button:hover{background:#1b4450}button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #7ceadd;outline-offset:2px}button.primary{background:linear-gradient(120deg,#187887,#145362);color:#fff;border-color:#43b7c0}button.primary:hover{filter:brightness(1.15)}button[disabled]{opacity:.4;cursor:not-allowed}
+#viewport{position:fixed;inset:0;background:radial-gradient(circle at 56% 45%,#17404a,#061118 65%,#02090e);z-index:0}#viewport canvas{display:block;width:100%;height:100%}
+header{position:fixed;left:17px;top:15px;right:17px;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}header>*{pointer-events:auto}.brand{background:#081924e8;border:1px solid #32646b99;border-radius:12px;padding:13px 15px;box-shadow:0 10px 30px #0006;backdrop-filter:blur(15px)}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#66dcd4;text-transform:uppercase}.brand h1{font-size:21px;letter-spacing:-.5px;margin:3px 0 2px}.brand p{font-size:11px;line-height:1.4;margin:0;color:#a1bac8}.toplinks{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;background:#081924d9;border:1px solid #32646b70;border-radius:11px;padding:7px}.toplinks a,.toplinks button{font-size:11px;padding:8px 10px}.toplinks a{border:1px solid #345766;border-radius:7px;background:#102a37;color:#d6eff1}
+aside{position:fixed;z-index:4;top:123px;bottom:175px;left:17px;width:350px;overflow:auto;scrollbar-width:thin;scrollbar-color:#407885 transparent;border:1px solid #2a64718c;background:#071722ed;border-radius:12px;padding:16px;backdrop-filter:blur(12px)}aside h2{font-size:18px;margin:12px 0 6px}aside p{font-size:12px;color:#a6c0cf;line-height:1.6}.kicker{font-size:10px;color:#80d5cd;letter-spacing:1.1px;font-weight:750;text-transform:uppercase}.field{margin:9px 0 13px}label{display:block;font-size:11px;color:#b7cfd8;margin-bottom:6px}select,textarea{color:#f2fafd;background:#0b2834;border:1px solid #366270;border-radius:8px;padding:10px;width:100%}textarea{min-height:66px;resize:vertical;font-size:12px}h3{font-size:12px;color:#bde6e5;margin:14px 0 6px}.layers{display:flex;gap:5px}.layers button{font-size:10px;letter-spacing:.5px;flex:1;padding:8px 4px}.layers button.active{background:#126676;border-color:#60d1ce;color:#fff}.layers button:disabled{opacity:.4}.note{font-size:11px;color:#8cabbb;line-height:1.5;margin:8px 0 13px}.evidence-list{display:grid;gap:7px}.clue{width:100%;text-align:left;background:#0c2530;border:1px solid #294d5b;border-left:3px solid #458b91;border-radius:8px;padding:10px}.clue:hover,.clue.active{background:#133945;border-left-color:#65e4d0}.clue small{display:block;color:#74d2c3;font-size:10px;font-weight:650}.clue strong{display:block;font-size:12px;margin:4px 0}.clue span{display:block;color:#b3cbd4;font-size:11px;line-height:1.45}.case-actions{display:flex;gap:7px;margin:10px 0}.case-actions>*{flex:1}.reveal{width:100%;margin-top:8px}.answer{color:#e4f6f8;border:1px solid #56796f;border-radius:8px;background:#0e3234;padding:10px;white-space:pre-line}
+#scan-status{position:fixed;z-index:3;top:118px;right:17px;max-width:320px;background:#081b26e8;border:1px solid #28616b;border-radius:10px;padding:10px 13px;font-size:11px;line-height:1.55;color:#cceaf0;box-shadow:0 10px 30px #0007}#scan-status .ok{color:#73f3cb}
+#loader{position:fixed;top:45%;left:55%;transform:translate(-30%,-50%);z-index:7;padding:14px 18px;border-radius:10px;color:#dffafd;background:#092634ed;border:1px solid #56b3b4;box-shadow:0 12px 40px #0009}#loader[hidden]{display:none}
+.bottom{z-index:5;position:fixed;bottom:14px;left:17px;right:17px;border-radius:12px;padding:12px 14px;background:#071722f5;border:1px solid #2a6174bd;box-shadow:0 12px 35px #0008}.transport,.walk{display:flex;align-items:center;gap:8px}.transport button,.walk button{white-space:nowrap;font-size:11px;padding:8px 10px}.transport input[type=range]{flex:1;min-width:50px;accent-color:#58e1dc}.clock{color:#80e6e3;min-width:36px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px}.walk{margin-top:9px}.walk .tip{margin-left:auto;font-size:11px;color:#88aab7}.privacy{color:#8eabba;font-size:10px;line-height:1.5;margin:10px 0 0}.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #32616d;border-radius:100px;color:#91e5d5;background:#082830;font-size:10px;font-weight:700}.legend{position:fixed;top:105px;left:53%;z-index:2;transform:translateX(-5%);pointer-events:none;color:#a0e7df;background:#08232ac7;border:1px solid #326673;border-radius:7px;font-size:10px;padding:8px 11px;letter-spacing:.7px}
+@media(max-width:820px){header{left:9px;right:9px;top:9px}.brand h1{font-size:16px}.toplinks a{font-size:10px}aside{left:9px;width:280px;top:108px;bottom:196px}.bottom{left:9px;right:9px}.walk .tip{display:none}.legend{display:none}#scan-status{right:9px;top:112px;max-width:180px}}
+@media(max-width:610px){body{overflow:auto}#viewport{position:relative;height:55vh;min-height:320px}header{position:absolute;left:8px;right:8px}.brand{padding:9px}.toplinks{max-width:185px}.toplinks a,.toplinks button{padding:6px 7px}#scan-status{position:absolute;top:122px;max-width:160px}.bottom{position:relative;bottom:auto;left:auto;right:auto;margin:8px;padding:10px}.transport{flex-wrap:wrap}.transport input[type=range]{flex:1 1 35%;min-width:120px}.walk{flex-wrap:wrap}aside{position:relative;top:auto;left:auto;bottom:auto;width:auto;margin:8px;max-height:none;overflow:visible}.legend{display:none}#loader{top:28vh;left:50%;transform:translate(-50%,-50%)}}
+
+#reference-panel{position:fixed;top:182px;right:16px;width:min(510px,43vw);z-index:9;background:#081d28ee;border:1px solid #54a7b0;border-radius:12px;padding:10px;box-shadow:0 20px 50px #000a}
+#reference-panel[hidden],#reference-still[hidden]{display:none}
+#reference-panel iframe{aspect-ratio:16/9;width:100%;border:0;background:#000}
+#reference-still{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:.5}
+.refbar,.viewmodes{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.refbar{justify-content:space-between;color:#b7eeee;font-size:11px}
+.refnote{font-size:10px;color:#a1bbc7;line-height:1.5}
+.viewmodes button{font-size:10px;padding:8px}
+.viewmodes button.active{border-color:#79e3d9;background:#155464}
+@media(max-width:720px){#reference-panel{position:relative;width:auto;right:auto;top:auto;margin:10px}}
+</style>
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="viewport" aria-label="Interactive 3D Gaussian-splat viewer"><img id="reference-still" hidden alt="Local screenshot reference overlay"></div>
+<div id="loader" hidden role="status" aria-live="polite"></div>
+<header>
+  <div class="brand"><div class="eyebrow">DIGITAL PENSIEVE / BRAINDANCE</div><h1>Memory &amp; Evidence Editor</h1><p>WebGPU room explorer + speculative investigation casebook</p></div>
+  <div class="toplinks"><button id="compare-video" type="button">Compare gameplay</button><a href="./pixel-compare.html" title="Export actual side-by-side screenshots and difference heatmaps">Pixel diff lab</a><button id="capture-frame" type="button" title="Save the current WebGPU scene canvas to PNG">Capture scene PNG</button><a href="/braindance/">Capture studio</a><a href="/mueseum-mode/">Museum</a><button id="sample">Try sample splat</button><button class="primary" id="import">Import SPZ</button></div>
+</header>
+<main>
+<aside>
+ <div class="kicker">Cyberpunk 2077 · Casebook</div>
+ <label class="field" for="scene-select">Choose a braindance recording
+   <select id="scene-select" aria-label="Braindance scene"></select>
+ </label>
+ <h2 id="scene-title">Loading casebook…</h2><p id="scene-question">Select a scene, inspect clues, and make a deduction.</p>
+ <div class="kicker" style="margin-top:18px">3D visualization source</div>
+<div class="viewmodes"><button class="active" id="case-mode" type="button">Game-reference scene</button><button id="scan-mode" type="button">Imported SPZ</button><button id="upload-reference" type="button">Overlay screenshot</button></div>
+<p class="refnote">These are original, approximate 3D dioramas, not extracted game levels. Compare video or overlay a local screenshot to align the viewpoint manually. Pixel-level accuracy is not verified.</p>
+<div class="kicker" style="margin-top:18px">Investigative signal</div>
+ <div class="layers" role="group" aria-label="Investigation layer"><button class="active" data-layer="visual">VISUAL</button><button data-layer="audio">AUDIO</button><button data-layer="thermal">THERMAL</button></div>
+ <p id="layer-note" class="note">Fictional game clue index. Room splat has no recorded audio, thermal data or event timeline.</p>
+ <div class="kicker">Clues · click to scrub</div><div class="evidence-list" id="evidence"></div>
+ <div class="field" style="margin-top:17px"><label for="hypothesis">Your theory (kept in this browser tab)</label><textarea id="hypothesis" placeholder="What happened? Which observations support it?"></textarea></div>
+ <div class="case-actions"><button id="save-guess">Save theory</button><a id="video-link" href="#" target="_blank" rel="noopener noreferrer" style="border:1px solid #35606b;border-radius:8px;padding:9px;text-align:center;font-size:11px">Watch gameplay ↗</a></div>
+ <button class="reveal" id="reveal">Reveal case answer (spoilers)</button><p class="answer" id="answer" hidden></p>
+ <p class="note">The clues summarize gameplay walkthroughs; timestamps are approximate. No character movements, sounds, or temperatures have been reconstructed from your room scan.</p>
+</aside>
+<div class="legend" id="scene-legend">3D PROCEDURAL PLACEHOLDER · IMPORT YOUR ROOM SPZ</div>
+<div id="reference-panel" hidden aria-label="Gameplay comparison">
+<div class="refbar"><strong>Original video reference · separate playback clock</strong><button id="compare-close" type="button">Close</button></div>
+<iframe id="reference-video" title="Cyberpunk gameplay reference" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<div class="refnote">The YouTube video and 3D recreation are not synchronized or camera-calibrated.</div>
+<div class="refnote"><a id="reference-guide-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open published gameplay reference still ↗</a></div>
+<div class="refbar"><span id="reference-name">Upload a local screenshot for transparent overlay.</span><label for="compare-opacity">Opacity <span id="opacity-value">50%</span></label></div>
+<input id="compare-opacity" type="range" min="0" max="100" value="50">
+</div>
+<div id="scan-status" role="status" aria-live="polite"><span class="pill">PRIVATE CAPTURE</span><div id="scan-message" style="margin-top:7px">Select <strong>Import SPZ</strong> to render your Scaniverse room locally. It is not uploaded to the museum server.</div></div>
+<section class="bottom" aria-label="Playback and camera">
+ <div class="transport">
+  <button id="play">▶ Play clues</button><span id="clock" class="clock">00:00</span><input id="timeline" type="range" min="0" max="100" value="0" step=".1" aria-label="Illustrative investigation timeline"><span id="duration" class="clock">00:00</span><button id="fullscreen">Fullscreen</button>
+ </div>
+ <div class="walk"><button id="overview">Overview</button><button id="inside">Walk inside</button><button id="recorder-view">Recorder POV</button><button id="left">← 10 cm</button><button id="right">10 cm →</button><span class="tip">Drag: orbit · Scroll: zoom · WASD/QE: walk</span></div>
+ <p class="privacy">SOURCE LABELS: Procedural preview (synthetic), imported SPZ (real static reconstruction), Cyberpunk clues (game reference). A static splat is <strong>not</strong> evidence of past events. Your file stays on your device; no model data or theories are sent to the server.</p>
+</section>
+</main>
+<input type="file" accept=".spz" id="file-input" hidden aria-label="Import Gaussian splat SPZ file">
+<input type="file" accept="image/jpeg,image/png,image/webp" id="reference-file" hidden aria-label="Load a local reference screenshot">
+<script type="module">
+import * as THREE from 'three/webgpu';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {SPZLoader} from 'three/addons/loaders/SPZLoader.js';
+import {GaussianSplat} from 'three/addons/objects/GaussianSplat.js';
+import {createBraindanceDiorama} from './webgpu-scene-builder.js';
+
+const el=id=>document.getElementById(id);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#07131b');
+const camera=new THREE.PerspectiveCamera(68,Math.max(1,innerWidth)/Math.max(1,innerHeight),0.02,300);
+camera.position.set(5,3.4,6);
+const renderer=new THREE.WebGPURenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
+el('viewport').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=0.065;
+controls.target.set(0,1,0);
+controls.minDistance=0.08;
+controls.maxDistance=75;
+controls.update();
+const placeholder=new THREE.Group();
+const material=(c,metal=0.1)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:.7,side:THREE.DoubleSide});
+function cube(w,h,d,x,y,z,mat){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);placeholder.add(m);return m;
+}
+const plaster=material('#1b3540'),wood=material('#49675e'),bright=material('#178790',.35);
+cube(9,.15,8,0,-.08,0,plaster);
+cube(.13,3.2,8,-4.5,1.6,0,plaster);
+cube(9,3.2,.13,0,1.6,-4,plaster);
+cube(2,1,1.25,-1,.5,-1,wood);
+cube(1.4,.12,1.4,1,.85,.3,bright);
+for(const x of [-3.2,-1.3,1.2,3.1]){
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,2.5,8),new THREE.MeshBasicMaterial({color:'#2f8b8e',transparent:true,opacity:.55}));
+  col.position.set(x,1.25,-3.8);placeholder.add(col);
+}
+const grid=new THREE.GridHelper(9,18,'#2d8592','#1e4352');placeholder.add(grid);
+const light=new THREE.DirectionalLight('#d6f3ff',2.8);light.position.set(3,8,6);scene.add(light);
+scene.add(new THREE.AmbientLight('#86c7d7',1.7));scene.add(placeholder);
+let currentSplat=null;
+let caseDiorama=null,sceneMode='case',followRecorder=false,refPhotoUrl=null;
+function setMode(mode){
+ if(mode==='scan'&&!currentSplat){statusMessage('Import an SPZ or load the sample first.');return;}
+ sceneMode=mode;followRecorder=false;el('recorder-view').textContent='Recorder POV';
+ if(caseDiorama)caseDiorama.world.visible=mode==='case';
+ if(currentSplat)currentSplat.visible=mode==='scan';
+ placeholder.visible=!caseDiorama&&!currentSplat;
+ el('case-mode').classList.toggle('active',mode==='case');
+ el('scan-mode').classList.toggle('active',mode==='scan');
+ el('scene-legend').textContent=mode==='case'?'PROCEDURAL SCENE RECONSTRUCTION · NOT PIXEL MATCHED':'STATIC GAUSSIAN SPLAT · NOT A TIME RECORDING';
+}
+function showCaseCamera(){
+ if(!caseDiorama)return;
+ const x=caseDiorama.spawnCamera;
+ cameraView(new THREE.Vector3(...x.position),new THREE.Vector3(...x.target));
+}
+function updateReferenceVideo(){
+ if(!current||el('reference-panel').hidden)return;
+ const id=current.reference_video?.youtube_id;
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
+ const t=Math.max(0,Math.floor(current.reference_video?.chapter_start_seconds||0));
+ el('reference-video').src='https://www.youtube-nocookie.com/embed/'+id+'?start='+t+'&rel=0';
+}
+let loadToken=0;
+let activeScan='procedural';
+let playing=false;
+let casebook=null;
+let current=null;
+let layer='visual';
+let editorTime=0;
+let previous=0;
+let lastListSecond=-1;
+let roomCenter=new THREE.Vector3(0,1,0);
+function cameraView(position,target){
+ camera.position.copy(position);controls.target.copy(target);camera.lookAt(target);controls.update();
+}
+function statusMessage(msg){el('scan-message').textContent=msg;}
+function busy(msg){el('loader').textContent=msg;el('loader').hidden=false;}
+function ready(){el('loader').hidden=true;}
+function toTime(t){const n=Math.max(0,Math.floor(t||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+function adjustCamera(fileName,geometry){
+ if(/autumn shore|room/i.test(fileName) && geometry.attributes.position?.count>250000){
+   roomCenter.set(-2.259,0.0198,1.4279);
+   cameraView(new THREE.Vector3(-1.259,.6198,9.9279),roomCenter);
+   return;
+ }
+ const attr=geometry.getAttribute('position');
+ if(!attr)return;
+ geometry.computeBoundingBox();
+ const box=geometry.boundingBox;
+ if(!box||box.isEmpty())return;
+ box.getCenter(roomCenter);
+ const size=box.getSize(new THREE.Vector3());
+ const extent=Math.min(Math.max(size.x,size.y,size.z),30);
+ const distance=Math.max(2.5,Math.min(22,extent*1.5));
+ cameraView(roomCenter.clone().add(new THREE.Vector3(distance*.6,distance*.35,distance)),roomCenter);
+}
+async function loadScan(url,label,local){
+ const token=++loadToken;busy('Loading '+label+'…');
+ try{
+  const geometry=await new SPZLoader().loadAsync(url);
+  if(token!==loadToken){geometry.dispose();return;}
+  if(currentSplat){scene.remove(currentSplat);currentSplat.geometry?.dispose();}
+  currentSplat=new GaussianSplat(geometry);
+  if(!local)currentSplat.rotation.x=Math.PI;
+  scene.add(currentSplat);
+  activeScan=local?'imported':'sample';
+  setMode('scan');
+  adjustCamera(label,geometry);
+  el('scene-legend').textContent=(local?'LOCAL REAL SCAN':'PUBLIC DEMO SPLAT')+' · STATIC GAUSSIAN RECONSTRUCTION';
+  statusMessage(label+' loaded: '+geometry.getAttribute('position')?.count?.toLocaleString()+' Gaussian splats. '+(local?'Your file remains in this browser.':'Public sample is not your room.'));
+ }catch(err){
+  if(token!==loadToken)return;
+  console.error(err);
+  statusMessage('Could not open '+label+': '+(err?.message||String(err))+' — try importing a .spz file.');
+ }finally{if(token===loadToken)ready();}
+}
+el('import').addEventListener('click',()=>el('file-input').click());
+el('file-input').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!/\.spz$/i.test(file.name)){statusMessage('Please choose a trained Gaussian-splat .spz file.');return;}
+ if(file.size>250*1024*1024){statusMessage('SPZ file too large for this browser demo (250 MB limit).');return;}
+ const blobUrl=URL.createObjectURL(file);
+ try{await loadScan(blobUrl,file.name,true);}finally{URL.revokeObjectURL(blobUrl);e.target.value='';}
+});
+el('capture-frame').addEventListener('click',()=>{
+  const canvas=renderer.domElement;
+  try{
+    canvas.toBlob(blob=>{
+      if(!blob||blob.size<1500){
+        statusMessage('Canvas export returned no usable screenshot. Use your browser or system screenshot tool, then upload the resulting image in Pixel diff lab.');
+        return;
+      }
+      const objectUrl=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=objectUrl;
+      const id=current?.id||'scene';
+      link.download='braindance-'+id+'-render.png';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+      statusMessage('Saved a WebGPU frame. Open Pixel diff lab and pair it with a screenshot from the matching gameplay video. These images remain local.');
+    },'image/png');
+  }catch(e){
+    statusMessage('Your browser cannot capture this GPU canvas directly ('+e.message+'). Use your system screenshot tool and Pixel diff lab instead.');
+  }
+});
+el('sample').addEventListener('click',()=>loadScan('https://threejs.org/examples/models/spz/lion.v3.spz','Three.js public lion sample',false));
+el('overview').addEventListener('click',()=>{
+ if(sceneMode==='case'){showCaseCamera();return;}
+ if(activeScan==='imported')cameraView(new THREE.Vector3(-1.259,.6198,9.9279),new THREE.Vector3(-2.259,.0198,1.4279));
+ else cameraView(roomCenter.clone().add(new THREE.Vector3(5,3.4,6)),roomCenter);
+});
+el('inside').addEventListener('click',()=>{
+ if(sceneMode==='case'&&caseDiorama){const c=caseDiorama.spawnCamera;const t=new THREE.Vector3(...c.target);cameraView(t.clone().add(new THREE.Vector3(.3,.2,.8)),t);return;}
+ const target=activeScan==='imported'?new THREE.Vector3(-2.259,.1398,1.1279):roomCenter.clone();
+ cameraView(target.clone().add(new THREE.Vector3(.1,.2,.4)),target.clone().add(new THREE.Vector3(-2,.0,1)));
+});
+function sidestep(v){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion).multiplyScalar(v);camera.position.add(right);controls.target.add(right);controls.update();}
+el('left').addEventListener('click',()=>sidestep(-.1));
+el('right').addEventListener('click',()=>sidestep(.1));
+el('recorder-view').addEventListener('click',()=>{
+ if(!caseDiorama||sceneMode!=='case')return;
+ followRecorder=!followRecorder;
+ el('recorder-view').textContent=followRecorder?'Stop POV':'Recorder POV';
+});
+el('case-mode').addEventListener('click',()=>{setMode('case');showCaseCamera();});
+el('scan-mode').addEventListener('click',()=>{setMode('scan');});
+el('compare-video').addEventListener('click',()=>{
+ const x=el('reference-panel');x.hidden=!x.hidden;
+ if(!x.hidden)updateReferenceVideo();else el('reference-video').src='about:blank';
+});
+el('compare-close').addEventListener('click',()=>{el('reference-panel').hidden=true;el('reference-video').src='about:blank';});
+el('upload-reference').addEventListener('click',()=>el('reference-file').click());
+el('reference-file').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')||file.size>20*1024*1024){statusMessage('Use an image under 20MB.');return;}
+ if(refPhotoUrl)URL.revokeObjectURL(refPhotoUrl);
+ refPhotoUrl=URL.createObjectURL(file);
+ el('reference-still').src=refPhotoUrl;el('reference-still').hidden=false;
+ el('reference-name').textContent=file.name;el('reference-panel').hidden=false;
+ updateReferenceVideo();
+});
+el('compare-opacity').addEventListener('input',e=>{
+ el('reference-still').style.opacity=Number(e.target.value)/100;
+ el('opacity-value').textContent=e.target.value+'%';
+});
+el('fullscreen').addEventListener('click',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.());
+const held=new Set();window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName))return;const k=e.key.toLowerCase();if('wasdqe'.includes(k)&&k.length===1){held.add(k);e.preventDefault();}});
+window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>held.clear());
+function clueSet(){
+ if(!current)return[];
+ return current.events.filter(e=>e.layer===layer);
+}
+function renderEvidence(force=false){
+ if(!current)return;
+ const second=Math.floor(editorTime);
+ if(!force&&lastListSecond===second)return;
+ lastListSecond=second;
+ const list=el('evidence');list.replaceChildren();
+ const clues=clueSet();
+ if(!clues.length){const p=document.createElement('p');p.textContent='No documented '+layer+' clues for this scene.';list.append(p);return;}
+ for(const clue of clues){
+  const btn=document.createElement('button');btn.type='button';
+  const close=clue.editor_time_seconds_approx!==null&&Math.abs(clue.editor_time_seconds_approx-editorTime)<6;
+  btn.className='clue'+(close?' active':'');
+  const time=document.createElement('small');
+  time.textContent=(clue.editor_time_seconds_approx===null?'time unknown':'~'+toTime(clue.editor_time_seconds_approx))+' · '+clue.layer.toUpperCase();
+  const name=document.createElement('strong');name.textContent=clue.subject;
+  const observed=document.createElement('span');observed.textContent=clue.observed;
+  btn.append(time,name,observed);
+  btn.addEventListener('click',()=>{
+   if(clue.editor_time_seconds_approx!=null){editorTime=clue.editor_time_seconds_approx;syncTimeline();}
+   if(caseDiorama&&sceneMode==='case')caseDiorama.focus(clue.anchor_id,camera,controls);
+   else if(clue.editor_time_seconds_approx==null)btn.focus();
+  });
+  list.append(btn);
+ }
+}
+function syncTimeline(){
+ el('timeline').value=String(editorTime);
+ el('clock').textContent=toTime(editorTime);
+ renderEvidence();
+}
+function setScene(id){
+ current=casebook.scenes.find(s=>s.id===id)||casebook.scenes[0];
+ editorTime=0;playing=false;el('play').textContent='▶ Play clues';
+ el('scene-title').textContent=current.title;el('scene-question').textContent=current.question;
+ el('timeline').max=current.duration_s_approx||100;el('duration').textContent=toTime(current.duration_s_approx);
+ el('video-link').href=current.video_url;
+ const still=el('reference-guide-link');
+ const screenshot=current.visual_audit?.reference_frame;
+ still.hidden=!screenshot?.source_page;
+ if(screenshot?.source_page)still.href=screenshot.source_page;
+ if(caseDiorama){scene.remove(caseDiorama.world);caseDiorama.dispose();caseDiorama=null;}
+ try{
+   caseDiorama=createBraindanceDiorama(current);scene.add(caseDiorama.world);
+   roomCenter.set(...caseDiorama.spawnCamera.target);
+   scene.background=new THREE.Color(current.visual_reconstruction.palette.fog);
+   setMode('case');showCaseCamera();
+   statusMessage('Scene-specific approximation: '+current.title+' · '+current.events.length+' clue anchors. Geometry is not pixel-accurate.');
+ }catch(e){console.error(e);statusMessage('3D case building failed: '+e.message);}
+ updateReferenceVideo();
+ el('answer').hidden=true;
+ el('reveal').textContent='Reveal case answer (spoilers)';
+ el('hypothesis').value=sessionStorage.getItem('braindance-guess-'+current.id)||'';
+ if(!current.layers.includes(layer))layer='visual';
+ document.querySelectorAll('[data-layer]').forEach(b=>{b.disabled=!current.layers.includes(b.dataset.layer);b.classList.toggle('active',b.dataset.layer===layer);});
+ setLayerNote();lastListSecond=-1;syncTimeline();
+}
+function setLayerNote(){
+ const msg={visual:'Visual clues are descriptions from Cyberpunk gameplay, not tracked entities inside your room.',audio:'Audio clues are gameplay references. An SPZ file has no microphone recording.',thermal:'Thermal clues are gameplay references. An ordinary iPhone SPZ has no temperature measurements.'};
+ el('layer-note').textContent=msg[layer];
+}
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.disabled)return;layer=b.dataset.layer;document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('active',x===b));
+ setLayerNote();lastListSecond=-1;renderEvidence(true);
+}));
+el('timeline').addEventListener('input',e=>{editorTime=Number(e.target.value);syncTimeline();});
+el('play').addEventListener('click',()=>{playing=!playing;el('play').textContent=playing?'❚❚ Pause clues':'▶ Play clues';});
+el('save-guess').addEventListener('click',()=>{if(!current)return;sessionStorage.setItem('braindance-guess-'+current.id,el('hypothesis').value);el('save-guess').textContent='Saved in tab ✓';setTimeout(()=>el('save-guess').textContent='Save theory',1200);});
+el('reveal').addEventListener('click',async()=>{
+ if(!current)return;
+ if(!el('answer').hidden){el('answer').hidden=true;el('reveal').textContent='Reveal case answer (spoilers)';return;}
+ try{
+  const r=await fetch('./webgpu-answer-key.json');
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  const a=d.case_answers.find(x=>x.case_id===current.case_id);
+  el('answer').textContent=a?.answer||'No answer recorded.';
+  el('answer').hidden=false;el('reveal').textContent='Hide answer';
+ }catch(e){statusMessage('Could not load answer key: '+e.message);}
+});
+try{
+ const r=await fetch('./webgpu-casebook.json');if(!r.ok)throw Error('HTTP '+r.status);
+ casebook=await r.json();
+ const sel=el('scene-select');for(const s of casebook.scenes){const opt=document.createElement('option');opt.value=s.id;opt.textContent=s.title;sel.append(opt);}
+ const search=new URLSearchParams(location.search);
+ const requestedScene=search.get('scene');
+ const initialScene=casebook.scenes.some(x=>x.id===requestedScene)?requestedScene:casebook.scenes[0].id;
+ sel.value=initialScene;
+ sel.addEventListener('change',()=>{
+   setScene(sel.value);
+   const u=new URL(location.href);u.searchParams.set('scene',sel.value);
+   history.replaceState(null,'',u);
+ });
+ setScene(initialScene);
+}catch(e){el('scene-title').textContent='Casebook unavailable';el('scene-question').textContent=e.message;}
+try{
+ await renderer.init();
+ let last=performance.now();
+ renderer.setAnimationLoop(now=>{
+  const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;
+  const f=new THREE.Vector3(),r=new THREE.Vector3(),move=new THREE.Vector3();
+  if(held.size){
+   camera.getWorldDirection(f);f.y=0;if(f.lengthSq()>0)f.normalize();
+   r.crossVectors(f,new THREE.Vector3(0,1,0)).normalize();
+   if(held.has('w'))move.add(f);if(held.has('s'))move.sub(f);
+   if(held.has('a'))move.sub(r);if(held.has('d'))move.add(r);
+   if(held.has('q'))move.y-=1;if(held.has('e'))move.y+=1;
+   if(move.lengthSq()){move.normalize().multiplyScalar(dt*1.5);camera.position.add(move);controls.target.add(move);}
+  }
+  if(playing&&current){editorTime=Math.min(current.duration_s_approx,editorTime+dt);syncTimeline();if(editorTime>=current.duration_s_approx){playing=false;el('play').textContent='▶ Play clues';}}
+  if(caseDiorama&&sceneMode==='case'){
+   caseDiorama.tick(editorTime,layer,now/1000);
+   if(followRecorder){
+      const p=caseDiorama.positionAt(editorTime);
+      const t=caseDiorama.positionAt(Math.min(current.duration_s_approx,editorTime+3));
+      camera.position.copy(p);controls.target.copy(t);
+      camera.lookAt(controls.target);
+   }
+  }
+  controls.update();renderer.render(scene,camera);
+ });
+ if(!caseDiorama)statusMessage('WebGPU initialized. Select a case or import SPZ.');
+}catch(e){console.error(e);statusMessage('GPU renderer unavailable: '+e.message+'. You can still browse the game casebook.');}
+function resize(){
+ const w=Math.max(1,el('viewport').clientWidth),h=Math.max(1,el('viewport').clientHeight);
+ camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(el('viewport'));resize();
+</script>
+</body>
+</html>
