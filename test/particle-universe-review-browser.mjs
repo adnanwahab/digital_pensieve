@@ -1,6 +1,7 @@
+import {launchOptions} from './particle-browser-runtime.mjs';
 // Regression audit for actual product flows. No simulation or backend is mocked.
 import {chromium} from 'playwright';import {mkdir,writeFile} from 'node:fs/promises';
-const base=process.env.PARTICLE_ATLAS_BASE||'http://127.0.0.1:8197',out='artifacts/particle-universe-review';await mkdir(out,{recursive:true});const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--enable-unsafe-webgpu','--enable-webgpu-developer-features']});const context=await browser.newContext({viewport:{width:1440,height:900},extraHTTPHeaders:{'Accept-Encoding':'identity'}});const page=await context.newPage();const report={checks:[],errors:[]};page.on('pageerror',e=>report.errors.push(e.message));
+const base=process.env.PARTICLE_ATLAS_BASE||'http://127.0.0.1:8197',out='artifacts/particle-universe-review';await mkdir(out,{recursive:true});const browser=await chromium.launch(launchOptions());const context=await browser.newContext({viewport:{width:1440,height:900},extraHTTPHeaders:{'Accept-Encoding':'identity'}});const page=await context.newPage();const report={checks:[],errors:[]};page.on('pageerror',e=>report.errors.push(e.message));
 await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__reviewLink=text;}}}));
 const ready=p=>p.waitForFunction(()=>window.universe?.ready,null,{timeout:60000});const waitIdle=p=>p.waitForFunction(()=>!window.atlas.busy,null,{timeout:30000});
 try{

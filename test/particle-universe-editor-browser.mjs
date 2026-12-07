@@ -1,3 +1,4 @@
+import {launchOptions} from './particle-browser-runtime.mjs';
 // Native-browser acceptance for composed GPU rules and the real editor controls.
 import {chromium} from 'playwright';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict';
 const base=process.env.PARTICLE_ATLAS_BASE||'http://127.0.0.1:8197',out=process.env.PARTICLE_RULES_OUT||'artifacts/particle-universe-editor';
 await mkdir(out,{recursive:true});
 const executablePath=process.env.PARTICLE_ATLAS_CHROMIUM||'/Users/wahabma/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
-const browser=await chromium.launch({channel:'chromium',executablePath,headless:true,args:['--enable-unsafe-webgpu','--enable-webgpu-developer-features']});
+const browser=await chromium.launch(launchOptions());
 const page=await browser.newPage({viewport:{width:1440,height:1100},extraHTTPHeaders:{'Accept-Encoding':'identity'},acceptDownloads:true});
 const report={started:new Date().toISOString(),base,checks:[],layers:[],errors:[],adapter:null};let phase='boot';
 page.on('pageerror',e=>report.errors.push({phase,type:'pageerror',message:e.message}));

@@ -1,4 +1,4 @@
-// Authored, inspectable configurations. All verification statuses require measured evidence.
+// Explicit curated configurations; validation lives in validation.json.
 export const presets=[
   {
     "id": "neighbor-separation--near-off",
@@ -20709,7 +20709,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       1.95,
-      0.475,
+      0.375,
       0.06,
       1.3,
       38
@@ -20719,17 +20719,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.475 against resource-renewal coefficient 1.95, allowing selection to be compared at a specified energy-supply balance.",
+    "expected": "Metabolic coefficient 0.375 competes with resource renewal 1.95 through a full generation. Observe energy selection and lineage turnover at 1, 10, 40 and 100 seconds.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 0.475,
+      "value": 0.375,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 1.95
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1.95%2C0.475%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--coupled-transition&demo=artificial-life&seed=42&count=4096&controls=%5B1.95%2C0.375%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20738,7 +20738,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.475 against resource-renewal coefficient 1.95, allowing selection to be compared at a specified energy-supply balance."
+    "description": "Metabolic coefficient 0.375 competes with resource renewal 1.95 through a full generation. Observe energy selection and lineage turnover at 1, 10, 40 and 100 seconds.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "metabolic-energy-selection--focused-drive",
@@ -20789,7 +20795,7 @@ export const presets=[
     "count": 4096,
     "controls": [
       2.7,
-      0.525,
+      0.425,
       0.06,
       1.3,
       38
@@ -20799,17 +20805,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.525 against resource-renewal coefficient 2.7, allowing selection to be compared at a specified energy-supply balance.",
+    "expected": "Metabolic coefficient 0.425 competes with resource renewal 2.7 through a full generation. Observe energy selection and lineage turnover at 1, 10, 40 and 100 seconds.",
     "focus": {
       "controlIndex": 1,
       "label": "Metabolism",
-      "value": 0.525,
+      "value": 0.425,
       "contextIndex": 0,
       "contextLabel": "Resource renewal",
       "contextValue": 2.7
     },
     "previewPath": "/particle-universe/previews/metabolic-energy-selection--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B2.7%2C0.525%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=metabolic-energy-selection--strong-competition&demo=artificial-life&seed=42&count=4096&controls=%5B2.7%2C0.425%2C0.06%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20818,7 +20824,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Vary metabolic cost within the supported viability window while resource renewal changes the competing food supply. Inspect energy budgets, inherited trait selection and population turnover rather than assuming higher cost is a more realistic organism. This experiment uses metabolic coefficient 0.525 against resource-renewal coefficient 2.7, allowing selection to be compared at a specified energy-supply balance."
+    "description": "Metabolic coefficient 0.425 competes with resource renewal 2.7 through a full generation. Observe energy selection and lineage turnover at 1, 10, 40 and 100 seconds.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "metabolic-energy-selection--dominant-process",
@@ -21469,9 +21481,9 @@ export const presets=[
     "count": 4096,
     "controls": [
       1,
-      0.55,
+      0.25,
       0.135,
-      1.3,
+      1.1,
       38
     ],
     "camera": {
@@ -21479,17 +21491,17 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Related lineages diversify while traits remain finite. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Lower metabolic cost and a live-birth threshold expose inherited mutation over a full generation. Observe the changing lineage distribution at 1, 10, 40 and 100 seconds while traits stay bounded.",
     "focus": {
       "controlIndex": 2,
       "label": "Mutation amplitude",
       "value": 0.135,
       "contextIndex": 1,
       "contextLabel": "Metabolism",
-      "contextValue": 0.55
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/bounded-mutation--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--balanced-onset&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.55%2C0.135%2C1.3%2C38%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-mutation--balanced-onset&demo=artificial-life&seed=42&count=4096&controls=%5B1%2C0.25%2C0.135%2C1.1%2C38%5D&zoom=1&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -21498,7 +21510,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Related lineages diversify while traits remain finite. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Lower metabolic cost and a live-birth threshold expose inherited mutation over a full generation. Observe the changing lineage distribution at 1, 10, 40 and 100 seconds while traits stay bounded.",
+    "previewSteps": [
+      60,
+      600,
+      2400,
+      6000
+    ]
   },
   {
     "id": "bounded-mutation--coupled-transition",
@@ -38314,7 +38332,12 @@ export const presets=[
   },
   {
     "id": "lenia--narrow-growth-tolerance",
-    "previewSteps": [1, 4, 12, 360],
+    "previewSteps": [
+      1,
+      4,
+      12,
+      360
+    ],
     "mechanismId": "lenia",
     "name": "Lenia continuous cellular growth · Narrow growth tolerance",
     "demo": "lenia",

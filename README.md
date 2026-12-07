@@ -585,3 +585,13 @@ Any cost estimate must state its assumptions: participation rate, messages per p
 6. Scale only after independent load tests, security reviews, governance agreements, and sustainable funding.
 
 **Design north star:** universal access, voluntary participation, private choices, meaningful deliberation, and verifiable collective outcomes.
+
+## Particle Universe Laboratory
+
+[Open Particle Universe](https://digital-pensieve.fly.dev/visualizations/particle-universe.html) · [Museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=particle-universe.html) · [Rules and measured evidence](https://digital-pensieve.fly.dev/particle-universe/guide.html)
+
+Explore 50 WebGPU simulations, including all 30 original Particle Compute Atlas demos. A source-backed catalog describes 100 governing mechanisms and 1,000 explicit seeded presets, each with four real GPU preview frames. Compose 16 rule layers, edit a 1–8 species interaction matrix, compare independent experiments, and export PNG or JSON. Three.js renders the actual compute buffers on the same GPU; D3 displays measured populations, traits, energy and model state.
+
+The original [Emergence Engine](https://digital-pensieve.fly.dev/visualizations/emergent-particle-lab.html) and [30-demo atlas](https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html) remain separate museum entries. WebGPU is required; unsupported devices receive a clear message. Numerical assumptions and the device-specific verification results are inspectable in the guide and validation manifest.
+
+Run `bun test`, then use the reproducible browser checks under `test/particle-atlas-*` and `test/particle-universe-*`. The browser tests require Playwright 1.63.0 and pngjs 7.0.0; `PARTICLE_ATLAS_BASE` selects the local or production museum and `PARTICLE_ATLAS_CHROMIUM` can select an installed Chromium binary. Native GPU and software WebGPU evidence are labeled separately. The existing Fly.io workflow verifies health, every exhibit asset, discovery, gallery and museum routes against the deployed source.

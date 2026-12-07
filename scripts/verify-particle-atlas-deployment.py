@@ -70,7 +70,7 @@ def main():
     for attempt in range(12):
         try:
             verified = verify_once()
-            print(f"Particle Compute Atlas: {len(verified)} source-matched assets; health, gallery, both entries, catalog and museum iframe routes verified at {BASE}.")
+            print(f"Particle Universe / Atlas: {len(verified)} source-matched assets; health, gallery, all {len(ENTRIES)} entries, catalog and museum iframe routes verified at {BASE}.")
             print("Source comparison uses SHA256. This HTTP check does not establish GPU rendering.")
             print(json.dumps({"base": BASE, "assets": verified}, indent=2))
             return

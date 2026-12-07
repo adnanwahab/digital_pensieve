@@ -1,7 +1,8 @@
+import {launchOptions} from './particle-browser-runtime.mjs';
 // Every preview is a real rendered frame from its full, inspectable configuration.
 import {chromium} from 'playwright';import {mkdir,writeFile,readFile} from 'node:fs/promises';import {presets} from '../public/particle-universe/presets.js';
 const base=process.env.PARTICLE_ATLAS_BASE||'http://127.0.0.1:8197',out=process.env.PARTICLE_UNIVERSE_OUT||'artifacts/particle-universe',preview='public/particle-universe/previews';await mkdir(out,{recursive:true});await mkdir(preview,{recursive:true});
-const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--enable-unsafe-webgpu','--enable-webgpu-developer-features']});const page=await browser.newPage({viewport:{width:1100,height:800},extraHTTPHeaders:{'Accept-Encoding':'identity'}});const errors=[];page.on('pageerror',e=>errors.push(e.message));let results=[];
+const browser=await chromium.launch(launchOptions());const page=await browser.newPage({viewport:{width:1100,height:800},extraHTTPHeaders:{'Accept-Encoding':'identity'}});const errors=[];page.on('pageerror',e=>errors.push(e.message));let results=[];
 try{await page.goto(base+'/visualizations/particle-universe.html?quality=low&renderer=native');await page.waitForFunction(()=>window.universe?.ready,null,{timeout:60000});await page.evaluate(()=>{window.atlas.audit=true;window.atlas.pause(true);});
  for(const preset of presets){if(process.env.PARTICLE_UNIVERSE_PRESET_IDS&&!process.env.PARTICLE_UNIVERSE_PRESET_IDS.split(',').includes(preset.id))continue;
  try{const result=await page.evaluate(async p=>{const a=window.atlas;const ok=await a.select(p.demo,{count:p.count,seed:p.seed,controlValues:p.controls});if(!ok)throw Error(document.getElementById('error-message').textContent);a.engine.camera=[a.engine.camera[0],p.camera.zoom,p.camera.yaw,p.camera.pitch];
@@ -12,7 +13,7 @@ try{await page.goto(base+'/visualizations/particle-universe.html?quality=low&ren
   const stats=sampled.at(-1),image=canvas.toDataURL('image/webp',.72).split(',')[1],pixels=g.getImageData(0,0,512,416).data;let sum=0,sq=0,light=0;for(let i=0;i<pixels.length;i+=4){const v=(pixels[i]+pixels[i+1]+pixels[i+2])/3;sum+=v;sq+=v*v;if(v>20)light++;}const n=512*416,variance=sq/n-(sum/n)**2;
   const small=document.createElement('canvas');small.width=64;small.height=52;const ctx=small.getContext('2d');ctx.drawImage(canvas,0,0,64,52);const signature=Array.from(ctx.getImageData(0,0,64,52).data).filter((_,i)=>i%4!==3);
 
-  return {image,steps,checkpoints,sampledStats:sampled,stats,light,variance,signature,passed:sampled.every(s=>s.repairs===0)&&light>1000&&variance>.1,adapter:{vendor:a.engine.info.vendor,description:a.engine.info.description},errors:a.errors()};},preset);
+  return {image,steps,checkpoints,sampledStats:sampled,stats,light,variance,signature,passed:a.errors().length===0&&sampled.every(s=>s.repairs===0)&&light>1000&&variance>.1,adapter:{vendor:a.engine.info.vendor,description:a.engine.info.description},errors:a.errors()};},preset);
   const {image,signature,...compact}=result;await writeFile(preview+'/'+preset.id+'.webp',Buffer.from(image,'base64'));results.push({id:preset.id,mechanismId:preset.mechanismId,demo:preset.demo,...compact,signature});if(results.length%25===0){console.log('PREVIEWS',results.length,'/',presets.length,'passed',results.filter(x=>x.passed).length);await writeFile(out+'/preset-report.json',JSON.stringify({results,errors},null,2));}
  }catch(e){results.push({id:preset.id,mechanismId:preset.mechanismId,passed:false,error:e.message});console.log('FAIL',preset.id,e.message);}
  }

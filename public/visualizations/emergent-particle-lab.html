@@ -153,15 +153,15 @@ const gravFieldWGSL=structs+`
 @group(0) @binding(2) var<uniform> p:Params;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
  let i=id.x;if(i>=${FIELD_CELLS}u){return;}
- let gx=i%${FW}u,gy=i/${FW}u;
+ let gx=i%${FW}u;let gy=i/${FW}u;
  let bounds=worldBounds(p);
- let target=((vec2f(f32(gx)+.5,f32(gy)+.5)/vec2f(${FW}.,${FH}.))*2.-vec2f(1.))*bounds;
+ let meshPoint=((vec2f(f32(gx)+.5,f32(gy)+.5)/vec2f(${FW}.,${FH}.))*2.-vec2f(1.))*bounds;
  var acceleration=vec2f(0.);
  for(var y:u32=0u;y<${GH}u;y=y+1u){
   for(var x:u32=0u;x<${GW}u;x=x+1u){
    let mass=f32(atomicLoad(&counts[y*${GW}u+x]));if(mass<.5){continue;}
    let source=((vec2f(f32(x)+.5,f32(y)+.5)/vec2f(${GW}.,${GH}.))*2.-vec2f(1.))*bounds;
-   let delta=source-target;let d2=dot(delta,delta)+.012;
+   let delta=source-meshPoint;let d2=dot(delta,delta)+.012;
    acceleration+=delta*inverseSqrt(d2)*(mass/d2);
   }
  }
@@ -205,7 +205,7 @@ struct VOut{@builtin(position) position:vec4f,@location(0) color:vec3f,@location
  let dir=normalize(particle.vel+vec2f(.00001));let side=vec2f(-dir.y,dir.x);
  let size=select(.0056,.0069,p.mode>.5)*clamp(sqrt(16384./max(p.count,1.)),.38,1.35);
  let offset=(dir*corner.y*1.65+side*corner.x*.7)*size;
- let speed=length(particle.vel),phase=particle.seed.x*6.28318+speed*1.9;
+ let speed=length(particle.vel);let phase=particle.seed.x*6.28318+speed*1.9;
  let flockColor=vec3f(.31+.33*sin(phase+1.1)*sin(phase+1.1),.60+.36*sin(phase+2.4)*sin(phase+2.4),.92);
  let gravityColor=vec3f(.80+.2*sin(phase),.38+.32*sin(phase+1.8),.75+.25*sin(phase+4.));
  var o:VOut;o.position=vec4f((particle.pos+offset)/vec2f(p.aspect,1.),0.,1.);

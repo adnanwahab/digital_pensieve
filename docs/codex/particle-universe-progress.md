@@ -1,52 +1,64 @@
 # Particle Universe implementation checkpoint
 
-Updated during implementation on 7 December 2026. The user's expanded request adds100 underlyingmechanisms,1,000curatedpresets,composableeditor,Three.jsGPUrendering,comparisonandprimary `/visualizations/particle-universe.html`. The original30-demoAtlas milestone is implementedandnativeGPU-verified. Productiondeployment remains gatedonCI.
+Updated 7 December 2026. The expanded implementation contains 50 simulations, a ledger of 100 distinct governing processes, and 1,000 explicit curated presets. The original 30-demo Particle Compute Atlas milestone is complete and deployed. The expanded laboratory is undergoing its separate PR and deployment gates.
 
-## Repository and actual worker ownership
+## Repository and actual workers
 
-Originalmain b1faa8f385981d0089f979675b1a4d77c4256be1. Coordinatorcheckout `/private/tmp/particle-atlas`, currentbranch `codex/particle-universe`; unrelated `/Users/wahabma/petal-wind` changes untouched. Four concurrency slots (root+3workers), notsixsimultaneousagents.
+The original main commit was `b1faa8f385981d0089f979675b1a4d77c4256be1`. The coordinator works in `/private/tmp/particle-atlas` on `codex/particle-universe`. Unrelated changes in `/Users/wahabma/petal-wind` remain untouched.
 
-First three workers: `pattern_modes` eightpattern/networkmodels; `physics_modes` elevenphysicsmodels; `agent_modes` tenagentmodels. Coordinatorimplementslivingtypography,sharedABI/runtime,UI,integration,QA,PRs/deploy. Initialnonoverlappingmoduleworksharedtheisolatedcheckoutbeforetheexpandedworktreeinstructionarrived. Laterworkusesseparatebranches/worktrees.
+The environment supports four concurrent agents: the coordinator and three workers. Six distinct workers were actually launched across two stages; six workers were never claimed to be running simultaneously.
 
-Anexecutioninterruptionstoppedallworkersandprocesses;commitswerepreserved. Resumedworkersactuallylaunched: `ci_recovery` ownsPR171softwareadapterworkflow in `/private/tmp/particle-atlas-ci`; `extra_rules_finish` ownstwentynewfield/rulemodels in `/private/tmp/particle-universe-ui`; `catalog_finish` ownscatalog/presets in `/private/tmp/particle-universe-catalog`.
+- `pattern_modes`: eight pattern/network models, guide and rollout verifier.
+- `physics_modes`: eleven physics models, numerical assessors, composable rule editor and native editor audit.
+- `agent_modes`: ten agent models, source tests, Three.js bridge and the first ten additional systems.
+- `ci_recovery`: Linux software WebGPU CI repair, PR checks and production verification.
+- `extra_rules_finish`: the remaining additional systems, all twenty extra GPU audits, reversible-gas proof and product regressions.
+- `catalog_finish`: source-backed mechanism catalog, explicit preset recipes, curation fixes and asset-inventory tests.
 
-Editorworktree `/private/tmp/particle-universe-editor` hasfinishedrules/editorandnativebrowseraudits. Allworktreesaresparse toavoidunrelatedassetduplication. Browserdependencies `/private/tmp/atlas-browser-deps/node_modules`; rootnode_modules symlinkignored.
+The coordinator owns the shared ABI, runtime, registry, living typography, final UI, integration, GPU preview generation, evidence manifests, PR merges and deployment. Initial nonoverlapping module work shared an isolated checkout before the expanded worktree instruction arrived. Later work uses separate worktrees: `particle-universe-ui`, `particle-universe-editor`, `particle-universe-catalog` and `particle-atlas-ci`, each with its own branch and scoped file ownership. An execution interruption stopped the first workers and processes; saved commits were preserved and replacement workers were explicitly launched.
 
-## Delivered source and evidence
+## Verified milestones
 
-- PR171: https://github.com/adnanwahab/digital_pensieve/pull/171, original30-demoimplementation. First3commits2977410/10eb155/df865d1. NativeChromium153/Metal3/AppleM4:30/30shadercompilation,actualbrowserpixels,everycontrolandall30mechanism-specificlongreadbackassessmentsPASS;all4countpresetsflockingtested. Checked-inreports `docs/particle-compute-atlas/` andpublic `particle-compute-atlas/status.json`.
-- ExistingEmergenceEngineoriginalfilepreserved. Atlasentry,seededexperiments,countpresets,JSON/link/PNGexports,spatialbins,fields,meshgravity,GPUpopulationreductions,per-modecontrolsandD3graphsimplemented. GravityandSPHlimitsareexplicit.
-- NativeThree.jsrendersall30actualcomputeandfieldbuffersusingtheSAMEdevice,withoutCPUstatesimulation:30/30pixelcapturesPASS. `artifacts/particle-universe/three-report.json` andscreenshots (ignored).
-- Ruleeditor:1–8species,N×Nmatrix,16composablelayers,circles/boundaries,JSON. Native13acceptancechecks+16/16layerperturbationsPASS,includingreproduction/mutation,resource-depletionmortality,matrixclustering,actualUIRun/GPUmatrixuploadandroundtrip. Evidence `/private/tmp/particle-universe-editor/artifacts/particle-universe-editor/`.
-- Additional20distinctfield/rulemodelsimplemented (teninitial47a06be,completion0b9b899);nativeauditunderway. DonotcountthemGPU-verifiedyet.
-- Strictdeduplicatedcatalogcurrently80implementedprocesses+800explicitparameterrecipes. Twentynewmodelswillcomplete100/1,000. CatalogdoesNOTcountcolors,seeds,cameras,countsorduplicatedsharedrulesasmechanisms. Rule-leveloutcomeflagsremainfalseunlessmeasured;enclosingmodelverificationisaseparateflag.
-- First800presetGPUrun:allfinite,nocumulativenumericalrepairs;776havevisiblesnapshots;737differentunder32×26RGBthumbnailRMSthreshold. Twenty-fourblankfinalframesmostlyextinction;curatedrecipecontextsbeingrepaired. Transientrulesalsoneedtemporalpreviewsratherthanidenticalconvergedfinalframes. No1,000-visual-distinctnessclaim.
-- Integrationbrowser9/9PASS:exactseededinitialreset,native+ThreePNGpixels,JSONroundtrip,twoindependentGPUcomparisonpanes,mobileoverflow,gallerydiscovery,actualmuseumiframeanddevice-lossrecovery.
-- LastfullBunsuite560pass/0fail;additional20testsneedfinalrerun. Nativecapturesandtestreportsunderignoredartifacts.
+- PR [171](https://github.com/adnanwahab/digital_pensieve/pull/171) merged as `d05c79015d2c053dc7abff4395bdbc634b071075`. The existing Fly workflow succeeded. Production health, source hashes, discovery, routes and all thirty native GPU simulations passed; all 151 controls passed on Apple M4 / Metal 3 / Chromium 153. Linux software WebGPU CI also passed all thirty rendering and morphology checks with stable resource counts and zero repairs.
+- Native Three.js verification passed for all fifty systems using actual compute/field buffers on the same device. No CPU simulation substitutes for GPU work.
+- Twenty added systems passed all eighty controls, same-seed field repeats, mechanism-specific numerical checks and real browser pixels. Quantum probability, conserved traffic/gas occupancy, phase mass and reversible lattice-gas occupancy have explicit checks.
+- The rule editor passed thirteen acceptance checks and all sixteen layer perturbations, including births, mutations, resource mortality, matrix-driven clustering, actual editor Run and JSON round trips.
+- Product regression checks passed sharing custom rules, Reset and reload, comparison matrices, PNG/JSON exports, mobile layout, gallery and actual museum iframe rendering, charts, renderer ownership, and device-loss recovery with settings preserved.
+- All 1,000 presets produced real GPU previews and had zero numerical repairs. Four captured times illustrate their dynamics. An independent comparison of the actual encoded WebP files, with time-label pixels masked, passed a declared RMS threshold within every ten-preset mechanism group. This is an automated image comparison, not a claim of 1,000 different scientific mechanisms.
+- The final complete Bun run passed 572 tests with 99,521 assertions. The independent preview inventory also confirms 1,000 globally unique WebP file hashes, valid headers, measured checkpoint timing and matching source hashes.
 
-## Active processes and reproducible checks
+The catalog counts shared diffusion, drag, collision separation, target springs and other reused processes once. It does not count colors, seeds, camera views or particle counts as additional mechanisms. Independent scientific validation is not inferred from successful GPU execution. Neural, social, immune and ecosystem models remain explicitly synthetic educational toys.
 
-Server: `PORT=8197 bun run server.ts`. Nodebrowsercommandsuse `PARTICLE_ATLAS_CHROMIUM='/Users/wahabma/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'`. Set `PARTICLE_ATLAS_BASE` forproduction. SetAccept-Encodingidentity toavoidsource-servergzipcachewhileediting.
+## Evidence and reproducibility
 
-- `node test/particle-atlas-browser.mjs` and `node test/particle-atlas-morphology.mjs` original30,controls/pixels/invariants.
-- `node test/particle-universe-render-browser.mjs` actualThree30modepixels.
-- `node test/particle-universe-editor-browser.mjs` composedrulesnativeaudit.
-- `node test/particle-universe-integration-browser.mjs` exports/museum/recovery.
-- `node test/particle-universe-presets-browser.mjs` actualpresetpreviews+stability/differentiation;optional `PARTICLE_UNIVERSE_PRESET_IDS` commafilter.
-- Newextraaudit beingauthoredbyextra_rules_finish.
-- `bun test`; `PARTICLE_ATLAS_BASE=... python3 scripts/verify-particle-atlas-deployment.py`.
+Public model notes and measured status are under `public/particle-universe/`; all 1,000 previews are real WebP files in its `previews/` directory. Detailed reports are checked in under `docs/particle-universe/` and `docs/particle-compute-atlas/`. Reproducible screenshots and intermediate reports are under ignored `artifacts/` directories in the task worktrees.
 
-GPUtextureexportwasfixed:reading2DdrawImageafterWebGPUcanvaspresentationreturnedblank;engine.pixels nowcopiesactualGPUtexturetostagingbufferbeforepresentationandencodesrealpixels. Cumulativeatomicrepaircounterandfullcompute-timingspan(clear/bin/field/particle)areimplemented.
+Start the museum with `PORT=8197 bun run server.ts`. Browser tests use Playwright 1.63.0 and pngjs 7.0.0. Set `PARTICLE_ATLAS_BASE` for production and optionally `PARTICLE_ATLAS_CHROMIUM` for an installed Chromium binary. Local browser work used the installed Chromium 153 binary and Apple M4 / Metal 3. `PARTICLE_ATLAS_SOFTWARE=1` selects explicitly labeled SwiftShader through the shared test launcher.
 
-## CI and rollout
+Relevant checks:
 
-MuseumBunandVisualizationcheckspassed. LinuxsoftwareWebGPUCIinitiallylostdeviceatcanvascreation (notWGSLfailure);Chromiumupstreamissue575926500matchesexactshared-imageinteropfailure. ci_recoveryisapplyingexactdocumentedSwiftShaderANGLE+VulkancompositorworkaroundandpinningPlaywright1.63.0/Chromium153. DoNOTbypassthefailingQAcheck. CurrentPRhead/CIstatusmustbereadfreshbeforemerge.
+- `bun test`
+- `node test/particle-atlas-browser.mjs`
+- `node test/particle-atlas-morphology.mjs`
+- `node test/particle-universe-extra-browser.mjs`
+- `node test/particle-universe-render-browser.mjs`
+- `node test/particle-universe-editor-browser.mjs`
+- `node test/particle-universe-integration-browser.mjs`
+- `node test/particle-universe-review-browser.mjs`
+- `node test/particle-universe-presets-browser.mjs`
+- `node test/particle-universe-preview-diff.mjs`
+- `node scripts/build-particle-universe-validation.mjs`
+- `PARTICLE_ATLAS_BASE=... python3 scripts/verify-particle-atlas-deployment.py`
 
-NoPRmergedorFlyrolloutverifiedyet. Onceallrequiredcheckspass,mergePR171withheadleaseandmonitorEXISTINGFlyworkflow. Thenverifyexactliveassets,/healthz,/api/visualizations,gallery,museumiframeandnativeproductionGPU. RootexpandedUniversechangesstayaseparatefocusedPR.
+## Engineering fixes retained
 
-## Remaining work
+GPU image export copies the actual rendered texture before presentation can discard it. A permanent atomic counter records numerical repairs. GPU timing spans clear/bin/field/update work. Audit stepping preserves every compute update while drawing only the last frame in a batch. The shader cache is bounded to 64 modes. Recovery preserves experiment settings and recreates the Three.js renderer. Renderer toggling has an in-flight guard. Custom sharing retains rules, camera and declared stimuli; JSON restores view and speed. Metric charts plot the selected quantity against its matching scale.
 
-1.Finish20extraGPUaudits+100/1,000catalogfollowup;repairdegeneratepresetsandrenderallactualpreviews,recordhoneststatuscounts.
-2.Verifyfinalintegrated50-modecontrols/Threeasappropriate,seed/URL/import/compare,exportsandtestsafterchanges;captureevidence.
-3.MergeonlygreenPRs,deployexistingFlyworkflow,verifyproductionbytehashesandactualGPUbrowser+museumdiscovery.
-4.Publishmachine-readablestatusandfinalprogresswithexactworking/GPU-testedmechanism/presetcounts,PRs,commitSHA,deployedURL,andanyremaininglimitations.
+Linux CI needed Chromium's documented SwiftShader ANGLE plus Vulkan compositor workaround for upstream canvas issue 575926500. It did not require weakened shader or numerical checks. One unrelated existing Voice Studio timeout passed unchanged on retry.
+
+## Remaining gates
+
+1. Push the expanded laboratory as its own focused PR, including the full preview inventory and evidence. Run the full required checks and resolve actual failures.
+2. Merge only after checks and repository protections permit it. Use the existing Fly workflow, without a competing deployment system.
+3. Verify the final production source hashes, all primary/legacy URLs, health, discovery, gallery, museum iframe and native GPU behavior against the actual rollout commit.
+4. Update deployment states only after that verification, and report exact counts, PRs, deployed commit, URL and any remaining limitations.
