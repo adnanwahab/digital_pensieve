@@ -10,6 +10,7 @@ const MAX_ZIP_BYTES = 180 * 1024 * 1024;
 const state = { frames: [], clues: [], selectedId: null, activeFrameId: null, sceneKind: 'demo', sceneId: 'demo-room-v1', model: null, stream: null, lastVideo: null, autoTimer: null, playTimer: null, pinMode: false, dirty: false, importing: false, preparingFusion: false, preparedFusionSignature: null, loadToken: 0 };
 let viewer = null;
 let cloudPanel = null;
+let openaiComparisonPromise = null;
 let demoClues = [];
 let toastTimer;
 const estimator = new DepthEstimator();
@@ -656,6 +657,31 @@ $('splat-input').addEventListener('change', async () => {
   try { await loadSplatFile(file); }
   catch (error) { $('splat-status').textContent = error.message; toast('Gaussian splat import failed: ' + error.message, 10000); }
   finally { busyButton($('import-splat'), false, 'Import Gaussian splat'); busyButton($('splat-import-panel'), false, 'Open a trained Gaussian splat'); $('splat-input').value = ''; }
+});
+$('openai-open').addEventListener('click', async () => {
+  busyButton($('openai-open'), true, 'Opening two-photo studio…');
+  try {
+    if (!openaiComparisonPromise) {
+      openaiComparisonPromise = import('./openai-scene-client.js')
+        .then(m => m.installOpenAIComparison({
+          getFrames: () => state.frames,
+          onUseScene: async file => {
+            await loadModelFile(file);
+            if (state.model) {
+              state.model.provenance = 'OpenAI inferred from two reference photos; not measured';
+              $('scene-eyebrow').textContent = 'OPENAI TWO-PHOTO INFERENCE';
+              $('scene-title').textContent = 'Inferred room from two photographs';
+              $('geometry-kind').textContent = 'OpenAI visual inference · illustrative Three.js geometry';
+              $('geometry-note').textContent = 'Furniture shapes and spatial layout were inferred, not surveyed. Select and annotate objects; verify interpretations against the original photographs.';
+            }
+          }
+        }))
+        .catch(error => { openaiComparisonPromise = null; throw error; });
+    }
+    (await openaiComparisonPromise).open();
+  } catch(error) {
+    toast('Could not open the OpenAI scene comparison: ' + error.message, 9000);
+  } finally { busyButton($('openai-open'), false, 'Scene reconstruction w/ OpenAI'); }
 });
 $('import-model').addEventListener('click', () => $('model-input').click());
 $('model-input').addEventListener('change', async () => { const file = $('model-input').files[0]; if (!file) return; busyButton($('import-model'), true, 'Loading…'); try { await loadModelFile(file); } catch (error) { toast(`Scan import failed: ${error.message}`, 9000); } finally { busyButton($('import-model'), false, 'Import scan'); $('model-input').value = ''; } });
