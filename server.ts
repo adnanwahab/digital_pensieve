@@ -8,6 +8,7 @@ import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
 import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
 import { createLivingPensieveHandler } from "./living-pensieve/server.mjs";
+import { createBraindanceSceneHandler } from "./braindance/openai-scene-server.ts";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -47,6 +48,7 @@ const echoSwarm = createEchoSwarmHandler({ env: process.env });
 const battlegrounds = createBattlegroundsHandler({ env: process.env });
 const kantoVoice = createKantoVoiceHandler({ env: process.env });
 const livingPensieve = createLivingPensieveHandler({ env: process.env });
+const braindanceOpenAI = createBraindanceSceneHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
 const gzCache = new Map<string, ArrayBuffer>();
@@ -790,6 +792,11 @@ const server = Bun.serve({
     if (pathname === "/karaoke" || pathname === "/karaoke/") {
       return new Response(null, { status: 307, headers: { Location: "/visualizations/aurora-karaoke.html", ...apiHeaders() } });
     }
+
+    // The two-photo OpenAI endpoint is distinct from the GPU reconstruction
+    // service and requires an explicit same-origin POST. Images are not logged.
+    const braindanceSceneResponse = await braindanceOpenAI(req, { clientIp: clientIp(req, server) });
+    if (braindanceSceneResponse) return braindanceSceneResponse;
 
     // Keep the voice game's paid API isolated from existing museum routes.
     const pensieveResponse = await livingPensieve(req, { clientIp: clientIp(req, server) });
