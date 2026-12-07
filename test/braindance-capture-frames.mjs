@@ -57,11 +57,24 @@ for(const profile of launchProfiles){
       };
     });
     const file=join(OUT,scene.id+'-'+profile.name+'.png');
-    // The canvas element screenshot avoids overlaying evidence cards/HUD onto the scene.
+    // Locator screenshots include overlapping fixed-position UI by browser design.
+    // Hide it first so visible colors come ONLY from renderer pixels, not sidebar text.
+    await page.evaluate(()=>{
+      for(const selector of ['header','aside','.bottom','#scan-status','#scene-legend','#reference-panel','#loader']){
+        const el=document.querySelector(selector);if(el)el.style.visibility='hidden';
+      }
+    });
+    await page.waitForTimeout(150);
     await page.locator('#viewport canvas').screenshot({path:file,animations:'disabled',timeout:15000});
+    await page.evaluate(()=>{
+      for(const selector of ['header','aside','.bottom','#scan-status','#scene-legend','#reference-panel','#loader']){
+        const el=document.querySelector(selector);if(el)el.style.visibility='';
+      }
+    });
     const png=PNG.sync.read(await readFile(file));
     const m=metrics(png);
-    const success=metadata.initialized&&m.luma_stdev>5;
+    const hasGpuErrors=errors.some(x=>/createBuffer failed|GPUDevice|Instance dropped/.test(x.message||''));
+    const success=metadata.initialized&&m.luma_stdev>5&&!hasGpuErrors;
     const result={scene_id:scene.id,file,source_youtube:scene.video_url,
       reference_video_second:scene.reference_video?.first_analysis_chapter_seconds||null,
       screenshot_kind:'actual_browser_canvas',backend_attempt:profile.name,
