@@ -32,6 +32,10 @@ const featuredMetadata = Object.freeze({
     title: 'Pensieve — A World of Thoughts',
     description: 'Two WebGPU particle worlds: recall a memory as a tree of light, face, galaxy or dream, then explore planetary consensus across six synthetic communities. Scatter and reform particles, orbit the scenes, adjust open-mindedness and cross-community dialogue, and follow live opinion metrics. Automatic WebGL2 and Canvas fallbacks.'
   },
+  'planetary-consensus.html': {
+    title: 'Planetary Consensus — A World of Many Voices',
+    description: 'Explore up to two million synthetic citizens exchanging information, reconsidering opinions and forming eight adaptive communities. WebGPU compute simulation with linked D3 opinion distributions, community charts and exchange history. Compare open dialogue, echo chambers, bridge builders and fixed minorities; a clearly labeled CPU fallback runs where WebGPU is unavailable.'
+  },
   'voice-diagnostics.html': {
     title: 'Voice Lab — Microphone Diagnostics',
     description: 'Troubleshoot voice games: check browser permissions, iframe policy, actual microphone input with a local audio meter, and speech recognition separately. Includes Chrome, macOS and cloud browser setup.'
@@ -239,6 +243,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'planetary-consensus.html') return 'Society & democracy';
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';
   if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles|voice-warsong-gulch|voice-arathi-basin|voice-sorcerer|symphonia-last-seraph/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
