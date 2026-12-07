@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'emberdeep.html': {
+    title: 'Emberdeep — Cellular Spellcraft',
+    description: 'A Noita-inspired exploration game in a living pixel cavern. Recover three sigils with five spells: flowing water quenches spreading fire into steam, frost freezes pools, lightning conducts through connected liquids, and Burrow carves stone into falling debris. A cellular automata grid simulates the materials. Keyboard and touch controls; no login required.'
+  },
   'sonic-water.html': {
     title: 'Sonic Water — Voice Ripple Lab',
     description: 'Speak, hum or play music into a field of water. Drag up to eight speakers, route bass, mids and treble, and watch ripples interfere. Native WebGPU analyzes 512 frequency bins and drives a 65,536-cell water simulation. Includes a silent demo signal, optional test tone, overhead view, three water materials and an explicitly labeled CPU compatibility mode. Microphone audio stays on your device.'
@@ -247,6 +251,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (/^emberdeep\.html$/i.test(path)) return 'Games & meaning';
   if (path === 'planetary-consensus.html') return 'Society & democracy';
   if (/^sonic-water\.html$/i.test(path)) return 'Science & discovery';
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch|voice-diagnostics/i.test(path)) return 'Tools & craft';

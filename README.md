@@ -1,3 +1,11 @@
+# Emberdeep — cellular spellcraft exploration
+
+Open `/emberdeep/` or its museum painting at `/visualizations/emberdeep.html` for a Noita-inspired pixel cavern. Recover three sigils and awaken the far gate. Five spells change the actual material grid: fire burns timber and oil, water flows and quenches flame into steam, frost freezes pools, lightning conducts through connected water and crystal, and Burrow excavates stone with falling sand debris.
+
+Move with A/D or arrows, levitate with Space/W, aim and hold the mouse to cast, select spells with 1–5 or the wheel, and press E near a sigil or gate. H opens the field guide; P pauses. Touch controls are available on narrow screens and touch devices. The simulation is a simplified cellular game model, with no external services or keys required.
+
+Source is in `sites/emberdeep/dist/`. Run `node scripts/sync-emberdeep.mjs` after edits to refresh the museum copy. Run `node --test test/emberdeep.test.mjs test/emberdeep-game.test.mjs` for material rules, movement, flight, casting, checkpoints, and the complete expedition flow.
+
 # Symphonia · The Last Seraph
 
 [Play the Symphonia battle](https://digital-pensieve.fly.dev/visualizations/symphonia-last-seraph.html) or [open its museum painting](https://digital-pensieve.fly.dev/?painting=symphonia-last-seraph.html). Command Lloyd, Genis, Colette, and Raine against Mithos through three phases, with elemental artes, party switching, Unison attacks, and optional voice incantations.
