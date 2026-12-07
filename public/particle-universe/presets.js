@@ -38158,6 +38158,7 @@ export const presets=[
   },
   {
     "id": "lenia--narrow-growth-tolerance",
+    "previewSteps": [1, 4, 12, 360],
     "mechanismId": "lenia",
     "name": "Lenia continuous cellular growth · Narrow growth tolerance",
     "demo": "lenia",
@@ -38174,8 +38175,8 @@ export const presets=[
       "yaw": 0,
       "pitch": 0
     },
-    "description": "A narrow bell response permits positive growth only in a tight neighborhood-density band, increasing sensitivity to local structure.",
-    "expected": "A narrow bell response permits positive growth only in a tight neighborhood-density band, increasing sensitivity to local structure.",
+    "description": "A narrow bell response permits growth in a tight density band. This seed collapses rapidly; preview frames 1, 4, 12 and 360 show the loss of cell mass before the empty state.",
+    "expected": "A narrow bell response permits growth in a tight density band. This seed collapses rapidly; preview frames 1, 4, 12 and 360 show the loss of cell mass before the empty state.",
     "focus": {
       "controlIndex": 1,
       "label": "Preferred neighborhood mass",
