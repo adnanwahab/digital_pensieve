@@ -5,6 +5,12 @@
 | Civic Synthesis | Review and decide proposed legal changes |
 | HappyBearLandia | Simulate possible future consequences |
 
+## Braindance — three scenes
+
+1. Following a cat around.
+2. Cooking with Mom.
+3. Talking to a computer and using an iframe for productivity improvements, including keybindings and Day9 feedback.
+
 # Emberdeep — cellular spellcraft exploration
 
 Open `/emberdeep/` or its museum painting at `/visualizations/emberdeep.html` for a Noita-inspired pixel cavern. Recover three sigils and awaken the far gate. Five spells change the actual material grid: fire burns timber and oil, water flows and quenches flame into steam, frost freezes pools, lightning conducts through connected water and crystal, and Burrow excavates stone with falling sand debris.
