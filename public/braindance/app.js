@@ -388,16 +388,37 @@ async function loadModelFile(file) {
   $('geometry-kind').textContent = 'Imported geometry · scale from source'; $('geometry-note').textContent = 'Clues attach to this scan. Its units and reconstruction quality come from the source.';
   changed(); renderFrames(); renderClues(); toast(`Loaded ${result?.name || file.name}. You can place clues on visible geometry.`);
 }
+async function loadSplatFile(file) {
+  if (!viewer) { toast('Wait for the 3D viewer to load.'); return; }
+  if (file.size > 80 * 1024 * 1024) throw new Error('Choose a Gaussian splat smaller than 80 MB.');
+  stopPlayback(); stopAuto(); const token = ++state.loadToken; setPinMode(false);
+  const status = $('splat-status');
+  status.textContent = 'Loading the splat renderer and decoding the trained Gaussian scene locally…';
+  const result = await viewer.loadSplat(file);
+  if (!result || token !== state.loadToken) return;
+  const buffer = await file.arrayBuffer();
+  if (token !== state.loadToken) return;
+  state.model = { id: id('splat'), name: file.name, buffer, format: 'gaussian-splat' };
+  state.sceneKind = 'model'; state.sceneId = state.model.id; state.selectedId = null;
+  $('clue-editor').hidden = true;
+  $('scene-eyebrow').textContent = 'GAUSSIAN-SPLAT MEMORY';
+  $('scene-title').textContent = file.name;
+  $('geometry-kind').textContent = 'Trained Gaussian splat · photographic appearance';
+  $('geometry-note').textContent = 'This is a learned rendering of observed views, not a metric mesh. Click a visible splat to pin a clue; these coordinates are approximate.';
+  status.textContent = `Loaded ${Number(result.count).toLocaleString()} Gaussian splats. Clues attach to rendered surfaces. Save or export your case to retain the file.`;
+  changed(); renderFrames(); renderClues(); toast('Photographic splat loaded. Orbit the room and pin observations.');
+}
 async function showRetainedModel() {
   if (!state.model || !viewer) return;
   stopPlayback(); const token = ++state.loadToken; const model = state.model;
   try {
-    const result = await viewer.loadModel(new File([model.buffer], model.name));
+    const result = model.format === 'gaussian-splat' ? await viewer.loadSplat(new File([model.buffer], model.name)) : await viewer.loadModel(new File([model.buffer], model.name));
     if (!result || token !== state.loadToken) return;
     state.sceneKind = 'model'; state.sceneId = model.id; state.selectedId = null;
     $('clue-editor').hidden = true; setPinMode(false);
-    $('scene-eyebrow').textContent = 'IMPORTED SCAN'; $('scene-title').textContent = model.name;
-    $('geometry-kind').textContent = 'Imported geometry · scale from source'; $('geometry-note').textContent = 'Clues attach to this scan. Its units come from the source.';
+    $('scene-eyebrow').textContent = model.format === 'gaussian-splat' ? 'GAUSSIAN-SPLAT MEMORY' : 'IMPORTED SCAN'; $('scene-title').textContent = model.name;
+    $('geometry-kind').textContent = model.format === 'gaussian-splat' ? 'Gaussian splat · photographic appearance' : 'Imported geometry · scale from source';
+    $('geometry-note').textContent = model.format === 'gaussian-splat' ? 'Ray-splat selection is approximate, not a calibrated measurement.' : 'Clues attach to this scan. Its units come from the source.';
     renderFrames(); renderClues();
   } catch (error) { toast(`Could not reopen this scan: ${error.message}`, 9000); }
 }
@@ -425,7 +446,7 @@ async function exportCase() {
       }
       manifest.frames.push(item);
     });
-    if (state.model) { const path = `scene/room.${state.model.name.toLowerCase().endsWith('.glb') ? 'glb' : 'ply'}`; entries[path] = new Uint8Array(state.model.buffer); manifest.model = { id: state.model.id, name: state.model.name, path, reconstructionReport: state.model.reconstructionReport || null }; }
+    if (state.model) { const extension = state.model.name.toLowerCase().match(/\.(ply|glb|spz|splat|ksplat)$/)?.[1] || 'ply'; const path = `scene/room.${extension}`; entries[path] = new Uint8Array(state.model.buffer); manifest.model = { id: state.model.id, name: state.model.name, path, format: state.model.format || 'geometry', reconstructionReport: state.model.reconstructionReport || null }; }
     entries['case.json'] = strToU8(JSON.stringify(manifest, null, 2));
     if (entries['case.json'].byteLength > 4 * 1024 * 1024) throw new Error('This case has too many detailed clue outlines for a portable ZIP. Save it on this device or remove some clues.');
     entries['README.txt'] = strToU8('BRAINDANCE CASE\nOpen this ZIP with Open a case ZIP in Braindance.\nimages/ contains captured JPEG frames for COLMAP or another multi-view reconstruction tool.\nDepth files are estimated, normalized inverse depth; they are not distances. Source-frame camera poses are not stored in this archive. Cloud reconstruction estimates poses internally; its result uses a shared, arbitrary-scale coordinate system.\nEach frame and imported scan has its own coordinate system. Clues include scene IDs and source image UV anchors.\nDo not treat fictional demo notes or model estimates as evidence of real events.\n');
@@ -515,7 +536,7 @@ async function importCaseZip(file) {
     frames.push(frame);
   }
   let model = null;
-  if (manifest.model) { const meta = manifest.model; const bytes = entries[meta.path]; if (!bytes || bytes.length > 80 * 1024 * 1024 || !/\.(ply|glb)$/i.test(meta.name)) throw new Error('Invalid imported scene.'); const report = meta.reconstructionReport; if (report != null && (typeof report !== 'object' || Array.isArray(report) || JSON.stringify(report).length > 256 * 1024)) throw new Error('Invalid reconstruction report.'); model = { id: String(meta.id), name: String(meta.name), buffer: bytes.slice().buffer, reconstructionReport: report || null }; }
+  if (manifest.model) { const meta = manifest.model; const bytes = entries[meta.path]; const gaussian = meta.format === 'gaussian-splat'; const allowed = gaussian ? /\.(ply|spz|splat|ksplat)$/i : /\.(ply|glb)$/i; if (!bytes || bytes.length > 80 * 1024 * 1024 || !allowed.test(meta.name)) throw new Error('Invalid imported scene.'); const report = meta.reconstructionReport; if (report != null && (typeof report !== 'object' || Array.isArray(report) || JSON.stringify(report).length > 256 * 1024)) throw new Error('Invalid reconstruction report.'); model = { id: String(meta.id), name: String(meta.name), format: gaussian ? 'gaussian-splat' : 'geometry', buffer: bytes.slice().buffer, reconstructionReport: report || null }; }
   await restoreCase({ ...manifest, frames, clues, model });
   toast('Case opened. Its images and clues are available locally.');
 }
@@ -539,9 +560,10 @@ async function restoreCase(data) {
   if (data.settings) { $('fov').value = Math.max(35, Math.min(100, Number(data.settings.fov) || 60)); $('relief').value = Math.max(.2, Math.min(1.8, Number(data.settings.relief) || 1)); }
   $('fov-value').textContent = `${$('fov').value}°`; $('relief-value').textContent = `${Number($('relief').value).toFixed(2)}×`;
   if (data.activeScene?.kind === 'model' && state.model && viewer) {
-    await viewer.loadModel(new File([state.model.buffer], state.model.name)); state.sceneKind = 'model'; state.sceneId = state.model.id;
-    $('scene-eyebrow').textContent = 'IMPORTED SCAN'; $('scene-title').textContent = state.model.name;
-    $('geometry-kind').textContent = 'Imported geometry · scale from source'; $('geometry-note').textContent = 'Clues attach to this scan. Its units come from the source.';
+    (state.model.format === 'gaussian-splat' ? await viewer.loadSplat(new File([state.model.buffer], state.model.name)) : await viewer.loadModel(new File([state.model.buffer], state.model.name))); state.sceneKind = 'model'; state.sceneId = state.model.id;
+    $('scene-eyebrow').textContent = state.model.format === 'gaussian-splat' ? 'GAUSSIAN-SPLAT MEMORY' : 'IMPORTED SCAN'; $('scene-title').textContent = state.model.name;
+    $('geometry-kind').textContent = state.model.format === 'gaussian-splat' ? 'Gaussian splat · photographic appearance' : 'Imported geometry · scale from source';
+    $('geometry-note').textContent = state.model.format === 'gaussian-splat' ? 'Ray-splat clue placement is approximate; this representation is not a calibrated mesh.' : 'Clues attach to this scan. Its units come from the source.';
     $('clue-editor').hidden = true; setPinMode(false); renderFrames(); renderClues();
   } else if (data.activeScene?.kind === 'frame' && state.frames.length) await showFrame(state.frames.find(f => f.id === data.activeScene.frameId)?.id || state.frames[0].id);
   else showDemo();
@@ -625,6 +647,16 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 const openGuide = () => $('guide-dialog').showModal();
 $('guide-button').addEventListener('click', openGuide); $('full-room-guide').addEventListener('click', openGuide); $('close-guide').addEventListener('click', () => $('guide-dialog').close());
 $('guide-dialog').addEventListener('click', event => { if (event.target === $('guide-dialog')) { const r = $('guide-dialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('guide-dialog').close(); } });
+$('import-splat').addEventListener('click', () => $('splat-input').click());
+$('splat-import-panel').addEventListener('click', () => $('splat-input').click());
+$('splat-input').addEventListener('change', async () => {
+  const file = $('splat-input').files[0]; if (!file) return;
+  busyButton($('import-splat'), true, 'Opening splat…');
+  busyButton($('splat-import-panel'), true, 'Opening splat…');
+  try { await loadSplatFile(file); }
+  catch (error) { $('splat-status').textContent = error.message; toast('Gaussian splat import failed: ' + error.message, 10000); }
+  finally { busyButton($('import-splat'), false, 'Import Gaussian splat'); busyButton($('splat-import-panel'), false, 'Open a trained Gaussian splat'); $('splat-input').value = ''; }
+});
 $('import-model').addEventListener('click', () => $('model-input').click());
 $('model-input').addEventListener('change', async () => { const file = $('model-input').files[0]; if (!file) return; busyButton($('import-model'), true, 'Loading…'); try { await loadModelFile(file); } catch (error) { toast(`Scan import failed: ${error.message}`, 9000); } finally { busyButton($('import-model'), false, 'Import scan'); $('model-input').value = ''; } });
 $('export-case').addEventListener('click', exportCase);

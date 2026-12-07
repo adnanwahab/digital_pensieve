@@ -8,7 +8,7 @@
   <title>Braindance · Room Investigator</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101618'/%3E%3Cpath d='M14 21h25v25H14zM25 11h25v25H25z' fill='none' stroke='%237ce7d4' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"}}</script>
 </head>
 <body>
   <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -30,6 +30,7 @@
     <nav class="top-actions" aria-label="Project actions">
       <button id="guide-button" class="button quiet"><svg><use href="#i-info"/></svg><span>Guide</span></button>
       <button id="import-model" class="button"><svg><use href="#i-upload"/></svg><span>Import scan</span></button>
+      <button id="import-splat" class="button"><svg><use href="#i-spark"/></svg><span>Import Gaussian splat</span></button>
       <button id="export-case" class="button primary"><svg><use href="#i-download"/></svg><span>Export case</span></button>
     </nav>
   </header>
@@ -64,6 +65,12 @@
         <a id="fusion-open-studio" class="button full fusion-studio" target="_blank" rel="noopener noreferrer" hidden>Open private GPU studio</a>
         <p id="fusion-status" class="fine-print" role="status">Capture at least three overlapping views of the same room. Then prepare a ZIP and explicitly upload it from your signed-in GPU studio.</p>
         <p class="fine-print">The resulting registered point cloud opens as ONE Three.js scene. Unregistered frames, hidden surfaces, and missing geometry remain unknown. This public page never starts a paid GPU or uploads your photos.</p>
+      </section>
+      <section class="splat-section" aria-labelledby="splat-heading">
+        <div class="section-label"><svg><use href="#i-spark"/></svg><h2 id="splat-heading">Photorealistic room · Gaussian splats</h2></div>
+        <p class="helper">Import a trained Gaussian-splat PLY, SPZ, SPLAT or KSPLAT to render a photographed room with Spark + Three.js. Click visible splats to place clues. An ordinary COLMAP point-cloud PLY is not a trained Gaussian splat.</p>
+        <button id="splat-import-panel" class="button full" type="button">Open a trained Gaussian splat</button>
+        <p id="splat-status" class="fine-print" role="status">Splat rendering runs locally with WebGL2. Use the GPU training instructions to create a splat from your overlapping room frames. Training is not yet connected to the current Modal reconstruction button.</p>
       </section>
       <section class="depth-section" aria-labelledby="depth-heading">
         <div class="section-label"><svg><use href="#i-cube"/></svg><h2 id="depth-heading">Give it depth · one frame</h2></div>
@@ -133,11 +140,11 @@
       <section><span class="guide-step">CAPTURE</span><h3>Move through the room</h3><p>Enable your camera, record a video walkthrough (up to 75 seconds), or capture individual frames. While recording, the camera also captures sharp keyframes for reconstruction. Stop to save them in the timeline. Move sideways and around objects with substantial overlap; changing position reveals depth. A still camera cannot reveal hidden surfaces.</p><p>Use steady lighting. Shiny mirrors, blank walls, blur, and moving objects make reconstruction harder. Capture several angles of each clue.</p></section>
       <section><span class="guide-step">PREVIEW</span><h3>Explore one view in 3D</h3><p>Select a frame and choose Estimate this frame. A depth model downloads and runs locally. The result is an approximate single-view point cloud, with an assumed camera field of view.</p><p>It is relative depth, not a measured or fused room: each frame has its own coordinate space. Use One 3D room · all frames to prepare the captured views for GPU reconstruction. You do not need to run this single-frame estimator on every video frame. Missing or hidden surfaces remain unknown.</p></section>
       <section><span class="guide-step">INVESTIGATE</span><h3>Leave a spatial clue</h3><p>Choose Add a clue, then click a visible surface. Give the pin a title and a note. Observations, questions, and fictional story ideas are kept distinct.</p><p>Frame clues remember the source image and image coordinates. Imported scans keep scene-space anchors.</p></section>
-      <section><span class="guide-step">RECONSTRUCT</span><h3>Build the whole room</h3><p>After recording a video, review its extracted frames. Choose One 3D room · all frames to prepare a compact reconstruction ZIP. Open the private GPU studio, import it, then explicitly submit all selected frames. Sign in, open the case there, select overlapping frames, and explicitly start reconstruction. Export the finished PLY and use Import scan here to explore it and place clues. You can also export the case ZIP. Process its overlapping photos with a multi-view reconstruction tool such as COLMAP to recover camera poses and a fused point cloud or mesh. Import a regular PLY or self-contained GLB here.</p><p>Our optional <a href="./reconstruct.py" download>local reconstruction helper</a> runs an installed COLMAP. Dense reconstruction needs a compatible GPU build. Read the <a href="./reconstruction-guide.html" target="_blank" rel="noopener">complete reconstruction guide</a>.</p></section>
+      <section><span class="guide-step">RECONSTRUCT</span><h3>Build the whole room</h3><p>After recording a video, review its extracted frames. Choose One 3D room · all frames to prepare a compact reconstruction ZIP. Open the private GPU studio, import it, then explicitly submit all selected frames. Sign in, open the case there, select overlapping frames, and explicitly start reconstruction. Export the finished PLY and use Import scan here to explore it and place clues. You can also export the case ZIP. Process its overlapping photos with a multi-view reconstruction tool such as COLMAP to recover camera poses and a fused point cloud or mesh. Import a regular PLY or self-contained GLB here. For more photographic appearance, train a separate Gaussian-splat model and use Import Gaussian splat (PLY/SPZ). The existing Modal COLMAP gateway still returns an ordinary point cloud, not a trained splat.</p><p>Our optional <a href="./reconstruct.py" download>local reconstruction helper</a> runs an installed COLMAP. Dense reconstruction needs a compatible GPU build. Read the <a href="./reconstruction-guide.html" target="_blank" rel="noopener">complete reconstruction guide</a>.</p></section>
     </div>
     <div class="guide-callout"><h3>Camera not available?</h3><p>Open this page in its own HTTPS tab on the device with your camera. Allow Camera in your browser’s site settings and check your operating system’s camera permission. Embedded museum views also need camera delegation from their parent page. Importing photos works without camera permission.</p></div>
     <div class="guide-callout"><h3>What gets saved?</h3><p>Camera access is video-only (no microphone). The original recording stays in memory unless you download it; exported cases contain camera-source JPEG frames rather than the video file. The compact all-frames reconstruction ZIP may resize the JPEGs if needed to satisfy the GPU upload limit, but it never modifies your originals. Capture, video sampling, depth previews, and MediaPipe selection run on your device. Scripts and model weights download from their providers. The optional cloud reconstruction button uploads only your selected images to your configured service and Modal GPU worker. Clue notes and other case files are not included in that upload. Save case on this device stores a case in this browser. Export case downloads the images, estimated depth, clues, and imported model together.</p></div>
-    <p class="guide-source">This prototype provides object outlines, spatial clue pins, local per-frame depth, and an optional authenticated GPU reconstruction connection. Automatic selection needs WebGL2; the manual brush remains available. Room reconstruction uses the linked private GPU studio or your own COLMAP installation. Frame clues are not automatically transferred to a reconstructed room.</p>
+    <p class="guide-source">This prototype provides object outlines, spatial clue pins, local per-frame depth, and an optional authenticated GPU reconstruction connection. Automatic selection needs WebGL2; the manual brush remains available. Room reconstruction uses the linked private GPU studio or your own COLMAP installation. Frame clues are not automatically transferred to a reconstructed room. Gaussian splat imports use the Spark renderer, require WebGL2, and can be picked approximately by ray-splat intersections; these are not precision measurements.</p>
   </dialog>
   <dialog id="selection-dialog" aria-labelledby="selection-title">
     <div class="dialog-top"><div class="eyebrow">OBJECT SELECTION · LOCAL</div><button id="close-selection" class="icon-button" aria-label="Close object selection"><svg><use href="#i-close"/></svg></button></div>
@@ -152,6 +159,7 @@
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <input type="file" id="images-input" accept="image/*,video/*" multiple hidden>
   <input type="file" id="model-input" accept=".ply,.glb" hidden>
+  <input type="file" id="splat-input" accept=".ply,.spz,.splat,.ksplat" hidden>
   <input type="file" id="case-input" accept=".zip" hidden>
   <script type="module" src="./app.js"></script>
 </body>

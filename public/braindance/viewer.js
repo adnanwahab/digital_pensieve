@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { decodeSelection } from './selection-client.js';
+import { validateSplatFile } from './splat-utils.js';
 
 const COLORS = { observation: '#5fe0d1', question: '#ffbb71', hypothesis: '#bd9dff' };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -185,6 +186,7 @@ export class BraindanceViewer {
     this.callbacks = { onPlace, onSelect, onStats };
     this.style = 'surface'; this.pinMode = false; this.fov = 60; this.relief = 1;
     this.current = null; this.clues = []; this.selectedId = null; this._ticket = 0; this._disposed = false;
+    this.splatRenderer = null; this.splatMesh = null;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#080f18');
     this.scene.fog = new THREE.FogExp2('#080f18', .025);
@@ -268,6 +270,8 @@ export class BraindanceViewer {
   }
 
   _clear() {
+    // Spark splat data has its own packed GPU buffers, separate from THREE geometry.
+    if (this.splatMesh) { this.splatMesh.dispose(); this.splatMesh = null; }
     disposeTree(this.content);
     this.scanLine = null; this.photoMesh = null; this.photoPoints = null;
     this.surfaceGroup = null; this.pointGroup = null;
@@ -617,7 +621,7 @@ export class BraindanceViewer {
     if (markerHits.length) { this.callbacks.onSelect(markerHits[0].object.userData.clueId); return; }
     if (!this.pinMode) return;
     const pickables = [];
-    this.content.traverseVisible(o => { if ((o.isMesh || o.isPoints) && !o.userData.decorative) pickables.push(o); });
+    this.content.traverseVisible(o => { if ((o.isMesh || o.isPoints || o === this.splatMesh) && !o.userData.decorative) pickables.push(o); });
     const hits = this.raycaster.intersectObjects(pickables, false);
     if (!hits.length) return;
     const hit = hits[0], result = { position: hit.point.toArray() };
@@ -657,6 +661,59 @@ export class BraindanceViewer {
     this._home = { position: this.camera.position.clone(), target: center.clone() }; this.controls.update();
   }
 
+  /**
+   * Load an actual trained Gaussian splat into the SAME Three.js scene as clue
+   * markers. Spark is lazy-loaded only after the user explicitly imports a file.
+   * An ordinary COLMAP PLY is NOT a Gaussian splat and must use Import scan.
+   */
+  async loadSplat(file) {
+    if (this._disposed) throw new Error('The Three.js viewer is closed.');
+    if (this.softwarePreview) throw new Error('Gaussian splats require WebGL2/hardware graphics. Use Import scan for an ordinary PLY point cloud.');
+    const ticket = ++this._ticket;
+    const buffer = await file.arrayBuffer();
+    validateSplatFile(file, buffer);
+    const { SparkRenderer, SplatMesh } = await import('@sparkjsdev/spark');
+    if (ticket !== this._ticket || this._disposed) return null;
+    const mesh = new SplatMesh({ fileBytes: new Uint8Array(buffer), raycastable: true });
+    try { await mesh.initialized; }
+    catch (error) { mesh.dispose(); throw new Error('Gaussian splat decoding failed: ' + error.message); }
+    if (ticket !== this._ticket || this._disposed) { mesh.dispose(); return null; }
+    const bounds = mesh.getBoundingBox(true).clone();
+    if (bounds.isEmpty()) { mesh.dispose(); throw new Error('The Gaussian splat has no measurable centers.'); }
+    if (!this.splatRenderer) {
+      this.splatRenderer = new SparkRenderer({ renderer: this.renderer });
+      this.scene.add(this.splatRenderer);
+    }
+    this._clear();
+    this.splatMesh = mesh;
+    this.current = { type: 'splat', name: file.name };
+    this.scene.fog.density = 0;
+    this.content.add(mesh);
+    this._fitSplatBounds(bounds);
+    this._updatePins();
+    this._report('gaussian-splats', mesh.numSplats || 0);
+    return { name: file.name, type: 'Gaussian splat', count: mesh.numSplats || 0 };
+  }
+
+  _fitSplatBounds(bounds) {
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    const span = Math.max(size.x, size.y, size.z, .1);
+    this._span = span;
+    const vertical = THREE.MathUtils.degToRad(this.camera.fov);
+    const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * this.camera.aspect);
+    const distance = span / (2 * Math.tan(Math.min(vertical, horizontal) / 2)) * 1.6;
+    const direction = new THREE.Vector3(1, .4, 1).normalize();
+    this.camera.position.copy(center).addScaledVector(direction, distance);
+    this.controls.target.copy(center);
+    this.camera.near = Math.max(.0001, span / 1000);
+    this.camera.far = Math.max(20, span * 100);
+    this.camera.updateProjectionMatrix();
+    this.controls.minDistance = span * .01; this.controls.maxDistance = span * 20;
+    this._home = { position: this.camera.position.clone(), target: center.clone() };
+    this.controls.update();
+  }
+
   async loadModel(file) {
     const ticket = ++this._ticket, buffer = await file.arrayBuffer();
     let root, type, count = 0;
@@ -690,6 +747,7 @@ export class BraindanceViewer {
   }
 
   exportPLY() {
+    if (this.current?.type === 'splat') throw new Error('This is a trained Gaussian splat, not an ordinary point cloud. Use your original splat file to preserve its opacity, rotation and scale attributes.');
     this.content.updateMatrixWorld(true);
     const objects = [];
     this.content.traverseVisible(o => { if ((o.isMesh || o.isPoints) && o.geometry?.attributes.position && !o.userData.decorative) objects.push(o); });
@@ -722,6 +780,9 @@ export class BraindanceViewer {
     this.renderer.setAnimationLoop(null); this.resizeObserver.disconnect(); this.controls.dispose();
     this.renderer.domElement.removeEventListener('pointerdown', this._pointerDown); this.renderer.domElement.removeEventListener('pointerup', this._pointerUp);
     this.renderer.domElement.removeEventListener('webglcontextlost', this._contextLost);
-    disposeTree(this.content); disposeTree(this.pins); this.renderer.dispose(); this.renderer.domElement.remove();
+    if (this.splatMesh) { this.splatMesh.dispose(); this.splatMesh = null; }
+    disposeTree(this.content); disposeTree(this.pins);
+    this.splatRenderer?.dispose?.(); this.scene.remove(this.splatRenderer);
+    this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }
