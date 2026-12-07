@@ -23,6 +23,8 @@
 
 ## Braindance — three scenes
 
+**Aim:** Reduce factual uncertainty, improve accountability and make well-supported decisions significantly easier to reach.
+
 1. Following a cat around.
 2. Cooking with Mom.
 3. Talking to a computer and using an iframe for productivity improvements, including keybindings and Day9 feedback.
