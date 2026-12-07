@@ -4,7 +4,9 @@ import {assessAgents} from './particle-atlas-agent-invariants.mjs';
 import {assessPatterns,PATTERN_STEPS} from './particle-atlas-pattern-invariants.mjs';
 import {assessPhysics} from './particle-atlas-physics-invariants.mjs';
 const base=process.env.PARTICLE_ATLAS_BASE||'http://127.0.0.1:8197',out=process.env.PARTICLE_ATLAS_OUT||'artifacts/particle-atlas';await mkdir(out,{recursive:true});
-const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--enable-unsafe-webgpu','--enable-webgpu-developer-features',...(process.env.PARTICLE_ATLAS_SOFTWARE==='1'?['--use-angle=vulkan','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface','--use-webgpu-adapter=swiftshader','--enable-unsafe-swiftshader','--enable-dawn-features=allow_unsafe_apis','--disable-gpu-sandbox','--enable-logging=stderr']:[])]});
+// Linux canvas interop requires both SwiftShader ANGLE and a Vulkan compositor.
+// Upstream reproduction: https://issues.chromium.org/issues/575926500
+const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--enable-unsafe-webgpu','--enable-webgpu-developer-features',...(process.env.PARTICLE_ATLAS_SOFTWARE==='1'?['--use-angle=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--use-webgpu-adapter=swiftshader','--enable-unsafe-swiftshader','--enable-dawn-features=allow_unsafe_apis','--disable-gpu-sandbox','--enable-logging=stderr']:[])]});
 const page=await browser.newPage({viewport:{width:1440,height:900},extraHTTPHeaders:{'Accept-Encoding':'identity'}});let results=[];
 try{await page.goto(base+'/visualizations/particle-compute-atlas.html?quality=low&seed=42');await page.waitForFunction(()=>window.atlasReady,null,{timeout:60000});await page.evaluate(()=>{window.atlas.audit=true;window.atlas.pause(true);});
 for(const mode of catalog){if(process.env.PARTICLE_ATLAS_MODES&&!process.env.PARTICLE_ATLAS_MODES.split(',').includes(mode.id))continue;
