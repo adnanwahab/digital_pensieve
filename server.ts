@@ -710,7 +710,7 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     "Access-Control-Allow-Origin": "*",
     Vary: "Accept-Encoding",
   });
-  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html" || urlPath === "/visualizations/symphonia-last-seraph.html" || urlPath === "/visualizations/living-pensieve.html" || urlPath === "/visualizations/sonic-water.html") {
+  if (urlPath === "/visualizations/aurora-karaoke.html" || urlPath === "/visualizations/voice-sorcerer.html" || urlPath === "/visualizations/rainbow-brain-incantation-lab.html" || urlPath === "/visualizations/symphonia-last-seraph.html" || urlPath === "/visualizations/disagreement-observatory.html" || urlPath === "/visualizations/living-pensieve.html" || urlPath === "/visualizations/sonic-water.html") {
     headers.set("Permissions-Policy", "microphone=(self)");
   }
 
