@@ -1,3 +1,10 @@
+| Your project | Responsibility |
+| --- | --- |
+| Digital Pensieve | Record and reconstruct past events |
+| Helios | Deliberate, interpret and propose improvements to laws |
+| Civic Synthesis | Review and decide proposed legal changes |
+| HappyBearLandia | Simulate possible future consequences |
+
 # Emberdeep — cellular spellcraft exploration
 
 Open `/emberdeep/` or its museum painting at `/visualizations/emberdeep.html` for a Noita-inspired pixel cavern. Recover three sigils and awaken the far gate. Five spells change the actual material grid: fire burns timber and oil, water flows and quenches flame into steam, frost freezes pools, lightning conducts through connected water and crystal, and Burrow excavates stone with falling sand debris.
