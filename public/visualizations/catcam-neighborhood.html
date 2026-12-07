@@ -570,12 +570,13 @@ function drawTimeline() {
   ctx.fillStyle = '#061827'; ctx.fillRect(0,0,w,h);
   ctx.font = '10px ui-monospace, monospace';ctx.strokeStyle='#254456';ctx.fillStyle='#7b9aa9';
   const tracks = sources.slice(0, 12); const rowHeight = 12, top = 10;
+  const globalTimeMax = Math.max(1, ...frames.map(f => f.time));
   for (let i=0;i<tracks.length;i++) {
     const src=tracks[i], y=top+i*rowHeight;
     ctx.fillStyle='#95b4c5';ctx.fillText('CAM '+String(src.id).padStart(2,'0'),6,y+7);
     ctx.strokeStyle='#224a59';ctx.beginPath();ctx.moveTo(61,y+3);ctx.lineTo(w-13,y+3);ctx.stroke();
-    const grouped=frames.filter(f=>f.sourceId===src.id);const times=grouped.map(f=>f.time);const max=Math.max(...times, 1);
-    for (const f of grouped) { const x=65+(w-83)*f.time/max;ctx.fillStyle=src.color;ctx.fillRect(x-2,y,4,6); }
+    const grouped=frames.filter(f=>f.sourceId===src.id);
+    for (const f of grouped) { const x=65+(w-83)*f.time/globalTimeMax;ctx.fillStyle=src.color;ctx.fillRect(x-2,y,4,6); }
   }
   ctx.fillStyle='#688a9d'; ctx.fillText(tracks.length ? 'Time-sampled real images · no estimated poses until COLMAP registration':'Add video files or enable a webcam to begin.',7,h-7);
 }
@@ -639,7 +640,9 @@ async function importPLY(file){
   startViewer();const {PLYLoader}=await import('three/addons/loaders/PLYLoader.js');
   const geo=new PLYLoader().parse(await file.arrayBuffer());if(!geo.getAttribute('position'))throw new Error('PLY contains no XYZ positions.');
   scanPoints && scene.remove(scanPoints);scanPoints?.geometry?.dispose();
-  const material=new THREE.PointsMaterial({size:.015,vertexColors:!!geo.getAttribute('color'),color:0x99eed7,sizeAttenuation:true});
+  geo.computeBoundingSphere();
+  const pointSize=Math.max(.003, (geo.boundingSphere?.radius || 5)/450);
+  const material=new THREE.PointsMaterial({size:pointSize,vertexColors:!!geo.getAttribute('color'),color:0x99eed7,sizeAttenuation:true});
   scanPoints=new THREE.Points(geo,material);scene.add(scanPoints);fitToObject(scanPoints);
   $('realPointCount').textContent=geo.getAttribute('position').count.toLocaleString();
   say('Loaded actual COLMAP point cloud: '+geo.getAttribute('position').count.toLocaleString()+' points. Camera poses may be imported separately (images.txt).');
@@ -647,7 +650,14 @@ async function importPLY(file){
 async function importSplat(file){
   if(file.size>80*1024*1024)throw new Error('Splat exceeds 80 MiB viewer safety limit.');
   startViewer();const {SplatMesh,SparkRenderer}=await import('@sparkjsdev/spark');
-  const mesh=new SplatMesh({fileBytes:new Uint8Array(await file.arrayBuffer()),raycastable:false});
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(/\.ply$/i.test(file.name)) {
+    const header=new TextDecoder().decode(bytes.subarray(0,Math.min(12000,bytes.byteLength))).split('end_header')[0];
+    if (!/property\s+\w+\s+opacity\b/i.test(header) || !/property\s+\w+\s+scale_0\b/i.test(header) || !/property\s+\w+\s+rot_0\b/i.test(header)) {
+      throw new Error('This PLY lacks trained Gaussian scale/rotation/opacity fields. Use Import PLY point cloud for an ordinary COLMAP scan.');
+    }
+  }
+  const mesh=new SplatMesh({fileBytes:bytes,raycastable:false});
   try {await mesh.initialized;}catch(error){mesh.dispose();throw error;}
   if(!splatRenderer)splatRenderer=new SparkRenderer({renderer:viewRenderer});
   if(splatMesh){scene.remove(splatMesh);splatMesh.dispose();}
@@ -656,10 +666,13 @@ async function importSplat(file){
   say('Loaded trained Gaussian splat ('+(mesh.numSplats||0).toLocaleString()+' splats) into shared Three.js scene. This file is a GPU-trained result, not the raw video.');
 }
 function importPoses(text){
-  startViewer();let vertices=[], colors=[], path=[]; const rows=text.split(/\r?\n/).filter(s=>s.trim()&&!s.trimStart().startsWith('#'));
+  startViewer();let vertices=[], colors=[], path=[]; const rows=text.split(/\r?\n/).filter(s=>!s.trimStart().startsWith('#'));
   const Qflip=new THREE.Quaternion(1,0,0,0);let matched=0;
-  for(let i=0;i<rows.length;i+=2){
-    const parts=rows[i].trim().split(/\s+/);if(parts.length<10)continue;
+  for(let i=0;i<rows.length;){
+    const parts=rows[i].trim().split(/\s+/);
+    if(parts.length<10 || !/^\d+$/.test(parts[0])) {i++;continue;}
+    i+=2; // Each registered image has a second line of 2D observations (possibly empty).
+
     const [qw,qx,qy,qz,tx,ty,tz]=parts.slice(1,8).map(Number);
     if(![qw,qx,qy,qz,tx,ty,tz].every(Number.isFinite))continue;
     const q=new THREE.Quaternion(qx,qy,qz,qw).normalize().invert();
