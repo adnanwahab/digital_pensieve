@@ -68,12 +68,13 @@ export async function buildRoomReconstructionCase(frames, {
   if (typeof zipSync !== 'function' || typeof strToU8 !== 'function') throw new Error('ZIP support is unavailable.');
   if (!Number.isSafeInteger(budgetBytes) || budgetBytes < 1024) throw new Error('Invalid upload budget.');
 
+  const imagePayloadBudget = budgetBytes - Math.min(1024 * 1024, Math.floor(budgetBytes / 10));
   let imageBytes = selected.map(frame => decodeJpegDataUrl(frame.dataUrl));
   let size = imageBytes.reduce((sum, bytes) => sum + bytes.byteLength, 0);
   let adjusted = null;
   // Prioritize the original full-quality camera frames. Try progressively
   // smaller encodings only when the server upload would otherwise be rejected.
-  if (size > budgetBytes - 1024 * 1024) {
+  if (size > imagePayloadBudget) {
     for (const tier of [{ maxEdge: 1600, quality: .88 }, { maxEdge: 1280, quality: .84 }, { maxEdge: 1024, quality: .8 }]) {
       const prepared = [];
       for (const [index, frame] of selected.entries()) {
@@ -85,12 +86,12 @@ export async function buildRoomReconstructionCase(frames, {
         }
       }
       const compressedSize = prepared.reduce((sum, bytes) => sum + bytes.byteLength, 0);
-      if (compressedSize <= budgetBytes - 1024 * 1024) {
+      if (compressedSize <= imagePayloadBudget) {
         imageBytes = prepared; size = compressedSize; adjusted = tier; break;
       }
     }
   }
-  if (size > budgetBytes - 1024 * 1024) {
+  if (size > imagePayloadBudget) {
     throw new Error('All frames exceed the private GPU upload limit. Split the walkthrough into smaller cases; no frames were silently discarded.');
   }
 
