@@ -2,9 +2,9 @@
 
 ## Current behavior (December 2026)
 
-The public [Digital Pensieve exhibit](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html) now has a **Record room video** control. The browser records a video-only clip (no microphone) for at most 75 seconds. On Stop it decodes **sampled keyframes** at approximately 1.25-second intervals, capped by the case's 60-frame limit, to JPEG (up to 1920 px on the longest edge). The original video remains local and can be downloaded separately; it is not included in the case ZIP. No automatic upload occurs.
+The public [Digital Pensieve exhibit](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html) now has a **Record room video** control. The browser records a video-only clip (no microphone) for at most 75 seconds. While recording, it captures **camera-source keyframes** directly from the live camera about every 1.25 seconds, capped by the case's 60-frame limit, saving them as JPEG (up to 1920 px on the longest edge). It avoids relying on video-file duration metadata or seeking, and the keyframes can be sharper than frames decoded from compressed recordings. The original video remains local and can be downloaded separately; it is not included in the case ZIP. No automatic upload occurs.
 
-The workflow is: record video -> extract overlapping images -> review selected images -> Export case -> open the owner's private Braindance GPU studio -> import the case ZIP -> explicitly upload the selected images -> Fly-authenticated CPU gateway -> Modal L4/COLMAP multi-view reconstruction -> return a unified colored PLY point cloud -> import into the museum's Three.js viewer and annotate.
+The workflow is: record video and capture overlapping images -> review selected images -> Export case -> open the owner's private Braindance GPU studio -> import the case ZIP -> explicitly upload the selected images -> Fly-authenticated CPU gateway -> Modal L4/COLMAP multi-view reconstruction -> return a unified colored PLY point cloud -> import into the museum's Three.js viewer and annotate.
 
 **Important:** As deployed, the server consumes the *extracted images*, not a raw WebM/MP4. The public museum has no authenticated direct upload and intentionally does not proxy GPU jobs. A raw-video server endpoint would be a separate, protected change to the private gateway.
 
