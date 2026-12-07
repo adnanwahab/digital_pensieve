@@ -1,3 +1,9 @@
+# Pensieve Terminal
+
+[Open the local workspace](https://digital-pensieve.fly.dev/pensieve-lab/) or [visit its museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=pensieve-terminal.html). A terminal, voice adapter, and graphical controls share a real WebAssembly simulation engine and SQLite collection persisted through OPFS. Compare matched synthetic futures, search memories, select a 1–5 GB collection budget, export experiments, and synchronize a folder you control.
+
+The budget is a cap, not reserved storage. Folder synchronization uses your chosen files and existing provider; the model is explicitly synthetic. See [commands, architecture, storage limits, synchronization, offline use, and tests](docs/pensieve-lab/README.md).
+
 # Aurora Karaoke
 
 [Sing in Aurora Karaoke](https://digital-pensieve.fly.dev/visualizations/aurora-karaoke.html) or [open its museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=aurora-karaoke.html). Three original songs combine local Web Audio pitch detection, a Three.js particle stage, a D3 melody timeline, streaks, sustain bonuses, and star power.

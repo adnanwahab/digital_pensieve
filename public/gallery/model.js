@@ -24,6 +24,10 @@ const civicComics = [
 const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, description], i) =>
   [civicComicsFolder + file, { title: `${title} — HappyBearLandia Comics No. ${i + 1}`, description }]));
 const featuredMetadata = Object.freeze({
+  'pensieve-terminal.html': {
+    title: 'Pensieve Terminal — A Hundred Possible Futures',
+    description: 'A terminal, voice commands and shared visual controls for a real WebAssembly simulation. Compare matched synthetic futures, search memories in local SQLite, choose a 1–5 GB collection budget, export experiments and synchronize a folder you control.'
+  },
   'voice-sorcerer.html': {
     title: 'Voice Sorcerer',
     description: 'Speak spells to sculpt one million Three.js WebGPU compute particles into a dragon, tornado, shield or galaxy. Layer fire, frost, lightning and forces to discover ten combinations. Voice, typed commands and spellbook controls; reduced WebGL preview when needed.'
