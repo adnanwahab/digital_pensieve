@@ -48,7 +48,7 @@ describe("Braindance two-photo OpenAI scene reconstruction",()=>{
     expect(auth).toBe("Bearer server-only-test-key");
     expect(seen.instructions).toContain("ONE consistent");
     expect(seen.instructions).toContain("headboard");
-    expect(BRAINDANCE_SCENE_PROMPT).toContain("not measured");
+    expect(BRAINDANCE_SCENE_PROMPT).toContain("NOT measured");
   });
 
   test("rejects 1 or 3 images, malformed bytes and hostile origins before requesting OpenAI",async()=>{
