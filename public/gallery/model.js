@@ -28,6 +28,10 @@ const featuredMetadata = Object.freeze({
     title: 'Aurora Karaoke — Find Your Frequency',
     description: 'Sing or hum three original songs into a glowing Three.js particle universe. Web Audio tracks your pitch, D3 shows your voice beside the melody, and accurate notes unlock sustain bonuses, streak multipliers and star power. Audio stays on your device; a simulated demo needs no microphone.'
   },
+  'pokemon-voice-particles.html': {
+    title: 'Kanto Voice Particles',
+    description: 'Summon the original 150 Pokémon, from Bulbasaur to Mewtwo, as thousands of Three.js and WebGPU particles. Use OpenAI voice commands to attack, evolve, scatter and regroup, or identify silhouettes in a ten-encounter Mystery Run and build a saved collection. Buttons and typed commands work without a microphone.'
+  },
   'echo-swarm.html': {
     title: 'Echo Swarm',
     description: 'A voice-controlled particle game: sculpt glowing particles into galaxies, rings, hearts and butterflies, chain transformations, or complete five Echo Trials. Presets and typed commands run locally; connect the OpenAI backend for freeform speech.'
@@ -204,7 +208,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (/llama-tools-magazine|github-pr-merge-audit|voice-dispatch/i.test(path)) return 'Tools & craft';
-  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm/i.test(path)) return 'Games & meaning';
+  if (/aurora-karaoke|play-why-|contraption-lab|same-deck-different-planet|the-six-factions|courtroom-clash|echo-swarm|pokemon-voice-particles/i.test(path)) return 'Games & meaning';
   if (/comlink|meridian|point-cloud-walk/i.test(path)) return 'Worlds & simulation';
   if (/politic|law|vote|voting|ballot|civic|govern|policy|democra|justice|rights|court|senate|congress|parliament|constitution|election|collective|decision|eight-billion-blogs|heliosai-|prime-radiant-dashboard/i.test(path)) return 'Society & democracy';
   if (/periodic|element|molecul|atom|chem|physics|energy|neuro|brain|science|electron|quantum|solar|planet|globe|orbit|space|galax|cosmo/i.test(path)) return 'Science & discovery';

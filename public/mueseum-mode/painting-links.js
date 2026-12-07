@@ -8,12 +8,13 @@ export const framePath = file => isStillImage(file)
   : paintingPath(file);
 // Voice permission belongs to the selected original exhibit, never a background
 // instance, remote navigation, or an editable fork that reuses the painting frame.
+export const isVoicePainting = file => file === 'echo-swarm.html' || file === 'pokemon-voice-particles.html' || file === 'aurora-karaoke.html';
 export function paintingFrameAllow(file, active = false, source = typeof file === 'string' ? framePath(file) : '', base = globalThis.location?.origin) {
   if (file === 'aurora-karaoke.html') {
     const microphonePolicy = paintingMicrophonePolicy(source, { interactive: active, base });
     return `fullscreen; ${microphonePolicy || "microphone 'none'"}`;
   }
-  if (file !== 'echo-swarm.html') return 'fullscreen';
+  if (!isVoicePainting(file)) return 'fullscreen';
   return active && source === paintingPath(file)
     ? "microphone 'self'; autoplay 'self'; fullscreen 'self'"
     : "microphone 'none'; autoplay 'none'; fullscreen 'self'";

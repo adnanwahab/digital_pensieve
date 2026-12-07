@@ -7,6 +7,7 @@ on:
       - 'public/**'
       - 'server.ts'
       - 'echo-swarm/**'
+      - 'kanto-voice/**'
       - 'Dockerfile'
       - 'fly.toml'
       - '.dockerignore'
@@ -36,10 +37,33 @@ jobs:
             exit 1
           fi
       - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Stage the optional OpenAI repository secret
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          key = os.environ.get('OPENAI_API_KEY', '').strip()
+          if key:
+              if '\n' in key or '\r' in key:
+                  raise SystemExit('OPENAI_API_KEY must be a single-line secret.')
+              subprocess.run(
+                  ['flyctl', 'secrets', 'import', '--stage', '--app', 'digital-pensieve'],
+                  input='OPENAI_API_KEY=' + key + '\n', text=True, check=True,
+              )
+              print('OpenAI secret staged for the production deployment.')
+          else:
+              print('No repository OpenAI secret supplied; preserving existing Fly secrets.')
+          PY
       - name: Deploy existing production app (canary strategy from fly.toml)
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: flyctl deploy --remote-only --app digital-pensieve --config fly.toml
+      - name: Verify Pokémon frontend, museum entry and voice backend
+        run: python3 scripts/verify-pokemon-deployment.py
       - name: Verify Echo Swarm frontend and voice backend
         run: |
           python3 - <<'PY'
