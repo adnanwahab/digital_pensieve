@@ -1,7 +1,9 @@
 import { collection, filterCollection, artworkUrl } from '/gallery/model.js?v=voice-studio-2';
 import { framePath } from '/mueseum-mode/painting-links.js?v=voice-studio-2';
 import { STORAGE_KEY, emptyStyle, splitCommands, findPainting, normalizeName, parseLocalCommand, reduceStyle, normalizeSavedState, createCommandQueue } from './model.js';
-import { validateActions, validateCss, THEMES } from './validation.js';
+import { validateActions, validateCss, THEMES, MAX_DRAFT_CHARS } from './validation.js';
+import { createCodeEditor } from './code-editor.js';
+import { createForkView } from './fork-view.js';
 
 const $ = id => document.getElementById(id);
 const frames = { museum: $('museumFrame'), gallery: $('galleryFrame'), painting: $('paintingFrame'), code: $('codeFrame') };
@@ -12,6 +14,10 @@ const THEME_COLORS = {
 let items = [], view = 'museum', selected = '', styles = {}, history = [], future = [];
 let codeDrafts = {}, showingCode = false, draftGeneration = 0, readyMuseum = false, museumFailure = null;
 let aiConfigured = false, paintingLoaded = '', paintingLoad = null, draftStyleToken = '';
+let codeEditor = null;
+let forkView = null;
+const pendingForkKeeps = new Set();
+const originalSources = new Map();
 const pendingBridge = new Map();
 const originalControls = new WeakMap();
 const clone = value => structuredClone(value);
@@ -163,6 +169,26 @@ function updateView() {
   $('modeHelp').textContent = $('commandMode').value === 'code'
     ? 'Describe a new behavior for the selected HTML painting. AI builds a separate code draft; your microphone stays in this studio.'
     : 'Themes, lighting, colors and existing painting controls update in place. Use “Edit painting code” to add a new behavior.';
+  codeEditor?.update({ painting: selected, paintingView: view === 'painting' });
+  forkView?.update({ painting: selected, paintingView: view === 'painting' });
+}
+
+async function editableSource(painting) {
+  await restoreCodeDraft(painting);
+  if (codeDrafts[painting]) return codeDrafts[painting].html;
+  if (!originalSources.has(painting)) {
+    const loading = (async () => {
+      const response = await fetch(artworkUrl(painting), { cache: 'no-cache' });
+      if (!response.ok) throw Error(`Could not load painting source (HTTP ${response.status}). Close and reopen the editor to retry.`);
+      const html = await response.text();
+      if (html.length > MAX_DRAFT_CHARS) throw Error(`This painting is too large for code editing. Choose an HTML painting under ${MAX_DRAFT_CHARS.toLocaleString()} characters.`);
+      return html;
+    })();
+    originalSources.set(painting, loading);
+    loading.catch(() => { if (originalSources.get(painting) === loading) originalSources.delete(painting); });
+  }
+  const original = await originalSources.get(painting);
+  return codeDrafts[painting]?.html || original;
 }
 async function showView(next) {
   const fallback = next === 'museum' && museumFailure;
@@ -462,6 +488,24 @@ async function runCommand(item, signal) {
   const { text, mode } = item, started = performance.now();
   const finish = appendLog(text, 'Applying…');
   try {
+    if (mode === 'forks') {
+      const result = await forkView.generate(item.forks, signal);
+      finish(result); previewStatus(result);
+      $('timing').textContent = `Five AI variations · ${((performance.now() - started) / 1000).toFixed(1)} s`;
+      return;
+    }
+    if (mode === 'source') {
+      const request = item.source;
+      const latest = await editableSource(request.painting);
+      signal.throwIfAborted();
+      if (!request.adopt && latest !== request.base) throw Error('The applied source changed while this edit was queued. Your typing is kept. Discard it to load the latest source before applying.');
+      await applyPlan(`painting:${request.painting}`, [{ type: 'draft', painting: request.painting, html: request.html, summary: 'Source edited in the code editor' }], signal);
+      codeEditor.applied(request);
+      item.onDone?.();
+      finish('Code changes applied to your browser draft. Undo restores the previous source.');
+      $('timing').textContent = `Code + preview · ${((performance.now() - started) / 1000).toFixed(1)} s`;
+      return;
+    }
     const local = mode === 'code' ? { type: 'code', instruction: text } : parseLocalCommand(text);
     let result, ai = false;
     if (local?.type === 'view') result = await showView(local.view);
@@ -514,6 +558,8 @@ async function runCommand(item, signal) {
   } catch (error) {
     const message = signal.aborted ? 'Command stopped. Your previous changes are kept.' : error.message;
     finish(message, 'error'); previewStatus(message, true);
+    if (mode === 'source') codeEditor.failed(item.source, message);
+    item.onError?.(Error(message));
   }
 }
 const queue = createCommandQueue(runCommand, ({ pending, running }) => {
@@ -623,7 +669,12 @@ $('commandForm').addEventListener('submit', event => { event.preventDefault(); i
 $('commandInput').addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); $('commandForm').requestSubmit(); } });
 $('commandMode').addEventListener('change', updateView);
 $('voiceBtn').addEventListener('click', () => wantsVoice ? stopVoice() : startVoice());
-$('cancelQueue').addEventListener('click', () => { ++draftGeneration; queue.cancel(); previewStatus('Queued commands stopped. Completed changes are kept.'); });
+function cancelWork() {
+  ++draftGeneration; queue.cancel(); codeEditor.cancelPending(); forkView?.cancelPending();
+  for (const reject of pendingForkKeeps) reject(Error('Keeping this fork was stopped. Its source is kept in the comparison.'));
+  pendingForkKeeps.clear();
+}
+$('cancelQueue').addEventListener('click', () => { cancelWork(); previewStatus('Queued commands stopped. Completed changes are kept.'); });
 for (const button of document.querySelectorAll('[data-command]')) button.addEventListener('click', () => enqueue(button.dataset.command, 'style'));
 $('undoBtn').addEventListener('click', () => enqueue('undo', 'style'));
 $('redoBtn').addEventListener('click', () => enqueue('redo', 'style'));
@@ -635,12 +686,40 @@ $('showCodeDraft').addEventListener('click', () => { void showCodePreview(select
 function download(name, contents, type) {
   const url = URL.createObjectURL(new Blob([contents], { type })), link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+codeEditor = createCodeEditor({
+  getSource: editableSource, maxChars: MAX_DRAFT_CHARS,
+  onOpen: () => { void showView('painting').catch(error => previewStatus(error.message, true)); },
+  onApply: source => queue.add([{ text: `Apply source: ${source.painting.split('/').pop()}`, mode: 'source', source }]),
+  onDownload: download, onMessage: previewStatus,
+});
+forkView = createForkView({
+  getPainting: () => selected,
+  getSource: painting => codeEditor.getBuffer(painting),
+  getState: painting => styleFor(`painting:${painting}`),
+  makeDocument: (html, painting, token) => sandboxDocument(html, painting, styleFor(`painting:${painting}`), token),
+  onOpen: () => { void showView('painting').catch(error => previewStatus(error.message, true)); },
+  onGenerate: forks => {
+    if (!aiConfigured) throw Error('AI generation is not configured on this server. You can still edit and preview all five forks directly.');
+    queue.add([{ text: `Generate 5 variations: ${forks.instruction}`, mode: 'forks', forks }]);
+  },
+  onKeep: ({ painting, html, fork }) => {
+    return new Promise((resolve, reject) => {
+      const fail = error => { pendingForkKeeps.delete(fail); reject(error); };
+      pendingForkKeeps.add(fail);
+      try {
+        queue.add([{ text: `Keep variation ${fork}`, mode: 'source', source: { painting, html, adopt: true },
+          onDone: () => { pendingForkKeeps.delete(fail); resolve(); }, onError: fail }]);
+      } catch (error) { fail(error); }
+    });
+  },
+  download, onMessage: previewStatus,
+});
 $('exportDraft').addEventListener('click', () => download('pensieve-voice-studio-draft.json', JSON.stringify({ version:2, createdAt:new Date().toISOString(), source:location.origin, selected, styles, codeDrafts }, null, 2), 'application/json'));
 $('downloadHtml').addEventListener('click', () => {
   const draft = codeDrafts[selected]; if (!draft) return;
   download(selected.split('/').pop().replace(/\.html?$/i, '-edited.html'), draft.html, 'text/html');
 });
-addEventListener('pagehide', () => { stopVoice(); queue.cancel(); for (const pending of pendingBridge.values()) { clearTimeout(pending.timer); pending.reject(Error('Studio closed.')); } pendingBridge.clear(); });
+addEventListener('pagehide', () => { stopVoice(); cancelWork(); for (const pending of pendingBridge.values()) { clearTimeout(pending.timer); pending.reject(Error('Studio closed.')); } pendingBridge.clear(); });
 
 updateView(); updateHistory();
 // An inline iframe failure can finish before this module's dependencies load.

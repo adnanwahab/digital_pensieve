@@ -159,7 +159,7 @@ test('provider failures have safe errors and the removed publishing endpoint is 
 });
 
 test('sandbox CORS applies to public static assets, while editor modules revalidate on reload', async () => {
-  for (const path of ['/voice-agent-gallery-decorator.html', '/voice-decorator/app.js', '/voice-decorator/model.js', '/voice-decorator/style.css', '/voice-decorator/validation.js', '/mueseum-mode/painting-links.js', '/mueseum-mode/decorator-bridge.js']) {
+  for (const path of ['/voice-agent-gallery-decorator.html', '/voice-decorator/app.js', '/voice-decorator/code-editor.js', '/voice-decorator/fork-view.js', '/voice-decorator/model.js', '/voice-decorator/style.css', '/voice-decorator/validation.js', '/mueseum-mode/painting-links.js', '/mueseum-mode/decorator-bridge.js']) {
     const response = await fetch(local.url + path, { headers: { origin: 'null' } });
     expect(response.status).toBe(200);
     expect(response.headers.get('access-control-allow-origin')).toBe('*');

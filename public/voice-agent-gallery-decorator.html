@@ -6,8 +6,8 @@
 <meta name="description" content="Walk the Digital Pensieve museum, choose any painting, and change its look with voice or a list of commands. Live previews keep your conversation running.">
 <title>Voice Studio · Digital Pensieve</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/voice-decorator/style.css?v=2">
-<script type="module" src="/voice-decorator/app.js?v=2"></script>
+<link rel="stylesheet" href="/voice-decorator/style.css?v=4">
+<script type="module" src="/voice-decorator/app.js?v=4"></script>
 </head>
 <body>
 <header class="topbar">
@@ -49,8 +49,17 @@
   <footer class="draft-footer"><div><span class="draft-dot" aria-hidden="true"></span><span id="saveStatus">Changes are your browser draft</span></div><div class="draft-actions"><button id="saveDraft" type="button">Save draft</button><button id="exportDraft" type="button">Export changes ↓</button></div></footer>
 </aside>
 <main class="workspace" aria-label="Live preview">
-  <div class="preview-toolbar"><div><span class="live-dot" aria-hidden="true"></span><strong id="previewTitle">Museum — all paintings</strong><span id="previewKind">LIVE</span></div><div class="tools"><button id="undoBtn" type="button" disabled title="Undo the last change">Undo</button><button id="redoBtn" type="button" disabled title="Redo the last change">Redo</button><button id="resetBtn" type="button">Reset view</button><button id="reloadBtn" type="button">Reload preview</button></div></div>
+  <div class="preview-toolbar"><div><span class="live-dot" aria-hidden="true"></span><strong id="previewTitle">Museum — all paintings</strong><span id="previewKind">LIVE</span></div><div class="tools"><button id="editCodeBtn" type="button" aria-expanded="false" aria-controls="codeEditor">&lt;/&gt; Edit code</button><button id="forkCodeBtn" type="button" aria-expanded="false" aria-controls="forkComparison">Fork ×5</button><button id="undoBtn" type="button" disabled title="Undo the last change">Undo</button><button id="redoBtn" type="button" disabled title="Redo the last change">Redo</button><button id="resetBtn" type="button">Reset view</button><button id="reloadBtn" type="button">Reload preview</button></div></div>
   <p id="previewStatus" class="preview-status" role="status">Opening the museum…</p>
+  <div id="previewContent" class="preview-content">
+  <section id="codeEditor" class="code-editor" aria-label="Painting code editor" hidden>
+    <div class="code-editor-header"><div><span class="section-label">PAINTING SOURCE</span><strong id="codeFileName">Choose an HTML painting</strong></div><button id="closeCodeEditor" type="button" aria-label="Close code editor">×</button></div>
+    <label class="code-source-label" for="codeInput">HTML, CSS &amp; JavaScript</label>
+    <textarea id="codeInput" aria-label="Painting source code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" disabled placeholder="Choose a painting to edit its source…"></textarea>
+    <div class="code-editor-info"><span id="codeEditorStatus" role="status">Choose an HTML painting to begin.</span><span id="codePosition">Ln 1, Col 1</span></div>
+    <div class="code-editor-actions"><button id="discardCode" type="button" disabled>Discard changes</button><button id="downloadSource" type="button" disabled>Download HTML ↓</button><button id="applyCode" class="primary" type="button" disabled>Apply changes</button></div>
+    <p class="code-editor-hint">⌘ / Ctrl + Enter to apply · Tab to indent<br>Applied changes save as your browser draft.</p>
+  </section>
   <div id="previewStage" class="preview-stage">
     <iframe id="museumFrame" title="Digital Pensieve museum — all paintings" src="/mueseum-mode/?decorator=1" allow="microphone; autoplay; fullscreen"></iframe>
     <iframe id="galleryFrame" title="All paintings in the collection grid" data-src="/gallery.html?decorator=1" allow="microphone; autoplay; fullscreen" hidden></iframe>
@@ -58,6 +67,13 @@
     <iframe id="codeFrame" title="Edited painting draft" sandbox="allow-scripts allow-pointer-lock" allow="microphone 'none'; camera 'none'; fullscreen" hidden></iframe>
     <div id="noPainting" class="empty-preview" hidden><span aria-hidden="true">◈</span><h2>Your next idea is on the wall.</h2><p>Choose a painting from the list, or say “open periodic table”.</p></div>
   </div>
+  </div>
+  <section id="forkComparison" class="fork-comparison" aria-label="Five painting variations" hidden>
+    <div class="fork-toolbar"><div><span class="section-label">EXPLORE FIVE POSSIBILITIES</span><strong id="forkTitle">Five forks of your painting</strong></div><div class="fork-tools"><button id="expandForks" type="button" aria-pressed="false">Expand comparison</button><button id="closeForks" type="button">Back to painting</button></div></div>
+    <div class="fork-prompt"><label for="forkInstruction">Describe the possibilities you want to explore</label><div><textarea id="forkInstruction" rows="2" maxlength="5000" placeholder="Try five different ways to make this scene feel alive…"></textarea><button id="generateForks" class="primary" type="button">Generate 5 variations</button></div><p id="forkStatus" class="hint" role="status">Five independent copies. Edit their source, or describe a change to generate alternatives with AI.</p></div>
+    <div id="forkGrid" class="fork-grid" aria-label="Variation previews"></div>
+    <p class="fork-note">Each variation starts from the same source. Keep a fork to save it as your painting draft. Fork comparisons stay in memory; download any alternatives you want to keep. Scroll sideways on smaller screens.</p>
+  </section>
   <div class="preview-footer"><span id="targetLabel">Editing: museum</span><div id="draftControls" hidden><button id="showOriginal" type="button">Show original</button><button id="showCodeDraft" type="button">Show edited draft</button><button id="downloadHtml" type="button">Download edited HTML ↓</button></div><span id="timing">Voice stays connected while the preview changes</span></div>
 </main>
 <noscript>This studio needs JavaScript. You can still <a href="/gallery.html">browse the collection</a>.</noscript>
