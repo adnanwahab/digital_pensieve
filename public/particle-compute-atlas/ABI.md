@@ -10,3 +10,7 @@ Default field evolve: .97*f+deposit*.005. Default contribution vec4f(1,0,0,0). F
 Gravity can use deposits at128 grid aggregated16x16 blocks (64 deposits per coarse tile); recommend custom field computes near/far mass, each field invocation loops16x16 coarse cells. Runtime supports helper `meshMass(vec2i)->f32` reads sum of bin counts64 grid four cells at coarse32? For performance use `coarseMass(tile:vec2i)->f32` from extra coarse deposits: NOT PROVIDED initially. Ask root before relying. Alternatively field gravitational mesh Jacobi Poisson solve single sweep /frame using density deposit and gradient, accumulated over frames. Exact label approximation.
 
 JS seeded rng from runtime. All buffers48 bytes particle. Runtime does reset init and passes initial targets typography phrase. Provide note honest approximations. Controls3-8 meaningful. Changes only assigned modules.
+
+Particle display defaults to additive glow. A descriptor may set `blend: "alpha"` for ordinary alpha compositing when additive saturation would hide a measured state, as in opinion communities. The native shader returns premultiplied color and uses `one / one-minus-src-alpha`; the Three.js material uses its corresponding normal alpha blend. This display setting does not alter compute rules.
+
+Descriptors are immutable per ID within one engine instance: changing shader functions or display metadata requires a new ID. The rule editor uses content-derived IDs for edited configurations. Sliders remain runtime uniforms and do not change descriptor identity.

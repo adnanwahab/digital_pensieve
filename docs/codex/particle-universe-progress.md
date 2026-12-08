@@ -1,6 +1,6 @@
 # Particle Universe implementation checkpoint
 
-Updated 7 December 2026. The expanded implementation contains 50 simulations, a ledger of 100 distinct governing processes, and 1,000 explicit curated presets. The original 30-demo Particle Compute Atlas milestone is complete and deployed. The expanded laboratory is in PR #172 and undergoing its separate CI and deployment gates.
+Updated 7 December 2026. The expanded implementation contains 50 simulations, a ledger of 100 distinct governing processes, and 1,000 explicit curated presets. The original 30-demo Particle Compute Atlas milestone is complete and deployed. The expanded laboratory passed all required checks in PR #172 and merged as `db6f77b96283521d581b6be85bc9c598965fd59d`. Its existing Fly workflow succeeded. All fifty native GPU modes and all 1,000 preset stability checks passed in production; the subsequent curation update now passes all 1,000 masked raw GPU image checks and all 1,000 encoded preview checks. It removes ten unsupported timing annotations and is ready for its own CI and deployment gates before final deployment states are published.
 
 ## Repository and actual workers
 
@@ -25,9 +25,11 @@ The coordinator owns the shared ABI, runtime, registry, living typography, final
 - The rule editor passed thirteen acceptance checks and all sixteen layer perturbations, including births, mutations, resource mortality, matrix-driven clustering, actual editor Run and JSON round trips.
 - Product regression checks passed sharing custom rules, Reset and reload, comparison matrices, PNG/JSON exports, mobile layout, gallery and actual museum iframe rendering, charts, renderer ownership, and device-loss recovery with settings preserved.
 - All 1,000 presets produced real GPU previews and had zero numerical repairs. Four captured times illustrate their dynamics. An independent comparison of the actual encoded WebP files, with time-label pixels masked, passed a declared RMS threshold within every ten-preset mechanism group. This is an automated image comparison, not a claim of 1,000 different scientific mechanisms.
-- The final complete Bun run passed 574 tests with 99,521 Bun expect calls, plus the quantum assessor assertions. The independent preview inventory also confirms 1,000 globally unique WebP file hashes, valid headers, measured checkpoint timing and matching source hashes.
+- The final complete Bun run passed 574 tests with 102,708 Bun expect calls, plus the quantum assessor assertions. The independent preview inventory also confirms 1,000 globally unique WebP file hashes, valid headers, measured checkpoint timing and matching source hashes.
 
 The catalog counts shared diffusion, drag, collision separation, target springs and other reused processes once. It does not count colors, seeds, camera views or particle counts as additional mechanisms. Independent scientific validation is not inferred from successful GPU execution. Neural, social, immune and ecosystem models remain explicitly synthetic educational toys.
+
+The expanded release passed all three checks at head `60f3a223fc9c7e68650cfc6873b0d0a3c44810cd`: Museum tests, gallery validation, and Linux software WebGPU. The latter passed 30/30 original simulations, 151/151 controls, 30/30 morphology checks, 20/20 added systems and 80/80 controls, 20 exact same-seed field repeats, 50/50 Three.js renders, 13/13 editor checks, 16/16 rule layers, 9/9 long-run/range quantum checks and both preserved legacy modes. [CI evidence](https://github.com/adnanwahab/digital_pensieve/actions/runs/47953314178/artifacts/16120094020). The merge also preserves the unrelated Shinjuku exhibit added by PR #173.
 
 ## Evidence and reproducibility
 
@@ -42,6 +44,7 @@ Relevant checks:
 - `node test/particle-atlas-morphology.mjs`
 - `node test/particle-universe-extra-browser.mjs`
 - `node test/particle-universe-render-browser.mjs`
+- `node test/particle-universe-opinion-browser.mjs`
 - `node test/particle-universe-editor-browser.mjs`
 - `node test/particle-universe-integration-browser.mjs`
 - `node test/particle-universe-review-browser.mjs`
@@ -62,7 +65,8 @@ Linux CI needed Chromium's documented SwiftShader ANGLE plus Vulkan compositor w
 
 ## Remaining gates
 
-1. PR [172](https://github.com/adnanwahab/digital_pensieve/pull/172) contains the expanded laboratory and complete preview inventory. The original thirty software GPU rendering/control and morphology checks passed. The added Schrödinger solver exposed a real SwiftShader trigonometric normalization bias; the numerical update was corrected and all nine native and software regression cases now pass. Rerun the full CI gates on this corrected head.
-2. Merge only after checks and repository protections permit it. Use the existing Fly workflow, without a competing deployment system.
-3. Verify the final production source hashes, all primary/legacy URLs, health, discovery, gallery, museum iframe and native GPU behavior against the actual rollout commit.
-4. Update deployment states only after that verification, and report exact counts, PRs, deployed commit, URL and any remaining limitations.
+1. The first expanded production runtime `db6f77b96283521d581b6be85bc9c598965fd59d` passed Fly, all 1,029 source matches, all fifty native GPU simulation modes, all controls, editor/product checks and 1,000/1,000 native GPU preset stability checks. Its fresh live image comparison passed 962/1,000; the published encoded previews separately passed 1,000/1,000. This historical difference prompted a stricter release gate.
+2. The curation update retunes sixty configurations and corrects ten damage descriptions/unused timing annotations. Dense opinion communities now use normal alpha compositing and constant larger glyphs in native and Three.js rendering. All four native/Three color regressions pass after 1,800 steps; the forced additive reference produces 65.7–76.2% white foreground and is correctly rejected. Descriptors remain immutable per ID; the rule editor uses content-derived IDs. No compute rule changed.
+3. The full rebuilt capture passed **1,000/1,000 state checks and 1,000/1,000 masked raw GPU image comparisons**, with no errors or repairs. An independent decode of all encoded WebPs also passed **1,000/1,000**. Capture source hashes stayed unchanged through the run, and the builder now enforces that binding. Bun passes **574/574** with 102,708 expect calls; the inventory confirms all 1,000 files remain globally hash-unique. The current renderer also passed all thirty original modes, 151 controls, four counts and fifty Three.js paths again.
+4. Open and validate the focused curation PR, merge after actual checks pass, and deploy via the existing Fly workflow. Reverify production assets and run the stronger 1,000-preset gate on actual HTTP modules without preview writes or overrides.
+5. Publish deployment states only from that measured rollout, then verify the metadata publication through the usual CI/Fly gates and report final commit, PRs, URL, exact counts and limits.
