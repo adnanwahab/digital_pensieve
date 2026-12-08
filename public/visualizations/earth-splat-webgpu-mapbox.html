@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>EARTH / SPLAT — WebGPU Mapbox Neighborhood Explorer</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark;background:#07111e;color:#e7f3ff}*{box-sizing:border-box}body{margin:0}.shell{max-width:1250px;margin:0 auto;background:#0a1424;min-height:100vh;border-left:1px solid #283e53;border-right:1px solid #283e53}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid #25384e;flex-wrap:wrap}.eyebrow{font-size:10px;color:#70c7ed;letter-spacing:1.9px;font-weight:750}.brand{font-size:25px;font-weight:790;letter-spacing:-.6px;margin:3px 0 2px}.brand span{color:#65e8e7}.muted{color:#8da8c0;font-size:12px;line-height:1.5}.badge{border:1px solid #136681;background:#0a3446;color:#adfaff;border-radius:100px;font-size:12px;padding:8px 12px;font-weight:650;white-space:nowrap}.dot{display:inline-block;width:7px;height:7px;border-radius:99px;background:#25ddb3;box-shadow:0 0 10px #29cda8;margin-right:7px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #283c50;padding:12px 18px}.b{background:#142a40;border:1px solid #33536b;color:#c9e4f5;padding:9px 12px;font-size:12px;border-radius:9px;cursor:pointer;transition:background .15s}.b:hover{background:#214260}.b.active{background:#0a637a;border-color:#38d7ec;color:#fff}.b.primary{background:#037b98;border-color:#4bc7e1;color:white}.stage{position:relative;height:min(60vh,550px);min-height:340px;overflow:hidden;background:radial-gradient(ellipse at center,#12395b,#060e1c 72%);touch-action:none}.stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}.hud{position:absolute;z-index:3;pointer-events:none;top:14px;left:14px;padding:11px 13px;background:#071726da;border:1px solid #35526b;border-radius:10px;max-width:65%;backdrop-filter:blur(6px)}.hud.right{left:auto;right:14px;text-align:right}.hud .label{font-size:9px;color:#7cb6d1;font-weight:700;letter-spacing:1px}.hud strong{display:block;font-size:13px;margin:5px 0}.hud small{display:block;font-size:10px;color:#a5bdcd}.bottomhud{position:absolute;z-index:3;bottom:11px;left:13px;right:13px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}.bottomhud>*{background:#061627d1;padding:7px 9px;border:1px solid #314a62;border-radius:7px;font-size:10px;color:#aec1d5}.bottomhud a{color:#b5daea;pointer-events:auto}.fallback-note{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);max-width:360px;padding:13px 16px;background:#092437ed;border:1px solid #407896;border-radius:12px;text-align:center;font-size:12px;display:none;line-height:1.5}.sections{padding:15px 20px}.strip{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 17px}.step{background:#14273d;border:1px solid #30455f;color:#c1d8ea;border-radius:9px;font-size:12px;padding:9px 12px;cursor:pointer;flex:1;min-width:105px;text-align:center}.step.active{background:#0e5269;border-color:#40d0ec;color:#edffff}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}.small{font-size:10px;color:#8eb3c8;letter-spacing:1px;font-weight:700}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 18px}.metric{padding:12px;border:1px solid #2c455b;background:#0f2033;border-radius:10px;min-width:0}.metric strong{display:block;font-size:18px;letter-spacing:-.2px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.metric span{display:block;color:#8fa8be;font-size:10px;margin-top:5px}.grid{display:grid;grid-template-columns:1.03fr 1fr;gap:20px}.inputrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.inputrow input{flex:1;min-width:125px;border:1px solid #35516b;background:#081a2b;color:#edffff;border-radius:9px;padding:10px 11px;font-size:12px}.setting{margin:12px 0 16px}.setting label{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px}.setting output{color:#5fdaee;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#36bfd8;cursor:pointer}.cityrow{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 13px}.city{font-size:11px;border-radius:99px;background:#132c40;border:1px solid #32556b;color:#cae2ee;padding:7px 11px;cursor:pointer}.city.active{color:#f0ffff;border-color:#47d7e4;background:#125466}.separator{height:1px;background:#2d4255;margin:18px 0}.status{border:1px solid #2f5366;background:#0d2335;border-radius:10px;padding:12px 13px;font-size:12px;line-height:1.7;color:#bcd5e6}.status strong{color:#dcfafe}.status.error{border-color:#ac5a62;background:#2b202d;color:#ffcaca}.footnote{font-size:11px;color:#96acc3;line-height:1.65}.footnote a{color:#8fe2ed}button:focus-visible,input:focus-visible{outline:2px solid #57d9ee;outline-offset:2px}@media(max-width:690px){.header{padding:14px}.toolbar{padding:10px 12px}.stage{height:400px;min-height:330px}.sections{padding:13px}.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.metric strong{font-size:16px}.hud{top:8px;left:8px;padding:7px 8px}.hud.right{right:8px;left:auto}.hud strong{font-size:11px}.step{min-width:85px;padding:7px 8px}.bottomhud{font-size:9px}}
+</style></head>
+<body><main class="shell" id="earth-app">
+<header class="header"><div><div class="eyebrow">WORLD → CITY → NEIGHBORHOOD → BLOCK</div><div class="brand">EARTH <span>/ SPLAT</span></div><div class="muted">Real Mapbox map tiles · WebGPU million-splat renderer · Elevation + building footprints</div></div><div class="badge"><i class="dot"></i>1,000,000 splats / frame</div></header>
+<nav class="toolbar" aria-label="Explore"><button class="b active" data-zoom="2">◎ Planet</button><button class="b" data-zoom="11">⌖ City</button><button class="b" data-zoom="16">▦ Neighborhood</button><button class="b" data-zoom="19">▤ Street block</button><button class="b" id="reset">↺ Reset orientation</button><button class="b" id="capture">↓ Screenshot</button></nav>
+<section class="stage" id="stage"><canvas id="gpuCanvas" aria-label="WebGPU million-splat globe and neighborhood"></canvas><canvas id="fallbackCanvas" aria-label="2D tile preview" style="display:none"></canvas>
+ <div class="hud"><div class="label">FOCUS LOCATION</div><strong id="placename">San Francisco, USA</strong><small id="coords">37.7749 N / -122.4194 W</small></div>
+ <div class="hud right"><div class="label">LIVE RENDER</div><strong id="engine">Initializing WebGPU…</strong><small id="renders">1,000,000 splats · z2</small></div>
+ <div class="fallback-note" id="fallbackNotice">WebGPU is unavailable in this browser. You can still inspect the Mapbox tiles in 2D, but the one-million-splat GPU pass requires WebGPU support.</div>
+ <div class="bottomhud"><div>Drag: orbit · Shift-drag: pan · Wheel: zoom · Double-click: zoom in</div><div><a target="_blank" rel="noopener noreferrer" href="https://www.mapbox.com/about/maps/">© Mapbox</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.mapbox.com/map-feedback/">Improve map</a></div></div>
+</section>
+<div class="sections">
+ <div class="row"><div class="small">DEPTH NAVIGATION — ZOOM LEVEL</div><strong id="zoombadge" style="color:#85e5ed;font-size:12px">z2 · Earth</strong></div>
+ <input id="zoom" aria-label="Map zoom level" type="range" min="2" max="19" step="1" value="2">
+ <div class="strip"><button data-zoom="2" class="step active">🌐 Earth · z2</button><button data-zoom="11" class="step">🏙 City · z11</button><button data-zoom="16" class="step">🏘 Neighborhood · z16</button><button data-zoom="19" class="step">🚶 Block · z19</button></div>
+ <div class="metrics"><div class="metric"><div class="small">GPU PARTICLES</div><strong>1,000,000</strong><span>Constant draw instance count</span></div><div class="metric"><div class="small">SCENE WIDTH</div><strong id="meters">Earth</strong><span>Approximate, at center latitude</span></div><div class="metric"><div class="small">SATELLITE TILES</div><strong id="satStat">Procedural</strong><span>Mapbox satellite imagery</span></div><div class="metric"><div class="small">BUILDING FOOTPRINTS</div><strong id="bldStat">—</strong><span>Streets v8 features, when available</span></div></div>
+ <div class="grid"><div><div class="small">TELEPORT / SEARCH</div><div class="cityrow" id="cityButtons"><button class="city active" data-city="0">San Francisco</button><button class="city" data-city="1">New York</button><button class="city" data-city="2">Tokyo</button><button class="city" data-city="3">Swiss Alps</button><button class="city" data-city="4">Dubai</button><button class="city" data-city="5">Houston</button></div>
+ <form id="placeForm" class="inputrow"><input id="search" placeholder="Search any place or address (Mapbox)" aria-label="Search location via Mapbox"><button class="b" type="submit">Search map</button></form>
+ <div class="separator"></div><div class="small">MAPBOX LIVE DATA CONNECTION</div>
+ <form id="tokenForm" class="inputrow"><input id="token" type="password" autocomplete="off" placeholder="pk.eyJ... public Mapbox token" aria-label="Public Mapbox token"><button type="submit" class="b primary">Connect tiles</button></form>
+ <div class="footnote" style="margin-top:9px">A <b>public</b> Mapbox token is required to fetch satellite, Terrain-RGB and Streets vector tiles. No token is saved. Mapbox requests may count toward your account usage. <a href="https://docs.mapbox.com/help/getting-started/access-tokens/" target="_blank" rel="noopener noreferrer">Where to get a token</a>.</div>
+ </div><div><div class="small">CAMERA AND SPLAT STYLE</div>
+ <div class="setting"><label for="pitch">View angle <output id="pitchlabel">48°</output></label><input id="pitch" type="range" min="0" max="80" step="1" value="48"></div>
+ <div class="setting"><label for="vertical">Elevation exaggeration <output id="vertlabel">1.8×</output></label><input id="vertical" type="range" min="0" max="6" step=".1" value="1.8"></div>
+ <div class="setting"><label for="splatSize">Gaussian size <output id="sizelabel">2.4 px</output></label><input id="splatSize" type="range" min=".7" max="5" step=".1" value="2.4"></div>
+ <div class="setting"><label for="opacity">Particle opacity <output id="oplabel">83%</output></label><input id="opacity" type="range" min="20" max="100" step="1" value="83"></div>
+ <button class="b" id="center" style="width:100%">⌖ Recenter map and rebuild tile view</button>
+ </div></div>
+ <div class="separator"></div><div id="status" class="status" role="status"><strong>Initializing.</strong> Procedural texture fallback is ready; connect Mapbox to load genuine tile data.</div>
+ <p class="footnote">This is a <b>georeferenced million-Gaussian-billboard renderer</b>, not a trained 3D Gaussian Splatting reconstruction. Satellite pixels supply color, Terrain-RGB supplies sampled ground elevation, and Streets v8 supplies building footprint polygons and occasional heights. Building shape details, windows, trees, facades and interiors are <b>not</b> reconstructed from imagery. Mapbox data coverage and building heights vary by location. Terrain-RGB native resolution is limited; zooming to z19 does not create extra elevation detail.</p>
+</div></main>
+<script>
+(async()=>{
+const app=document.getElementById('earth-app');if(app.dataset.started)return;app.dataset.started='1';
+const $=id=>document.getElementById(id),MILLION=1_000_000,PI=Math.PI,TILE=512,MOSAIC=TILE*3;
+const cities=[['San Francisco, USA',37.7749,-122.4194],['New York, USA',40.7128,-74.006],['Tokyo, Japan',35.6762,139.6503],['Swiss Alps, Switzerland',46.8523,9.532],['Dubai, UAE',25.2048,55.2708],['Houston, USA',29.7604,-95.3698]];
+let token='',city=0,lat=cities[0][1],lon=cities[0][2],zoom=2,pitch=48,bearing=.38,vertical=1.8,pointSize=2.4,alpha=.83,
+ device=null,context=null,pipeline=null,bindGroup=null,uniformBuf=null,globalTex=null,satTex=null,demTex=null,bldTex=null,nearest=null,canvas=$('gpuCanvas'),fallback=$('fallbackCanvas'),fc=fallback.getContext('2d'),globeImage=null,satImage=null,
+ width=900,height=450,deviceReady=false,renderNeeded=true,loadTimer=0,requestSerial=0,inFlight=null,
+ satCenter=[0,0],satStart=[0,0],demStart=[0,0],buildStart=[0,0],demLevel=0,buildLevel=0,terrainCenter=0,
+ nSat=0,nDem=0,nBld=0,tileError='',source='Synthetic',maxTexture=1536,
+ currentRegionName=cities[0][0];
+const layers={sat:document.createElement('canvas'),dem:document.createElement('canvas'),bld:document.createElement('canvas'),world:document.createElement('canvas')};
+for(const k of ['sat','dem','bld']){layers[k].width=MOSAIC;layers[k].height=MOSAIC}
+layers.world.width=512;layers.world.height=512;
+const ctxs={sat:layers.sat.getContext('2d',{willReadFrequently:true}),dem:layers.dem.getContext('2d',{willReadFrequently:true}),bld:layers.bld.getContext('2d',{willReadFrequently:true}),world:layers.world.getContext('2d')};
+let tilesCache=new Map();
+function status(main,detail='',error=false){$('status').classList.toggle('error',error);$('status').innerHTML='<strong>'+escapeHTML(main)+'</strong>'+(detail?' '+escapeHTML(detail):'')}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function normLon(l){return ((l+180)%360+360)%360-180}
+function tileCoord(lo,la,z){let n=2**z;return [(lo+180)/360*n,(1-Math.asinh(Math.tan(clamp(la,-85.051,85.051)*PI/180))/PI)/2*n]}
+function tileToGPS(x,y,z){let n=2**z;return [normLon(x/n*360-180),Math.atan(Math.sinh(PI*(1-2*y/n)))*180/PI]}
+function metersForZoom(){return 40075016.686*Math.cos(lat*PI/180)/(2**zoom)*2.25}
+function humanDistance(m){if(m>1000000)return (m/1000000).toFixed(1)+'M km';if(m>=1000)return (m/1000).toFixed(m>10000?0:1)+' km';return Math.max(1,Math.round(m))+' m'}
+function presetCanvas(){let g=ctxs.world;g.fillStyle='#112e49';g.fillRect(0,0,512,512);const shapes=[ [[-168,72],[-138,69],[-126,55],[-125,43],[-116,31],[-101,26],[-82,25],[-66,46],[-54,56],[-82,70]], [[-81,12],[-72,8],[-61,10],[-50,2],[-35,-7],[-48,-32],[-69,-56],[-78,-22]], [[-17,36],[10,37],[33,30],[51,12],[42,-17],[32,-35],[18,-35],[10,-16],[-3,5]], [[-11,37],[-5,51],[14,56],[29,71],[45,63],[38,46],[25,37]], [[30,72],[51,76],[110,72],[159,53],[142,45],[138,33],[122,23],[110,3],[87,19],[79,7],[60,24],[40,45]], [[113,-12],[133,-12],[152,-25],[145,-38],[121,-35]], [[-52,82],[-40,80],[-43,61],[-59,62]], [[-180,-65],[180,-65],[180,-84],[-180,-84]] ];g.fillStyle='#508e78';for(let shape of shapes){g.beginPath();shape.forEach((v,i)=>{let x=(v[0]+180)/360*512,y=(1-Math.asinh(Math.tan(clamp(v[1],-85,85)*PI/180))/PI)/2*512;if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.closePath();g.fill()}
+const sat=ctxs.sat;let grad=sat.createLinearGradient(0,0,MOSAIC,MOSAIC);grad.addColorStop(0,'#1d6b74');grad.addColorStop(.52,'#587a68');grad.addColorStop(1,'#2c5a6e');sat.fillStyle=grad;sat.fillRect(0,0,MOSAIC,MOSAIC);sat.lineWidth=3;
+for(let i=0;i<55;i++){let x=i*MOSAIC/55;sat.strokeStyle=i%4===0?'#c3ba8599':'#b9c5a555';sat.beginPath();sat.moveTo(x,0);sat.lineTo(x,MOSAIC);sat.stroke();sat.beginPath();sat.moveTo(0,x);sat.lineTo(MOSAIC,x);sat.stroke()}
+ctxs.dem.fillStyle='rgb(1,134,160)';ctxs.dem.fillRect(0,0,MOSAIC,MOSAIC);ctxs.bld.fillStyle='#000';ctxs.bld.fillRect(0,0,MOSAIC,MOSAIC)}
+presetCanvas();
+function updateLabels(){let region=zoom<=4?'Earth':zoom<9?'Continent':zoom<13?'City':zoom<18?'Neighborhood':'Street block';$('zoombadge').textContent='z'+zoom+' · '+region;$('meters').textContent=zoom<=4?'Global':humanDistance(metersForZoom());$('renders').textContent='1,000,000 splats · z'+zoom;
+$('placename').textContent=currentRegionName;$('coords').textContent=lat.toFixed(5)+'° N / '+lon.toFixed(5)+'° E';$('zoom').value=zoom;
+app.querySelectorAll('[data-zoom]').forEach(b=>b.classList.toggle('active',Number(b.dataset.zoom)===zoom));app.querySelectorAll('[data-city]').forEach(b=>b.classList.toggle('active',Number(b.dataset.city)===city));
+$('satStat').textContent=token?(nSat?nSat+'/9 tiles':'Loading…'):'Synthetic';$('bldStat').textContent=zoom>=13&&token?nBld+' polygons':zoom<13?'z13+':'No token';
+$('pitchlabel').textContent=pitch+'°';$('vertlabel').textContent=vertical.toFixed(1)+'×';$('sizelabel').textContent=pointSize.toFixed(1)+' px';$('oplabel').textContent=Math.round(alpha*100)+'%';}
+function syntheticAlignment(){let s=tileCoord(lon,lat,zoom);satStart=[Math.floor(s[0])-1,Math.floor(s[1])-1];demLevel=Math.min(zoom,14);buildLevel=Math.min(zoom,16);let d=tileCoord(lon,lat,demLevel),b=tileCoord(lon,lat,buildLevel);demStart=[Math.floor(d[0])-1,Math.floor(d[1])-1];buildStart=[Math.floor(b[0])-1,Math.floor(b[1])-1]}
+function setZoom(z){let before=zoom;zoom=clamp(Math.round(z),2,19);if(!token)syntheticAlignment();updateLabels();renderNeeded=true;if(token&&before!==zoom)scheduleTiles()}
+function setCity(id){city=id;const p=cities[id];lat=p[1];lon=p[2];currentRegionName=p[0];if(!token)syntheticAlignment();updateLabels();renderNeeded=true;if(token)scheduleTiles()}
+app.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>setZoom(Number(b.dataset.zoom)));
+app.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>setCity(Number(b.dataset.city)));
+$('zoom').oninput=e=>setZoom(+e.target.value);
+$('pitch').oninput=e=>{pitch=+e.target.value;updateLabels();renderNeeded=true};
+$('vertical').oninput=e=>{vertical=+e.target.value;updateLabels();renderNeeded=true};
+$('splatSize').oninput=e=>{pointSize=+e.target.value;updateLabels();renderNeeded=true};
+$('opacity').oninput=e=>{alpha=+e.target.value/100;updateLabels();renderNeeded=true};
+$('reset').onclick=()=>{pitch=48;bearing=.38;$('pitch').value=pitch;updateLabels();renderNeeded=true};
+$('center').onclick=()=>{renderNeeded=true;if(token)scheduleTiles(true)};
+$('stage').ondblclick=e=>{e.preventDefault();setZoom(zoom+1)};
+let drag=null;
+function pointerDown(e){drag={x:e.clientX,y:e.clientY,shift:e.shiftKey};e.currentTarget.setPointerCapture(e.pointerId)}
+function pointerMove(e){if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+if(zoom<=4){lon=normLon(lon-dx*.35);lat=clamp(lat+dy*.26,-82,82)}
+else if(e.shiftKey||drag.shift){let t=tileCoord(lon,lat,zoom);let span=2.25;t[0]-=dx/width*span;t[1]-=dy/height*span;let pos=tileToGPS(t[0],clamp(t[1],.01,2**zoom-.01),zoom);lon=pos[0];lat=pos[1];}else{bearing+=dx*.006;pitch=clamp(pitch+dy*.19,0,80);$('pitch').value=pitch}
+currentRegionName=city>=0?cities[city][0]+' vicinity':'Custom location';if(!token)syntheticAlignment();updateLabels();renderNeeded=true}
+function pointerUp(){let pan=drag?.shift;drag=null;if(pan&&token)scheduleTiles()}
+for(const cv of [canvas,fallback]){cv.addEventListener('pointerdown',pointerDown);cv.addEventListener('pointermove',pointerMove);cv.addEventListener('pointerup',pointerUp);cv.addEventListener('pointercancel',pointerUp);cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom+(e.deltaY<0?1:-1))},{passive:false})}
+$('capture').onclick=()=>{const src=deviceReady?canvas:fallback;try{src.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`earth-splat-z${zoom}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)})}catch(e){status('Screenshot failed.',String(e),true)}};
+$('tokenForm').onsubmit=e=>{e.preventDefault();let val=$('token').value.trim();if(!/^pk\.[\w.-]{10,}$/.test(val)){status('Please enter a Mapbox public token beginning pk.', 'No secret tokens needed.',true);return}token=val;tilesCache.clear();scheduleTiles(true)};
+$('placeForm').onsubmit=async e=>{e.preventDefault();if(!token){status('Connect a Mapbox public token first.','Place search uses Geocoding v6.',true);return}let q=$('search').value.trim();if(!q)return;status('Searching Mapbox…',q);try{let url='https://api.mapbox.com/search/geocode/v6/forward?limit=1&q='+encodeURIComponent(q)+'&access_token='+encodeURIComponent(token);let r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);let data=await r.json(),f=data.features?.[0];if(!f)throw Error('No matching location found');let co=f.geometry.coordinates;lon=co[0];lat=co[1];city=-1;currentRegionName=f.properties?.full_address||f.properties?.name||q;setZoom(16);updateLabels();scheduleTiles(true)}catch(err){status('Mapbox place search failed.',err.message,true)}};
+function scheduleTiles(force=false){clearTimeout(loadTimer);if(inFlight)inFlight.abort();loadTimer=setTimeout(loadTiles,force?50:410)}
+function tileURL(kind,z,x,y){let part=encodeURIComponent(token);if(kind==='sat')return `https://api.mapbox.com/v4/mapbox.satellite/${z}/${x}/${y}@2x.jpg90?access_token=${part}`;if(kind==='dem')return `https://api.mapbox.com/v4/mapbox.terrain-rgb/${z}/${x}/${y}@2x.pngraw?access_token=${part}`;return `https://api.mapbox.com/v4/mapbox.mapbox-streets-v8/${z}/${x}/${y}.mvt?access_token=${part}`}
+async function getTile(kind,z,x,y,signal){let n=2**z,xx=((x%n)+n)%n;if(y<0||y>=n)return null;const key=kind+':'+z+':'+xx+':'+y;if(tilesCache.has(key))return tilesCache.get(key);let response=await fetch(tileURL(kind,z,xx,y),{signal});if(!response.ok)throw Error(kind+' tile '+z+'/'+xx+'/'+y+' failed ('+response.status+')');let value=kind==='bld'?await response.arrayBuffer():await createImageBitmap(await response.blob());tilesCache.set(key,value);if(tilesCache.size>240){let old=tilesCache.keys().next().value;tilesCache.delete(old)}return value}
+async function paintRaster(kind,z,center,signal){let ci=Math.floor(center[0]),cj=Math.floor(center[1]),start=[ci-1,cj-1],g=ctxs[kind];g.fillStyle=kind==='dem'?'rgb(1,134,160)':'#153c4f';g.fillRect(0,0,MOSAIC,MOSAIC);g.imageSmoothingEnabled=false;let ok=0,errors=[];
+await Promise.all(Array.from({length:9},async(_,i)=>{let tx=start[0]+i%3,ty=start[1]+Math.floor(i/3);try{let im=await getTile(kind,z,tx,ty,signal);if(!im||signal.aborted)return;g.drawImage(im,i%3*TILE,Math.floor(i/3)*TILE,TILE,TILE);ok++}catch(e){if(!signal.aborted)errors.push(e.message)}}));return {start,ok,errors}}
+function readV(b,i){let v=0,m=1,k=0;while(i<b.length&&k++<10){let c=b[i++];v+=(c&127)*m;if(c<128)return[v,i];m*=128}return[v,i]}
+function fields(bytes,visit){let p=0,n=0;while(p<bytes.length&&n++<800000){let t;[t,p]=readV(bytes,p);let f=Math.floor(t/8),w=t&7;if(w===0){let v;[v,p]=readV(bytes,p);visit(f,w,v)}else if(w===2){let l;[l,p]=readV(bytes,p);if(l<0||p+l>bytes.length)break;visit(f,w,bytes.subarray(p,p+l));p+=l}else if(w===5){if(p+4>bytes.length)break;visit(f,w,bytes.subarray(p,p+4));p+=4}else if(w===1){if(p+8>bytes.length)break;visit(f,w,bytes.subarray(p,p+8));p+=8}else break}}
+const decoder=new TextDecoder();
+function decodeValue(b){let result=null;fields(b,(f,w,val)=>{if(f===1)result=decoder.decode(val);else if(f===2&&w===5)result=new DataView(val.buffer,val.byteOffset,4).getFloat32(0,true);else if(f===3&&w===1)result=new DataView(val.buffer,val.byteOffset,8).getFloat64(0,true);else if(f===4||f===5)result=val;else if(f===6)result=(val%2===0?val/2:-(val+1)/2);else if(f===7)result=!!val});return result}
+function packed(b){let p=0,out=[];while(p<b.length){let v;[v,p]=readV(b,p);out.push(v)}return out}
+function decodeGeometry(commands){let x=0,y=0,i=0,rings=[],ring=[];while(i<commands.length){let cmd=commands[i++],op=cmd&7,num=Math.floor(cmd/8);if(op===1||op===2){for(let t=0;t<num;t++){if(i+1>=commands.length)break;let dx=commands[i++],dy=commands[i++];x+=dx%2===0?dx/2:-(dx+1)/2;y+=dy%2===0?dy/2:-(dy+1)/2;if(op===1){if(ring.length>2)rings.push(ring);ring=[]}ring.push([x,y])}}else if(op===7){if(ring.length>2){rings.push(ring);ring=[]}}else break}if(ring.length>2)rings.push(ring);return rings}
+function decodeBuildingTile(array,tx,ty,start){let data=new Uint8Array(array),result=[],g=ctxs.bld;fields(data,(f,w,ld)=>{if(f!==3||w!==2)return;let layerName='',extent=4096,features=[],keys=[],values=[];
+fields(ld,(lf,lw,v)=>{if(lf===1)layerName=decoder.decode(v);else if(lf===2)features.push(v);else if(lf===3)keys.push(decoder.decode(v));else if(lf===4)values.push(decodeValue(v));else if(lf===5)extent=v});if(layerName!=='building')return;
+for(let fb of features){let props={},kind=0,geom=[];fields(fb,(ff,fw,v)=>{if(ff===2){let tags=packed(v);for(let i=0;i+1<tags.length;i+=2)if(keys[tags[i]])props[keys[tags[i]]]=values[tags[i+1]]}else if(ff===3)kind=v;else if(ff===4)geom=packed(v)});
+if(kind!==3||String(props.extrude)==='false'||props.underground===true)continue;
+let h=Number(props.height);if(!Number.isFinite(h)||h<=0)h=9;h=clamp(h,1,765);let rings=decodeGeometry(geom);if(!rings.length)continue;
+let originX=(tx-start[0])*TILE,originY=(ty-start[1])*TILE;g.beginPath();for(let ring of rings){ring.forEach((p,i)=>{let x=originX+p[0]*TILE/extent,y=originY+p[1]*TILE/extent;if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.closePath()}
+g.fillStyle=`rgb(${Math.round(h/3)},0,0)`;g.fill('evenodd');result.push(h)
+}});return result.length}
+async function paintBuildings(z,center,signal){let cX=Math.floor(center[0]),cY=Math.floor(center[1]),start=[cX-1,cY-1],g=ctxs.bld;g.fillStyle='#000';g.fillRect(0,0,MOSAIC,MOSAIC);let ok=0,features=0,errors=[];
+await Promise.all(Array.from({length:9},async(_,i)=>{let x=start[0]+i%3,y=start[1]+Math.floor(i/3);try{let buf=await getTile('bld',z,x,y,signal);if(!buf||signal.aborted)return;features+=decodeBuildingTile(buf,x,y,start);ok++}catch(e){if(!signal.aborted)errors.push(e.message)}}));return{start,ok,features,errors}}
+function terrainAtCenter(demC,st){try{let x=clamp(Math.floor((demC[0]-st[0])*TILE),0,MOSAIC-1),y=clamp(Math.floor((demC[1]-st[1])*TILE),0,MOSAIC-1);let d=ctxs.dem.getImageData(x,y,1,1).data;return -10000+(d[0]*65536+d[1]*256+d[2])*.1}catch(e){return 0}}
+function uploadTexture(tex,source){if(!device)return;device.queue.copyExternalImageToTexture({source},{texture:tex},{width:source.width,height:source.height})}
+async function loadTiles(){if(!token)return;const serial=++requestSerial,controller=new AbortController();inFlight=controller;const signal=controller.signal;let sz=Math.max(0,zoom),coords=tileCoord(lon,lat,sz),dz=Math.min(sz,14),bz=Math.min(sz,16),dc=tileCoord(lon,lat,dz),bc=tileCoord(lon,lat,bz);
+satCenter=coords;demLevel=dz;buildLevel=bz;nSat=0;nDem=0;nBld=0;updateLabels();status('Loading live Mapbox tiles…','Satellite, elevation and building footprints (when available).');
+try{
+if(sz<=4){let img=await getTile('sat',0,0,0,signal);if(signal.aborted||serial!==requestSerial)return;if(img){ctxs.world.drawImage(img,0,0,512,512);if(device)uploadTexture(globalTex,layers.world)}nSat=1;source='Mapbox world imagery';updateLabels();renderNeeded=true;status('Mapbox globe loaded.','Scroll to z5+ to stream local satellite and elevation tiles.');return}
+let satResult=await paintRaster('sat',sz,coords,signal);if(signal.aborted||serial!==requestSerial)return;
+satStart=satResult.start;nSat=satResult.ok;if(nSat&&device)uploadTexture(satTex,layers.sat);satImage=layers.sat;renderNeeded=true;updateLabels();
+let demResult=await paintRaster('dem',dz,dc,signal);if(signal.aborted||serial!==requestSerial)return;
+demStart=demResult.start;nDem=demResult.ok;if(nDem){terrainCenter=terrainAtCenter(dc,demStart);if(device)uploadTexture(demTex,layers.dem)}renderNeeded=true;
+let bldResult={start:[0,0],ok:0,features:0,errors:[]};if(sz>=13){bldResult=await paintBuildings(bz,bc,signal);if(signal.aborted||serial!==requestSerial)return;buildStart=bldResult.start;nBld=bldResult.features;if(device)uploadTexture(bldTex,layers.bld)}else{ctxs.bld.fillStyle='#000';ctxs.bld.fillRect(0,0,MOSAIC,MOSAIC);nBld=0;buildStart=[0,0];if(device)uploadTexture(bldTex,layers.bld)}
+source=nSat?'Mapbox live':'Synthetic';updateLabels();renderNeeded=true;let err=[...satResult.errors,...demResult.errors,...bldResult.errors];tileError=err.join('; ');
+status(nSat?'Live Mapbox data loaded.':'Mapbox satellite load failed.',`${nSat}/9 satellite tiles · ${nDem}/9 elevation tiles · ${bldResult.ok}/9 Streets tiles · ${nBld} building polygons`+(err.length?` · ${err.length} tile errors`:'') ,!nSat);
+}catch(e){if(signal.aborted)return;status('Failed to load Mapbox tiles.',e.message,true)}finally{if(inFlight===controller)inFlight=null}}
+// WebGPU shaders: one million billboard instances; the GPU evaluates geographic coordinates per splat.
+const shader=`
+struct Params {
+  a: vec4<f32>, // mode, zoom, pointSize, alpha
+  b: vec4<f32>, // longitude rad, latitude rad, bearing, pitch rad
+  c: vec4<f32>, // center satellite x/y, start x/y
+  d: vec4<f32>, // start DEM x/y, DEM level, satellite level
+  e: vec4<f32>, // start building x/y, building level, viewport width
+  f: vec4<f32>, // viewport height, elevation multiplier, center elevation, scene meters
+  g: vec4<f32>, // has satellite, has elevation, has buildings, lat cos
+};
+@group(0) @binding(0) var<uniform> u: Params;
+@group(0) @binding(1) var mapTexture:texture_2d<f32>;
+@group(0) @binding(2) var terrainTexture:texture_2d<f32>;
+@group(0) @binding(3) var buildingTexture:texture_2d<f32>;
+@group(0) @binding(4) var globalTexture:texture_2d<f32>;
+@group(0) @binding(5) var texSampler:sampler;
+const PI:f32=3.14159265358979;
+struct Out {@builtin(position) pos:vec4<f32>,@location(0) uv:vec2<f32>,@location(1) color:vec3<f32>,@location(2) alpha:f32};
+fn fractf(x:f32)->f32{return fract(sin(x*127.1+21.3)*43758.5453);}
+fn mercatorY(latitude:f32)->f32{let v=clamp(latitude,-1.4844,1.4844);return clamp((1.0-log(tan(.78539816+v*.5))/PI)*.5,0.0,1.0);}
+fn texNearest(tex:texture_2d<f32>, coord:vec2<f32>)->vec4<f32>{return textureSampleLevel(tex,texSampler,clamp(coord,vec2<f32>(.00005),vec2<f32>(.99995)),0.0);}
+@vertex fn vs(@builtin(vertex_index) vid:u32,@builtin(instance_index) iid:u32)->Out{
+  var out:Out;var projected=vec2<f32>(0);var color=vec3<f32>(0.15,.48,.57);
+  let n=f32(iid);let viewport=vec2<f32>(u.e.w,u.f.x);
+  if(u.a.x<.5){
+    let gy=1.0-2.0*(n+.5)/1000000.0;let t=(n+.5)*2.39996323;let radius=sqrt(max(.0,1.0-gy*gy));
+    let p=vec3<f32>(sin(t)*radius,gy,cos(t)*radius);
+    let glon=atan2(p.x,p.z);let glat=asin(gy);
+    let uv=vec2<f32>(fract(.5+glon/(2.0*PI)),mercatorY(glat));
+    color=texNearest(globalTexture,uv).rgb;
+    let sn=sin(u.b.x);let cs=cos(u.b.x);let sl=sin(u.b.y);let cl=cos(u.b.y);
+    let xx=p.x*cs-p.z*sn;let zz=p.x*sn+p.z*cs;let yy=p.y*cl-zz*sl;let front=p.y*sl+zz*cl;
+    if(front<=0.0){out.pos=vec4<f32>(3.,3.,1.,1.);out.uv=vec2<f32>(0);out.alpha=0.;out.color=vec3<f32>(0);return out;}
+    let rad=min(viewport.x,viewport.y)*.43;
+    projected=vec2<f32>(xx*rad,yy*rad);
+    let sunlight=clamp(.65+front*.42+xx*.16,.20,1.0);
+    color=color*sunlight;
+  }else{
+    let r=floor(n/1000.0);let co=n-r*1000.0;
+    let jx=(fractf(n*1.51)-.5)*.85;let jy=(fractf(n*2.31+4.1)-.5)*.85;
+    let uv=(vec2<f32>(co,r)+vec2<f32>(.5+jx,.5+jy))/1000.0;
+    let worldTile=u.c.xy+(uv-.5)*2.25;
+    let uvSat=(worldTile-u.c.zw)/3.0;
+    let demXY=(worldTile/exp2(u.d.w-u.d.z)-u.d.xy)/3.0;
+    let buildXY=(worldTile/exp2(u.d.w-u.e.z)-u.e.xy)/3.0;
+    color=texNearest(mapTexture,uvSat).rgb;
+    let demSample=texNearest(terrainTexture,demXY).rgb;
+    let channels=floor(demSample*255.0+vec3<f32>(.5));
+    var elevation=0.0;
+    if(u.g.y>.5){elevation=(-10000.0+(channels.r*65536.+channels.g*256.+channels.b)*.1)-u.f.z;}
+    let building=texNearest(buildingTexture,buildXY).r*255.0*3.0*step(.5,u.g.z);
+    let xx=(uv.x-.5)*2.0;let zz=(uv.y-.5)*2.0;
+    let wx=xx*cos(u.b.z)-zz*sin(u.b.z);let wz=xx*sin(u.b.z)+zz*cos(u.b.z);
+    let angled=u.b.w;
+    let groundY=(elevation+building)*u.f.y/(max(60.0,u.f.w)*.5);
+    let jyPos=groundY*cos(angled)-wz*sin(angled);
+    let scale=min(viewport.x,viewport.y)*.39;
+    projected=vec2<f32>(wx*scale,jyPos*scale);
+    let shade=clamp(.87+groundY*.18, .55,1.2);
+    color=color*shade;
+  }
+  let corner=vec2<f32>(select(-1.0,1.0,vid==1u||vid==3u), select(-1.0,1.0,vid>=2u));
+  let pointSize=u.a.z;
+  let pixel=projected+corner*pointSize*.5;
+  out.pos=vec4<f32>(pixel.x/viewport.x*2.,pixel.y/viewport.y*2.,0.,1.);
+  out.uv=corner;out.color=color;out.alpha=u.a.w;return out;
+}
+@fragment fn fs(inp:Out)->@location(0) vec4<f32>{let r=dot(inp.uv,inp.uv);if(r>1.0){discard;}let a=exp(-r*2.8)*inp.alpha;return vec4<f32>(inp.color*a,a);}
+`;
+async function initGPU(){if(!navigator.gpu){enableFallback('WebGPU is not exposed by this browser.');return}try{
+const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter){enableFallback('No usable WebGPU adapter found.');return}
+device=await adapter.requestDevice();device.lost.then(info=>{enableFallback('WebGPU device lost: '+(info?.message||'unknown'))});context=canvas.getContext('webgpu');if(!context){enableFallback('Unable to create a WebGPU canvas.');return}
+const format=navigator.gpu.getPreferredCanvasFormat();context.configure({device,format,alphaMode:'opaque'});
+function tex(w,h){return device.createTexture({size:[w,h],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST})}
+globalTex=tex(512,512);satTex=tex(MOSAIC,MOSAIC);demTex=tex(MOSAIC,MOSAIC);bldTex=tex(MOSAIC,MOSAIC);[ ['world',globalTex],['sat',satTex],['dem',demTex],['bld',bldTex]].forEach(([name,t])=>uploadTexture(t,layers[name]));
+nearest=device.createSampler({magFilter:'nearest',minFilter:'nearest',addressModeU:'clamp-to-edge',addressModeV:'clamp-to-edge'});
+const mod=device.createShaderModule({code:shader});const info=await mod.getCompilationInfo();let errors=info.messages.filter(m=>m.type==='error');if(errors.length)throw Error(errors.map(e=>e.message+' (line '+e.lineNum+')').join('\n'));
+pipeline=device.createRenderPipeline({layout:'auto',vertex:{module:mod,entryPoint:'vs'},fragment:{module:mod,entryPoint:'fs',targets:[{format,blend:{color:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}}}]},primitive:{topology:'triangle-strip',stripIndexFormat:undefined}});
+uniformBuf=device.createBuffer({size:7*16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});bindGroup=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniformBuf}},{binding:1,resource:satTex.createView()},{binding:2,resource:demTex.createView()},{binding:3,resource:bldTex.createView()},{binding:4,resource:globalTex.createView()},{binding:5,resource:nearest}]});
+deviceReady=true;$('engine').textContent='WebGPU · 1M quads';$('fallbackNotice').style.display='none';status('WebGPU active.','One million splat billboards per frame. Connect Mapbox for geographic tile data.');renderNeeded=true;requestAnimationFrame(frame);
+}catch(e){enableFallback('WebGPU initialization failed: '+e.message)}}
+function enableFallback(why){deviceReady=false;canvas.style.display='none';fallback.style.display='block';$('engine').textContent='Canvas tile preview';$('fallbackNotice').style.display='block';$('fallbackNotice').textContent=why+' A 2D tile preview remains interactive; 1M GPU splats are not drawn in fallback mode.';status('WebGPU unavailable.',why);renderNeeded=true;requestAnimationFrame(frame)}
+function resize(){const r=$('stage').getBoundingClientRect();width=Math.max(1,Math.floor(r.width));height=Math.max(1,Math.floor(r.height));let ratio=Math.min(2,window.devicePixelRatio||1);for(const c of [canvas,fallback]){let w=Math.floor(width*ratio),h=Math.floor(height*ratio);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}renderNeeded=true}
+function writeUniforms(){const ratio=canvas.width/width,coord=tileCoord(lon,lat,zoom);satCenter=coord;let block=new Float32Array(28);block.set([zoom<=4?0:1,zoom,pointSize*ratio,alpha],0);block.set([lon*PI/180,lat*PI/180,bearing,pitch*PI/180],4);block.set([coord[0],coord[1],satStart[0],satStart[1]],8);block.set([demStart[0],demStart[1],demLevel,zoom],12);block.set([buildStart[0],buildStart[1],buildLevel,canvas.width],16);block.set([canvas.height,vertical,terrainCenter,metersForZoom()],20);block.set([nSat?1:0,nDem?1:0,nBld?1:0,Math.cos(lat*PI/180)],24);device.queue.writeBuffer(uniformBuf,0,block)}
+function drawGPU(){if(!deviceReady)return;writeUniforms();let encoder=device.createCommandEncoder();let pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:{r:.012,g:.035,b:.065,a:1},storeOp:'store'}]});pass.setPipeline(pipeline);pass.setBindGroup(0,bindGroup);pass.draw(4,MILLION,0,0);pass.end();device.queue.submit([encoder.finish()])}
+function drawFallback(){const ratio=fallback.width/width;fc.setTransform(ratio,0,0,ratio,0,0);fc.clearRect(0,0,width,height);fc.fillStyle='#071526';fc.fillRect(0,0,width,height);
+if(zoom<=4){let R=Math.min(width,height)*.4,cx=width/2,cy=height/2;fc.save();fc.beginPath();fc.arc(cx,cy,R,0,PI*2);fc.clip();fc.fillStyle='#17415d';fc.fillRect(cx-R,cy-R,2*R,2*R);const map=ctxs.world.getImageData(0,0,512,512).data;for(let i=0;i<36000;i++){let gy=1-2*(i+.5)/36000,a=(i+.5)*2.39996323,rr=Math.sqrt(1-gy*gy),px=Math.sin(a)*rr,pz=Math.cos(a)*rr;let ln=Math.atan2(px,pz),la=Math.asin(gy),u=clamp(Math.floor((ln/2/PI+.5)*512),0,511),v=clamp(Math.floor((1-Math.log(Math.tan(PI/4+clamp(la,-1.48,1.48)/2))/PI)/2*512),0,511);let x=px*Math.cos(lon*PI/180)-pz*Math.sin(lon*PI/180);let z=px*Math.sin(lon*PI/180)+pz*Math.cos(lon*PI/180);let y=gy*Math.cos(lat*PI/180)-z*Math.sin(lat*PI/180);if(gy*Math.sin(lat*PI/180)+z*Math.cos(lat*PI/180)<=0)continue;let off=(v*512+u)*4;fc.fillStyle=`rgb(${map[off]},${map[off+1]},${map[off+2]})`;fc.fillRect(cx+x*R,cy-y*R,1.5,1.5)}fc.restore();fc.strokeStyle='#72cbe1';fc.lineWidth=1.2;fc.beginPath();fc.arc(cx,cy,R,0,PI*2);fc.stroke();return}
+let co=tileCoord(lon,lat,zoom),baseX=(co[0]-satStart[0])*TILE,baseY=(co[1]-satStart[1])*TILE;let range=2.25*TILE,side=Math.min(width,height)*.92;fc.save();fc.translate(width/2,height/2);fc.rotate(-bearing);fc.transform(1,0,0,.65,0,0);fc.imageSmoothingEnabled=true;fc.drawImage(layers.sat,baseX-range/2,baseY-range/2,range,range,-side/2,-side/2,side,side);fc.restore();fc.fillStyle='#bbf5f4';fc.fillRect(width/2-7,height/2,14,1);fc.fillRect(width/2,height/2-7,1,14)}
+function frame(){if(!app.isConnected)return;resizeIfNeeded();if(renderNeeded){renderNeeded=false;try{if(deviceReady)drawGPU();else drawFallback()}catch(err){enableFallback('Rendering failed: '+err.message)}}requestAnimationFrame(frame)}
+function resizeIfNeeded(){let r=$('stage').getBoundingClientRect();let scale=Math.min(2,window.devicePixelRatio||1);if(Math.floor(r.width*scale)!==canvas.width||Math.floor(r.height*scale)!==canvas.height)resize()}
+syntheticAlignment();resize();updateLabels();await initGPU();
+})();
+</script></body></html>
