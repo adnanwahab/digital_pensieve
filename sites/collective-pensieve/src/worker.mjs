@@ -70,7 +70,7 @@ async function storageStatus(env,day=DEFAULT_DAY){
    percent:directUpload.targetRecords?Math.min(100,100*status.physicalArchivedJournals/directUpload.targetRecords):0,
    pauseReason:directUpload.lastError?.reason||null,reconciledAt:directUpload.reconciledAt||null
  }:null;
- return {...status,...(directProgress?{archiveProgress:directProgress,pendingPacks:directUpload.state==='running'?Math.max(0,directProgress.targetPacks-status.r2ArchiveObjects):0}:{}),day,synthetic:true,initialized:!!manifest,manifest,directUpload,cost:forecast||status.cost,r2Overrides:Number(overrides?.entries||0),virtualAddressSpace:TOTAL,packSize:PACK_SIZE,maxPacks:MAX_PACKS,description:'Only verified indexed R2 packs count as physically archived. Virtual addresses and dispatched jobs are not stored records.'};
+ return {...status,...(directProgress?{archiveProgress:directProgress,pendingPacks:Math.max(0,directProgress.targetPacks-status.r2ArchiveObjects)}:{}),day,synthetic:true,initialized:!!manifest,manifest,directUpload,cost:forecast||status.cost,r2Overrides:Number(overrides?.entries||0),virtualAddressSpace:TOTAL,packSize:PACK_SIZE,maxPacks:MAX_PACKS,description:'Only verified indexed R2 packs count as physically archived. Virtual addresses and dispatched jobs are not stored records.'};
 }
 
 async function api(request,env,url){

@@ -46,6 +46,13 @@ test('direct-upload progress never substitutes submitted work for physical stora
  assert.equal(status.archiveProgress.method,'direct-bun');assert.equal(status.archiveProgress.dispatchedPacks,100);assert.equal(status.pendingPacks,999);state.close();
 });
 
+test('direct quota waits preserve the remaining pending work without inflating stored counts',async()=>{
+ const state=createBackend();
+ await state.env.JOURNALS.put(`jobs/direct/${day}.json`,JSON.stringify({targetRecords:1000000,nextPack:0,state:'waiting-daily-d1-quota'}));
+ const status=await (await worker.fetch(request('/api/status'),state.env)).json();
+ assert.equal(status.physicalArchivedJournals,0);assert.equal(status.pendingPacks,1000);assert.equal(status.archiveProgress.state,'waiting-daily-d1-quota');state.close();
+});
+
 test('known missing and corrupt R2 packs stop contributing to public physical counts',async()=>{
  const state=createBackend();await writePack(state.env,day,0);const key=packKey(day,0);
  await state.env.JOURNALS.delete(key);
