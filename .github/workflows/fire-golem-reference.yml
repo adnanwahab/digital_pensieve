@@ -1,0 +1,42 @@
+name: Fire Golem yt-dlp reference frames
+
+on:
+  push:
+    branches:
+      - experiment/ytdlp-fire-golem-reference
+    paths:
+      - '.github/workflows/fire-golem-reference.yml'
+      - 'scripts/fire_golem_reference.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install yt-dlp, EJS and image tools
+        run: |
+          python -m pip install --upgrade 'yt-dlp[default]' yt-dlp-ejs pillow
+          yt-dlp --version
+          node --version
+          ffmpeg -version | head -1
+      - name: Download public reference clip and extract frames
+        run: python scripts/fire_golem_reference.py
+      - name: Upload reference frames and diagnostics (not the source video)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fire-golem-reference-frames
+          path: artifacts/fire-golem-reference/
+          retention-days: 3
+          if-no-files-found: warn
