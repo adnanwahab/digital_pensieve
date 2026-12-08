@@ -37,3 +37,7 @@ bun test test/particle-universe-catalog.test.mjs
 An isolated catalog branch can use `PARTICLE_UNIVERSE_SOURCE_ROOT=/path/to/implementation` to validate the original models against a newer source checkout, plus `PARTICLE_UNIVERSE_EXTRA_SOURCE_ROOT=/path/to/extra-worktree` while the additional modes are still in a separate worktree. The integrated checkout needs no override.
 
 Model limitations survive preset authoring: neural models are not brain scans, social and traffic agents are not forecasts, immune agents have no clinical interpretation, approximate force/field models do not become calibrated solvers through a preset name, and the additional quantum, magnetic and reaction systems use educational lattice units rather than measured physical calibration.
+
+## Measured catalog milestone
+
+The final integrated catalog has 100 mechanisms and 1,000 explicit configurations. Every configuration was executed with native WebGPU and produced four real GPU preview frames without numerical repairs. Independent asset checks confirm complete WebP containers, matching source and image hashes, 1,000 globally unique preview files, and the declared encoded-image RMS comparison with time labels masked. The authoritative measured flags are in `public/particle-universe/validation.json`; authored flags in the catalog remain separate from that evidence. See `docs/particle-universe/native-preset-report.json` for measured capture times and comparison results. These checks do not assert independent scientific validation of each governing process.
