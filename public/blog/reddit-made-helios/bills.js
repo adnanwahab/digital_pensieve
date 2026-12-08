@@ -134,7 +134,9 @@
       url.searchParams.set('bill', String(number));
       history.replaceState(null, '', url);
     }
-    if (options.focusDetail) $('bill-detail').focus({preventScroll: true});
+    // On narrow screens the index follows the detail. Bring the selected draft
+    // back into view when someone chooses a number below it.
+    if (options.focusDetail) $('bill-detail').focus();
   }
 
   function filterBills() {

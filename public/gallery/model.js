@@ -26,6 +26,7 @@ const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, des
 export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
 
 const featuredMetadata = Object.freeze({
+  'reddit-made-helios.html': { title: 'reddit made helios', description: 'A community-inspired Helios field note with a live planet-formation experiment and a searchable Bills mockup: the original 100 proposals plus Bill 311 on open service-request data.' },
   'particle-universe.html': { title: 'Particle Universe Laboratory', description: 'Explore emergent GPU worlds, combine local rules in a species matrix editor, compare seeded experiments, and inspect the governing mechanisms and curated presets. Three.js WebGPU rendering with D3 measurements; synthetic educational models.' },
   'particle-compute-atlas.html': { title: 'Particle Compute Atlas — Thirty Emergent Worlds', description: 'Thirty interactive WebGPU compute experiments: flocking, gravity, fluids, living networks, synthetic ecosystems, cities and typography. Seeded experiments, 4K–65K presets, per-model controls and live GPU measurements.' },
   'emergent-particle-lab.html': { title: 'Emergence Engine — Flocking & Gravity', description: 'The original Emergence Engine, expanded into the Particle Compute Atlas. Start with spatial-grid flocking and approximate particle-mesh gravity, then explore all thirty modes.' },
@@ -280,6 +281,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
   if (path === 'braindance-room-investigator.html') return 'Science & discovery';
   if (/^shadow-storm\.html$/i.test(path)) return 'Games & meaning';
