@@ -3,7 +3,7 @@
 Does not bypass DRM, authentication or regional restrictions. Does not commit raw video.
 """
 from __future__ import annotations
-import glob, json, math, os, pathlib, subprocess, sys
+import glob, json, math, os, pathlib, subprocess, sys, urllib.request
 from PIL import Image, ImageDraw
 
 VIDEO_URL = "https://www.youtube.com/watch?v=qK41CWRLxEs"
@@ -33,6 +33,14 @@ metadata = {
 }
 (ROOT / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 print(json.dumps(metadata, indent=2), flush=True)
+try:
+    thumbnail = info.get("thumbnail")
+    if thumbnail:
+        urllib.request.urlretrieve(thumbnail, ROOT / "youtube_thumbnail.jpg")
+        print("Saved public YouTube thumbnail", flush=True)
+except Exception as exc:
+    print(f"Thumbnail unavailable: {exc}", flush=True)
+
 
 cmd = COMMON + [
     "--format", "bv*[height<=720]+ba/b[height<=720]/best",
@@ -45,8 +53,16 @@ if duration > max_seconds or not duration:
 try:
     run(cmd + [VIDEO_URL], timeout=420)
 except Exception as exc:
-    (ROOT / "ERROR.txt").write_text("yt-dlp could not download this public clip from the GitHub runner.\n" + repr(exc) + "\n", encoding="utf-8")
-    raise
+    message = "yt-dlp could not download this clip from the GitHub runner.\\n" + repr(exc) + "\\n"
+    (ROOT / "ERROR.txt").write_text(message, encoding="utf-8")
+    (ROOT / "status.json").write_text(json.dumps({"source_video_downloaded": False, "reason": str(exc), "metadata_only": True}, indent=2))
+    (ROOT / "README.txt").write_text(
+        "The cloud runner retrieved the original video metadata and public thumbnail, but not the video frames.\\n"
+        "YouTube may request a sign-in or block cloud IPs. No cookies or credentials are used.\\n"
+        "For frame-faithful 3D, upload the relevant short clip directly into ChatGPT.\\n"
+    )
+    print("Clip download blocked. Only metadata and thumbnail were saved.", flush=True)
+    sys.exit(0)
 
 videos = [p for p in ROOT.glob("source.*") if p.suffix.lower() in (".mp4", ".webm", ".mkv")]
 if not videos:
@@ -78,4 +94,5 @@ sheet.save(ROOT / "contact_sheet.jpg", quality=88)
     "Only extracted reference frames/metadata are kept as the workflow artifact.\n"
 )
 print(f"Saved {len(paths)} frames and contact_sheet.jpg", flush=True)
+(ROOT / "status.json").write_text(json.dumps({"source_video_downloaded": True, "frame_count": len(paths)}, indent=2))
 video.unlink()  # do not distribute copyrighted video in the GitHub artifact
