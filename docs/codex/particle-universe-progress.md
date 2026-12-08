@@ -4,7 +4,7 @@ Updated 7 December 2026. The complete runtime is deployed and verified: all thir
 
 ## Repository and actual workers
 
-The original main commit was `b1faa8f385981d0089f979675b1a4d77c4256be1`. Implementation and curation used `/private/tmp/particle-atlas` on `codex/particle-universe` and `codex/particle-universe-rollout`. After temporary storage became unavailable, the coordinator restored committed source at the persistent `.particle-atlas-recovery` checkout under the original workspace on `codex/particle-universe-status`. Recovered task evidence is in the sibling `.particle-atlas-evidence-recovery` directory. Unrelated changes in `/Users/wahabma/petal-wind` remain untouched.
+The original main commit was `b1faa8f385981d0089f979675b1a4d77c4256be1`. The coordinator used implementation branch `codex/particle-universe`, curation branch `codex/particle-universe-rollout`, and evidence branch `codex/particle-universe-status`. Work took place in isolated checkouts; after temporary storage became unavailable, committed source and retained evidence were restored into persistent isolated storage. Unrelated workspace edits remain untouched.
 
 The environment supports four concurrent agents: the coordinator and three workers. Six distinct workers were actually launched across two stages; six workers were never claimed to be running simultaneously.
 
@@ -33,7 +33,7 @@ The expanded release passed all three checks at head `60f3a223fc9c7e68650cfc6873
 
 ## Evidence and reproducibility
 
-Public model notes and measured status are under `public/particle-universe/`; all 1,000 previews are real WebP files in its `previews/` directory. Detailed reports are checked in under `docs/particle-universe/` and `docs/particle-compute-atlas/`. Reproducible screenshots and intermediate reports are under ignored `artifacts/` directories in the task worktrees.
+Public model notes and measured status are under `public/particle-universe/`; all 1,000 previews are real WebP files in its `previews/` directory. Detailed reports are checked in under `docs/particle-universe/` and `docs/particle-compute-atlas/`. Committed reports and previews are durable; task-local intermediates use ignored artifact directories. Original temporary production details have the recovery limits recorded below.
 
 Start the museum with `PORT=8197 bun run server.ts`. Browser tests use Playwright 1.63.0 and pngjs 7.0.0. Set `PARTICLE_ATLAS_BASE` for production and optionally `PARTICLE_ATLAS_CHROMIUM` for an installed Chromium binary. Local browser work used the installed Chromium 153 binary and Apple M4 / Metal 3. `PARTICLE_ATLAS_SOFTWARE=1` selects explicitly labeled SwiftShader through the shared test launcher.
 
@@ -77,7 +77,7 @@ Durable evidence: `docs/particle-universe/production-http.json`, `production-ver
 
 ## Evidence recovery
 
-Temporary checkouts and raw production artifacts became unavailable after the full audits had passed and the coordinator had validated their reports. The original native screenshot and exact printed suite/preset aggregate JSON were recovered from retained tool outputs. The detailed raw native stage reports, per-preset production numeric values and other 159 screenshots were not recovered and are not reconstructed or substituted from local measurements. This limitation is explicit in `production-verification.json`. The complete committed source-bound development reports, all 1,000 native previews and [software GPU CI artifact](https://github.com/adnanwahab/digital_pensieve/actions/runs/47961126466/artifacts/16124034700) remain available. A new pinned production HTTP audit reconfirmed all 1,029 deployed assets. The restored checkout again passes **574/574 Bun tests**, with 102,708 expect calls.
+Temporary checkouts and raw production artifacts became unavailable after the full audits had passed and the coordinator had validated their reports. The original native screenshot and exact printed suite/preset aggregate JSON were recovered from retained task tool outputs. The detailed raw native stage reports, per-preset production numeric values and other 159 screenshots were not recovered and are not reconstructed or substituted from local measurements. This limitation is explicit in `production-verification.json`. The complete committed source-bound development reports, all 1,000 native previews and [software GPU CI artifact](https://github.com/adnanwahab/digital_pensieve/actions/runs/47961126466/artifacts/16124034700) remain available. A new pinned production HTTP audit reconfirmed all 1,029 deployed assets. The restored checkout again passes **574/574 Bun tests**, with 102,708 expect calls.
 
 ## Historical curation finding
 
