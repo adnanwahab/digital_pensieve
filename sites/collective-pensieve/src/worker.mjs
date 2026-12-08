@@ -64,7 +64,8 @@ async function storageStatus(env,day=DEFAULT_DAY){
    fromR2(env.JOURNALS,`jobs/direct/${day}.json`),
    fromR2(env.JOURNALS,'catalog/cost-report.json')
  ]);
- const directProgress=directUpload&&!status.runs.some(run=>run.active)?{
+ const verifiedDirectRun=directUpload&&status.runs.some(run=>Number(run.target_packs)*PACK_SIZE===Number(directUpload.targetRecords)&&['complete','repair-needed','verifying','verifying-samples'].includes(run.state));
+ const directProgress=directUpload&&!verifiedDirectRun&&!status.runs.some(run=>run.active)?{
    method:'direct-bun',storedPacks:status.r2ArchiveObjects,targetPacks:Number(directUpload.targetRecords||0)/PACK_SIZE,
    dispatchedPacks:Number(directUpload.nextPack||0),state:directUpload.state,
    percent:directUpload.targetRecords?Math.min(100,100*status.physicalArchivedJournals/directUpload.targetRecords):0,
@@ -174,7 +175,7 @@ export default {
   return fail(404,'Static asset binding missing');
  },
  async scheduled(controller,env,ctx){
-  if(!env.ARCHIVE_QUEUE)return;
+  if(!env.JOURNALS||!env.META_DB)return;
   const rows=await env.META_DB.prepare('SELECT day FROM archive_runs WHERE active=1 ORDER BY updated_at LIMIT 2').all();
   for(const run of rows.results||[]){
    try{await dispatchRun(env,run.day);}

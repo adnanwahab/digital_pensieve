@@ -8,6 +8,7 @@ export class PipelineError extends Error {
 const LIMIT_USD=25, PILOT_PACKS=1000, DISPATCH_LEASE_MS=120000, JOB_LEASE_MS=600000;
 const now=()=>new Date().toISOString();
 const sampleIndexes=packs=>packs>0?[0,Math.min(1,packs-1),Math.floor((packs-1)/2),packs-1].filter((value,index,array)=>array.indexOf(value)===index):[];
+const verificationState=state=>state==='verifying'||state==='verifying-samples';
 const changes=result=>Number(result?.meta?.changes??result?.changes??0);
 const rows=result=>result?.results||[];
 function dayValue(day=DEFAULT_DAY){if(!validDay(day)||day!==DEFAULT_DAY)throw new PipelineError(400,`This deployment archives only ${DEFAULT_DAY}`);return day;}
@@ -113,7 +114,7 @@ async function unfinished(env,day){
 async function advanceState(env,day){
   const run=await runFor(env,day);if(!run||!run.active)return run;
   const [totals,jobs]=await Promise.all([totalsFor(env,day),unfinished(env,day)]);
-  if(jobs.failed){await pauseRun(env,day,`${jobs.failed} pack(s) exhausted bounded retries`);return runFor(env,day);}
+  if(jobs.failed&&!verificationState(run.state)){await pauseRun(env,day,`${jobs.failed} pack(s) exhausted bounded retries`);return runFor(env,day);}
   if(totals.stored_packs>=run.target_packs&&!jobs.pending&&!jobs.queued&&!jobs.processing){
     await env.META_DB.prepare("UPDATE archive_runs SET state='verifying',updated_at=? WHERE day=? AND active=1 AND state='running'").bind(now(),day).run();
   }
@@ -125,7 +126,16 @@ export async function dispatchRun(env,runOrDay=DEFAULT_DAY){
   const day=dayValue(typeof runOrDay==='string'?runOrDay:runOrDay?.day),token=crypto.randomUUID(),epoch=Date.now();
   let run=await advanceState(env,day);
   if(!run?.active)return {ok:true,dispatched:0,reason:'paused'};
-  if(run.target_packs>PILOT_PACKS&&!validApproval(await approvalFor(env,day))){await pauseRun(env,day,'Measured budget approval expired or is missing');return {ok:true,dispatched:0,reason:'budget-gate'};}
+  if(verificationState(run.state)){
+    // A direct importer may hand off an already physically stored corpus for
+    // read-only reconciliation. Queue generation approval is unrelated to that
+    // bounded inventory work, and must never make it dispatch new packs.
+    const target=Number(run.target_packs),totals=await totalsFor(env,day);
+    if(!Number.isSafeInteger(target)||target<1||target>MAX_PACKS||Number(totals.stored_packs)!==target||Number(totals.stored_records)!==target*PACK_SIZE){
+      await pauseRun(env,day,'Read-only verification requires exact physical pack and record totals within the dataset bounds');
+      return {ok:false,dispatched:0,reason:'verification-target-mismatch'};
+    }
+  }else if(run.target_packs>PILOT_PACKS&&!validApproval(await approvalFor(env,day))){await pauseRun(env,day,'Measured budget approval expired or is missing');return {ok:true,dispatched:0,reason:'budget-gate'};}
   const lease=await env.META_DB.prepare('UPDATE archive_runs SET lease_until=?,lease_token=? WHERE day=? AND active=1 AND lease_until<?').bind(epoch+DISPATCH_LEASE_MS,token,day,epoch).run();
   if(!changes(lease))return {ok:true,dispatched:0,reason:'dispatcher-busy'};
   let sent=0;
@@ -134,6 +144,10 @@ export async function dispatchRun(env,runOrDay=DEFAULT_DAY){
     if(run.state==='verifying')return await inventoryStep(env,run);
     if(run.state==='verifying-samples')return await inventorySampleStep(env,run);
     const approval=await approvalFor(env,day),cap=dailyCap(approval),utcDay=new Date().toISOString().slice(0,10);
+    // Recheck after acquiring the dispatcher lease in case an administrator
+    // changed the run while this invocation was waiting for D1.
+    if(run.target_packs>PILOT_PACKS&&!validApproval(approval)){await pauseRun(env,day,'Measured budget approval expired or is missing');return {ok:true,dispatched:0,reason:'budget-gate'};}
+    if(run.state!=='running'&&run.state!=='waiting-daily-quota'){await pauseRun(env,day,'Unknown archive generation state requires review');return {ok:false,dispatched:0,reason:'invalid-run-state'};}
     if(run.state==='waiting-daily-quota'){
       const daily=await env.META_DB.prepare('SELECT messages_reserved FROM archive_dispatch_daily WHERE utc_day=?').bind(utcDay).first();
       if(Number(daily?.messages_reserved||0)>=cap)return {ok:true,dispatched:0,state:'waiting-daily-quota',reason:'daily-cap',resumesAfterUtcDay:utcDay};
@@ -208,6 +222,7 @@ export async function processMessage(env,message){
   try{
     const run=await runFor(env,day);
     if(!run||index>=run.target_packs){message.ack();return {ok:false,reason:'outside-authorized-run'};}
+    if(verificationState(run.state)){message.ack();return {ok:true,reason:'verification-only'};}
     job=await env.META_DB.prepare('SELECT * FROM archive_pack_jobs WHERE day=? AND pack_index=?').bind(day,index).first();
     if(!job){message.ack();return {ok:false,reason:'no-outbox-job'};}
     await metric(env,day,{queueReceives:1});

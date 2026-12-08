@@ -258,6 +258,62 @@ test('administrator pause during a sample cannot report completion or advance it
  }finally{s.close();}
 });
 
+test('direct-import handoff beyond pilot completes read-only inventory without Queue budget approval or sends',async()=>{
+ const s=createBackend();
+ try{
+  const target=1001,samples=new Set([0,1,500,1000]);
+  for(const index of samples)await writePack(s.env,DAY,index);
+  // Non-sample entries form a lightweight inventory fixture; the four sampled
+  // packs above contain genuinely generated gzip records. Production importers
+  // validate every generated pack before creating their corresponding D1 row.
+  const bytes=s.r2Objects.get(packKey(DAY,0));
+  const insert=s.sqlite.prepare("INSERT INTO journal_shards(r2_key,day,pack_index,start_id,end_id,item_count,created_at,status,stored_bytes) VALUES(?,?,?,?,?,?,?,'stored',?)");
+  for(let index=0;index<target;index++)if(!samples.has(index)){
+   s.r2Objects.set(packKey(DAY,index),bytes);
+   insert.run(packKey(DAY,index),DAY,index,index*1000+1,(index+1)*1000,1000,new Date().toISOString(),bytes.length);
+  }
+  s.sqlite.prepare("INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state) VALUES(?,?,?,100,1,?,?,'verifying')")
+    .run(DAY,target,target,new Date().toISOString(),new Date().toISOString());
+  assert.equal(s.sqlite.prepare('SELECT COUNT(*) AS n FROM archive_budget_approvals').get().n,0);
+  const puts=s.calls.r2Put;
+  await finishInventory(s);
+  const status=await pipelineStatus(s.env);
+  assert.equal(status.physicalArchivedJournals,1001000);assert.equal(status.archiveProgress.state,'complete');
+  assert.equal(status.archiveProgress.inventorySamplesVerified,4);assert.equal(s.calls.queueSend,0);assert.equal(s.messages.length,0);assert.equal(s.calls.r2Put,puts);
+  await assert.rejects(()=>startRun(s.env,input(500000000)),error=>error.status===409);
+ }finally{s.close();}
+});
+
+test('read-only completion rejects out-of-bounds targets and totals that do not exactly match the import',async()=>{
+ for(const fixture of [{target:500001,packs:500001,records:500001000},{target:1001,packs:1000,records:1000000},{target:1001,packs:1001,records:1000000}]){
+  const s=createBackend();
+  try{
+   s.sqlite.prepare('INSERT INTO archive_totals(day,stored_packs,stored_records,stored_bytes) VALUES(?,?,?,0)').run(DAY,fixture.packs,fixture.records);
+   s.sqlite.prepare("INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state) VALUES(?,?,?,100,1,?,?,'verifying')")
+    .run(DAY,fixture.target,fixture.target,new Date().toISOString(),new Date().toISOString());
+   const output=await dispatchRun(s.env,DAY);
+   assert.equal(output.reason,'verification-target-mismatch');assert.equal((await pipelineStatus(s.env)).archiveProgress.state,'paused');assert.equal(s.calls.queueSend,0);assert.equal(s.calls.r2Get,0);
+  }finally{s.close();}
+ }
+});
+
+test('stray Queue deliveries cannot write or pause a direct-import verification-only handoff',async()=>{
+ const s=createBackend();
+ try{
+  await writePack(s.env,DAY,0);
+  s.sqlite.prepare("INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state) VALUES(?,1,1,100,1,?,?,'verifying')")
+    .run(DAY,new Date().toISOString(),new Date().toISOString());
+  // An earlier generation attempt may have failed before the direct importer
+  // successfully stored the complete corpus. That historical job must not
+  // turn read-only verification back into generation or stop its inventory.
+  s.sqlite.prepare("INSERT INTO archive_pack_jobs(day,pack_index,state,created_at,updated_at) VALUES(?,0,'failed',?,?)")
+    .run(DAY,new Date().toISOString(),new Date().toISOString());
+  const puts=s.calls.r2Put,m=message({version:VERSION,day:DAY,packIndex:0}),result=await processMessage(s.env,m);
+  assert.equal(result.reason,'verification-only');assert.equal(m.acks,1);assert.equal(m.retries,0);assert.equal(s.calls.r2Put,puts);assert.equal((await pipelineStatus(s.env)).archiveProgress.state,'verifying');
+  await finishInventory(s);assert.equal((await pipelineStatus(s.env)).archiveProgress.state,'complete');assert.equal(s.calls.queueSend,0);assert.equal(s.calls.r2Put,puts);
+ }finally{s.close();}
+});
+
 test('full-scale measured-budget gate requires physical pilot, actual CPU, quota and paid-plan verification',async()=>{
  const s=createBackend();
  try{

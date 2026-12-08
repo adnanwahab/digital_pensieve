@@ -53,6 +53,23 @@ test('direct quota waits preserve the remaining pending work without inflating s
  assert.equal(status.physicalArchivedJournals,0);assert.equal(status.pendingPacks,1000);assert.equal(status.archiveProgress.state,'waiting-daily-d1-quota');state.close();
 });
 
+test('canonical inventory completion and later repair state take precedence over a direct checkpoint',async()=>{
+ const state=createBackend();await writePack(state.env,day,0);
+ const bytes=state.sqlite.prepare('SELECT stored_bytes FROM archive_totals WHERE day=?').get(day).stored_bytes;
+ state.sqlite.prepare("INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state,inventory_bytes,reconciled_at) VALUES(?,1,1,100,0,?,?,'complete',?,?)").run(day,'2026-12-08','2026-12-08',bytes,'2026-12-08');
+ await state.env.JOURNALS.put(`jobs/direct/${day}.json`,JSON.stringify({targetRecords:1000,nextPack:1,state:'target-reached-awaiting-reconciliation'}));
+ let status=await (await worker.fetch(request('/api/status'),state.env)).json();assert.equal(status.archiveProgress.state,'complete');
+ await state.env.JOURNALS.delete(packKey(day,0));await worker.fetch(request('/api/journal/42'),state.env);
+ status=await (await worker.fetch(request('/api/status'),state.env)).json();assert.equal(status.archiveProgress.state,'repair-needed');assert.equal(status.physicalArchivedJournals,0);state.close();
+});
+
+test('cron completes read-only direct-import verification with no Queue binding',async()=>{
+ const state=createBackend();await writePack(state.env,day,0);delete state.env.ARCHIVE_QUEUE;
+ state.sqlite.prepare("INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state) VALUES(?,1,1,100,1,?,?,'verifying')").run(day,'2026-12-08','2026-12-08');
+ for(let attempt=0;attempt<5&&state.archiveRuns.get(day).active;attempt++)await worker.scheduled({},state.env,{});
+ assert.equal(state.archiveRuns.get(day).state,'complete');assert.equal(state.messages.length,0);assert.equal(state.calls.r2Put,1);state.close();
+});
+
 test('known missing and corrupt R2 packs stop contributing to public physical counts',async()=>{
  const state=createBackend();await writePack(state.env,day,0);const key=packKey(day,0);
  await state.env.JOURNALS.delete(key);

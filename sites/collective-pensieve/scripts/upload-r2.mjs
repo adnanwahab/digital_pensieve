@@ -217,6 +217,38 @@ export function assertNextBatchBudget(config,checkpoint,batchSize,approval){
   if(grossCostUpperBound(predicted)>config.budgetUSD)throw new UploadPause('waiting-budget-approval',{grossCostUpperBoundUsd:grossCostUpperBound(metrics),predictedOnePeriodGrossUpperBoundUsd:grossCostUpperBound(predicted),budgetUSD:config.budgetUSD});
 }
 
+/** Hand completed direct bytes to Cloudflare's read-only inventory, never Queue generation. */
+export async function scheduleReadOnlyVerification(client,config,checkpoint){
+  const observed=checkpoint.observedD1Totals;
+  if(!observed||Number(observed.packs)!==config.targetPacks||Number(observed.journals)!==config.targetRecords||!(Number(observed.bytes)>0))throw new UploadPause('waiting-exact-archive-counts',{observedD1Totals:observed||null,targetPacks:config.targetPacks,targetRecords:config.targetRecords});
+  const totalsResult=await client.sql('SELECT stored_packs,stored_records,stored_bytes FROM archive_totals WHERE day=?',[config.day]);
+  const canonical=totalsResult[0]?.results?.[0];
+  if(!canonical||Number(canonical.stored_packs)!==config.targetPacks||Number(canonical.stored_records)!==config.targetRecords||Number(canonical.stored_bytes)!==Number(observed.bytes)||Number(checkpoint.metrics.archivedBytes)!==Number(observed.bytes))throw new UploadPause('waiting-canonical-archive-totals',{observedD1Totals:observed,canonicalTotals:canonical||null,verifiedPrefixBytes:checkpoint.metrics.archivedBytes});
+  const jobsResult=await client.sql("SELECT COUNT(*) AS unfinished FROM archive_pack_jobs WHERE day=? AND state IN ('pending','queued','processing')",[config.day]);
+  if(Number(jobsResult[0]?.results?.[0]?.unfinished||0)>0)throw new UploadPause('waiting-existing-cloudflare-generation',{reason:'Generation jobs remain pending, queued, or processing'});
+  const previousResult=await client.sql('SELECT * FROM archive_runs WHERE day=?',[config.day]);
+  const previous=previousResult[0]?.results?.[0];
+  if(previous?.active){
+    if(['verifying','verifying-samples'].includes(previous.state)&&Number(previous.target_packs)===config.targetPacks&&Number(previous.next_pack)===config.targetPacks)return {verificationScheduled:true,state:previous.state,alreadyScheduled:true};
+    throw new UploadPause('waiting-existing-cloudflare-generation',{reason:'An active Cloudflare run must finish or be paused before direct-upload verification',state:previous.state});
+  }
+  const timestamp=new Date().toISOString();
+  // The guards are repeated inside this single UPSERT so an intervening queue
+  // start or physical-index change cannot turn read-only handoff into generation.
+  const guards="NOT EXISTS(SELECT 1 FROM archive_pack_jobs WHERE day=? AND state IN ('pending','queued','processing')) AND EXISTS(SELECT 1 FROM archive_totals WHERE day=? AND stored_packs=? AND stored_records=? AND stored_bytes=?)";
+  const params=[config.day,config.targetPacks,config.targetPacks,100,timestamp,timestamp,timestamp,config.budgetUSD,
+    config.day,config.day,config.targetPacks,config.targetRecords,Number(observed.bytes),
+    config.day,config.day,config.targetPacks,config.targetRecords,Number(observed.bytes)];
+  await client.sql(`INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state,max_pending,max_attempts,started_at,budget_usd,pause_reason,lease_until,lease_token,inventory_cursor,inventory_packs,inventory_bytes,inventory_sample_cursor,reconciled_at)
+    SELECT ?,?,?,?,1,?,?,'verifying',1000,3,?,?,NULL,0,NULL,NULL,0,0,0,NULL WHERE ${guards}
+    ON CONFLICT(day) DO UPDATE SET next_pack=excluded.next_pack,target_packs=excluded.target_packs,per_tick=excluded.per_tick,active=1,updated_at=excluded.updated_at,state='verifying',max_pending=1000,max_attempts=3,started_at=excluded.started_at,budget_usd=excluded.budget_usd,pause_reason=NULL,lease_until=0,lease_token=NULL,inventory_cursor=NULL,inventory_packs=0,inventory_bytes=0,inventory_sample_cursor=0,reconciled_at=NULL
+    WHERE archive_runs.active=0 AND ${guards}`,params);
+  const scheduledResult=await client.sql('SELECT active,state,next_pack,target_packs FROM archive_runs WHERE day=?',[config.day]);
+  const scheduled=scheduledResult[0]?.results?.[0];
+  if(!scheduled?.active||!['verifying','verifying-samples'].includes(scheduled.state)||Number(scheduled.target_packs)!==config.targetPacks||Number(scheduled.next_pack)!==config.targetPacks)throw new UploadPause('waiting-verification-handoff',{reason:'Atomic read-only inventory guard rejected the handoff'});
+  return {verificationScheduled:true,state:scheduled.state,alreadyScheduled:false};
+}
+
 export async function runUpload(config,{clientFactory,token=process.env.CLOUDFLARE_API_TOKEN,log=console.log}={}){
   if(!token&&!clientFactory)throw Error('CLOUDFLARE_API_TOKEN environment binding is missing');
   const approval=config.approvalFile?JSON.parse(await readFile(config.approvalFile,'utf8')):null;
@@ -242,6 +274,7 @@ export async function runUpload(config,{clientFactory,token=process.env.CLOUDFLA
     checkpoint.metrics.daily.rows=Math.max(checkpoint.metrics.daily.rows,config.dailyD1Baseline);
     priorCpu=checkpoint.metrics.processCpuMs||0;priorWall=checkpoint.metrics.wallMs||0;
     checkpoint.targetRecords=config.targetRecords;checkpoint.state='running';checkpoint.lastError=null;
+    checkpoint.verificationScheduled=false;checkpoint.verificationState=null;
     const save=async()=>{
       const cpu=process.cpuUsage(cpuStart);
       checkpoint.metrics.processCpuMs=priorCpu+(cpu.user+cpu.system)/1000;
@@ -295,8 +328,20 @@ export async function runUpload(config,{clientFactory,token=process.env.CLOUDFLA
     const observed=checkpoint.metrics;
     const perPack=observed.archivedBytes/Math.max(1,observed.processedPacks);
     checkpoint.projection={basis:'Measured direct-uploader packs; gross charges before allowances; no invoice claim',fullPacks:MAX_PACKS,averageCompressedBytes:perPack,fullStoredGB:perPack*MAX_PACKS/1e9,firstMonthR2StorageUsd:perPack*MAX_PACKS/1e9*.015,directGenerationCloudflareCpuUsd:0,queueOperations:0,actualProcessCpuMs:observed.processCpuMs,estimatedFullDirectProcessCpuMs:observed.processCpuMs/Math.max(1,observed.processedPacks)*MAX_PACKS,d1RowsPerProcessedPack:observed.d1RowsWritten/Math.max(1,observed.processedPacks)};
+    if(checkpoint.nextPack>=config.targetPacks){
+      try{
+        const scheduled=await scheduleReadOnlyVerification(client,config,checkpoint);
+        checkpoint.verificationScheduled=scheduled.verificationScheduled;
+        checkpoint.verificationState=scheduled.state;
+        checkpoint.state='target-reached-verification-scheduled';
+      }catch(error){
+        checkpoint.verificationScheduled=false;
+        checkpoint.state=error instanceof UploadPause?error.message:'paused-verification-scheduling-failure';
+        checkpoint.lastError={reason:error.message,details:error.details||null,at:new Date().toISOString()};
+      }
+    }
     await save();
-    log(JSON.stringify({state:checkpoint.state,observedD1Totals:checkpoint.observedD1Totals,projection:checkpoint.projection,durableCheckpoint:checkpointKey,localReport:config.stateFile}));
+    log(JSON.stringify({state:checkpoint.state,verificationScheduled:checkpoint.verificationScheduled===true,observedD1Totals:checkpoint.observedD1Totals,projection:checkpoint.projection,durableCheckpoint:checkpointKey,localReport:config.stateFile}));
     return checkpoint;
   }finally{
     process.removeListener('SIGINT',pause);process.removeListener('SIGTERM',pause);

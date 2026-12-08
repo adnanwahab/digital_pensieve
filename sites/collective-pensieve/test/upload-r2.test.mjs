@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {createBackend} from './backend.mjs';
-import {CloudflareClient,parseArgs,validateApproval,validateCheckpoint,indexBatchSql,uploadOne,runUpload,UploadPause,grossCostUpperBound,RateGate,assertNextBatchBudget,splitHttpResponse} from '../scripts/upload-r2.mjs';
+import {CloudflareClient,parseArgs,validateApproval,validateCheckpoint,indexBatchSql,uploadOne,runUpload,UploadPause,grossCostUpperBound,RateGate,assertNextBatchBudget,splitHttpResponse,scheduleReadOnlyVerification} from '../scripts/upload-r2.mjs';
 import {makePack,gzipJSON,packKey} from '../src/archive.mjs';
 import {VERSION} from '../public/generator.mjs';
 const DAY='2026-12-07';
@@ -119,10 +119,16 @@ test('durable checkpoint resumes forward and direct control JSON never counts as
     const factory=values=>fakeClient(state,values);
     const first=await runUpload(firstConfig,{clientFactory:factory,log:()=>{}});
     assert.equal(first.nextPack,1);assert.equal(first.state,'paused-invocation-pack-limit');
+    assert.equal(first.verificationScheduled,false);
     const secondConfig={...firstConfig,maxPacks:2};
     const second=await runUpload(secondConfig,{clientFactory:factory,log:()=>{}});
     assert.equal(second.nextPack,2);assert.equal(second.observedD1Totals.journals,2000);
-    assert.equal(second.state,'target-reached-awaiting-reconciliation');
+    assert.equal(second.state,'target-reached-verification-scheduled');
+    assert.equal(second.verificationScheduled,true);
+    const scheduled=state.archiveRuns.get(DAY);
+    assert.equal(scheduled.state,'verifying');assert.equal(scheduled.active,1);
+    assert.equal(scheduled.next_pack,2);assert.equal(scheduled.target_packs,2);
+    assert.equal(state.messages.length,0);
     assert.equal(state.r2Objects.size,3);assert.equal(state.shards.size,2);
     validateCheckpoint(second,secondConfig);
     assert.throws(()=>validateCheckpoint({...second,archiveVersion:'wrong'},secondConfig),/does not match/);
@@ -166,4 +172,51 @@ test('known corrupt indexed bytes are quarantined; transient GET errors preserve
   assert.equal(state.shards.get(DAY+':0').status,'corrupt');
   assert.equal(state.sqlite.prepare("SELECT COALESCE(SUM(item_count),0) AS n FROM journal_shards WHERE status='stored'").get().n,0);
   state.close();
+});
+
+test('full target count mismatch never schedules native verification or reports completion',async()=>{
+  const state=createBackend(),config=parseArgs(['--target-records','500000000']);
+  const client=fakeClient(state,metrics());
+  const checkpoint={observedD1Totals:{packs:499999,journals:499999000,bytes:123456},metrics:{archivedBytes:123456}};
+  await assert.rejects(scheduleReadOnlyVerification(client,config,checkpoint),/waiting-exact-archive-counts/);
+  assert.equal(state.archiveRuns.size,0);assert.equal(state.messages.length,0);
+  state.close();
+});
+
+test('read-only handoff requires entire day and verified byte totals; future packs block smaller pilot',async()=>{
+  const state=createBackend(),config=parseArgs(['--target-records','1000']),client=fakeClient(state,metrics());
+  const first=await uploadOne(client,config,0,null),second=await uploadOne(client,config,1,null);
+  const batch=indexBatchSql([first,second],DAY);await client.sql(batch.sql,batch.params);
+  const checkpoint={observedD1Totals:{packs:1,journals:1000,bytes:first.bytes},metrics:{archivedBytes:first.bytes}};
+  await assert.rejects(scheduleReadOnlyVerification(client,config,checkpoint),/waiting-canonical-archive-totals/);
+  assert.equal(state.archiveRuns.size,0);assert.equal(state.messages.length,0);
+  state.close();
+});
+
+test('active generation jobs prevent verification handoff without overwriting the run',async()=>{
+  const state=createBackend(),config=parseArgs(['--target-records','1000']),client=fakeClient(state,metrics());
+  const first=await uploadOne(client,config,0,null),batch=indexBatchSql([first],DAY);
+  await client.sql(batch.sql,batch.params);
+  state.sqlite.prepare("INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state,inventory_packs) VALUES(?,0,1,10,1,?,?,'running',7)").run(DAY,'now','now');
+  state.sqlite.prepare("INSERT INTO archive_pack_jobs(day,pack_index,state,created_at,updated_at) VALUES(?,0,'processing',?,?)").run(DAY,'now','now');
+  const checkpoint={observedD1Totals:{packs:1,journals:1000,bytes:first.bytes},metrics:{archivedBytes:first.bytes}};
+  await assert.rejects(scheduleReadOnlyVerification(client,config,checkpoint),/waiting-existing-cloudflare-generation/);
+  assert.equal(state.archiveRuns.get(DAY).state,'running');assert.equal(state.archiveRuns.get(DAY).inventory_packs,7);
+  assert.equal(state.messages.length,0);
+  state.close();
+});
+
+test('final count mismatch returns a paused checkpoint rather than target success',async()=>{
+  const temporary=await mkdtemp(join(tmpdir(),'direct-count-test-')),state=createBackend();
+  try{
+    const config=parseArgs(['--target-records','1000','--max-packs','1','--state-file',join(temporary,'state.json')]);
+    const factory=values=>{
+      const client=fakeClient(state,values),sql=client.sql;
+      client.sql=async(query,...args)=>query.includes('AS packs,COALESCE(SUM(item_count)')?[{results:[{packs:0,journals:0,bytes:0}]}]:sql.call(client,query,...args);
+      return client;
+    };
+    const result=await runUpload(config,{clientFactory:factory,log:()=>{}});
+    assert.equal(result.state,'waiting-exact-archive-counts');assert.equal(result.verificationScheduled,false);
+    assert.equal(result.state.startsWith('target-reached'),false);assert.equal(state.archiveRuns.size,0);
+  }finally{state.close();await rm(temporary,{recursive:true,force:true});}
 });

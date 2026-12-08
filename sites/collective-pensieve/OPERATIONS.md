@@ -42,6 +42,8 @@ JSON
 
 Actions are `archive/start`, `archive/pause`, `archive/resume`, `archive/retry`, `archive/dispatch`, `archive/budget`, and `archive/reconcile`. Starting requires `confirm: START_ARCHIVE_WITH_BILLING`; full-scale work additionally requires the measured-budget approval stored by `archive/budget`. Pilot dispatch is limited to 200 packs per invocation to stay below Free's 50 D1 queries. Free Queue capacity is 10,000 operations/day; each normal message uses three operations. The default daily message cap leaves quota headroom. Reaching that cap waits for the next UTC day; an unexpected quota failure pauses for review.
 
+When direct upload reaches its exact target, it schedules Cloudflare Cron inventory verification without Queue generation. Cron performs bounded read-only inventory and one persisted gzip sample per invocation; it can finish those checks independently of the Bun process. A direct upload cursor still reports verification pending.
+
 Full completion is a distinct state: D1 stored totals must reach the authorized target, then bounded canonical R2 partition inventories must agree on keys, pack count and byte totals, with decompressed early/middle/final spot checks. Dispatching messages alone never produces completion. Known missing/corrupt objects are excluded from physical counts and invalidate a prior completion result.
 
 ## Status and evidence
