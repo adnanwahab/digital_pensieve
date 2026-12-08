@@ -45,6 +45,7 @@ Relevant checks:
 - `node test/particle-universe-extra-browser.mjs`
 - `node test/particle-universe-render-browser.mjs`
 - `node test/particle-universe-opinion-browser.mjs`
+- `node test/particle-universe-switch-browser.mjs`
 - `node test/particle-universe-editor-browser.mjs`
 - `node test/particle-universe-integration-browser.mjs`
 - `node test/particle-universe-review-browser.mjs`
@@ -70,3 +71,5 @@ Linux CI needed Chromium's documented SwiftShader ANGLE plus Vulkan compositor w
 3. The full rebuilt capture passed **1,000/1,000 state checks and 1,000/1,000 masked raw GPU image comparisons**, with no errors or repairs. An independent decode of all encoded WebPs also passed **1,000/1,000**. Capture source hashes stayed unchanged through the run, and the builder now enforces that binding. Bun passes **574/574** with 102,708 expect calls; the inventory confirms all 1,000 files remain globally hash-unique. The current renderer also passed all thirty original modes, 151 controls, four counts and fifty Three.js paths again.
 4. Open and validate the focused curation PR, merge after actual checks pass, and deploy via the existing Fly workflow. Reverify production assets and run the stronger 1,000-preset gate on actual HTTP modules without preview writes or overrides.
 5. Publish deployment states only from that measured rollout, then verify the metadata publication through the usual CI/Fly gates and report final commit, PRs, URL, exact counts and limits.
+
+The curation release also clears transient pointer input and copies descriptors on selection. Six native regression cases verify base switching/Next, immutable registered descriptors, presets and actual JSON UI restore. The existing eleven product regressions pass after the fix. This aligns actual forces with exported experiment settings; no compute or preview configuration changed.
