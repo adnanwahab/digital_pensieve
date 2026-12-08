@@ -1,6 +1,6 @@
 # Particle Universe implementation checkpoint
 
-Updated 7 December 2026. The expanded implementation contains 50 simulations, a ledger of 100 distinct governing processes, and 1,000 explicit curated presets. The original 30-demo Particle Compute Atlas milestone is complete and deployed. The expanded laboratory is undergoing its separate PR and deployment gates.
+Updated 7 December 2026. The expanded implementation contains 50 simulations, a ledger of 100 distinct governing processes, and 1,000 explicit curated presets. The original 30-demo Particle Compute Atlas milestone is complete and deployed. The expanded laboratory is in PR #172 and undergoing its separate CI and deployment gates.
 
 ## Repository and actual workers
 
@@ -25,7 +25,7 @@ The coordinator owns the shared ABI, runtime, registry, living typography, final
 - The rule editor passed thirteen acceptance checks and all sixteen layer perturbations, including births, mutations, resource mortality, matrix-driven clustering, actual editor Run and JSON round trips.
 - Product regression checks passed sharing custom rules, Reset and reload, comparison matrices, PNG/JSON exports, mobile layout, gallery and actual museum iframe rendering, charts, renderer ownership, and device-loss recovery with settings preserved.
 - All 1,000 presets produced real GPU previews and had zero numerical repairs. Four captured times illustrate their dynamics. An independent comparison of the actual encoded WebP files, with time-label pixels masked, passed a declared RMS threshold within every ten-preset mechanism group. This is an automated image comparison, not a claim of 1,000 different scientific mechanisms.
-- The final complete Bun run passed 572 tests with 99,521 assertions. The independent preview inventory also confirms 1,000 globally unique WebP file hashes, valid headers, measured checkpoint timing and matching source hashes.
+- The final complete Bun run passed 574 tests with 99,521 Bun expect calls, plus the quantum assessor assertions. The independent preview inventory also confirms 1,000 globally unique WebP file hashes, valid headers, measured checkpoint timing and matching source hashes.
 
 The catalog counts shared diffusion, drag, collision separation, target springs and other reused processes once. It does not count colors, seeds, camera views or particle counts as additional mechanisms. Independent scientific validation is not inferred from successful GPU execution. Neural, social, immune and ecosystem models remain explicitly synthetic educational toys.
 
@@ -54,11 +54,15 @@ Relevant checks:
 
 GPU image export copies the actual rendered texture before presentation can discard it. A permanent atomic counter records numerical repairs. GPU timing spans clear/bin/field/update work. Audit stepping preserves every compute update while drawing only the last frame in a batch. The shader cache is bounded to 64 modes. Recovery preserves experiment settings and recreates the Three.js renderer. Renderer toggling has an in-flight guard. Custom sharing retains rules, camera and declared stimuli; JSON restores view and speed. Metric charts plot the selected quantity against its matching scale.
 
+A software GPU conservation check found that independent sine/cosine approximations shortened each complex rotor: at angle 0.22, squared rotor length was 0.999639, causing 19.48% probability loss after 600 steps. Unit-length coefficient pairs and a cancellation-resistant own-plus-increment update repair the actual solver without renormalizing the field or loosening the 0.02% invariant. Native and SwiftShader runs now pass a 3,600-step default case and all eight control endpoints with zero repairs; only the ten affected quantum previews were regenerated.
+
+A live Three.js benchmark at 1440×900, using ordinary Chromium without GPU override flags on Apple M4 / Metal 3, measured about 60 completed render frames/second for boids at all four counts through 65,536, N-body and SPH at 16,384, and reaction-diffusion at 4,096. These are short, device-specific samples; they are not a guarantee for all devices or solvers. The complete measurements are in `docs/particle-universe/native-live-performance.json`.
+
 Linux CI needed Chromium's documented SwiftShader ANGLE plus Vulkan compositor workaround for upstream canvas issue 575926500. It did not require weakened shader or numerical checks. One unrelated existing Voice Studio timeout passed unchanged on retry.
 
 ## Remaining gates
 
-1. Push the expanded laboratory as its own focused PR, including the full preview inventory and evidence. Run the full required checks and resolve actual failures.
+1. PR [172](https://github.com/adnanwahab/digital_pensieve/pull/172) contains the expanded laboratory and complete preview inventory. The original thirty software GPU rendering/control and morphology checks passed. The added Schrödinger solver exposed a real SwiftShader trigonometric normalization bias; the numerical update was corrected and all nine native and software regression cases now pass. Rerun the full CI gates on this corrected head.
 2. Merge only after checks and repository protections permit it. Use the existing Fly workflow, without a competing deployment system.
 3. Verify the final production source hashes, all primary/legacy URLs, health, discovery, gallery, museum iframe and native GPU behavior against the actual rollout commit.
 4. Update deployment states only after that verification, and report exact counts, PRs, deployed commit, URL and any remaining limitations.
