@@ -116,13 +116,16 @@ const wave=mode('wave-interference','Wave interference','Wave mechanics',
 });
 
 
+// Normalize the coefficient rotor, never the wavefunction. Some GPU backends
+// approximate sin/cos with a biased pair length. Applying 1-c as s²/(1+c)
+// also avoids accumulating the rounding of a cosine close to one.
 const quantum=mode('schrodinger-packet','Schrödinger wave packet','Complex wave mechanics',
  'Alternating nearest-neighbor bonds mix complex amplitudes with an exactly unitary two-site rotation. A local potential rotates phase and scatters a moving Gaussian packet at a barrier.',
- 'A split-step lattice Schrödinger teaching model: each bond and potential substep preserves total probability to floating-point precision. It is not a continuum quantum measurement or a calibrated physical system.',
+ 'A split-step lattice Schrödinger teaching model. Unit-length rotation coefficients compensate backend trigonometric approximation; small-angle increments avoid rounded near-one coefficients. Probability is conserved to floating-point precision without renormalizing the field. It is not a continuum quantum measurement or a calibrated physical system.',
  [c('Hopping angle',.02,.6,.01,.22),c('Barrier height',0,3,.05,.8),c('Packet momentum',.05,1.5,.025,.65),c('Packet width',3,16,1,7)],
  ['complex amplitude real','complex amplitude imaginary','potential barrier','probability density'], 'A coherent packet spreads, reflects and transmits while represented probability remains bounded.',{
  fieldInit:(x,y,r,a)=>{const amp=Math.exp(-((x-30)**2+(y-64)**2)/(2*a[3]**2)),phase=a[2]*x;return [amp*Math.cos(phase),amp*Math.sin(phase),Math.exp(-((x-66)**2)/12)*a[1],amp*amp];},
- field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{let phase=p.frame%4u;let shift=i32(phase&1u);var offset=vec2i(0);if(phase<2u){offset.x=select(1,-1,((xy.x+shift)&1)==1);}else{offset.y=select(1,-1,((xy.y+shift)&1)==1);}let other=universeAt(xy+offset).xy;let h=clamp(p.dt*60.,0.,1.);let theta=p.controls.x*h;let mixed=cos(theta)*f.xy+sin(theta)*vec2f(other.y,-other.x);let phi=f.z*h*.08;let amplitude=vec2f(mixed.x*cos(phi)+mixed.y*sin(phi),mixed.y*cos(phi)-mixed.x*sin(phi));return vec4f(amplitude,f.z,dot(amplitude,amplitude));}`,
+ field:at+`fn evolve(k:u32,xy:vec2i,f:vec4f)->vec4f{let phase=p.frame%4u;let shift=i32(phase&1u);var offset=vec2i(0);if(phase<2u){offset.x=select(1,-1,((xy.x+shift)&1)==1);}else{offset.y=select(1,-1,((xy.y+shift)&1)==1);}let other=universeAt(xy+offset).xy;let h=clamp(p.dt*60.,0.,1.);let theta=p.controls.x*h;let hopping=normalize(vec2f(cos(theta),sin(theta)));let hoppingLoss=hopping.y*hopping.y/(1.+hopping.x);let mixed=f.xy+(hopping.y*vec2f(other.y,-other.x)-hoppingLoss*f.xy);let phi=f.z*h*.08;let potential=normalize(vec2f(cos(phi),sin(phi)));let potentialLoss=potential.y*potential.y/(1.+potential.x);let amplitude=mixed+(potential.y*vec2f(mixed.y,-mixed.x)-potentialLoss*mixed);return vec4f(amplitude,f.z,dot(amplitude,amplitude));}`,
  particle:sampler('f.w','atan2(f.y,select(f.x,1e-12,dot(f.xy,f.xy)<1e-20))','f.w'),
  fieldColor:`fn fieldColor(f:vec4f)->vec4f{let phase=atan2(f.y,select(f.x,1e-12,dot(f.xy,f.xy)<1e-20));let rgb=.5+.45*cos(vec3f(0.,2.094,4.188)+phase);let brightness=1.-exp(-f.w*7.);return vec4f(vec3f(.008,.02,.045)+rgb*brightness+vec3f(.1,.025,.04)*clamp(f.z,0.,1.),1.);}`,
 });
