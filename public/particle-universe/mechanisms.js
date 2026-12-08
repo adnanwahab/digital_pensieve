@@ -6,7 +6,7 @@ export const sourceSnapshot={
   "public/particle-compute-atlas/modes/physics.js": "a1bb5d674387a3a669c8f8f1151fe82a85b3d76a78a299556c9612fd64f44c42",
   "public/particle-compute-atlas/modes/patterns.js": "1ffc223752527091686dfd1e6d5bc4a870fb5722fd4902b5c86c906a8e5bd357",
   "public/particle-compute-atlas/shaders.js": "600104cda4dbc88e27b25af8b6658747aa6176aca9fe0985b2744f2ef0c8f799",
-  "public/particle-universe/extra-modes.js": "307d4cfb6d43c34a7c1b24890ef1f50c8f8ea0703fc3b2117d27792c261048b3"
+  "public/particle-universe/extra-modes.js": "e8dc8e1831518f936a9195b10965f670014c13da8b938201a0c2e04383aebc73"
 };
 export const modeSnapshots={
   "boids-flocking": {
@@ -1752,7 +1752,7 @@ export const modeSnapshots={
         "value": 7
       }
     ],
-    "limits": "A split-step lattice Schrödinger teaching model: each bond and potential substep preserves total probability to floating-point precision. It is not a continuum quantum measurement or a calibrated physical system."
+    "limits": "A split-step lattice Schrödinger teaching model. Unit-length rotation coefficients compensate backend trigonometric approximation; small-angle increments avoid rounded near-one coefficients. Probability is conserved to floating-point precision without renormalizing the field. It is not a continuum quantum measurement or a calibrated physical system."
   },
   "abelian-sandpile": {
     "id": "abelian-sandpile",
@@ -8286,7 +8286,7 @@ export const mechanisms=[
       "A coherent packet spreads, reflects and transmits while represented probability remains bounded."
     ],
     "limits": [
-      "A split-step lattice Schrödinger teaching model: each bond and potential substep preserves total probability to floating-point precision. It is not a continuum quantum measurement or a calibrated physical system."
+      "A split-step lattice Schrödinger teaching model. Unit-length rotation coefficients compensate backend trigonometric approximation; small-angle increments avoid rounded near-one coefficients. Probability is conserved to floating-point precision without renormalizing the field. It is not a continuum quantum measurement or a calibrated physical system."
     ],
     "sources": [
       {
@@ -8294,7 +8294,7 @@ export const mechanisms=[
         "modeId": "schrodinger-packet",
         "stage": "field",
         "function": "evolve",
-        "evidence": "let mixed=cos(theta)*f.xy+sin(theta)*vec2f(other.y,-other.x)"
+        "evidence": "let mixed=f.xy+(hopping.y*vec2f(other.y,-other.x)-hoppingLoss*f.xy)"
       }
     ],
     "sharedBy": [
