@@ -1,3 +1,4 @@
+import {launchOptions} from './particle-browser-runtime.mjs';
 // Real WebGPU compute, state readback and browser pixels. Software adapters are labeled.
 import {chromium} from 'playwright';
 import {PNG} from 'pngjs';
@@ -8,7 +9,7 @@ await mkdir(out,{recursive:true});
 const software=process.env.PARTICLE_ATLAS_SOFTWARE==='1';
 // Linux canvas interop requires both SwiftShader ANGLE and a Vulkan compositor.
 // Upstream reproduction: https://issues.chromium.org/issues/575926500
-const browser=await chromium.launch({channel:'chromium',...(process.env.PARTICLE_ATLAS_CHROMIUM?{executablePath:process.env.PARTICLE_ATLAS_CHROMIUM}:{}),headless:true,args:['--no-sandbox','--enable-unsafe-webgpu','--enable-webgpu-developer-features',...(software?['--use-angle=swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--use-webgpu-adapter=swiftshader','--enable-unsafe-swiftshader','--enable-dawn-features=allow_unsafe_apis','--disable-gpu-sandbox','--enable-logging=stderr']:[])]});
+const browser=await chromium.launch(launchOptions());
 const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,extraHTTPHeaders:{'Accept-Encoding':'identity'},acceptDownloads:true});
 const page=await context.newPage(),errors=[];let current='init';
 page.on('pageerror',e=>errors.push({mode:current,type:'pageerror',message:e.message}));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404'))errors.push({mode:current,type:'console',message:m.text().slice(0,2000)});});

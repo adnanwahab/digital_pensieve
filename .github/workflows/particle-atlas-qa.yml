@@ -2,11 +2,20 @@ name: Particle Atlas WebGPU QA
 on:
   pull_request:
     paths:
-      - 'public/particle-compute-atlas/**'
-      - 'public/particle-universe/**'
+      - 'public/particle-compute-atlas/**/*.js'
+      - 'public/particle-compute-atlas/**/*.css'
+      - 'public/particle-compute-atlas/**/*.html'
+      - 'public/particle-compute-atlas/**/*.wgsl'
+      - 'public/particle-universe/**/*.js'
+      - 'public/particle-universe/**/*.css'
+      - 'public/particle-universe/**/*.html'
+      - 'public/particle-universe/**/*.wgsl'
       - 'public/visualizations/particle-compute-atlas.html'
       - 'public/visualizations/particle-universe.html'
+      - 'public/visualizations/emergent-particle-lab.html'
       - 'test/particle-atlas-*'
+      - 'test/particle-universe-*'
+      - 'test/particle-browser-runtime.mjs'
       - 'test/particle-compute-atlas.test.mjs'
       - '.github/workflows/particle-atlas-qa.yml'
   workflow_dispatch:
@@ -18,7 +27,7 @@ concurrency:
 jobs:
   webgpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -36,6 +45,12 @@ jobs:
             if curl -fsS http://127.0.0.1:8197/healthz; then break; fi
             sleep 1
           done
+      - name: Verify long-run quantum probability across control endpoints
+        if: hashFiles('test/particle-universe-quantum-browser.mjs') != ''
+        run: node test/particle-universe-quantum-browser.mjs
+        env:
+          PARTICLE_ATLAS_BASE: http://127.0.0.1:8197
+          PARTICLE_ATLAS_SOFTWARE: '1'
       - name: Compile, run and capture thirty WebGPU modes (software adapter)
         run: node test/particle-atlas-browser.mjs
         env:
@@ -48,10 +63,35 @@ jobs:
           PARTICLE_ATLAS_BASE: http://127.0.0.1:8197
           PARTICLE_ATLAS_SOFTWARE: '1'
           DEBUG: pw:browser
+      - name: Verify twenty additional GPU rule systems and controls (software adapter)
+        if: hashFiles('public/particle-universe/extra-modes.js') != ''
+        run: node test/particle-universe-extra-browser.mjs
+        env:
+          PARTICLE_ATLAS_BASE: http://127.0.0.1:8197
+          PARTICLE_ATLAS_SOFTWARE: '1'
+      - name: Verify real Three.js GPU rendering for all fifty systems
+        if: hashFiles('public/particle-universe/extra-modes.js') != ''
+        run: node test/particle-universe-render-browser.mjs
+        env:
+          PARTICLE_ATLAS_BASE: http://127.0.0.1:8197
+          PARTICLE_ATLAS_SOFTWARE: '1'
+      - name: Verify composed species rules and the actual editor UI
+        if: hashFiles('public/particle-universe/rules.js') != ''
+        run: node test/particle-universe-editor-browser.mjs
+        env:
+          PARTICLE_ATLAS_BASE: http://127.0.0.1:8197
+          PARTICLE_ATLAS_SOFTWARE: '1'
+      - name: Verify both preserved Emergence Engine modes
+        run: node test/emergence-engine-browser.mjs
+        env:
+          PARTICLE_ATLAS_BASE: http://127.0.0.1:8197
+          PARTICLE_ATLAS_SOFTWARE: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: particle-atlas-webgpu-evidence
-          path: artifacts/particle-atlas/
+          path: |
+            artifacts/particle*/
+            artifacts/emergence-engine/
           if-no-files-found: error
           retention-days: 30

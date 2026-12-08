@@ -14,14 +14,15 @@ import urllib.request
 BASE = os.environ.get("PARTICLE_ATLAS_BASE", "https://digital-pensieve.fly.dev").rstrip("/")
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
-ENTRIES = ("particle-compute-atlas.html", "emergent-particle-lab.html")
+ENTRIES = tuple(name for name in ("particle-compute-atlas.html", "emergent-particle-lab.html", "particle-universe.html") if (PUBLIC / "visualizations" / name).exists())
 
 
 def assets():
     """Use the checked-out commit as the manifest, including lazy-loaded kernels."""
     exhibit = ["/visualizations/" + entry for entry in ENTRIES]
     modules = ["/" + file.relative_to(PUBLIC).as_posix()
-               for file in sorted((PUBLIC / "particle-compute-atlas").rglob("*"))
+               for directory in (PUBLIC / "particle-compute-atlas", PUBLIC / "particle-universe")
+               for file in sorted(directory.rglob("*"))
                if file.is_file()]
     integration = ["/gallery.html", "/gallery/model.js", "/mueseum-mode/painting-links.js"]
     return exhibit + modules + integration
@@ -60,7 +61,7 @@ def verify_once(fetch=get):
         assert entry in catalog["files"], f"Atlas entry is missing from museum discovery: {entry}"
 
     expected_museum = (PUBLIC / "mueseum-mode" / "index.html").read_bytes()
-    for route in ("/mueseum-mode/?painting=particle-compute-atlas.html", "/?painting=particle-compute-atlas.html"):
+    for route in (f"{prefix}?painting={entry}" for entry in ENTRIES for prefix in ("/mueseum-mode/", "/")):
         assert fetch(route) == expected_museum, f"Atlas museum route differs from source: {route}"
     return verified
 
@@ -69,7 +70,7 @@ def main():
     for attempt in range(12):
         try:
             verified = verify_once()
-            print(f"Particle Compute Atlas: {len(verified)} source-matched assets; health, gallery, both entries, catalog and museum iframe routes verified at {BASE}.")
+            print(f"Particle Universe / Atlas: {len(verified)} source-matched assets; health, gallery, all {len(ENTRIES)} entries, catalog and museum iframe routes verified at {BASE}.")
             print("Source comparison uses SHA256. This HTTP check does not establish GPU rendering.")
             print(json.dumps({"base": BASE, "assets": verified}, indent=2))
             return
