@@ -20,8 +20,16 @@ def run(args, *, capture=False, timeout=360):
 try:
     info = json.loads(run(COMMON + ["--dump-single-json", "--skip-download", VIDEO_URL], capture=True, timeout=180))
 except Exception as exc:
-    (ROOT / "ERROR.txt").write_text("Could not retrieve the video's metadata with yt-dlp.\n" + repr(exc) + "\n", encoding="utf-8")
-    raise
+    (ROOT / "ERROR.txt").write_text("Could not retrieve the video's metadata with yt-dlp.\\n" + repr(exc) + "\\n", encoding="utf-8")
+    (ROOT / "status.json").write_text(json.dumps({"source_video_downloaded": False, "metadata_only": True, "reason": str(exc)}, indent=2))
+    (ROOT / "README.txt").write_text("Cloud-IP playback was blocked. Only the public YouTube thumbnail is available.\\n")
+    try:
+        thumbnail_url = "https://i.ytimg.com/vi/qK41CWRLxEs/hqdefault.jpg"
+        urllib.request.urlretrieve(thumbnail_url, ROOT / "youtube_thumbnail.jpg")
+        print("Saved public thumbnail despite metadata access block", flush=True)
+    except Exception as thumb_exc:
+        print("Thumbnail download also failed:", thumb_exc, flush=True)
+    sys.exit(0)
 
 duration = float(info.get("duration") or 0)
 max_seconds = int(min(duration or 90, 90))
