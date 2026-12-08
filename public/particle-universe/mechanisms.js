@@ -2,7 +2,7 @@
 // Source verification is distinct from GPU, outcome, preview and deployment evidence.
 export const CATALOG_VERSION='particle-universe-catalog-2';
 export const sourceSnapshot={
-  "public/particle-compute-atlas/modes/agents.js": "27766cf78589c2517a55e8cf2ae4b12f22a95aca4e26c486101d63aa81ceab88",
+  "public/particle-compute-atlas/modes/agents.js": "a878ae52444510eddfa9e3c32775d096b2845d57e81a3475344fff7c1ffa09ba",
   "public/particle-compute-atlas/modes/physics.js": "a1bb5d674387a3a669c8f8f1151fe82a85b3d76a78a299556c9612fd64f44c42",
   "public/particle-compute-atlas/modes/patterns.js": "1ffc223752527091686dfd1e6d5bc4a870fb5722fd4902b5c86c906a8e5bd357",
   "public/particle-compute-atlas/shaders.js": "600104cda4dbc88e27b25af8b6658747aa6176aca9fe0985b2744f2ef0c8f799",
@@ -776,7 +776,7 @@ export const modeSnapshots={
         "value": 0.25
       }
     ],
-    "limits": "A toy opinion model, not real-world forecasting. Community links and bridge contacts are synthetic; color encodes opinion from blue (−1) to amber (+1)."
+    "limits": "A toy opinion model, not real-world forecasting. Community links and bridge contacts are synthetic; color encodes opinion from blue (−1) to amber (+1). Alpha compositing preserves these colors when dense communities overlap."
   },
   "crowd-evacuation": {
     "id": "crowd-evacuation",

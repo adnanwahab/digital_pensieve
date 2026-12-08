@@ -200,9 +200,10 @@ const construction = {
 };
 
 const consensus = {
- id:'social-consensus',title:'Social consensus · six synthetic communities',category:'Networks',dimension:2,
+ radius:'fn size(me:Particle)->f32{return 3.;}',
+ id:'social-consensus',title:'Social consensus · six synthetic communities',category:'Networks',dimension:2,blend:'alpha',
  description:'Synthetic agents reconsider opinions only within a confidence bound. Stubborn agents retain their initial position; bridge contacts connect communities. The model can converge, polarize or retain several opinion clusters.',
- note:'A toy opinion model, not real-world forecasting. Community links and bridge contacts are synthetic; color encodes opinion from blue (−1) to amber (+1).',
+ note:'A toy opinion model, not real-world forecasting. Community links and bridge contacts are synthetic; color encodes opinion from blue (−1) to amber (+1). Alpha compositing preserves these colors when dense communities overlap.',
  controls:[control('Confidence bound',.02,2,.02,.45),control('Influence rate',0,5,.05,1),control('Stubborn fraction',0,.8,.01,.08),control('Bridge contacts',0,2,.025,.25)],
  init(i,n,r){const community=i%6,a=community*Math.PI/3;const d=r()*.22,t=r()*Math.PI*2;const s=base(r,community);s[0]=Math.cos(a)*.57+Math.cos(t)*d;s[1]=Math.sin(a)*.57+Math.sin(t)*d;s[4]=s[5]=0;s[8]=(community/5*2-1)*.8+(r()-.5)*.12;s[10]=s[8];return s;},
  metrics:{state:'Mean opinion (−1…1)',trait:'Stubbornness seed'},

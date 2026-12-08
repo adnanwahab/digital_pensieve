@@ -52,7 +52,7 @@ function inspectWebP(bytes){
 
 describe('Particle Universe measured validation inventory',()=>{
  test('summary counts match the actual fifty simulations, hundred rules and thousand recipes',()=>{
-  expect(manifest.summary).toMatchObject({simulationsImplemented:50,simulationsGPUVerified:50,mechanisms:100,presets:1000,presetsGPUVerified:1000,previewsDifferent:1000});
+  expect(manifest.summary).toMatchObject({simulationsImplemented:50,simulationsGPUVerified:50,mechanisms:100,presets:1000,presetsGPUVerified:1000,previewsDifferent:1000,presetLiveVisualDifferences:1000});
   expect(catalog.length).toBe(30);expect(extras.length).toBe(20);expect(mechanisms.length).toBe(100);expect(presets.length).toBe(1000);
   const simulationIds=[...catalog,...extras].map(m=>m.id);expect(new Set(simulationIds).size).toBe(50);
   sameIds(manifest.simulations,simulationIds);sameIds(modeSnapshots,simulationIds);sameIds(manifest.mechanisms,mechanisms.map(m=>m.id));sameIds(manifest.presets,presets.map(p=>p.id));
@@ -72,7 +72,7 @@ describe('Particle Universe measured validation inventory',()=>{
    expect(preset.status.authored).toBe(true);expect(preset.status.sourceTested).toBe(true);
    const evidence=manifest.presets[preset.id];expect(evidence.gpuPresetVerified).toBe(true);expect(evidence.previewVerified).toBe(true);expect(evidence.visuallyDifferent).toBe(true);
    expect(typeof evidence.previewSha256).toBe('string');expect(evidence.previewSha256).toMatch(/^[0-9a-f]{64}$/);
-   expect(Number.isFinite(evidence.nearestVisualRms)).toBe(true);expect(evidence.nearestVisualRms).toBeGreaterThan(.35);
+   expect(Number.isFinite(evidence.nearestVisualRms)).toBe(true);expect(evidence.nearestVisualRms).toBeGreaterThan(.35);expect(evidence.liveVisuallyDifferent).toBe(true);expect(Number.isFinite(evidence.nearestLiveVisualRms)).toBe(true);expect(evidence.nearestLiveVisualRms).toBeGreaterThan(.35);
    expect(Number.isInteger(evidence.steps)&&evidence.steps>0).toBe(true);expect(evidence.checkpoints.length).toBe(4);
    expect(evidence.checkpoints.every((frame,i)=>Number.isInteger(frame)&&frame>0&&(i===0||frame>evidence.checkpoints[i-1]))).toBe(true);
    expect(evidence.checkpoints.at(-1)).toBe(evidence.steps);if(preset.previewSteps)expect(evidence.checkpoints).toEqual(preset.previewSteps);

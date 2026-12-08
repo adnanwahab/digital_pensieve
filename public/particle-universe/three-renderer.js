@@ -144,7 +144,7 @@ export class ThreeAtlasRenderer {
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      blending: THREE.AdditiveBlending,
+      blending: mode.blend === 'alpha' ? THREE.NormalBlending : THREE.AdditiveBlending,
     });
     material.positionNode = position.xyz;
     const baseSize = .009 * Math.min(1.6, Math.max(.55, Math.sqrt(16384 / count)));
