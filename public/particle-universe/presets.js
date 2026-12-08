@@ -19688,29 +19688,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
-      0.25,
-      2,
-      0.09,
-      0.02
+      0.05,
+      0,
+      0.15,
+      1,
+      0.02,
+      0.01
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Road-conducted accessibility · Near-off response. Compare accessibility spread 0.01 with terrain tolerance 0.15, road speed 0.02 and 1 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
-      "value": 0.02,
+      "value": 0.01,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.25
+      "contextValue": 0.15
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--near-off&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.25%2C2%2C0.09%2C0.02%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--near-off&demo=procedural-cities&seed=42&count=4096&controls=%5B0.05%2C0%2C0.15%2C1%2C0.02%2C0.01%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19719,7 +19719,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Road-conducted accessibility · Near-off response. Compare accessibility spread 0.01 with terrain tolerance 0.15, road speed 0.02 and 1 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--weak-coupling",
@@ -19729,29 +19735,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
-      0.6,
+      0.9,
+      0.2,
+      0.25,
       2,
-      0.09,
+      0.04,
       0.03
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Road-conducted accessibility · Weak coupling. Compare accessibility spread 0.03 with terrain tolerance 0.25, road speed 0.04 and 2 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.03,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.6
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--weak-coupling&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.6%2C2%2C0.09%2C0.03%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--weak-coupling&demo=procedural-cities&seed=42&count=4096&controls=%5B0.9%2C0.2%2C0.25%2C2%2C0.04%2C0.03%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19760,7 +19766,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Road-conducted accessibility · Weak coupling. Compare accessibility spread 0.03 with terrain tolerance 0.25, road speed 0.04 and 2 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--gentle-isolation",
@@ -19770,29 +19782,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
-      0.3,
-      2,
-      0.09,
-      0.04
+      0.15,
+      0.4,
+      0.35,
+      3,
+      0.06,
+      0.05
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Road-conducted accessibility · Gentle isolation. Compare accessibility spread 0.05 with terrain tolerance 0.35, road speed 0.06 and 3 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
-      "value": 0.04,
+      "value": 0.05,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.3
+      "contextValue": 0.35
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--gentle-isolation&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.3%2C2%2C0.09%2C0.04%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--gentle-isolation&demo=procedural-cities&seed=42&count=4096&controls=%5B0.15%2C0.4%2C0.35%2C3%2C0.06%2C0.05%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19801,7 +19813,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Road-conducted accessibility · Gentle isolation. Compare accessibility spread 0.05 with terrain tolerance 0.35, road speed 0.06 and 3 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--resisted-growth",
@@ -19811,29 +19829,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
+      0.75,
+      0.6,
       0.45,
-      0.8,
-      0.8,
-      2,
-      0.09,
+      4,
+      0.08,
       0.07
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Road-conducted accessibility · Resisted growth. Compare accessibility spread 0.07 with terrain tolerance 0.45, road speed 0.08 and 4 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.07,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.8
+      "contextValue": 0.45
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--resisted-growth&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.8%2C2%2C0.09%2C0.07%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--resisted-growth&demo=procedural-cities&seed=42&count=4096&controls=%5B0.75%2C0.6%2C0.45%2C4%2C0.08%2C0.07%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19842,7 +19860,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Road-conducted accessibility · Resisted growth. Compare accessibility spread 0.07 with terrain tolerance 0.45, road speed 0.08 and 4 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--balanced-onset",
@@ -19852,29 +19876,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
+      0.25,
       0.8,
-      0.4,
-      2,
-      0.09,
+      0.55,
+      1,
+      0.1,
       0.09
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Road-conducted accessibility · Balanced onset. Compare accessibility spread 0.09 with terrain tolerance 0.55, road speed 0.1 and 1 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.09,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.4
+      "contextValue": 0.55
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--balanced-onset&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.4%2C2%2C0.09%2C0.09%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--balanced-onset&demo=procedural-cities&seed=42&count=4096&controls=%5B0.25%2C0.8%2C0.55%2C1%2C0.1%2C0.09%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19883,7 +19907,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Road-conducted accessibility · Balanced onset. Compare accessibility spread 0.09 with terrain tolerance 0.55, road speed 0.1 and 1 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--coupled-transition",
@@ -19893,29 +19923,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
-      0.7,
+      0.65,
+      1,
+      0.65,
       2,
-      0.09,
+      0.13,
       0.12
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Road-conducted accessibility · Coupled transition. Compare accessibility spread 0.12 with terrain tolerance 0.65, road speed 0.13 and 2 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.12,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.7
+      "contextValue": 0.65
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--coupled-transition&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.7%2C2%2C0.09%2C0.12%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--coupled-transition&demo=procedural-cities&seed=42&count=4096&controls=%5B0.65%2C1%2C0.65%2C2%2C0.13%2C0.12%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19924,7 +19954,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Road-conducted accessibility · Coupled transition. Compare accessibility spread 0.12 with terrain tolerance 0.65, road speed 0.13 and 2 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--focused-drive",
@@ -19934,29 +19970,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
       0.35,
-      2,
-      0.09,
+      1.2,
+      0.75,
+      3,
+      0.16,
       0.15
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Road-conducted accessibility · Focused drive. Compare accessibility spread 0.15 with terrain tolerance 0.75, road speed 0.16 and 3 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.15,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.35
+      "contextValue": 0.75
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--focused-drive&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.35%2C2%2C0.09%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--focused-drive&demo=procedural-cities&seed=42&count=4096&controls=%5B0.35%2C1.2%2C0.75%2C3%2C0.16%2C0.15%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -19965,7 +20001,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Road-conducted accessibility · Focused drive. Compare accessibility spread 0.15 with terrain tolerance 0.75, road speed 0.16 and 3 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--strong-competition",
@@ -19975,29 +20017,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
-      0.9,
-      2,
-      0.09,
+      0.55,
+      1.4,
+      0.85,
+      4,
+      0.19,
       0.18
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Road-conducted accessibility · Strong competition. Compare accessibility spread 0.18 with terrain tolerance 0.85, road speed 0.19 and 4 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.18,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.9
+      "contextValue": 0.85
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--strong-competition&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.9%2C2%2C0.09%2C0.18%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--strong-competition&demo=procedural-cities&seed=42&count=4096&controls=%5B0.55%2C1.4%2C0.85%2C4%2C0.19%2C0.18%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20006,7 +20048,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Road-conducted accessibility · Strong competition. Compare accessibility spread 0.18 with terrain tolerance 0.85, road speed 0.19 and 4 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--dominant-process",
@@ -20017,28 +20065,28 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.45,
-      0.8,
-      0.5,
+      1.7,
+      0.95,
       2,
-      0.09,
+      0.22,
       0.21
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Road-conducted accessibility · Dominant process. Compare accessibility spread 0.21 with terrain tolerance 0.95, road speed 0.22 and 2 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.21,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.5
+      "contextValue": 0.95
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--dominant-process&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.5%2C2%2C0.09%2C0.21%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--dominant-process&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C1.7%2C0.95%2C2%2C0.22%2C0.21%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20047,7 +20095,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Road-conducted accessibility · Dominant process. Compare accessibility spread 0.21 with terrain tolerance 0.95, road speed 0.22 and 2 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "road-conducted-accessibility--bounded-extreme",
@@ -20057,29 +20111,29 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.45,
-      0.8,
-      0.75,
+      1,
       2,
-      0.09,
+      1,
+      4,
+      0.25,
       0.23
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.2,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Accessibility spreads farther along connected infrastructure. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Road-conducted accessibility · Bounded extreme. Compare accessibility spread 0.23 with terrain tolerance 1, road speed 0.25 and 4 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
     "focus": {
       "controlIndex": 5,
       "label": "Accessibility spread",
       "value": 0.23,
       "contextIndex": 2,
       "contextLabel": "Terrain tolerance",
-      "contextValue": 0.75
+      "contextValue": 1
     },
     "previewPath": "/particle-universe/previews/road-conducted-accessibility--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--bounded-extreme&demo=procedural-cities&seed=42&count=4096&controls=%5B0.45%2C0.8%2C0.75%2C2%2C0.09%2C0.23%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=road-conducted-accessibility--bounded-extreme&demo=procedural-cities&seed=42&count=4096&controls=%5B1%2C2%2C1%2C4%2C0.25%2C0.23%5D&zoom=1.2&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -20088,7 +20142,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Accessibility spreads farther along connected infrastructure. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Road-conducted accessibility · Bounded extreme. Compare accessibility spread 0.23 with terrain tolerance 1, road speed 0.25 and 4 hubs. The matched 1, 3, 10 and 30 second frames expose connected road exploration and settlement attraction before persistent roads obscure the construction sequence.",
+    "previewSteps": [
+      60,
+      180,
+      600,
+      1800
+    ]
   },
   {
     "id": "infrastructure-settlement-feedback--near-off",
@@ -22601,26 +22661,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.25,
-      0.85,
-      0.8,
+      0,
+      0.2,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Signed synaptic transmission · Near-off response. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 0.25, inhibition 0 and threshold 0.2 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 0.25,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 0.85
+      "contextValue": 0
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--near-off&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.25%2C0.85%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--near-off&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.25%2C0%2C0.2%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22629,7 +22689,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Signed synaptic transmission · Near-off response. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 0.25, inhibition 0 and threshold 0.2 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--weak-coupling",
@@ -22640,26 +22712,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       0.65,
-      3.3,
-      0.8,
+      0.4,
+      0.225,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Signed synaptic transmission · Weak coupling. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 0.65, inhibition 0.4 and threshold 0.225 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 0.65,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 3.3
+      "contextValue": 0.4
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--weak-coupling&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.65%2C3.3%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--weak-coupling&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.65%2C0.4%2C0.225%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22668,7 +22740,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Signed synaptic transmission · Weak coupling. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 0.65, inhibition 0.4 and threshold 0.225 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--gentle-isolation",
@@ -22679,26 +22763,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       1.2,
-      1.2,
       0.8,
+      0.25,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Signed synaptic transmission · Gentle isolation. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "expected": "Signed synaptic transmission · Gentle isolation. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 1.2, inhibition 0.8 and threshold 0.25 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 1.2,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 1.2
+      "contextValue": 0.8
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.2%2C1.2%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.2%2C0.8%2C0.25%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22707,12 +22791,12 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Signed synaptic transmission · Gentle isolation. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "description": "Signed synaptic transmission · Gentle isolation. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 1.2, inhibition 0.8 and threshold 0.25 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "previewSteps": [
-      15,
-      45,
-      120,
-      360
+      1,
+      12,
+      60,
+      240
     ],
     "interaction": {
       "x": -0.6,
@@ -22730,26 +22814,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       2,
-      4.8,
-      0.8,
+      1.2,
+      0.275,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Signed synaptic transmission · Resisted growth. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "expected": "Signed synaptic transmission · Resisted growth. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 2, inhibition 1.2 and threshold 0.275 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 2,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 4.8
+      "contextValue": 1.2
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C4.8%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C1.2%2C0.275%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22758,12 +22842,12 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Signed synaptic transmission · Resisted growth. Apply a constant local stimulus at (−0.6, 0) and inspect the matched 0.25, 0.75, 2 and 6 second response. This exposes propagation, threshold and inhibition differences instead of comparing unexcited quiet networks.",
+    "description": "Signed synaptic transmission · Resisted growth. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 2, inhibition 1.2 and threshold 0.275 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "previewSteps": [
-      15,
-      45,
-      120,
-      360
+      1,
+      12,
+      60,
+      240
     ],
     "interaction": {
       "x": -0.6,
@@ -22781,26 +22865,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       3.05,
-      2.1,
-      0.8,
+      1.6,
+      0.3,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Signed synaptic transmission · Balanced onset. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 3.05, inhibition 1.6 and threshold 0.3 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 3.05,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 2.1
+      "contextValue": 1.6
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--balanced-onset&demo=neural-particle-brain&seed=42&count=4096&controls=%5B3.05%2C2.1%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--balanced-onset&demo=neural-particle-brain&seed=42&count=4096&controls=%5B3.05%2C1.6%2C0.3%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22809,7 +22893,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Signed synaptic transmission · Balanced onset. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 3.05, inhibition 1.6 and threshold 0.3 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--coupled-transition",
@@ -22820,26 +22916,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       4.15,
-      3.85,
-      0.8,
+      2.2,
+      0.325,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Signed synaptic transmission · Coupled transition. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 4.15, inhibition 2.2 and threshold 0.325 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 4.15,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 3.85
+      "contextValue": 2.2
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--coupled-transition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B4.15%2C3.85%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--coupled-transition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B4.15%2C2.2%2C0.325%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22848,7 +22944,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Signed synaptic transmission · Coupled transition. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 4.15, inhibition 2.2 and threshold 0.325 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--focused-drive",
@@ -22859,26 +22967,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       5.2,
-      1.7,
-      0.8,
+      3,
+      0.35,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Signed synaptic transmission · Focused drive. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 5.2, inhibition 3 and threshold 0.35 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 5.2,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 1.7
+      "contextValue": 3
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--focused-drive&demo=neural-particle-brain&seed=42&count=4096&controls=%5B5.2%2C1.7%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--focused-drive&demo=neural-particle-brain&seed=42&count=4096&controls=%5B5.2%2C3%2C0.35%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22887,7 +22995,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Signed synaptic transmission · Focused drive. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 5.2, inhibition 3 and threshold 0.35 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--strong-competition",
@@ -22898,26 +23018,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       6.15,
-      5.4,
-      0.8,
+      3.8,
+      0.375,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Signed synaptic transmission · Strong competition. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 6.15, inhibition 3.8 and threshold 0.375 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 6.15,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 5.4
+      "contextValue": 3.8
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--strong-competition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B6.15%2C5.4%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--strong-competition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B6.15%2C3.8%2C0.375%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22926,7 +23046,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Signed synaptic transmission · Strong competition. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 6.15, inhibition 3.8 and threshold 0.375 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--dominant-process",
@@ -22937,26 +23069,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       7.1,
-      2.8,
-      0.8,
+      4.8,
+      0.4,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Signed synaptic transmission · Dominant process. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 7.1, inhibition 4.8 and threshold 0.4 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 7.1,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 2.8
+      "contextValue": 4.8
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--dominant-process&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.1%2C2.8%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--dominant-process&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.1%2C4.8%2C0.4%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -22965,7 +23097,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Signed synaptic transmission · Dominant process. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 7.1, inhibition 4.8 and threshold 0.4 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "signed-synaptic-coupling--bounded-extreme",
@@ -22976,26 +23120,26 @@ export const presets=[
     "count": 4096,
     "controls": [
       7.85,
-      4.45,
-      0.8,
+      6,
+      0.425,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Competition between excitation and inhibition changes wave propagation. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Signed synaptic transmission · Bounded extreme. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 7.85, inhibition 6 and threshold 0.425 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 7.85,
       "contextIndex": 1,
       "contextLabel": "Inhibitory gain",
-      "contextValue": 4.45
+      "contextValue": 6
     },
     "previewPath": "/particle-universe/previews/signed-synaptic-coupling--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--bounded-extreme&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.85%2C4.45%2C0.8%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=signed-synaptic-coupling--bounded-extreme&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.85%2C6%2C0.425%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23004,7 +23148,19 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Competition between excitation and inhibition changes wave propagation. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Signed synaptic transmission · Bounded extreme. Hold a continuous local stimulus at (−0.6, 0) from the first step. Excitation 7.85, inhibition 6 and threshold 0.425 compete with the same seeded initial membrane charge. Compare the initial discharge, local replenishment and outward relay over 1 frame, 0.2, 1 and 4 seconds; the pointer remains held.",
+    "interaction": {
+      "x": -0.6,
+      "y": 0,
+      "down": true,
+      "inside": true
+    },
+    "previewSteps": [
+      1,
+      12,
+      60,
+      240
+    ]
   },
   {
     "id": "activity-dependent-plasticity--near-off",
@@ -23430,11 +23586,11 @@ export const presets=[
     "controls": [
       0.25,
       1.6,
-      0.45,
+      0.2,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23444,17 +23600,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Localized pacemaker drive · Near-off response. Pointer stimulation is disabled. With coupling 0.25 and threshold 0.2, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 0.25,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.45
+      "contextValue": 0.2
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--near-off&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.25%2C1.6%2C0.45%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--near-off&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.25%2C1.6%2C0.2%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23463,7 +23619,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Localized pacemaker drive · Near-off response. Pointer stimulation is disabled. With coupling 0.25 and threshold 0.2, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
+    "previewSteps": [
+      1,
+      12,
+      120,
+      900
+    ]
   },
   {
     "id": "localized-pacemaker--weak-coupling",
@@ -23475,11 +23637,11 @@ export const presets=[
     "controls": [
       0.65,
       1.6,
-      0.25,
+      0.225,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23489,17 +23651,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Localized pacemaker drive · Weak coupling. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "expected": "Localized pacemaker drive · Weak coupling. Pointer stimulation is disabled. With coupling 0.65 and threshold 0.225, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 0.65,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.25
+      "contextValue": 0.225
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--weak-coupling&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.65%2C1.6%2C0.25%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--weak-coupling&demo=neural-particle-brain&seed=42&count=4096&controls=%5B0.65%2C1.6%2C0.225%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23508,12 +23670,12 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Localized pacemaker drive · Weak coupling. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "description": "Localized pacemaker drive · Weak coupling. Pointer stimulation is disabled. With coupling 0.65 and threshold 0.225, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "previewSteps": [
-      30,
+      1,
+      12,
       120,
-      600,
-      1800
+      900
     ]
   },
   {
@@ -23526,11 +23688,11 @@ export const presets=[
     "controls": [
       1.2,
       1.6,
-      0.55,
+      0.25,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23540,17 +23702,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Localized pacemaker drive · Gentle isolation. Pointer stimulation is disabled. With coupling 1.2 and threshold 0.25, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 1.2,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.55
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.2%2C1.6%2C0.55%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--gentle-isolation&demo=neural-particle-brain&seed=42&count=4096&controls=%5B1.2%2C1.6%2C0.25%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23559,7 +23721,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Localized pacemaker drive · Gentle isolation. Pointer stimulation is disabled. With coupling 1.2 and threshold 0.25, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
+    "previewSteps": [
+      1,
+      12,
+      120,
+      900
+    ]
   },
   {
     "id": "localized-pacemaker--resisted-growth",
@@ -23571,11 +23739,11 @@ export const presets=[
     "controls": [
       2,
       1.6,
-      0.325,
+      0.275,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23585,17 +23753,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Localized pacemaker drive · Resisted growth. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "expected": "Localized pacemaker drive · Resisted growth. Pointer stimulation is disabled. With coupling 2 and threshold 0.275, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 2,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.325
+      "contextValue": 0.275
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C1.6%2C0.325%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--resisted-growth&demo=neural-particle-brain&seed=42&count=4096&controls=%5B2%2C1.6%2C0.275%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23604,12 +23772,12 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Localized pacemaker drive · Resisted growth. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "description": "Localized pacemaker drive · Resisted growth. Pointer stimulation is disabled. With coupling 2 and threshold 0.275, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "previewSteps": [
-      30,
+      1,
+      12,
       120,
-      600,
-      1800
+      900
     ]
   },
   {
@@ -23622,11 +23790,11 @@ export const presets=[
     "controls": [
       3.05,
       1.6,
-      0.825,
+      0.3,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23636,17 +23804,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Localized pacemaker drive · Balanced onset. Pointer stimulation is disabled. With coupling 3.05 and threshold 0.3, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 3.05,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.825
+      "contextValue": 0.3
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--balanced-onset&demo=neural-particle-brain&seed=42&count=4096&controls=%5B3.05%2C1.6%2C0.825%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--balanced-onset&demo=neural-particle-brain&seed=42&count=4096&controls=%5B3.05%2C1.6%2C0.3%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23655,7 +23823,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Localized pacemaker drive · Balanced onset. Pointer stimulation is disabled. With coupling 3.05 and threshold 0.3, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
+    "previewSteps": [
+      1,
+      12,
+      120,
+      900
+    ]
   },
   {
     "id": "localized-pacemaker--coupled-transition",
@@ -23667,11 +23841,11 @@ export const presets=[
     "controls": [
       4.15,
       1.6,
-      0.425,
+      0.325,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23681,17 +23855,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Localized pacemaker drive · Coupled transition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "expected": "Localized pacemaker drive · Coupled transition. Pointer stimulation is disabled. With coupling 4.15 and threshold 0.325, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 4.15,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.425
+      "contextValue": 0.325
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--coupled-transition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B4.15%2C1.6%2C0.425%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--coupled-transition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B4.15%2C1.6%2C0.325%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23700,12 +23874,12 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Localized pacemaker drive · Coupled transition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "description": "Localized pacemaker drive · Coupled transition. Pointer stimulation is disabled. With coupling 4.15 and threshold 0.325, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "previewSteps": [
-      30,
+      1,
+      12,
       120,
-      600,
-      1800
+      900
     ]
   },
   {
@@ -23718,11 +23892,11 @@ export const presets=[
     "controls": [
       5.2,
       1.6,
-      0.7,
+      0.35,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23732,17 +23906,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Localized pacemaker drive · Focused drive. Pointer stimulation is disabled. With coupling 5.2 and threshold 0.35, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 5.2,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.7
+      "contextValue": 0.35
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--focused-drive&demo=neural-particle-brain&seed=42&count=4096&controls=%5B5.2%2C1.6%2C0.7%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--focused-drive&demo=neural-particle-brain&seed=42&count=4096&controls=%5B5.2%2C1.6%2C0.35%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23751,7 +23925,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Localized pacemaker drive · Focused drive. Pointer stimulation is disabled. With coupling 5.2 and threshold 0.35, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
+    "previewSteps": [
+      1,
+      12,
+      120,
+      900
+    ]
   },
   {
     "id": "localized-pacemaker--strong-competition",
@@ -23763,11 +23943,11 @@ export const presets=[
     "controls": [
       6.15,
       1.6,
-      0.6,
+      0.375,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23777,17 +23957,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Localized pacemaker drive · Strong competition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "expected": "Localized pacemaker drive · Strong competition. Pointer stimulation is disabled. With coupling 6.15 and threshold 0.375, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 6.15,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 0.6
+      "contextValue": 0.375
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--strong-competition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B6.15%2C1.6%2C0.6%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--strong-competition&demo=neural-particle-brain&seed=42&count=4096&controls=%5B6.15%2C1.6%2C0.375%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23796,12 +23976,12 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Localized pacemaker drive · Strong competition. Keep pointer stimulation disabled and lower the firing threshold into the intrinsic pacemaker response range. Observe 0.5, 2, 10 and 30 simulated seconds for spontaneous local pulses and their coupling-dependent spread.",
+    "description": "Localized pacemaker drive · Strong competition. Pointer stimulation is disabled. With coupling 6.15 and threshold 0.375, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "previewSteps": [
-      30,
+      1,
+      12,
       120,
-      600,
-      1800
+      900
     ]
   },
   {
@@ -23814,11 +23994,11 @@ export const presets=[
     "controls": [
       7.1,
       1.6,
-      1.05,
+      0.4,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23828,17 +24008,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Localized pacemaker drive · Dominant process. Pointer stimulation is disabled. With coupling 7.1 and threshold 0.4, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 7.1,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 1.05
+      "contextValue": 0.4
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--dominant-process&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.1%2C1.6%2C1.05%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--dominant-process&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.1%2C1.6%2C0.4%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23847,7 +24027,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Localized pacemaker drive · Dominant process. Pointer stimulation is disabled. With coupling 7.1 and threshold 0.4, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
+    "previewSteps": [
+      1,
+      12,
+      120,
+      900
+    ]
   },
   {
     "id": "localized-pacemaker--bounded-extreme",
@@ -23859,11 +24045,11 @@ export const presets=[
     "controls": [
       7.85,
       1.6,
-      1.525,
+      0.425,
       0.3
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.75,
       "yaw": 0,
       "pitch": 0
     },
@@ -23873,17 +24059,17 @@ export const presets=[
       "down": false,
       "inside": false
     },
-    "expected": "Activity recurs from a stable source region. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Localized pacemaker drive · Bounded extreme. Pointer stimulation is disabled. With coupling 7.85 and threshold 0.425, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
     "focus": {
       "controlIndex": 0,
       "label": "Excitatory coupling",
       "value": 7.85,
       "contextIndex": 2,
       "contextLabel": "Firing threshold",
-      "contextValue": 1.525
+      "contextValue": 0.425
     },
     "previewPath": "/particle-universe/previews/localized-pacemaker--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--bounded-extreme&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.85%2C1.6%2C1.525%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=localized-pacemaker--bounded-extreme&demo=neural-particle-brain&seed=42&count=4096&controls=%5B7.85%2C1.6%2C0.425%2C0.3%5D&zoom=1.75&yaw=0&pitch=0&interaction=%7B%22x%22%3A-0.6%2C%22y%22%3A0%2C%22down%22%3Afalse%2C%22inside%22%3Afalse%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -23892,7 +24078,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Activity recurs from a stable source region. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Localized pacemaker drive · Bounded extreme. Pointer stimulation is disabled. With coupling 7.85 and threshold 0.425, compare the discharge of the same seeded membrane potentials with later activity sustained by the intrinsic periodic source at (−0.6, 0). Frames at 1 step, 0.2, 2 and 15 seconds separate initial charge from recurrent local drive and network propagation.",
+    "previewSteps": [
+      1,
+      12,
+      120,
+      900
+    ]
   },
   {
     "id": "nearest-target-pursuit--near-off",
@@ -25917,11 +26109,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Damage cooldown and repair · Near-off response. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -25931,7 +26121,7 @@ export const presets=[
       "contextValue": 0.1
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--near-off&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C0.1%2C0.1%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--near-off&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C0.1%2C0.1%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -25940,7 +26130,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Damage cooldown and repair · Near-off response. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--weak-coupling",
@@ -25965,11 +26155,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Damage cooldown and repair · Weak coupling. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -25979,7 +26167,7 @@ export const presets=[
       "contextValue": 0.29
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--weak-coupling&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C0.4%2C0.29%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--weak-coupling&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C0.4%2C0.29%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -25988,7 +26176,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Damage cooldown and repair · Weak coupling. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--gentle-isolation",
@@ -26013,11 +26201,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Damage cooldown and repair · Gentle isolation. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26027,7 +26213,7 @@ export const presets=[
       "contextValue": 0.13
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--gentle-isolation&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C0.8%2C0.13%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--gentle-isolation&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C0.8%2C0.13%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26036,7 +26222,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Damage cooldown and repair · Gentle isolation. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--resisted-growth",
@@ -26061,11 +26247,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Damage cooldown and repair · Resisted growth. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26075,7 +26259,7 @@ export const presets=[
       "contextValue": 0.41
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--resisted-growth&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C1.3%2C0.41%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--resisted-growth&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C1.3%2C0.41%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26084,7 +26268,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Damage cooldown and repair · Resisted growth. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--balanced-onset",
@@ -26109,11 +26293,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Damage cooldown and repair · Balanced onset. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26123,7 +26305,7 @@ export const presets=[
       "contextValue": 0.2
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--balanced-onset&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C1.9%2C0.2%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--balanced-onset&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C1.9%2C0.2%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26132,7 +26314,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Damage cooldown and repair · Balanced onset. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--coupled-transition",
@@ -26157,11 +26339,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Damage cooldown and repair · Coupled transition. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26171,7 +26351,7 @@ export const presets=[
       "contextValue": 0.33
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--coupled-transition&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C2.6%2C0.33%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--coupled-transition&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C2.6%2C0.33%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26180,7 +26360,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Damage cooldown and repair · Coupled transition. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--focused-drive",
@@ -26205,11 +26385,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Damage cooldown and repair · Focused drive. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26219,7 +26397,7 @@ export const presets=[
       "contextValue": 0.17
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--focused-drive&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C3.3%2C0.17%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--focused-drive&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C3.3%2C0.17%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26228,7 +26406,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Damage cooldown and repair · Focused drive. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--strong-competition",
@@ -26253,11 +26431,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Damage cooldown and repair · Strong competition. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26267,7 +26443,7 @@ export const presets=[
       "contextValue": 0.45
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--strong-competition&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C3.9%2C0.45%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--strong-competition&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C3.9%2C0.45%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26276,7 +26452,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Damage cooldown and repair · Strong competition. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--dominant-process",
@@ -26301,11 +26477,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Damage cooldown and repair · Dominant process. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26315,7 +26489,7 @@ export const presets=[
       "contextValue": 0.26
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--dominant-process&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C4.5%2C0.26%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--dominant-process&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C4.5%2C0.26%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26324,7 +26498,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Damage cooldown and repair · Dominant process. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "damage-cooldown-repair--bounded-extreme",
@@ -26349,11 +26523,9 @@ export const presets=[
       "x": 0,
       "y": 0,
       "down": true,
-      "inside": true,
-      "atStep": 240,
-      "forSteps": 90
+      "inside": true
     },
-    "expected": "A damaged shape breaks apart locally and then repairs itself. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Damage cooldown and repair · Bounded extreme. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery.",
     "focus": {
       "controlIndex": 3,
       "label": "Repair delay (seconds)",
@@ -26363,7 +26535,7 @@ export const presets=[
       "contextValue": 0.38
     },
     "previewPath": "/particle-universe/previews/damage-cooldown-repair--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--bounded-extreme&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C4.9%2C0.38%5D&zoom=0.95&yaw=0.24&pitch=0.18",
+    "url": "/visualizations/particle-universe.html?preset=damage-cooldown-repair--bounded-extreme&demo=nanomachine-construction&seed=42&count=4096&controls=%5B0%2C3%2C0.6%2C4.9%2C0.38%5D&zoom=0.95&yaw=0.24&pitch=0.18&interaction=%7B%22x%22%3A0%2C%22y%22%3A0%2C%22down%22%3Atrue%2C%22inside%22%3Atrue%7D",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26372,7 +26544,7 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "A damaged shape breaks apart locally and then repairs itself. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Damage cooldown and repair · Bounded extreme. Hold the pointer continuously at the center from the first step: repeated local damage competes with cooldown, adhesion and repair. Compare persistent disruption with reconstruction around the held damage region. The pointer remains held throughout the preview; release it to inspect full recovery."
   },
   {
     "id": "bounded-confidence-exchange--near-off",
@@ -26382,27 +26554,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.08,
-      0.7,
-      0.08,
-      0.25
+      0.3,
+      5,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Bounded-confidence opinion exchange · Near-off response. Confidence 0.3 admits or rejects opinion differences while influence 5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 0.08,
+      "value": 0.3,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 0.7
+      "contextValue": 5
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--near-off&demo=social-consensus&seed=42&count=4096&controls=%5B0.08%2C0.7%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--near-off&demo=social-consensus&seed=42&count=4096&controls=%5B0.3%2C5%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26411,7 +26583,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Bounded-confidence opinion exchange · Near-off response. Confidence 0.3 admits or rejects opinion differences while influence 5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--weak-coupling",
@@ -26421,27 +26599,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.18,
-      2.75,
-      0.08,
-      0.25
+      0.44,
+      2,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Bounded-confidence opinion exchange · Weak coupling. Confidence 0.44 admits or rejects opinion differences while influence 2 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 0.18,
+      "value": 0.44,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 2.75
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--weak-coupling&demo=social-consensus&seed=42&count=4096&controls=%5B0.18%2C2.75%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--weak-coupling&demo=social-consensus&seed=42&count=4096&controls=%5B0.44%2C2%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26450,7 +26628,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Bounded-confidence opinion exchange · Weak coupling. Confidence 0.44 admits or rejects opinion differences while influence 2 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--gentle-isolation",
@@ -26460,27 +26644,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.32,
-      1,
-      0.08,
-      0.25
+      0.6,
+      5,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Bounded-confidence opinion exchange · Gentle isolation. Confidence 0.6 admits or rejects opinion differences while influence 5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 0.32,
+      "value": 0.6,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 1
+      "contextValue": 5
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--gentle-isolation&demo=social-consensus&seed=42&count=4096&controls=%5B0.32%2C1%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--gentle-isolation&demo=social-consensus&seed=42&count=4096&controls=%5B0.6%2C5%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26489,7 +26673,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Bounded-confidence opinion exchange · Gentle isolation. Confidence 0.6 admits or rejects opinion differences while influence 5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--resisted-growth",
@@ -26499,27 +26689,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.52,
-      4,
-      0.08,
-      0.25
+      0.8,
+      0.75,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Bounded-confidence opinion exchange · Resisted growth. Confidence 0.8 admits or rejects opinion differences while influence 0.75 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 0.52,
+      "value": 0.8,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 4
+      "contextValue": 0.75
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--resisted-growth&demo=social-consensus&seed=42&count=4096&controls=%5B0.52%2C4%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--resisted-growth&demo=social-consensus&seed=42&count=4096&controls=%5B0.8%2C0.75%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26528,7 +26718,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Bounded-confidence opinion exchange · Resisted growth. Confidence 0.8 admits or rejects opinion differences while influence 0.75 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--balanced-onset",
@@ -26538,27 +26734,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.78,
-      1.75,
-      0.08,
-      0.25
+      1,
+      0.25,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Bounded-confidence opinion exchange · Balanced onset. Confidence 1 admits or rejects opinion differences while influence 0.25 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 0.78,
+      "value": 1,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 1.75
+      "contextValue": 0.25
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--balanced-onset&demo=social-consensus&seed=42&count=4096&controls=%5B0.78%2C1.75%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--balanced-onset&demo=social-consensus&seed=42&count=4096&controls=%5B1%2C0.25%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26567,7 +26763,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Bounded-confidence opinion exchange · Balanced onset. Confidence 1 admits or rejects opinion differences while influence 0.25 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--coupled-transition",
@@ -26577,27 +26779,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.04,
-      3.2,
-      0.08,
-      0.25
+      1.2,
+      1,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Bounded-confidence opinion exchange · Coupled transition. Confidence 1.2 admits or rejects opinion differences while influence 1 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 1.04,
+      "value": 1.2,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 3.2
+      "contextValue": 1
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--coupled-transition&demo=social-consensus&seed=42&count=4096&controls=%5B1.04%2C3.2%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--coupled-transition&demo=social-consensus&seed=42&count=4096&controls=%5B1.2%2C1%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26606,7 +26808,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Bounded-confidence opinion exchange · Coupled transition. Confidence 1.2 admits or rejects opinion differences while influence 1 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--focused-drive",
@@ -26616,27 +26824,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.3,
       1.4,
-      0.08,
-      0.25
+      1.6,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Bounded-confidence opinion exchange · Focused drive. Confidence 1.4 admits or rejects opinion differences while influence 1.6 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 1.3,
+      "value": 1.4,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 1.4
+      "contextValue": 1.6
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--focused-drive&demo=social-consensus&seed=42&count=4096&controls=%5B1.3%2C1.4%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--focused-drive&demo=social-consensus&seed=42&count=4096&controls=%5B1.4%2C1.6%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26645,7 +26853,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Bounded-confidence opinion exchange · Focused drive. Confidence 1.4 admits or rejects opinion differences while influence 1.6 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--strong-competition",
@@ -26655,27 +26869,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.54,
-      4.5,
-      0.08,
-      0.25
+      1.6,
+      2.5,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Bounded-confidence opinion exchange · Strong competition. Confidence 1.6 admits or rejects opinion differences while influence 2.5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 1.54,
+      "value": 1.6,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 4.5
+      "contextValue": 2.5
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--strong-competition&demo=social-consensus&seed=42&count=4096&controls=%5B1.54%2C4.5%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--strong-competition&demo=social-consensus&seed=42&count=4096&controls=%5B1.6%2C2.5%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26684,7 +26898,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Bounded-confidence opinion exchange · Strong competition. Confidence 1.6 admits or rejects opinion differences while influence 2.5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--dominant-process",
@@ -26694,27 +26914,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.78,
-      2.35,
-      0.08,
-      0.25
+      1.8,
+      3.5,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Bounded-confidence opinion exchange · Dominant process. Confidence 1.8 admits or rejects opinion differences while influence 3.5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 1.78,
+      "value": 1.8,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 2.35
+      "contextValue": 3.5
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--dominant-process&demo=social-consensus&seed=42&count=4096&controls=%5B1.78%2C2.35%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--dominant-process&demo=social-consensus&seed=42&count=4096&controls=%5B1.8%2C3.5%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26723,7 +26943,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Bounded-confidence opinion exchange · Dominant process. Confidence 1.8 admits or rejects opinion differences while influence 3.5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "bounded-confidence-exchange--bounded-extreme",
@@ -26733,27 +26959,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.96,
-      3.7,
-      0.08,
-      0.25
+      2,
+      5,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Narrow bounds preserve several clusters while broad bounds permit convergence. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Bounded-confidence opinion exchange · Bounded extreme. Confidence 2 admits or rejects opinion differences while influence 5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
     "focus": {
       "controlIndex": 0,
       "label": "Confidence bound",
-      "value": 1.96,
+      "value": 2,
       "contextIndex": 1,
       "contextLabel": "Influence rate",
-      "contextValue": 3.7
+      "contextValue": 5
     },
     "previewPath": "/particle-universe/previews/bounded-confidence-exchange--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--bounded-extreme&demo=social-consensus&seed=42&count=4096&controls=%5B1.96%2C3.7%2C0.08%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=bounded-confidence-exchange--bounded-extreme&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C5%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26762,7 +26988,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Narrow bounds preserve several clusters while broad bounds permit convergence. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Bounded-confidence opinion exchange · Bounded extreme. Confidence 2 admits or rejects opinion differences while influence 5 sets the exchange speed. No agents are pinned and bridge strength is 2, so accepted contacts can change community means. The same close view and 0.5, 2, 5 and 10 second checkpoints compare persistent clusters with partial or broad agreement; color encodes the computed opinion.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--near-off",
@@ -26772,27 +27004,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.3,
-      1,
-      0.02,
-      0.25
+      2,
+      4.9,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Stubborn opinion pinning · Near-off response. Pin fraction 0 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.02,
+      "value": 0,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.3
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--near-off&demo=social-consensus&seed=42&count=4096&controls=%5B0.3%2C1%2C0.02%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--near-off&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26801,7 +27033,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Stubborn opinion pinning · Near-off response. Pin fraction 0 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--weak-coupling",
@@ -26811,27 +27049,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.1,
-      1,
-      0.06,
-      0.25
+      2,
+      4.9,
+      0.01,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Stubborn opinion pinning · Weak coupling. Pin fraction 0.01 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.06,
+      "value": 0.01,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.1
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--weak-coupling&demo=social-consensus&seed=42&count=4096&controls=%5B1.1%2C1%2C0.06%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--weak-coupling&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.01%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26840,7 +27078,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Stubborn opinion pinning · Weak coupling. Pin fraction 0.01 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--gentle-isolation",
@@ -26850,27 +27094,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.42,
-      1,
-      0.12,
-      0.25
+      2,
+      4.9,
+      0.03,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Stubborn opinion pinning · Gentle isolation. Pin fraction 0.03 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.12,
+      "value": 0.03,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.42
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--gentle-isolation&demo=social-consensus&seed=42&count=4096&controls=%5B0.42%2C1%2C0.12%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--gentle-isolation&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.03%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26879,7 +27123,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Stubborn opinion pinning · Gentle isolation. Pin fraction 0.03 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--resisted-growth",
@@ -26889,27 +27139,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.6,
-      1,
-      0.2,
-      0.25
+      2,
+      4.9,
+      0.06,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Stubborn opinion pinning · Resisted growth. Pin fraction 0.06 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.2,
+      "value": 0.06,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.6
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--resisted-growth&demo=social-consensus&seed=42&count=4096&controls=%5B1.6%2C1%2C0.2%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--resisted-growth&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.06%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26918,7 +27168,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Stubborn opinion pinning · Resisted growth. Pin fraction 0.06 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--balanced-onset",
@@ -26928,27 +27184,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.72,
-      1,
-      0.3,
-      0.25
+      2,
+      4.9,
+      0.11,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Stubborn opinion pinning · Balanced onset. Pin fraction 0.11 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.3,
+      "value": 0.11,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.72
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--balanced-onset&demo=social-consensus&seed=42&count=4096&controls=%5B0.72%2C1%2C0.3%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--balanced-onset&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.11%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26957,7 +27213,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Stubborn opinion pinning · Balanced onset. Pin fraction 0.11 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--coupled-transition",
@@ -26967,27 +27229,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.28,
-      1,
-      0.42,
-      0.25
+      2,
+      4.9,
+      0.19,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Stubborn opinion pinning · Coupled transition. Pin fraction 0.19 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.42,
+      "value": 0.19,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.28
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--coupled-transition&demo=social-consensus&seed=42&count=4096&controls=%5B1.28%2C1%2C0.42%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--coupled-transition&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.19%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -26996,7 +27258,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Stubborn opinion pinning · Coupled transition. Pin fraction 0.19 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--focused-drive",
@@ -27006,27 +27274,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.58,
-      1,
-      0.52,
-      0.25
+      2,
+      4.9,
+      0.3,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Stubborn opinion pinning · Focused drive. Pin fraction 0.3 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.52,
+      "value": 0.3,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.58
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--focused-drive&demo=social-consensus&seed=42&count=4096&controls=%5B0.58%2C1%2C0.52%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--focused-drive&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.3%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27035,7 +27303,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Stubborn opinion pinning · Focused drive. Pin fraction 0.3 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--strong-competition",
@@ -27045,27 +27319,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.8,
-      1,
-      0.62,
-      0.25
+      2,
+      4.9,
+      0.44,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Stubborn opinion pinning · Strong competition. Pin fraction 0.44 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.62,
+      "value": 0.44,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.8
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--strong-competition&demo=social-consensus&seed=42&count=4096&controls=%5B1.8%2C1%2C0.62%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--strong-competition&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.44%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27074,7 +27348,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Stubborn opinion pinning · Strong competition. Pin fraction 0.44 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--dominant-process",
@@ -27084,27 +27364,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.96,
-      1,
-      0.71,
-      0.25
+      2,
+      4.9,
+      0.6,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Stubborn opinion pinning · Dominant process. Pin fraction 0.6 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.71,
+      "value": 0.6,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.96
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--dominant-process&demo=social-consensus&seed=42&count=4096&controls=%5B0.96%2C1%2C0.71%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--dominant-process&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.6%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27113,7 +27393,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Stubborn opinion pinning · Dominant process. Pin fraction 0.6 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "stubborn-opinion-pinning--bounded-extreme",
@@ -27123,27 +27409,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.48,
-      1,
-      0.78,
-      0.25
+      2,
+      4.9,
+      0.8,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Persistent minorities can anchor otherwise changing communities. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Stubborn opinion pinning · Bounded extreme. Pin fraction 0.8 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
     "focus": {
       "controlIndex": 2,
       "label": "Stubborn fraction",
-      "value": 0.78,
+      "value": 0.8,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.48
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/stubborn-opinion-pinning--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--bounded-extreme&demo=social-consensus&seed=42&count=4096&controls=%5B1.48%2C1%2C0.78%2C0.25%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=stubborn-opinion-pinning--bounded-extreme&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4.9%2C0.8%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27152,7 +27438,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Persistent minorities can anchor otherwise changing communities. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Stubborn opinion pinning · Bounded extreme. Pin fraction 0.8 of the same seeded agents to their original opinions while confidence 2, influence 4.9 and bridge strength 2 allow everyone else to exchange broadly. Compare the retained colored minorities and moving community means at 0.5, 2, 5 and 10 seconds in the same close view; color encodes opinion rather than a display palette.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--near-off",
@@ -27162,27 +27454,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.3,
-      1,
-      0.08,
-      0.05
+      2,
+      4,
+      0,
+      0
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears.",
+    "expected": "Sparse intercommunity bridge contacts · Near-off response. Bridge strength 0 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 0.05,
+      "value": 0,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.3
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--near-off.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--near-off&demo=social-consensus&seed=42&count=4096&controls=%5B0.3%2C1%2C0.08%2C0.05%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--near-off&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27191,7 +27483,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Suppress the focal process while keeping a weak surrounding context; inspect whether its characteristic outcome disappears."
+    "description": "Sparse intercommunity bridge contacts · Near-off response. Bridge strength 0 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--weak-coupling",
@@ -27201,27 +27499,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.1,
-      1,
-      0.08,
-      0.15
+      2,
+      4,
+      0,
+      0.025
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Keep the focal process weak against a moderate competing process; inspect localized or delayed response.",
+    "expected": "Sparse intercommunity bridge contacts · Weak coupling. Bridge strength 0.025 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 0.15,
+      "value": 0.025,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.1
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--weak-coupling.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--weak-coupling&demo=social-consensus&seed=42&count=4096&controls=%5B1.1%2C1%2C0.08%2C0.15%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--weak-coupling&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.025%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27230,7 +27528,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Keep the focal process weak against a moderate competing process; inspect localized or delayed response."
+    "description": "Sparse intercommunity bridge contacts · Weak coupling. Bridge strength 0.025 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--gentle-isolation",
@@ -27240,27 +27544,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.42,
-      1,
-      0.08,
-      0.3
+      2,
+      4,
+      0,
+      0.075
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Run both coupled processes gently so the early causal sequence remains readable.",
+    "expected": "Sparse intercommunity bridge contacts · Gentle isolation. Bridge strength 0.075 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 0.3,
+      "value": 0.075,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.42
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--gentle-isolation.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--gentle-isolation&demo=social-consensus&seed=42&count=4096&controls=%5B0.42%2C1%2C0.08%2C0.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--gentle-isolation&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.075%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27269,7 +27573,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Run both coupled processes gently so the early causal sequence remains readable."
+    "description": "Sparse intercommunity bridge contacts · Gentle isolation. Bridge strength 0.075 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--resisted-growth",
@@ -27279,27 +27589,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.6,
-      1,
-      0.08,
-      0.5
+      2,
+      4,
+      0,
+      0.15
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. A stronger context competes with the focal process; inspect incomplete or redirected organization.",
+    "expected": "Sparse intercommunity bridge contacts · Resisted growth. Bridge strength 0.15 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 0.5,
+      "value": 0.15,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.6
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--resisted-growth.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--resisted-growth&demo=social-consensus&seed=42&count=4096&controls=%5B1.6%2C1%2C0.08%2C0.5%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--resisted-growth&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.15%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27308,7 +27618,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. A stronger context competes with the focal process; inspect incomplete or redirected organization."
+    "description": "Sparse intercommunity bridge contacts · Resisted growth. Bridge strength 0.15 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--balanced-onset",
@@ -27318,27 +27634,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.72,
-      1,
-      0.08,
-      0.75
+      2,
+      4,
+      0,
+      0.25
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Look for the onset of sustained organization with neither process close to its upper limit.",
+    "expected": "Sparse intercommunity bridge contacts · Balanced onset. Bridge strength 0.25 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 0.75,
+      "value": 0.25,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.72
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--balanced-onset.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--balanced-onset&demo=social-consensus&seed=42&count=4096&controls=%5B0.72%2C1%2C0.08%2C0.75%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--balanced-onset&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.25%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27347,7 +27663,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Look for the onset of sustained organization with neither process close to its upper limit."
+    "description": "Sparse intercommunity bridge contacts · Balanced onset. Bridge strength 0.25 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--coupled-transition",
@@ -27357,27 +27679,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.28,
-      1,
-      0.08,
-      1.05
+      2,
+      4,
+      0,
+      0.4
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Increase both contributions and inspect the transition in the recorded state and morphology.",
+    "expected": "Sparse intercommunity bridge contacts · Coupled transition. Bridge strength 0.4 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 1.05,
+      "value": 0.4,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.28
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--coupled-transition.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--coupled-transition&demo=social-consensus&seed=42&count=4096&controls=%5B1.28%2C1%2C0.08%2C1.05%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--coupled-transition&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.4%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27386,7 +27708,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Increase both contributions and inspect the transition in the recorded state and morphology."
+    "description": "Sparse intercommunity bridge contacts · Coupled transition. Bridge strength 0.4 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--focused-drive",
@@ -27396,27 +27724,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.58,
-      1,
-      0.08,
-      1.3
+      2,
+      4,
+      0,
+      0.6
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Give the focal process more influence than its context; inspect its expected signature more directly.",
+    "expected": "Sparse intercommunity bridge contacts · Focused drive. Bridge strength 0.6 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 1.3,
+      "value": 0.6,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.58
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--focused-drive.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--focused-drive&demo=social-consensus&seed=42&count=4096&controls=%5B0.58%2C1%2C0.08%2C1.3%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--focused-drive&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.6%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27425,7 +27753,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Give the focal process more influence than its context; inspect its expected signature more directly."
+    "description": "Sparse intercommunity bridge contacts · Focused drive. Bridge strength 0.6 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--strong-competition",
@@ -27435,27 +27769,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.8,
-      1,
-      0.08,
-      1.55
+      2,
+      4,
+      0,
+      0.9
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics.",
+    "expected": "Sparse intercommunity bridge contacts · Strong competition. Bridge strength 0.9 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 1.55,
+      "value": 0.9,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.8
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--strong-competition.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--strong-competition&demo=social-consensus&seed=42&count=4096&controls=%5B1.8%2C1%2C0.08%2C1.55%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--strong-competition&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C0.9%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27464,7 +27798,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Put both processes under stronger drive; inspect competition, damping and numerical diagnostics."
+    "description": "Sparse intercommunity bridge contacts · Strong competition. Bridge strength 0.9 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--dominant-process",
@@ -27474,27 +27814,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      0.96,
-      1,
-      0.08,
-      1.775
+      2,
+      4,
+      0,
+      1.325
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates.",
+    "expected": "Sparse intercommunity bridge contacts · Dominant process. Bridge strength 1.325 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 1.775,
+      "value": 1.325,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 0.96
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--dominant-process.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--dominant-process&demo=social-consensus&seed=42&count=4096&controls=%5B0.96%2C1%2C0.08%2C1.775%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--dominant-process&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C1.325%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27503,7 +27843,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Make the focal rule dominant in a moderate context; inspect whether its outcome strengthens or saturates."
+    "description": "Sparse intercommunity bridge contacts · Dominant process. Bridge strength 1.325 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "sparse-intercommunity-bridges--bounded-extreme",
@@ -27513,27 +27859,27 @@ export const presets=[
     "seed": 42,
     "count": 4096,
     "controls": [
-      1.48,
-      1,
-      0.08,
-      1.95
+      2,
+      4,
+      0,
+      2
     ],
     "camera": {
-      "zoom": 1,
+      "zoom": 1.3,
       "yaw": 0,
       "pitch": 0
     },
-    "expected": "Additional bridges create exchange between otherwise separated communities. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism.",
+    "expected": "Sparse intercommunity bridge contacts · Bounded extreme. Bridge strength 2 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
     "focus": {
       "controlIndex": 3,
       "label": "Bridge contacts",
-      "value": 1.95,
+      "value": 2,
       "contextIndex": 0,
       "contextLabel": "Confidence bound",
-      "contextValue": 1.48
+      "contextValue": 2
     },
     "previewPath": "/particle-universe/previews/sparse-intercommunity-bridges--bounded-extreme.webp",
-    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--bounded-extreme&demo=social-consensus&seed=42&count=4096&controls=%5B1.48%2C1%2C0.08%2C1.95%5D&zoom=1&yaw=0&pitch=0",
+    "url": "/visualizations/particle-universe.html?preset=sparse-intercommunity-bridges--bounded-extreme&demo=social-consensus&seed=42&count=4096&controls=%5B2%2C4%2C0%2C2%5D&zoom=1.3&yaw=0&pitch=0",
     "status": {
       "authored": true,
       "sourceTested": true,
@@ -27542,7 +27888,13 @@ export const presets=[
       "previewVerified": false,
       "visuallyDistinctVerified": false
     },
-    "description": "Additional bridges create exchange between otherwise separated communities. Approach the supported upper range while retaining context; inspect saturation and stability rather than assuming greater realism."
+    "description": "Sparse intercommunity bridge contacts · Bounded extreme. Bridge strength 2 weights synthetic cross-community contacts against local neighbors. Broad confidence 2, influence 4 and no pinned agents make the effect observable as changing community opinions. The same close view and 0.5, 2, 5 and 10 second checkpoints contrast slow intercommunity leakage with faster agreement; opinion determines color.",
+    "previewSteps": [
+      30,
+      120,
+      300,
+      600
+    ]
   },
   {
     "id": "desired-velocity-relaxation--near-off",
