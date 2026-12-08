@@ -28,7 +28,7 @@ try{
  await page.evaluate(()=>{window.atlas.audit=true;window.atlas.pause(true);});
  report.adapter=await page.evaluate(()=>{const i=window.atlas.engine.info;return {vendor:i.vendor,architecture:i.architecture,device:i.device,description:i.description,userAgent:navigator.userAgent};});
  report.backend=/swiftshader|llvmpipe|software/i.test(JSON.stringify(report.adapter))?'software WebGPU':'native WebGPU';
- check('native WebGPU adapter',report.backend==='native WebGPU',report.adapter);
+ check('requested WebGPU adapter',report.backend===(process.env.PARTICLE_ATLAS_SOFTWARE==='1'?'software WebGPU':'native WebGPU'),report.adapter);
  const {DEFAULT_RULE_CONFIG,RULE_LAYERS,sanitizeRuleConfig}=await import('../public/particle-universe/rules.js');
  phase='default composition';const defaults=await runConfig(DEFAULT_RULE_CONFIG,360);check('default composed rules compile and run finite GPU state',finite(defaults),{id:defaults.id,stats:defaults.stats});
  check('resource and communication fields evolve',stateDelta(defaults.fieldInitial,defaults.fieldFinal)>1, stateDelta(defaults.fieldInitial,defaults.fieldFinal));
