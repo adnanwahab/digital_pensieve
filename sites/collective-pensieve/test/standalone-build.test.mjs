@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url';
 test('standalone HTML compiles and preserves the $$ selector', () => {
  const build = fileURLToPath(new URL('../scripts/build.mjs',import.meta.url));
  execFileSync(process.execPath,[build],{stdio:'pipe'});
- const html=readFileSync(new URL('../../collective-pensieve-demo.html',import.meta.url),'utf8');
+ const html=readFileSync(new URL('../dist/collective-pensieve-demo.html',import.meta.url),'utf8');
  assert.match(html,/function \$\$\(selector\)/);
  assert.match(html,/function startCanvasFallback\(reason\)/);
  assert.match(html,/function renderGraphFallback\(summary\)/);
@@ -21,6 +21,7 @@ test('standalone HTML compiles and preserves the $$ selector', () => {
  const dir=mkdtempSync(join(tmpdir(),'pensieve-standalone-'));
  try {
   const file=join(dir,'standalone.mjs');writeFileSync(file,match[1]);
-  execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
+  // Bun executes a module passed with --check; use Node's parse-only check.
+  execFileSync(process.versions.bun?'node':process.execPath,['--check',file],{stdio:'pipe'});
  } finally{rmSync(dir,{recursive:true,force:true});}
 });

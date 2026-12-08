@@ -1,12 +1,13 @@
 /** Bounded Cloudflare-native archival. D1 is a durable outbox; R2 is the physical source of truth. */
 import {DEFAULT_DAY, VERSION, validDay} from '../public/generator.mjs';
-import {MAX_PACKS, PACK_SIZE, isValidPack, writePack, reconcilePack, readPack} from './archive.mjs';
+import {MAX_PACKS, PACK_SIZE, isValidPack, writePack, reconcilePack} from './archive.mjs';
 
 export class PipelineError extends Error {
   constructor(status,message){super(message);this.status=status;this.name='PipelineError';}
 }
 const LIMIT_USD=25, PILOT_PACKS=1000, DISPATCH_LEASE_MS=120000, JOB_LEASE_MS=600000;
 const now=()=>new Date().toISOString();
+const sampleIndexes=packs=>packs>0?[0,Math.min(1,packs-1),Math.floor((packs-1)/2),packs-1].filter((value,index,array)=>array.indexOf(value)===index):[];
 const changes=result=>Number(result?.meta?.changes??result?.changes??0);
 const rows=result=>result?.results||[];
 function dayValue(day=DEFAULT_DAY){if(!validDay(day)||day!==DEFAULT_DAY)throw new PipelineError(400,`This deployment archives only ${DEFAULT_DAY}`);return day;}
@@ -84,7 +85,7 @@ export async function startRun(env,input={}){
   if(targetPacks<totals.stored_packs||(previous&&targetPacks<previous.next_pack))throw new PipelineError(409,'Cannot shrink a run below already stored or dispatched packs');
   const stamp=now();
   await env.META_DB.prepare(`INSERT INTO archive_runs(day,next_pack,target_packs,per_tick,active,created_at,updated_at,state,max_pending,max_attempts,started_at)
-    VALUES(?,?,?,?,1,?,?,'running',?,?,?) ON CONFLICT(day) DO UPDATE SET target_packs=excluded.target_packs,per_tick=excluded.per_tick,active=1,updated_at=excluded.updated_at,state='running',max_pending=excluded.max_pending,max_attempts=excluded.max_attempts,pause_reason=NULL,inventory_cursor=NULL,inventory_packs=0,inventory_bytes=0,reconciled_at=NULL`)
+    VALUES(?,?,?,?,1,?,?,'running',?,?,?) ON CONFLICT(day) DO UPDATE SET target_packs=excluded.target_packs,per_tick=excluded.per_tick,active=1,updated_at=excluded.updated_at,state='running',max_pending=excluded.max_pending,max_attempts=excluded.max_attempts,pause_reason=NULL,inventory_cursor=NULL,inventory_packs=0,inventory_bytes=0,inventory_sample_cursor=0,reconciled_at=NULL`)
     .bind(day,previous?.next_pack||0,targetPacks,perTick,stamp,stamp,maxPending,maxAttempts,stamp).run();
   const baseline=await metricsFor(env,day);
   await audit(env,day,previous?'run-resumed':'run-started',{targetId,perTick,maxPending,maxAttempts,circuitBaseline:{failedAttempts:Number(baseline.failed_attempts||0),queueReceives:Number(baseline.queue_receives||0)}});
@@ -131,6 +132,7 @@ export async function dispatchRun(env,runOrDay=DEFAULT_DAY){
   try{
     run=await runFor(env,day);
     if(run.state==='verifying')return await inventoryStep(env,run);
+    if(run.state==='verifying-samples')return await inventorySampleStep(env,run);
     const approval=await approvalFor(env,day),cap=dailyCap(approval),utcDay=new Date().toISOString().slice(0,10);
     if(run.state==='waiting-daily-quota'){
       const daily=await env.META_DB.prepare('SELECT messages_reserved FROM archive_dispatch_daily WHERE utc_day=?').bind(utcDay).first();
@@ -288,13 +290,52 @@ async function inventoryStep(env,run){
   }
   const totals=await totalsFor(env,run.day);
   if(packs!==run.target_packs||totals.stored_packs!==packs||totals.stored_bytes!==bytes){await pauseRun(env,run.day,'R2 inventory totals do not match the physical D1 index');return {ok:false,reason:'inventory-mismatch'};}
-  const sample=[0,Math.min(1,packs-1),Math.floor((packs-1)/2),packs-1].filter((v,i,a)=>a.indexOf(v)===i);
-  for(const index of sample){if(!await readPack(env.JOURNALS,run.day,index)){await pauseRun(env,run.day,'A decompressed completion sample is missing from R2');return {ok:false,reason:'sample-missing'};}}
-  await metric(env,run.day,{r2Reads:sample.length});
+  await env.META_DB.prepare("UPDATE archive_runs SET state='verifying-samples',inventory_cursor=NULL,inventory_packs=?,inventory_bytes=?,inventory_sample_cursor=0,updated_at=? WHERE day=? AND active=1")
+    .bind(packs,bytes,now(),run.day).run();
+  await audit(env,run.day,'inventory-objects-reconciled',{packs,bytes});
+  return {ok:true,dispatched:0,state:'verifying-samples',inventoryPacks:packs,inventorySamplesVerified:0,inventorySamplesTotal:sampleIndexes(packs).length};
+}
+
+/** Free-plan invocations have a small CPU budget: decode at most one pack per tick. */
+async function inventorySampleStep(env,run){
+  const samples=sampleIndexes(run.target_packs),cursor=Number(run.inventory_sample_cursor||0);
+  const totals=await totalsFor(env,run.day);
+  if(totals.stored_packs!==run.target_packs||totals.stored_packs!==run.inventory_packs||totals.stored_bytes!==run.inventory_bytes){
+    await pauseRun(env,run.day,'Physical archive changed while decompressed samples were being verified');return {ok:false,reason:'inventory-mismatch'};
+  }
+  if(cursor<samples.length){
+    const index=samples[cursor];
+    try{
+      // This helper validates actual gzip bytes and all record IDs, and quarantines
+      // missing/corrupt metadata so those records immediately stop counting.
+      const result=await reconcilePack(env,run.day,index,{repair:false});
+      await metric(env,run.day,{r2Reads:result.telemetry?.r2Reads||0});
+      if(!result.ok||!result.stored){
+        await pauseRun(env,run.day,'A decompressed completion sample is missing from R2');
+        await audit(env,run.day,'inventory-sample-failed',{packIndex:index,status:result.status||'missing'});
+        return {ok:false,reason:'sample-missing',packIndex:index};
+      }
+      const advanced=await env.META_DB.prepare("UPDATE archive_runs SET inventory_sample_cursor=?,updated_at=? WHERE day=? AND active=1 AND state='verifying-samples' AND inventory_sample_cursor=?")
+        .bind(cursor+1,now(),run.day,cursor).run();
+      if(!changes(advanced))return {ok:true,dispatched:0,state:(await runFor(env,run.day))?.state||'paused',reason:'sample-progress-not-advanced'};
+    }catch(error){
+      await metric(env,run.day,{r2Reads:error.telemetry?.r2Reads||0});
+      await pauseRun(env,run.day,'A decompressed completion sample failed integrity verification');
+      await audit(env,run.day,'inventory-sample-failed',{packIndex:index,error:safeError(error)});
+      return {ok:false,reason:'sample-integrity-failed',packIndex:index};
+    }
+    if(cursor+1<samples.length)return {ok:true,dispatched:0,state:'verifying-samples',inventorySamplesVerified:cursor+1,inventorySamplesTotal:samples.length};
+  }
+  const latest=await totalsFor(env,run.day);
+  if(latest.stored_packs!==run.inventory_packs||latest.stored_bytes!==run.inventory_bytes){
+    await pauseRun(env,run.day,'Physical archive changed during completion sample verification');return {ok:false,reason:'inventory-mismatch'};
+  }
   const stamp=now();
-  await env.META_DB.prepare("UPDATE archive_runs SET active=0,state='complete',inventory_cursor=NULL,inventory_packs=?,inventory_bytes=?,reconciled_at=?,updated_at=? WHERE day=?").bind(packs,bytes,stamp,stamp,run.day).run();
-  await audit(env,run.day,'run-reconciled-complete',{packs,records:packs*PACK_SIZE,bytes,sampledPackIndexes:sample});
-  return {ok:true,dispatched:0,state:'complete',physicalArchivedJournals:packs*PACK_SIZE,r2ArchiveObjects:packs};
+  const completed=await env.META_DB.prepare("UPDATE archive_runs SET active=0,state='complete',reconciled_at=?,updated_at=? WHERE day=? AND active=1 AND state='verifying-samples' AND inventory_sample_cursor=?")
+    .bind(stamp,stamp,run.day,samples.length).run();
+  if(!changes(completed))return {ok:true,dispatched:0,state:(await runFor(env,run.day))?.state||'paused',reason:'completion-not-advanced'};
+  await audit(env,run.day,'run-reconciled-complete',{packs:run.inventory_packs,records:run.inventory_packs*PACK_SIZE,bytes:run.inventory_bytes,sampledPackIndexes:samples});
+  return {ok:true,dispatched:0,state:'complete',physicalArchivedJournals:run.inventory_packs*PACK_SIZE,r2ArchiveObjects:run.inventory_packs,inventorySamplesVerified:samples.length,inventorySamplesTotal:samples.length};
 }
 
 /** Bounded full-byte integrity checks and optional repair. Missing/corrupt metadata is excluded by totals triggers. */
@@ -322,7 +363,7 @@ export async function pipelineStatus(env,day=DEFAULT_DAY){
   return {
     physicalArchivedJournals:Number(totals.stored_records||0),r2ArchiveObjects:stored,bytesStored:Number(totals.stored_bytes||0),
     pendingPacks:Number(jobs.pending||0)+Number(jobs.queued||0)+Number(jobs.processing||0),failedPacks:Number(jobs.failed||0),
-    archiveProgress:{storedPacks:stored,targetPacks:target,dispatchedPacks:Number(run?.next_pack||0),state,percent:target?Math.min(100,100*stored/target):0,inventoryPacks:Number(run?.inventory_packs||0),reconciledAt:staleCompletion?null:run?.reconciled_at||null,pauseReason:staleCompletion?'Physical archive no longer matches its completed inventory':run?.pause_reason||null},
+    archiveProgress:{storedPacks:stored,targetPacks:target,dispatchedPacks:Number(run?.next_pack||0),state,percent:target?Math.min(100,100*stored/target):0,inventoryPacks:Number(run?.inventory_packs||0),inventorySamplesVerified:Number(run?.inventory_sample_cursor||0),inventorySamplesTotal:sampleIndexes(target).length,reconciledAt:staleCompletion?null:run?.reconciled_at||null,pauseReason:staleCompletion?'Physical archive no longer matches its completed inventory':run?.pause_reason||null},
     metrics:{queueSends:Number(metrics.queue_sends||0),queueReceives:received,retryCount:Number(metrics.retries||0),failedAttempts:failures,errorRate:received?failures/received:0,r2Reads:Number(metrics.r2_reads||0),r2Writes:Number(metrics.r2_writes||0),avgCompressedBytes:stored?totals.stored_bytes/stored:0,avgProcessingMs:Number(metrics.successful_jobs)?Number(metrics.processing_wall_ms)/Number(metrics.successful_jobs):null,cpuMs:approval?.cpu_ms_measured??null,cpuSource:approval?'Provider pilot measurements':'Unmeasured; wall time is not CPU time'},
     cost:{budgetUsd:Number(approval?.budget_usd||LIMIT_USD),projectedUsd:approval?.projected_usd??null,measuredUsd:approval?.measured_usd??null,approvalRequired:!valid,basis:evidence.basis||'Full-scale run requires provider pilot measurements and verified quotas',validUntil:approval?.valid_until||null,planVerified:evidence.planVerified||null,quotaPolicy:evidence.quotaPolicy||null},
     runs:run?[{...run,state,reconciled_at:staleCompletion?null:run.reconciled_at}]:[],

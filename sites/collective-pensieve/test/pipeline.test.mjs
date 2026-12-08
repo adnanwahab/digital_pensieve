@@ -9,6 +9,13 @@ const DAY='2026-12-07';
 const input=(targetId=2000,extra={})=>({day:DAY,targetId,perTick:2,confirm:'START_ARCHIVE_WITH_BILLING',...extra});
 function message(body){return {body,acks:0,retries:0,ack(){this.acks++;},retry(){this.retries++;}};}
 async function drain(state){for(const body of state.messages.splice(0))await processMessage(state.env,message(body));}
+async function finishInventory(state){
+ for(let i=0;i<6;i++){
+  if((await pipelineStatus(state.env)).archiveProgress.state==='complete')return;
+  await dispatchRun(state.env,DAY);
+ }
+ assert.equal((await pipelineStatus(state.env)).archiveProgress.state,'complete');
+}
 
 test('budget and input guards reject invalid ranges, missing confirmation, and unmeasured full generation',async()=>{
  const s=createBackend();
@@ -80,7 +87,7 @@ test('R2 success and actual metadata count, duplicate messages do not double cou
   await processMessage(s.env,message(s.messages[1]));status=await pipelineStatus(s.env);
   assert.equal(status.physicalArchivedJournals,2000);assert.ok(status.bytesStored>0);assert.equal(status.metrics.r2Writes,2);
   assert.notEqual(status.archiveProgress.state,'complete');
-  await dispatchRun(s.env,DAY);status=await pipelineStatus(s.env);
+  await finishInventory(s);status=await pipelineStatus(s.env);
   assert.equal(status.archiveProgress.state,'complete');assert.equal(status.runs[0].inventory_packs,2);
  }finally{s.close();}
 });
@@ -194,10 +201,60 @@ test('inventory mismatch prevents false completion and reconciliation removes kn
 test('quarantining a missing pack invalidates previously completed inventory and public completion state',async()=>{
  const s=createBackend();
  try{
-  await startRun(s.env,input(1000));await dispatchRun(s.env,DAY);await drain(s);await dispatchRun(s.env,DAY);
+  await startRun(s.env,input(1000));await dispatchRun(s.env,DAY);await drain(s);await finishInventory(s);
   assert.equal((await pipelineStatus(s.env)).archiveProgress.state,'complete');
   s.r2Objects.delete(packKey(DAY,0));await reconcileBatch(s.env,{day:DAY,packIndexes:[0]});
   const status=await pipelineStatus(s.env);assert.equal(status.physicalArchivedJournals,0);assert.equal(status.archiveProgress.state,'repair-needed');assert.equal(status.archiveProgress.reconciledAt,null);assert.equal(status.runs[0].active,0);
+ }finally{s.close();}
+});
+
+test('completion inventory decodes at most one persisted sample per invocation and resumes from its cursor',async()=>{
+ const s=createBackend();
+ try{
+  await startRun(s.env,input(6000,{perTick:6}));await dispatchRun(s.env,DAY);await drain(s);
+  let reads=s.calls.r2Get;
+  let step=await dispatchRun(s.env,DAY);
+  assert.equal(step.state,'verifying-samples');assert.equal(s.calls.r2Get,reads);
+  assert.equal((await pipelineStatus(s.env)).archiveProgress.inventorySamplesTotal,4);
+  const expected=[0,1,2,5],sampled=[],get=s.env.JOURNALS.get;
+  s.env.JOURNALS.get=async key=>{sampled.push(Number(key.match(/pack-(\d+)/)[1]));return get(key);};
+  for(let cursor=0;cursor<expected.length;cursor++){
+   reads=s.calls.r2Get;step=await dispatchRun(s.env,DAY);
+   assert.equal(s.calls.r2Get-reads,1);
+   const status=await pipelineStatus(s.env);assert.equal(status.archiveProgress.inventorySamplesVerified,cursor+1);
+   assert.equal(step.state,cursor===expected.length-1?'complete':'verifying-samples');
+   assert.equal(status.runs[0].active,cursor===expected.length-1?0:1);
+  }
+  assert.deepEqual(sampled,expected);
+ }finally{s.close();}
+});
+
+test('missing or corrupt completion samples are quarantined, excluded from counts, and explicitly paused',async()=>{
+ for(const corruption of ['missing','corrupt']){
+  const s=createBackend();
+  try{
+   await startRun(s.env,input(1000));await dispatchRun(s.env,DAY);await drain(s);await dispatchRun(s.env,DAY);
+   assert.equal((await pipelineStatus(s.env)).archiveProgress.state,'verifying-samples');
+   if(corruption==='missing')s.r2Objects.delete(packKey(DAY,0));
+   else s.r2Objects.set(packKey(DAY,0),new TextEncoder().encode('invalid gzip'));
+   const before=s.calls.r2Get,step=await dispatchRun(s.env,DAY),status=await pipelineStatus(s.env);
+   assert.equal(step.ok,false);assert.match(step.reason,/sample/);assert.equal(s.calls.r2Get-before,1);
+   assert.equal(status.physicalArchivedJournals,0);assert.equal(status.archiveProgress.state,'paused');
+   assert.equal(status.archiveProgress.inventorySamplesVerified,0);assert.equal(status.archiveProgress.reconciledAt,null);
+   assert.equal(s.sqlite.prepare('SELECT status FROM journal_shards').get().status,corruption);
+  }finally{s.close();}
+ }
+});
+
+test('administrator pause during a sample cannot report completion or advance its persisted cursor',async()=>{
+ const s=createBackend();
+ try{
+  await startRun(s.env,input(1000));await dispatchRun(s.env,DAY);await drain(s);await dispatchRun(s.env,DAY);
+  const get=s.env.JOURNALS.get;
+  s.env.JOURNALS.get=async key=>{await pauseRun(s.env,DAY);return get(key);};
+  const step=await dispatchRun(s.env,DAY),status=await pipelineStatus(s.env);
+  assert.equal(step.state,'paused');assert.equal(status.archiveProgress.state,'paused');
+  assert.equal(status.archiveProgress.inventorySamplesVerified,0);assert.equal(status.archiveProgress.reconciledAt,null);
  }finally{s.close();}
 });
 
