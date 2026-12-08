@@ -30,8 +30,16 @@ try{
   assert.ok(await page.locator('.timeline-item').count()>0);
   journals.push({id,storage:journal.storage,textLength:journal.text.length});
  }
+ const genre=await page.locator('#genreSelect option').nth(1).getAttribute('value');
+ await page.locator('#genreSelect').selectOption(genre);await page.locator('#themeSelect').selectOption('Learning');
+ await page.waitForFunction(expected=>{const rows=[...document.querySelectorAll('.feed-card')];return rows.length===28&&rows.every(row=>row.querySelector('.genre').textContent===expected&&row.querySelector('small').textContent.includes('Learning'));},genre);
+ const before=await page.locator('.feed-card').count();await page.locator('#loadMore').click();
+ await page.waitForFunction(n=>document.querySelectorAll('.feed-card').length>n,before);
  await page.locator('#jumpInput').fill('42');await page.locator('#jumpButton').click();
  await page.waitForFunction(()=>document.querySelector('#journalSource').textContent==='R2 STORED');
+ await page.locator('#showMemory3d').click();assert.equal(await page.locator('#viewSelect').inputValue(),'memory');
+ await page.locator('#timeSlider').fill('600');await page.locator('#timeSlider').dispatchEvent('input');assert.equal(await page.locator('.timeline-item.at-time').count(),1);
+ await page.locator('#viewSelect').selectOption('collective');
  const adapterAvailable=await page.evaluate(async()=>{try{return Boolean(await navigator.gpu?.requestAdapter());}catch{return false;}});
  const renderer=await page.locator('#rendererTag').innerText();
  if(!adapterAvailable)assert.notEqual(renderer,'WEBGPU ACTIVE','UI must not report WebGPU when no adapter is available');
@@ -43,6 +51,6 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.screenshot({path:join(out,'mobile.png'),fullPage:true});
  assert.deepEqual(pageErrors,[]);
- const report={passed:true,origin:url.origin,observedAt:new Date().toISOString(),physicalArchivedJournals:count,journals,status,renderer,adapterAvailable,graph:await page.locator('.network-panel h2 span').innerText(),browser:'Headless Chromium on Linux; GPU hardware performance not measured',pageErrors};
+ const report={passed:true,origin:url.origin,observedAt:new Date().toISOString(),physicalArchivedJournals:count,journals,status,checks:['R2 and virtual provenance','genre/theme filter results','cursor feed paging','memory visualization switch','timeline scrubber highlight','desktop and mobile real pixels','mobile overflow'],renderer,adapterAvailable,graph:await page.locator('.network-panel h2 span').innerText(),browser:'Headless Chromium on Linux; GPU hardware performance not measured',pageErrors};
  await writeFile(join(out,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{await browser.close();}

@@ -25,6 +25,8 @@ The uploader accepts a `.pause` file beside its state file and SIGTERM, both sto
 
 Targets above one million require a separately reviewed `--approval-file` containing actual pilot measurements, verified quota capacity, the complete storage-ramp duration, rounded pricing and a total projection within the user's $25 cap. `approval.example.json` deliberately does not authorize a full run.
 
+For an approved direct run, `bun scripts/run-direct-backfill.mjs` accepts the same arguments and waits until the next UTC quota window after its own daily D1 guard. Unexpected provider errors, rate limits, budget failures and manual pauses still require review. This supervisor runs on the Cloud computer; R2 checkpoints permit recovery after runtime termination but do not keep a terminated runtime executing.
+
 ## Optional Cloudflare-native continuation
 
 The deployed Worker has a Queue consumer, durable D1 outbox, dispatcher lease, per-pack processing leases, bounded retry count, quota/error circuit breakers and a per-day dispatch cap. Cron dispatches only explicitly active runs; deployment does not start one.
@@ -67,3 +69,5 @@ Browser smoke tests use real Chromium pixels with a local API fixture and blocke
 Local Bun process CPU is not Cloudflare Worker CPU. Provider analytics supplies Worker CPU in microseconds, D1 actual rows read/written, and Queue operations. D1 wall time is not CPU. Usage-based estimates are not invoices; the token currently cannot read billing subscriptions or account spending policies.
 
 Use measured compressed bytes, management calls, D1 rows and database growth from both pilot stages. Forecast all ramp storage plus the first full month, API throughput, daily D1 quotas, final D1 size, rounded R2 billing units, retry headroom and a reserve. Account-wide included allowances may already be used elsewhere. A single gross-rate multiplication is insufficient to approve the full archive. No plan upgrade is automatic.
+
+`scripts/measure-usage.py` reads provider analytics without emitting credentials. `scripts/forecast-direct.py` consumes a completed uploader checkpoint and models the direct Free-plan path, including billing renewal offsets and ramp duration. Its result is evidence, not an authorization file. An approval for direct Bun execution does not authorize the slower Queue path; that path needs separate CPU, quota and storage-ramp measurements.
