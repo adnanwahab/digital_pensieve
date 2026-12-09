@@ -8,6 +8,7 @@ import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
 import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
 import { createLivingPensieveHandler } from "./living-pensieve/server.mjs";
+import { createEmpressCuratorHandler } from "./empress-curator/server.mjs";
 import { createBraindanceSceneHandler } from "./braindance/openai-scene-server.ts";
 
 function loadDotEnvFile(filePath: string) {
@@ -48,6 +49,7 @@ const echoSwarm = createEchoSwarmHandler({ env: process.env });
 const battlegrounds = createBattlegroundsHandler({ env: process.env });
 const kantoVoice = createKantoVoiceHandler({ env: process.env });
 const livingPensieve = createLivingPensieveHandler({ env: process.env });
+const empressCurator = createEmpressCuratorHandler({ env: process.env });
 const braindanceOpenAI = createBraindanceSceneHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
@@ -802,6 +804,8 @@ const server = Bun.serve({
     // Keep the voice game's paid API isolated from existing museum routes.
     const pensieveResponse = await livingPensieve(req, { clientIp: clientIp(req, server) });
     if (pensieveResponse) return pensieveResponse;
+    const empressResponse = await empressCurator(req, { clientIp: clientIp(req, server) });
+    if (empressResponse) return empressResponse;
     const swarmResponse = await echoSwarm(req, { clientIp: clientIp(req, server) });
     if (swarmResponse) return swarmResponse;
     const kantoResponse = await kantoVoice(req, { clientIp: clientIp(req, server) });
