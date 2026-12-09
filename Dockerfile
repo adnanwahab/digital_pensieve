@@ -6,6 +6,7 @@ COPY echo-swarm ./echo-swarm
 COPY battlegrounds/server.mjs ./battlegrounds/server.mjs
 COPY kanto-voice ./kanto-voice
 COPY living-pensieve ./living-pensieve
+COPY empress-curator ./empress-curator
 COPY public ./public
 ENV PORT=8080 NODE_ENV=production
 EXPOSE 8080
