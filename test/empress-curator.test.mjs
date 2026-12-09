@@ -35,6 +35,8 @@ test('the curator is visible as one searchable museum exhibit and links to the C
   assert.match(js,/new THREE\.WebGLRenderer/);
   assert.match(js,/new THREE\.SphereGeometry/);
   assert.match(js,/\/api\/empress-curator\/conversation/);
+  assert.match(js,/window\.SpeechRecognition/);
+  assert.match(html,/id="dictate"/);
   assert.match(ctf,/empress-curator-lauren-whiting\.html/);
   assert.match(html,/fictional/i);
   assert.doesNotMatch(html+js,/sk-[a-zA-Z0-9]{24,}/);
