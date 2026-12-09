@@ -318,6 +318,31 @@ $('hear').onclick=()=>{
   utterance.onerror=()=>{speakingUntil=0};
   speechSynthesis.speak(utterance);
 };
-window.addEventListener('pagehide',()=>{'speechSynthesis' in window&&speechSynthesis.cancel()});
+// Dictation is explicitly opt-in and depends on the browser's speech service.
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null;
+$('dictate').onclick=()=>{
+  if(!Recognition){$('status').textContent='Speech recognition is unavailable here. Please type instead.';return}
+  if(recognition){recognition.stop();return}
+  try{
+    const session=new Recognition();
+    recognition=session;
+    session.lang='en-US';session.continuous=false;session.interimResults=false;
+    session.onresult=e=>{
+      let text='';
+      for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)text+=e.results[i][0].transcript+' ';
+      if(text){$('input').value=($('input').value?$('input').value+' ':'')+text.trim();$('input').focus()}
+    };
+    session.onerror=e=>{$('status').textContent='Dictation unavailable ('+e.error+'). You can type instead.'};
+    session.onend=()=>{recognition=null;$('dictate').textContent='🎙 Dictate'};
+    session.start();
+    $('dictate').textContent='Stop dictation';
+    $('status').textContent='Listening with browser speech recognition. Click Stop dictation when done.';
+  }catch(e){recognition=null;$('status').textContent='Microphone could not start. Please type your message.'}
+};
+window.addEventListener('pagehide',()=>{
+  if(recognition){try{recognition.stop()}catch{}}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+});
 append('assistant','Welcome to the Digital Pensieve. I’m Empress Curator Lauren Whiting—a fictional guide, not the real person. Shall we explore the four flags, workshop a new idea, or choose an artwork to visit?','Fictional curator · introduction');
 initGraphics();getMode();
