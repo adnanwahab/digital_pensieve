@@ -245,6 +245,8 @@ function makeCpu(reason) {
   gpu=null;
   const clone=particleCanvas.cloneNode(false);
   particleCanvas.replaceWith(clone);particleCanvas=clone;
+  particleCanvas.width=Math.round(width*pixelRatio);
+  particleCanvas.height=Math.round(height*pixelRatio);
   cpuCtx=particleCanvas.getContext("2d",{alpha:true});
   cpu=makeAgents(Math.min(12000,state.count));
   state.actual=cpu.length/8;
