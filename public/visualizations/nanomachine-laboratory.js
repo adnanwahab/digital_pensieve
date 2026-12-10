@@ -277,7 +277,7 @@ function buildGpuBuffers(){
     ]
   }));
   gpu.renderGroups=gpu.buffs.map(b=>device.createBindGroup({
-    layout:render.getBindGroupLayout(0),
+    layout:gpu.renderBindings,
     entries:[{binding:0,resource:{buffer:b}},{binding:1,resource:{buffer:uniform}}]
   }));
   gpu.ping=0;
@@ -313,19 +313,25 @@ async function startGPU(){
   const compute=await device.createComputePipelineAsync({
     layout:"auto",compute:{module:computeModule,entryPoint:"step"}
   });
+  // Explicit shared pipeline layout is required: "auto" layouts cannot share bind groups.
+  const renderBindings=device.createBindGroupLayout({entries:[
+    {binding:0,visibility:GPUShaderStage.VERTEX,buffer:{type:"read-only-storage"}},
+    {binding:1,visibility:GPUShaderStage.VERTEX,buffer:{type:"uniform"}}
+  ]});
+  const sharedRenderLayout=device.createPipelineLayout({bindGroupLayouts:[renderBindings]});
   const targets=[{format,blend}];
   const render=await device.createRenderPipelineAsync({
-    layout:"auto",vertex:{module:renderModule,entryPoint:"vertex"},
+    layout:sharedRenderLayout,vertex:{module:renderModule,entryPoint:"vertex"},
     fragment:{module:renderModule,entryPoint:"fragment",targets},
     primitive:{topology:"point-list"}
   });
   const trailsRender=await device.createRenderPipelineAsync({
-    layout:"auto",vertex:{module:renderModule,entryPoint:"vertexTrail"},
+    layout:sharedRenderLayout,vertex:{module:renderModule,entryPoint:"vertexTrail"},
     fragment:{module:renderModule,entryPoint:"fragment",targets},
     primitive:{topology:"line-list"}
   });
   gpu={
-    device,ctx,format,compute,render,trailsRender,
+    device,ctx,format,compute,render,trailsRender,renderBindings,
     uniform:device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}),
     stats:device.createBuffer({size:16,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}),
     readback:device.createBuffer({size:16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}),
