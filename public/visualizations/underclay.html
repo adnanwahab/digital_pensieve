@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>UNDERCLAY — A Handmade Adventure</title>
+<style>
+
+:root{color-scheme:dark;--ink:#171712;--cream:#f4e8cf;--rust:#e19a5f;--jade:#9bcbba}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#171611;color:var(--cream);font-family:DM Mono,monospace}#game{position:absolute;inset:0}canvas{display:block}#grain{pointer-events:none;position:absolute;inset:0;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E")}#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 36%,rgba(15,9,9,.48) 100%)}.hud{position:absolute;z-index:3}#header{left:28px;top:24px;pointer-events:none}h1{font:800 clamp(25px,3.7vw,50px)/.93 Fraunces,Georgia,serif;letter-spacing:-.065em;margin:0;color:#f9e3ba;text-shadow:0 3px 18px #0009}#subtitle{font-size:10px;letter-spacing:.25em;color:#dbb78f;margin-top:12px;text-transform:uppercase}#chapter{font-size:10px;letter-spacing:.2em;opacity:.68;margin-top:9px}#bottom{left:24px;bottom:21px;right:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;pointer-events:none}.plate{background:rgba(27,27,24,.82);border:1px solid #d6b88e55;box-shadow:0 8px 30px #0006;backdrop-filter:blur(14px);border-radius:13px;padding:14px 16px;pointer-events:auto}#tip{max-width:345px;font-size:11px;line-height:1.65;color:#ead8b7}#tip strong{color:#ffcf88}#inventory{display:flex;gap:9px;align-items:center}#inventory .slot{height:49px;width:49px;display:grid;place-items:center;border:1px dashed #cbb18b5c;border-radius:9px;font-size:22px;position:relative;background:#1e1d1a}#inventory .slot.empty{opacity:.3}#inventory .slot span{position:absolute;bottom:-10px;font-size:8px;letter-spacing:.02em;white-space:nowrap;color:#dfc9aa}#mapPanel{right:24px;top:24px;width:227px;padding:13px 13px 7px}.panelTitle{color:#f1cd96;font-size:10px;letter-spacing:.21em;margin-bottom:8px}#mapSvg{width:100%;height:122px;overflow:visible}#mapPanel footer{font-size:9px;color:#c6baa1;padding:2px 0 6px}#dialog{position:absolute;z-index:8;left:50%;bottom:114px;transform:translateX(-50%);width:min(620px,calc(100vw - 30px));background:#22221eeF;border:1px solid #edc3949e;box-shadow:0 15px 70px #000b;border-radius:16px;padding:22px 25px;display:none}#dialog.visible{display:block}#speaker{font:700 21px Fraunces,serif;color:#f3bd81}#dialogText{font:13px/1.7 DM Mono,monospace;margin:11px 0 15px;color:#f4e9d8}#choices{display:flex;gap:8px;flex-wrap:wrap}button{font:11px DM Mono,monospace;cursor:pointer;color:#f2e5c8;background:#514335;border:1px solid #b78a62;border-radius:7px;padding:9px 12px;transition:background .15s}button:hover{background:#835938}#actions{position:absolute;z-index:6;right:27px;bottom:111px;display:flex;gap:7px}#actions button{background:#26221ed9}#toast{position:absolute;z-index:9;left:50%;top:22%;transform:translate(-50%,-9px);background:#2b2b23ec;border:1px solid #d2b181;padding:15px 23px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.35s;text-align:center;max-width:min(90vw,460px)}#toast.show{opacity:1;transform:translate(-50%,0)}#start{position:absolute;z-index:12;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#302b24d9,#17140feE);padding:24px}#startBox{border:1px solid #c9a87980;background:#201c19ec;max-width:500px;border-radius:18px;padding:42px 40px;box-shadow:0 20px 90px #000a;text-align:center}#startBox h2{font:800 clamp(43px,7vw,72px)/.95 Fraunces,serif;color:#f3cea4;margin:10px 0 15px;letter-spacing:-.07em}#startBox p{font-size:12px;line-height:1.9;color:#d4c0a6}#startBox button{margin-top:17px;background:#a96545;color:#fff4df;padding:15px 27px;font-size:13px;border:1px solid #edb08b}#startBox small{display:block;color:#a89b8b;font-size:10px;line-height:1.7;margin-top:18px}#credits{position:absolute;right:25px;bottom:84px;font-size:9px;letter-spacing:.1em;color:#ccb795bb;pointer-events:none}@media(max-width:690px){#mapPanel{width:170px;right:12px;top:12px}#mapSvg{height:100px}#header{left:14px;top:17px}h1{font-size:29px}#subtitle{font-size:8px}#chapter{display:none}#bottom{left:10px;right:10px;bottom:13px;gap:7px}#tip{font-size:9px;padding:10px;max-width:210px}#inventory .slot{width:35px;height:35px}#actions{right:12px;bottom:89px}#credits{display:none}#dialog{bottom:88px;padding:15px}#startBox{padding:27px}}
+</style></head><body>
+<div id="game"></div><div id="grain"></div><div id="vignette"></div>
+<div id="header" class="hud"><h1>UNDERCLAY</h1><div id="subtitle">A little world underneath the world</div><div id="chapter">CHAPTER I · THE SLEEPING CLOCK</div></div>
+<div id="mapPanel" class="hud plate"><div class="panelTitle">✧ THE UNDERGROUND</div><svg id="mapSvg" role="img" aria-label="Interactive map of clay world"></svg><footer id="mapFoot">Choose a place on the map</footer></div>
+<div id="bottom" class="hud"><div id="tip" class="plate"><strong>WASD / ARROWS</strong> to walk · <strong>CLICK</strong> to move or investigate · <strong>E</strong> to interact<br>Find three odd things to wake the clock.</div><div id="inventory" class="plate" aria-label="Inventory"><div class="slot empty">✧<span>gear</span></div><div class="slot empty">✧<span>song</span></div><div class="slot empty">✧<span>spark</span></div></div></div>
+<div id="actions"><button id="helpBtn">? HELP</button><button id="resetBtn">↻ RESTART</button></div><div id="toast"></div><div id="credits">THREE.JS × D3 · ORIGINAL CLAY WORLD</div>
+<div id="dialog" role="dialog" aria-modal="false" aria-label="Story dialogue"><div id="speaker"></div><div id="dialogText"></div><div id="choices"></div></div>
+<div id="start"><div id="startBox"><div style="font-size:28px">◌ ⋆ ◌</div><h2>Underclay</h2><p>Somewhere beneath the last forgotten train station, a village has stopped moving. Its great clock has fallen asleep.<br><br>A tiny clay traveler must persuade the world to start again.</p><button id="play">ENTER THE UNDERWORLD →</button><small>EXPLORE · TALK · COLLECT · SOLVE<br>Mouse or touch to move · Keyboard arrows / WASD</small></div></div>
+<script>
+// Claim keyboard input only after the visitor enters the exhibit in the museum iframe.
+window.claimsMuseumKeys = false;
+document.getElementById('play').addEventListener('click', () => { window.claimsMuseumKeys = true; });
+/* Self-contained clay-world renderer: used when CDN modules or WebGL cannot initialize. */
+(function () {
+  'use strict';
+  const FALLBACK_AFTER_MS = 1250;
+  window.__fallbackTimer = setTimeout(() => {
+    if (!window.__underclayMode) startCanvasClay();
+  }, FALLBACK_AFTER_MS);
+
+  function startCanvasClay() {
+    if (window.__underclayMode) return;
+    window.__underclayMode = 'canvas';
+    const root = document.getElementById('game');
+    root.replaceChildren();
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-label', 'Interactive clay village game');
+    canvas.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;';
+    root.replaceChildren(canvas);
+    const ctx = canvas.getContext('2d', {alpha:false});
+    if (!ctx) {
+      const warn = document.createElement('div');
+      warn.style.cssText = 'padding:28px;background:#32251f;color:#fff;position:absolute;inset:20%;z-index:5';
+      warn.textContent = 'This browser cannot draw a canvas. Please enable graphics support and reload.';
+      root.append(warn);
+      return;
+    }
+
+    const info = document.getElementById('credits');
+    if (info) info.textContent = 'SELF-CONTAINED CLAY MODE · NO DOWNLOADS REQUIRED';
+    const state = {gear:false,song:false,spark:false,solved:false,dialog:false,active:false,moveTarget:null,pending:null};
+    const hero={x:0,z:8.8,facing:1};
+    const keys=new Set();
+    const locs=[{id:'clock',x:0,z:-18,label:'CLOCK',color:'#e4b97d'},
+      {id:'keeper',x:-11,z:-3,label:'GEAR',color:'#d9a1a1'},
+      {id:'singer',x:11,z:-3,label:'SONG',color:'#8ebabb'},
+      {id:'mole',x:0,z:13,label:'SPARK',color:'#d6b16b'}];
+    const houses=[{x:-12,z:-7,color:'#ba8584',s:1},{x:12,z:-7,color:'#6d9f98',s:1.04},
+      {x:-16,z:9,color:'#746a89',s:.75},{x:16,z:10,color:'#d7a46d',s:.85}];
+    const lanterns=[[-6,0],[6,0],[-8,-9],[8,-9],[-3,10],[3,10]];
+    let seed=72453;
+    const rnd=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+    const mushrooms=Array.from({length:44},(_,i)=>{
+      let x=(rnd()-.5)*76,z=(rnd()-.5)*58;
+      if(Math.hypot(x,z)<12){x+=20;z-=13}
+      return {x,z,s:.38+rnd()*.8,color:['#b65d54','#cc969c','#86b1c0','#cfaa66'][i%4]};
+    });
+    const stones=Array.from({length:125},(_,i)=>{let x=(rnd()-.5)*67,z=(rnd()-.5)*57;return{x,z,r:.13+rnd()*.48,color:['#dfbe9e','#a96e68','#82757a','#c8a47a'][i%4]}});
+    const fireflies=Array.from({length:35},()=>({x:(rnd()-.5)*64,z:(rnd()-.5)*52,y:.8+rnd()*6,p:rnd()*7}));
+    const arrowColors={gear:'#f7bd76',song:'#b3dad5',spark:'#f5d68c'};
+    const nodesById=Object.fromEntries(locs.map(n=>[n.id,n]));
+    let width=1,height=1,scale=1,focusX=0,focusZ=0,clockTime=0,drawAt=0,lastTime=performance.now();
+    const mapSVG=document.getElementById('mapSvg');
+    const toastEl=document.getElementById('toast');
+    let toastTimer;
+    const toast=message=>{toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3200)};
+    function resize(){
+      width=Math.max(1,root.clientWidth);height=Math.max(1,root.clientHeight);
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      scale=Math.min(width/57,height/38);
+      drawAt=0;
+    }
+    resize();new ResizeObserver(resize).observe(root);
+    function worldToScreen(x,z,y=0){return [width*.5+(x-focusX)*scale, height*.53+(z-focusZ)*scale*.64-y*scale];}
+    function toWorld(px,py){return {x:(px-width*.5)/scale+focusX,z:(py-height*.53)/(scale*.64)+focusZ};}
+    function dark(color,f=.72){
+      const h=color.startsWith('#')?color.slice(1):'888888';
+      const rgb=h.length===3?h.split('').map(n=>parseInt(n+n,16)):[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+      return `rgb(${rgb.map(v=>Math.floor(v*f)).join(',')})`;
+    }
+    function pale(color,f=.32){
+      const h=color.slice(1);const rgb=h.length===3?h.split('').map(n=>parseInt(n+n,16)):[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+      return `rgb(${rgb.map(v=>Math.floor(v+(255-v)*f)).join(',')})`;
+    }
+    function ellipse(x,y,rx,ry,color,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);ctx.fill();ctx.restore()}
+    function clay(x,y,rx,ry,color,phase=0,stroke=true){
+      if(rx<.9||ry<.9)return;
+      ctx.save();
+      const g=ctx.createRadialGradient(x-rx*.28,y-ry*.45,rx*.05,x+rx*.12,y+ry*.35,Math.max(rx,ry)*1.45);
+      g.addColorStop(0,pale(color,.45));g.addColorStop(.38,color);g.addColorStop(1,dark(color,.54));
+      ctx.fillStyle=g;ctx.strokeStyle=dark(color,.54);ctx.lineWidth=Math.max(.8,scale*.052);
+      ctx.beginPath();const steps=28;
+      for(let i=0;i<=steps;i++){
+        const a=i/steps*Math.PI*2, n=1+.021*Math.sin(a*5+phase)+.023*Math.cos(a*9+phase*.6);
+        const px=x+Math.cos(a)*rx*n,py=y+Math.sin(a)*ry*n;
+        if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.closePath();ctx.fill();if(stroke)ctx.stroke();
+      ctx.globalAlpha=.16;ctx.strokeStyle=pale(color,.8);ctx.lineWidth=Math.max(.7,rx*.019);
+      ctx.beginPath();ctx.arc(x-rx*.08,y,rx*.52,-2.5,-1.1);ctx.stroke();ctx.restore();
+    }
+    function ground(){
+      const g=ctx.createLinearGradient(0,0,0,height);
+      g.addColorStop(0,'#151a25');g.addColorStop(.48,'#3b3135');g.addColorStop(1,'#302c32');
+      ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+      const haze=ctx.createRadialGradient(width*.49,height*.28,10,width*.48,height*.32,width*.63);
+      haze.addColorStop(0,'#7a596055');haze.addColorStop(1,'#33283100');
+      ctx.fillStyle=haze;ctx.fillRect(0,0,width,height);
+      // A matte hand-shaped patch of earth.
+      const [cx,cy]=worldToScreen(0,0),rx=scale*33,ry=scale*20.3;
+      ctx.beginPath();for(let i=0;i<=80;i++){
+        let a=i*Math.PI*2/80, r=1+.012*Math.sin(a*14)+.013*Math.cos(a*9);
+        let px=cx+rx*r*Math.cos(a),py=cy+ry*r*Math.sin(a);
+        if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)
+      }
+      ctx.closePath();
+      const dirt=ctx.createLinearGradient(0,cy-ry,0,cy+ry);
+      dirt.addColorStop(0,'#b29a86');dirt.addColorStop(.52,'#806e69');dirt.addColorStop(1,'#4c414b');
+      ctx.fillStyle=dirt;ctx.fill();ctx.strokeStyle='#4a3b3c';ctx.lineWidth=Math.max(3,scale*.3);ctx.stroke();
+      const colors=['#d4ae91','#5c4e52','#c2a48c'];
+      ctx.save();ctx.globalAlpha=.28;
+      for(let i=0;i<185;i++){
+        let a=i*2.3999,r=Math.sqrt(i/185),x=cx+Math.cos(a)*rx*r*.95,y=cy+Math.sin(a)*ry*r*.92;
+        ellipse(x,y,1+(i%4)*.8,1+(i%3)*.5,colors[i%3]);
+      }
+      ctx.restore();
+      // The wandering cobble paths from the clock to its villagers.
+      ctx.save();ctx.setLineDash([scale*.44,scale*.36]);ctx.strokeStyle='#edd3aa33';ctx.lineWidth=scale*.48;ctx.lineCap='round';
+      const paths=[[[0,-19],[-11,-3]],[[0,-19],[11,-3]],[[-11,-3],[0,13]],[[11,-3],[0,13]]];
+      for(const pts of paths){const [a,b]=pts.map(p=>worldToScreen(...p));ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo((a[0]+b[0])*.5,(a[1]+b[1])*.5+18,...b);ctx.stroke()}
+      ctx.restore();
+    }
+    function mushroom(o,t){const [x,y]=worldToScreen(o.x,o.z);const s=scale*o.s;
+      ellipse(x,y,s*.57,s*.18,'#3f3039',.24);
+      clay(x,y-s*.42,s*.13,s*.43,'#dec5ab',o.x);
+      clay(x,y-s*.79,s*.59,s*.34,o.color,o.z);
+      for(let i=0;i<3;i++){const a=i*2.2+o.x;ellipse(x+Math.sin(a)*s*.27,y-s*.87+Math.cos(a)*s*.07,s*.09,s*.064,'#f4d8c0',.9)}
+    }
+    function pebble(o){const [x,y]=worldToScreen(o.x,o.z);ellipse(x,y,Math.max(1,scale*o.r),Math.max(.8,scale*o.r*.37),o.color,.52)}
+    function house(o){const [x,y]=worldToScreen(o.x,o.z);const s=scale*o.s;
+      ellipse(x+5,y+5,s*2.45,s*.74,'#29212a',.3);
+      clay(x,y-s*1.62,s*1.82,s*1.93,o.color,o.z);
+      clay(x,y-s*3.45,s*2.10,s*.81,'#514752',o.x);
+      clay(x,y-s*3.96,s*1.5,s*.39,'#bd9d77',o.z);
+      clay(x,y-s*.87,s*.62,s*.98,'#38313a',o.x);
+      ellipse(x,y-s*.72,s*.31,s*.65,'#251f26',.88);
+      ellipse(x+s*.24,y-s*.86,s*.085,s*.085,'#ddb277');
+      for(const n of [-1,1]){clay(x+n*s*1.02,y-s*2.16,s*.35,s*.39,'#e7c487',n*3);ellipse(x+n*s*1.02,y-s*2.19,s*.23,s*.27,'#fae2aa',.7)}
+    }
+    function lantern(o,t){const [x,y]=worldToScreen(o[0],o[1]);const s=scale;
+      ctx.strokeStyle='#524554';ctx.lineWidth=s*.16;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-s*3.2);ctx.stroke();
+      const r=s*2.4;const glow=ctx.createRadialGradient(x,y-s*3.3,0,x,y-s*3.3,r);
+      glow.addColorStop(0,'#f9cf7669');glow.addColorStop(1,'#e2a96900');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y-s*3.3,r,0,Math.PI*2);ctx.fill();
+      clay(x,y-s*3.35,s*.43,s*.55,'#efc47e',t+o[0]);
+    }
+    function person(o,t){const isHero=o.id==='hero',isMole=o.id==='mole',isKeeper=o.id==='keeper',isSinger=o.id==='singer';
+      const [x,y]=worldToScreen(o.x,o.z);const s=scale*(isHero?.85:isMole?.83:1);
+      const bounce=isHero&&state.active&&moving?Math.sin(clockTime*13)*s*.09:isMole?Math.sin(clockTime*1.6)*s*.07:Math.sin(clockTime*1.2+o.x)*s*.035;
+      const col=isHero?'#7e9cb4':isKeeper?'#c78b97':isSinger?'#699e9a':'#d1a469';
+      ellipse(x,y,s*.89,s*.24,'#211a24',.34);
+      clay(x,y-s*.57-bounce,s*.43,s*.43,'#a95b51',1);clay(x-s*.37,y-s*.37-bounce,s*.29,s*.38,'#ad6e64',.4);
+      clay(x+s*.37,y-s*.37-bounce,s*.29,s*.38,'#ad6e64',.4);
+      clay(x-s*.76,y-s*1.47-bounce,s*.26,s*.56,col,1.5);
+      clay(x+s*.76,y-s*1.47-bounce,s*.26,s*.56,col,.6);
+      clay(x,y-s*1.34-bounce,s*.66,s*.94,col,o.x);
+      clay(x,y-s*2.67-bounce,s*.75,s*.73,'#efd1ae',o.z);
+      ellipse(x-s*.285,y-s*2.73-bounce,s*.085,s*.12,'#2f2c33');ellipse(x+s*.285,y-s*2.73-bounce,s*.085,s*.12,'#2f2c33');
+      ellipse(x-s*.26,y-s*2.78-bounce,s*.026,s*.037,'#ffedd1');ellipse(x+s*.30,y-s*2.78-bounce,s*.026,s*.037,'#ffedd1');
+      ctx.strokeStyle='#a86262';ctx.lineWidth=Math.max(1.1,s*.075);ctx.beginPath();ctx.arc(x,y-s*2.47-bounce,s*.23,0.22,Math.PI-.22);ctx.stroke();
+      if(isHero||isKeeper){clay(x,y-s*3.35-bounce,s*.97,s*.16,'#4b454f',1);clay(x,y-s*3.73-bounce,s*.54,s*.45,'#4b454f',1.7)}
+      if(!isHero){
+        const label=isKeeper?'MRS. TANGLE':isSinger?'WHISTLING POT':'PIP THE MOLE';
+        ctx.textAlign='center';ctx.fillStyle='#f5dfbb';ctx.font=`${Math.max(9,s*.42)}px monospace`;
+        ctx.shadowColor='#302329';ctx.shadowBlur=6;ctx.fillText(label,x,y-s*4.4-bounce);ctx.shadowBlur=0;
+        if(!state[isKeeper?'gear':isSinger?'song':'spark']){
+          const color=isKeeper?'#e9ba79':isSinger?'#9edbd4':'#f2d38b';
+          clay(x,y-s*5.35+Math.sin(t*2+o.x)*s*.1,s*.27,s*.26,color,o.z)
+        }
+      }
+    }
+    function clock(o,t){const [x,y]=worldToScreen(o.x,o.z);let s=scale;
+      ellipse(x,y,s*3.2,s*.62,'#17131b',.38);
+      clay(x,y-s*1.9,s*1.15,s*2.12,'#4b4351',2);
+      clay(x,y-s*5.1,s*3.25,s*3.23,'#dcb676',.4);
+      clay(x,y-s*5.1,s*2.82,s*2.8,'#e7cfac',1.5);
+      for(let i=0;i<12;i++){const a=i/12*Math.PI*2;ellipse(x+Math.sin(a)*s*2.26,y-s*5.1-Math.cos(a)*s*2.25,s*.12,s*.12,'#665257');}
+      const tt=state.solved?t*1.13:0;
+      const a1=-.3+tt,a2=1.2+tt*.17;
+      ctx.lineWidth=s*.20;ctx.strokeStyle='#9c5b50';ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x,y-s*5.1);ctx.lineTo(x+Math.sin(a1)*s*1.5,y-s*5.1-Math.cos(a1)*s*1.5);ctx.stroke();
+      ctx.strokeStyle='#51444d';ctx.lineWidth=s*.15;
+      ctx.beginPath();ctx.moveTo(x,y-s*5.1);ctx.lineTo(x+Math.sin(a2)*s*1.92,y-s*5.1-Math.cos(a2)*s*1.92);ctx.stroke();
+      clay(x,y-s*5.1,s*.24,s*.24,'#665359',1.5);
+      ctx.textAlign='center';ctx.font=`${Math.max(9,s*.46)}px monospace`;ctx.fillStyle='#f6ddba';ctx.fillText('THE SLEEPING CLOCK',x,y-s*9.0);
+      if(state.solved){for(let i=0;i<9;i++){const a=i*.7+t*.3;const rr=s*(4.1+Math.sin(t+i)*.5);ellipse(x+Math.cos(a)*rr,y-s*5.1+Math.sin(a)*rr,s*.11,s*.11,'#f9d88b',.8)}}
+    }
+    const drawables=[];
+    houses.forEach(o=>drawables.push({z:o.z,fn:t=>house(o,t)}));
+    lanterns.forEach(o=>drawables.push({z:o[1],fn:t=>lantern(o,t)}));
+    mushrooms.forEach(o=>drawables.push({z:o.z,fn:t=>mushroom(o,t)}));
+    stones.forEach(o=>drawables.push({z:o.z,fn:()=>pebble(o)}));
+    locs.filter(o=>o.id!=='clock').forEach(o=>drawables.push({z:o.z,fn:t=>person(o,t)}));
+    drawables.push({z:-18,fn:t=>clock(nodesById.clock,t)});
+    drawables.push({z:0,hero:true,fn:t=>person({...hero,id:'hero'},t)});
+    let moving=false;
+    const frame=now=>{
+      requestAnimationFrame(frame);
+      const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
+      clockTime+=dt;
+      if(state.active&&!state.dialog){
+        let dx=0,dz=0;
+        if(keys.has('w')||keys.has('arrowup'))dz-=1;
+        if(keys.has('s')||keys.has('arrowdown'))dz+=1;
+        if(keys.has('a')||keys.has('arrowleft'))dx-=1;
+        if(keys.has('d')||keys.has('arrowright'))dx+=1;
+        if(dx||dz){state.moveTarget=null;state.pending=null}
+        else if(state.moveTarget){const vx=state.moveTarget.x-hero.x,vz=state.moveTarget.z-hero.z,dist=Math.hypot(vx,vz);
+          if(dist>.16){dx=vx/dist;dz=vz/dist}
+          else{state.moveTarget=null;if(state.pending){const id=state.pending;state.pending=null;interact(id)}}
+        }
+        moving=Boolean(dx||dz);
+        if(moving){const n=Math.hypot(dx,dz),v=dt*7.2;hero.x=Math.max(-27,Math.min(27,hero.x+dx/n*v));hero.z=Math.max(-24,Math.min(24,hero.z+dz/n*v))}
+      }
+      focusX+=(hero.x*.15-focusX)*Math.min(1,dt*2.5);
+      focusZ+=(hero.z*.20-focusZ)*Math.min(1,dt*2.5);
+      updateMapPin();
+      if(now-drawAt<1000/12)return;
+      drawAt=now;ctx.clearRect(0,0,width,height);ground();
+      drawables.sort((a,b)=>(a.hero?hero.z:a.z)-(b.hero?hero.z:b.z));
+      for(const d of drawables)d.fn(clockTime);
+      for(const a of fireflies){let [x,y]=worldToScreen(a.x,a.z,a.y+Math.sin(clockTime*.7+a.p)*.4);
+        let opacity=.28+.34*Math.sin(clockTime*1.3+a.p)**2;
+        ellipse(x,y,1.3+1.5*opacity,1.3+1.5*opacity,'#f9deb1',opacity)
+      }
+      if(state.solved){
+        const pulse=ctx.createRadialGradient(width*.5,height*.43,0,width*.5,height*.43,width*.4);
+        pulse.addColorStop(0,'#d4b46e26');pulse.addColorStop(1,'#d4b46e00');ctx.fillStyle=pulse;ctx.fillRect(0,0,width,height)
+      }
+    };
+
+    function openDialog(speaker,body,choices){
+      state.dialog=true;state.moveTarget=null;state.pending=null;
+      document.getElementById('speaker').textContent=speaker;
+      document.getElementById('dialogText').textContent=body;
+      const div=document.getElementById('choices');div.replaceChildren();
+      for(const [label,action] of choices){const b=document.createElement('button');b.textContent=label;
+        b.onclick=()=>{closeDialog();action()};div.append(b)}
+      document.getElementById('dialog').classList.add('visible')
+    }
+    function closeDialog(){state.dialog=false;document.getElementById('dialog').classList.remove('visible')}
+    function inventory(){
+      document.querySelectorAll('#inventory .slot').forEach((el,i)=>{
+        const k=['gear','song','spark'][i];el.classList.toggle('empty',!state[k]);
+        el.firstChild.textContent=state[k]?{gear:'⚙',song:'♫',spark:'✦'}[k]:'✧';
+      });refreshMap();
+    }
+    function collect(k){if(state[k])return;state[k]=true;inventory();toast({gear:'⚙ You acquired the clockwork gear!',song:'♫ You learned the melody!',spark:'✦ You found a piece of sunrise!'}[k]);
+      if(state.gear&&state.song&&state.spark)setTimeout(()=>toast('All three found! Return to the sleeping clock.'),3000);
+    }
+    function win(){state.solved=true;document.getElementById('chapter').textContent='CHAPTER I COMPLETE · TIME BEGINS AGAIN';document.getElementById('subtitle').textContent='THE UNDERWORLD IS WAKING UP';inventory();toast('✦ THE CLOCK AWAKES — THE MORNING RETURNS ✦')}
+    function interact(id){
+      if(!state.active)return;
+      if(id==='keeper'){
+        if(state.gear){openDialog('MRS. TANGLE','You’ve got my clockwork tooth. How lucky that the world can chew time again.',[['Farewell',()=>{}]])}
+        else openDialog('MRS. TANGLE · THE GEAR KEEPER','I have a spare tooth from the great clock’s enormous smile. Promise you will return time to the village?',
+          [['I promise — may I have the gear?',()=>collect('gear')],['Why did it stop?',()=>openDialog('MRS. TANGLE','The clock heard a silence so deep it forgot its next beat. Find a song to remind it.',[['I’ll find one.',()=>{}]])]])
+      }else if(id==='singer'){
+        if(state.song){openDialog('THE WHISTLING POT','A melody is a strange sort of key. Try it on the clock.',[['Thank you!',()=>{}]])}
+        else openDialog('THE WHISTLING POT','A song is something you carry until you give it away. Care to borrow mine?',
+          [['Sing it to me.',()=>collect('song')],['What if I’m off-key?',()=>openDialog('THE WHISTLING POT','Then it becomes a brand-new song. The finest kind of mistake.',[['Let’s try it!',()=>collect('song')]])]])
+      }else if(id==='mole'){
+        if(state.spark)openDialog('PIP · THE MOLE','You’ve got that little sunrise safe in your pocket. Brilliant!',[['Thank you.',()=>{}]]);
+        else openDialog('PIP · THE MOLE','Found a sunrise in the dirt. Been saving it for someone brave enough to wake the morning.',
+          [['May I have the spark?',()=>collect('spark')],['Is it dangerous?',()=>openDialog('PIP · THE MOLE','Only to the darkness. Keep it warm.',[['I’ll take it.',()=>collect('spark')]])]])
+      }else if(id==='clock'){
+        if(state.solved){openDialog('THE CLOCK','Tick. Tock. Every second is a new beginning.',[['A happy ending.',()=>{}]])}
+        else if(!(state.gear&&state.song&&state.spark)){
+          const missing=['gear','song','spark'].filter(k=>!state[k]);
+          openDialog('THE SLEEPING CLOCK','Three little hollows wait inside its heart. The great clock needs a gear, a melody, and a spark.',
+            [['What am I missing?',()=>toast('Missing: '+missing.join(', '))],['I’ll return soon.',()=>{}]])
+        }else openDialog('THE SLEEPING CLOCK','One gear to turn me. One song to guide me. One spark to begin. Shall the world wake up?',
+          [['WAKE THE CLOCK ✦',win],['Not yet.',()=>{}]])
+      }
+    }
+    function moveTo(x,z,pending){
+      state.moveTarget={x:Math.max(-26,Math.min(26,x)),z:Math.max(-24,Math.min(23,z))};
+      state.pending=pending||null;closeDialog()
+    }
+    function routeNode(n){moveTo(n.x+(n.x>0?1.9:n.x<0?-1.9:0),n.z+2,n.id);}
+    function attempt(){let best=null,dist=Infinity;
+      for(const o of locs){const d=Math.hypot(hero.x-o.x,hero.z-o.z);if(d<dist){dist=d;best=o}}
+      if(dist<4.8)interact(best.id);else toast('Walk closer to a villager or the great clock.');
+    }
+    canvas.addEventListener('pointerdown',e=>{
+      if(!state.active||state.dialog)return;
+      const rect=canvas.getBoundingClientRect(),px=(e.clientX-rect.left)*(width/rect.width),py=(e.clientY-rect.top)*(height/rect.height);
+      let closest=null,d=Infinity;
+      for(const o of locs){let [ox,oy]=worldToScreen(o.x,o.z,o.id==='clock'?5:1.65);
+        let dd=Math.hypot(ox-px,oy-py);if(dd<d){closest=o;d=dd}
+      }
+      if(closest&&d<Math.max(40,scale*2.5))routeNode(closest);
+      else{const p=toWorld(px,py);moveTo(p.x,p.z)}
+    });
+    window.addEventListener('keydown',e=>{
+      const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();
+      keys.add(key);if(key==='e'&&!state.dialog)attempt();if(key==='escape')closeDialog();
+    });
+    window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur',()=>keys.clear());
+    document.getElementById('play').onclick=()=>{
+      const start=document.getElementById('start');if(start)start.remove();
+      state.active=true;toast('Welcome to Underclay! Follow the map or click the villagers.');
+    };
+    document.getElementById('helpBtn').onclick=()=>openDialog('HOW TO PLAY',
+      'Use WASD / arrow keys, click anywhere to walk, or select a villager on the map. Collect all three gifts, then reach the giant clock. Press E when standing near a character.',
+      [['Back to the adventure',()=>{}]]);
+    document.getElementById('resetBtn').onclick=()=>location.reload();
+
+    // Native interactive SVG map. The online Three.js mode uses D3 for this layer.
+    mapSVG.replaceChildren();mapSVG.setAttribute('viewBox','0 0 210 122');
+    const svgNS='http://www.w3.org/2000/svg';
+    const svgElem=(tag,attrs={},parent=mapSVG)=>{const el=document.createElementNS(svgNS,tag);
+      Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));parent.append(el);return el};
+    const mx=x=>12+(x+21)/42*186,my=z=>10+(z+23)/45*102;
+    for(const [a,b] of [['clock','keeper'],['clock','singer'],['keeper','mole'],['singer','mole']]){
+      let A=nodesById[a],B=nodesById[b];svgElem('path',{d:`M${mx(A.x)},${my(A.z)} L${mx(B.x)},${my(B.z)}`,stroke:'#87776b','stroke-width':'1.4','stroke-dasharray':'3 5',fill:'none'});
+    }
+    const dots=new Map();for(const n of locs){
+      const g=svgElem('g',{transform:`translate(${mx(n.x)},${my(n.z)})`,style:'cursor:pointer'});
+      const outer=svgElem('circle',{r:11,fill:n.color,'fill-opacity':'.20',stroke:n.color,'stroke-width':'1.4'},g);
+      svgElem('circle',{r:4,fill:n.color},g);
+      const text=svgElem('text',{'text-anchor':'middle',y:-15,'font-size':8,'letter-spacing':'.1em',fill:'#eddcc1'},g);
+      text.textContent=n.label;dots.set(n.id,outer);
+      g.addEventListener('click',()=>{if(state.active)routeNode(n);else toast('Enter the world to begin.')});
+    }
+    const heroPin=svgElem('g');svgElem('circle',{r:5,fill:'#fff2cb',stroke:'#fff','stroke-width':'1.4'},heroPin);
+    svgElem('circle',{r:10,fill:'none',stroke:'#fff2cb','stroke-opacity':'.22'},heroPin);
+    function updateMapPin(){heroPin.setAttribute('transform',`translate(${mx(hero.x)},${my(hero.z)})`)}
+    function refreshMap(){for(const n of locs){const marked=n.id==='clock'?state.solved:state[({keeper:'gear',singer:'song',mole:'spark'})[n.id]];
+      const c=dots.get(n.id);c.setAttribute('fill-opacity',marked?'.82':'.20');c.setAttribute('stroke-width',marked?'3':'1.4')}
+    }
+    inventory();
+    window.__underclay={mode:'canvas',state,hero,routeNode,interact};
+    requestAnimationFrame(frame);
+  }
+})();
+
+</script>
+<script src="/vendor/periodic-d3-7.9.0.min.js"></script>
+<script>
+/* Optional progressive enhancement: Three.js 3D + D3 map when those libraries are accessible.
+   This async import does not block the document's load event. */
+(async function bootThree() {
+  try {
+    const THREE = await import('/vendor/three-r170/three.module.min.js');
+    const d3 = window.d3;
+    if (!d3) throw new Error('Bundled D3 was unavailable');
+
+
+if (!window.__underclayMode) {
+const mount=document.getElementById('game');let W=innerWidth,H=innerHeight;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#231f24');scene.fog=new THREE.FogExp2('#292426',.017);
+const camera=new THREE.PerspectiveCamera(45,W/H,.1,250);camera.position.set(0,20,31);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(W,H);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight('#ccd8f8','#795344',1.75));const key=new THREE.DirectionalLight('#ffe4b4',3.6);key.position.set(-6,18,10);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-36;key.shadow.camera.right=36;key.shadow.camera.top=36;key.shadow.camera.bottom=-36;key.shadow.normalBias=.015;scene.add(key);const fill=new THREE.PointLight('#92c8db',55,50);fill.position.set(16,5,-7);scene.add(fill);
+const mat=(color,roughness=.96)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0,flatShading:false});
+const clay={ground:mat('#9f8a7a'),pink:mat('#c9898c'),cream:mat('#e9cfab'),ochre:mat('#d6a363'),rust:mat('#a95749'),teal:mat('#659c9c'),dark:mat('#514750'),purple:mat('#79677f'),blue:mat('#7c9bb3'),gold:mat('#e7bf72'),leaf:mat('#64836e'),white:mat('#fff0d6'),black:mat('#28232a')};
+function blob(parent,x,y,z,sx,sy,sz,material,segments=18){let g=new THREE.SphereGeometry(1,segments,Math.max(10,Math.round(segments*.75)));const p=g.attributes.position;for(let i=0;i<p.count;i++){let a=p.getX(i),b=p.getY(i),c=p.getZ(i);let n=1+.025*Math.sin(a*12+b*5)+.025*Math.cos(c*10+b*8);p.setXYZ(i,a*n,b*n,c*n)}g.computeVertexNormals();let o=new THREE.Mesh(g,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,top,bot,height,material,rotation=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(top,bot,height,16),material);o.position.set(x,y,z);o.rotation.z=rotation;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function torus(parent,x,y,z,r,t,material){let o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,32),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(65,96),clay.ground);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Hand shaped landscape, archways, houses, stitched paths and mushrooms.
+function pebble(x,z,r,color=clay.cream){blob(scene,x,.12,z,r,.17,r*.76,color,12)}
+const rand=(function(){let n=123456;return()=>((n=(n*1664525+1013904223)>>>0)/4294967296)})();
+for(let i=0;i<155;i++){let x=(rand()-.5)*75,z=(rand()-.5)*59;if(Math.hypot(x,z)<11)continue;pebble(x,z,.2+rand()*.85,[clay.cream,clay.rust,clay.dark,clay.gold][i%4]);}
+for(let i=0;i<45;i++){let angle=i*.65,r=3+i*.23;pebble(Math.cos(angle)*r,Math.sin(angle)*r,.45,clay.cream)}
+function mushroom(x,z,size,color=clay.rust){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,size*.43,0,size*.13,size*.19,size*.9,clay.cream);blob(g,0,size*.96,0,size*.63,size*.31,size*.63,color);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;blob(g,Math.cos(a)*size*.35,size*1.12,Math.sin(a)*size*.35,.1*size,.035*size,.1*size,clay.white,10)}return g}
+for(let i=0;i<55;i++){let x=(rand()-.5)*72,z=(rand()-.5)*55;if(Math.hypot(x,z)<10)continue;mushroom(x,z,.3+rand()*.72,[clay.rust,clay.pink,clay.blue,clay.ochre][i%4])}
+function house(x,z,color,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);blob(g,0,1.9,0,2,2.15,1.7,color);blob(g,0,4,0,2.3,.78,1.95,clay.dark);blob(g,0,4.35,0,1.9,.41,1.65,clay.ochre);blob(g,0,1.05,1.5,.64,1.05,.22,clay.black);torus(g,0,1.12,1.71,.54,.12,clay.cream);for(let s of [-1,1]){blob(g,s*1.12,2.45,1.28,.37,.44,.18,clay.gold)}return g}
+house(-12,-7,clay.pink,.95);house(12,-7,clay.teal,1.05);house(-15,8,clay.purple,.75);house(16,10,clay.ochre,.85);
+function arch(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);cylinder(g,-2,2,0,.48,.62,4,clay.purple,-.08);cylinder(g,2,2,0,.48,.62,4,clay.purple,.08);let curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-2,3.8,0),new THREE.Vector3(-1.3,5.2,0),new THREE.Vector3(0,5.7,0),new THREE.Vector3(1.3,5.2,0),new THREE.Vector3(2,3.8,0)]);let mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,22,.52,9,false),clay.purple);mesh.castShadow=true;g.add(mesh);return g}
+arch(0,-15,1.15);
+// The sleeping clock: modeled using clay disks and hand-wound hands.
+const clock=new THREE.Group();clock.position.set(0,0,-18.4);scene.add(clock);cylinder(clock,0,2,0,1,1.2,4,clay.dark);const face=blob(clock,0,5.2,0,3.3,3.25,.7,clay.gold);const faceFront=blob(clock,0,5.2,.62,2.72,2.72,.22,clay.cream);for(let i=0;i<12;i++){let a=i*Math.PI/6;blob(clock,Math.sin(a)*2.25,5.2+Math.cos(a)*2.25,.87,.12,.16,.09,clay.dark,10)}const hand1=cylinder(clock,0,5.97,1,.12,.15,1.58,clay.rust,-.4);const hand2=cylinder(clock,.72,5.2,1,.11,.12,1.5,clay.dark,Math.PI/2);blob(clock,0,5.2,1.13,.23,.23,.23,clay.dark);
+function lantern(x,z){const l=new THREE.Group();l.position.set(x,0,z);scene.add(l);cylinder(l,0,1.8,0,.14,.21,3.6,clay.dark);blob(l,0,3.8,0,.55,.68,.55,clay.gold);const light=new THREE.PointLight('#ffd88c',8,9,1.5);light.position.set(0,3.7,0);l.add(light)}for(let [x,z] of [[-6,0],[6,0],[-8,-9],[8,-9],[-3,10],[3,10]])lantern(x,z);
+function character(x,z,color,hat=false){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const body=blob(g,0,1.2,0,.65,.95,.57,color);const head=blob(g,0,2.66,.01,.74,.75,.69,clay.cream);for(let s of [-1,1]){blob(g,s*.29,2.76,.65,.105,.125,.08,clay.black,12);blob(g,s*.28,2.79,.725,.034,.034,.035,clay.white,9);blob(g,s*.44,.5,.03,.32,.48,.33,clay.rust)}const mouth=blob(g,0,2.38,.65,.23,.045,.055,clay.rust,12);for(let s of [-1,1]){const arm=blob(g,s*.85,1.55,.05,.29,.7,.28,color);arm.rotation.z=s*.18}if(hat){blob(g,0,3.33,0,1,.13,.84,clay.dark);blob(g,0,3.67,0,.57,.51,.52,clay.dark)}return g}
+const hero=character(0,8.8,clay.blue,true);hero.scale.setScalar(.85);const keeper=character(-11,-3,clay.pink,true);const singer=character(11,-3,clay.teal);const mole=character(0,13,clay.ochre);mole.scale.setScalar(.83);
+// Collectibles
+function floatingItem(x,z,type){const g=new THREE.Group();g.position.set(x,1.7,z);scene.add(g);if(type==='gear'){torus(g,0,0,0,.6,.23,clay.gold);for(let i=0;i<8;i++){let a=i*Math.PI/4;blob(g,Math.cos(a)*.73,Math.sin(a)*.73,0,.18,.24,.15,clay.gold,10)}g.rotation.y=.24}else if(type==='song'){for(let i=0;i<4;i++)blob(g,Math.sin(i*2)*.45,i*.28-.35,0,.19,.28,.18,clay.teal,12)}else {blob(g,0,0,0,.52,.52,.52,clay.gold);for(let i=0;i<6;i++){let a=i*Math.PI/3;blob(g,Math.cos(a)*.67,Math.sin(a)*.67,0,.22,.13,.12,clay.cream)}}return g}
+const items={gear:floatingItem(-12,1,'gear'),song:floatingItem(12,1,'song'),spark:floatingItem(0,14.7,'spark')};const collectibles=Object.values(items);
+const state={gear:false,song:false,spark:false,solved:false,dialog:false,moveTarget:null,active:false};const keys=new Set();const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();const hits=[{x:-11,z:-3,r:3,id:'keeper'},{x:11,z:-3,r:3,id:'singer'},{x:0,z:13,r:3,id:'mole'},{x:0,z:-18,r:4,id:'clock'}];
+const toastEl=document.getElementById('toast');let toastTimer;function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3200)}
+function inventory(){document.querySelectorAll('#inventory .slot').forEach((el,i)=>{let k=['gear','song','spark'][i];el.classList.toggle('empty',!state[k]);el.firstChild.textContent=state[k]?{gear:'⚙',song:'♫',spark:'✦'}[k]:'✧'});drawMap()}
+function chooseDialog(speaker,body,choices){state.dialog=true;state.moveTarget=null;document.getElementById('speaker').textContent=speaker;document.getElementById('dialogText').textContent=body;const c=document.getElementById('choices');c.replaceChildren();for(const [label,cb] of choices){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{closeDialog();cb()};c.append(b)}document.getElementById('dialog').classList.add('visible')}
+function closeDialog(){state.dialog=false;document.getElementById('dialog').classList.remove('visible')}
+function interact(id){if(id==='keeper'){if(state.gear){chooseDialog('MRS. TANGLE','You’ve got my clockwork tooth. Strange how losing a thing makes the world more interesting.',[['Farewell',()=>{}]])}else chooseDialog('MRS. TANGLE · THE GEAR KEEPER','I misplaced the only tooth from the clock’s enormous smile. I have a spare, but you must promise to return time to us.',[['I promise. Give me the gear.',()=>collect('gear')],['Why did time stop?',()=>chooseDialog('MRS. TANGLE','The clock heard a silence so deep it forgot the next beat. Perhaps the world needs a little song.',[['I’ll find one.',()=>{}]])]])}
+else if(id==='singer'){if(state.song){chooseDialog('THE WHISTLING POT','Now that you carry my melody, every stone will remember how to dance.',[['That’s lovely.',()=>{}]])}else chooseDialog('THE WHISTLING POT','A song is not a thing you own. It is a thing you carry until you give it away. Want to borrow mine?',[["Sing it to me.",()=>collect('song')],["What if I'm off-key?",()=>chooseDialog('THE WHISTLING POT','Then it will be a new song. A truly excellent mistake.',[['Let’s sing.',()=>collect('song')]])]])}
+else if(id==='mole'){if(state.spark){chooseDialog('PIP · THE TUNNEL MOLE','Your pocket’s glowing! I knew I hid that sunrise somewhere.',[['Thank you, Pip.',()=>{}]])}else chooseDialog('PIP · THE TUNNEL MOLE','I found a tiny sunrise in the dirt. Kept it safe for anyone brave enough to wake the morning.',[['May I have the sunrise?',()=>collect('spark')],['Is that dangerous?',()=>chooseDialog('PIP · THE TUNNEL MOLE','Only to the darkness. It’s very safe inside a good pocket.',[['I’ll take it.',()=>collect('spark')]])]])}
+else if(id==='clock'){let missing=['gear','song','spark'].filter(k=>!state[k]);if(state.solved){chooseDialog('THE CLOCK','Tick. Tock. Thank you for giving the world another chance to become itself.',[['A happy ending.',()=>{}]])}else if(missing.length){chooseDialog('THE SLEEPING CLOCK','Its hands feel cold as old rain. Three little hollows are waiting in its heart.',[['What am I missing?',()=>toast('Find: '+missing.join(', '))],['I will come back.',()=>{}]])}else{chooseDialog('THE SLEEPING CLOCK','One gear to turn me. One song to guide me. One spark to begin. Shall we wake the world?',[['WAKE THE CLOCK ✦',()=>win()],['Not yet.',()=>{}]])}}
+}
+function collect(type){if(state[type])return;state[type]=true;items[type].visible=false;inventory();toast(({gear:'⚙ You acquired a clockwork gear!',song:'♫ You learned a pocket-sized melody!',spark:'✦ You found a little piece of sunrise!'})[type]);if(['gear','song','spark'].every(k=>state[k]))setTimeout(()=>toast('All three treasures found! Return to the great clock.'),3300)}
+function win(){state.solved=true;document.getElementById('chapter').textContent='CHAPTER I COMPLETE · TIME BEGINS AGAIN';document.getElementById('subtitle').textContent='THE WORLD IS WAKING UP';toast('✦ THE CLOCK IS AWAKE · YOU RESTORED THE MORNING ✦');for(let i=0;i<60;i++){let a=rand()*Math.PI*2,r=3+rand()*13;const p=blob(scene,Math.cos(a)*r,.5+rand()*5,-18+Math.sin(a)*r,.09,.09,.09,[clay.gold,clay.teal,clay.pink][i%3],8);p.userData.confetti=true;confetti.push(p)}drawMap()}
+const confetti=[];
+function nearest(){let found=null,min=Infinity;for(let h of hits){const d=Math.hypot(hero.position.x-h.x,hero.position.z-h.z);if(d<min){min=d;found=h}}return min<4.4?found:null}
+function attempt(){let n=nearest();if(n)interact(n.id);else toast('Walk closer to a character or the great clock.')}
+function moveTo(x,z){state.moveTarget=new THREE.Vector3(Math.max(-24,Math.min(24,x)),0,Math.max(-22,Math.min(21,z)));closeDialog()}
+function clickScene(e){if(!state.active||state.dialog)return;let rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);let point=new THREE.Vector3();if(raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),point)){const target=hits.find(h=>Math.hypot(h.x-point.x,h.z-point.z)<2.65);if(target){moveTo(target.x+(target.x>0?1.9:target.x<0?-1.9:0),target.z+2.0);pending=target.id}else{moveTo(point.x,point.z);pending=null}}}
+let pending=null;renderer.domElement.addEventListener('pointerdown',clickScene);
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();let k=e.key.toLowerCase();keys.add(k);if(k==='e'&&!state.dialog&&state.active)attempt();if(k==='escape')closeDialog()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+document.getElementById('play').onclick=()=>{document.getElementById('start').remove();state.active=true;toast('Welcome to Underclay. Talk to the clay villagers!')};document.getElementById('helpBtn').onclick=()=>chooseDialog('HOW TO PLAY','Move with WASD / arrow keys, click the ground to walk, or click a character to approach and talk. Gather three treasures from the villagers, then visit the big clock beyond the northern arch. The map in the upper-right is clickable.',[['Back to adventure',()=>{}]]);document.getElementById('resetBtn').onclick=()=>location.reload();
+// D3 is responsible for the interactive map and its dynamic state.
+const svg=d3.select('#mapSvg').attr('viewBox','0 0 210 122');const x=d3.scaleLinear().domain([-21,21]).range([12,198]);const y=d3.scaleLinear().domain([-23,22]).range([10,112]);const routes=[['clock','keeper'],['clock','singer'],['keeper','mole'],['singer','mole']];const nodes=[{id:'clock',x:0,z:-18,label:'CLOCK',c:'#e4b97d'},{id:'keeper',x:-11,z:-3,label:'GEAR',c:'#d9a1a1'},{id:'singer',x:11,z:-3,label:'SONG',c:'#8ebabb'},{id:'mole',x:0,z:13,label:'SPARK',c:'#d6b16b'}];for(const [a,b] of routes){let A=nodes.find(n=>n.id===a),B=nodes.find(n=>n.id===b);svg.append('path').attr('d',`M${x(A.x)},${y(A.z)} L${x(B.x)},${y(B.z)}`).attr('stroke','#887566').attr('stroke-width',1.5).attr('stroke-dasharray','3 5').attr('fill','none')}
+const np=svg.selectAll('.node').data(nodes).join('g').attr('class','node').style('cursor','pointer').attr('transform',d=>`translate(${x(d.x)},${y(d.z)})`).on('click',(event,d)=>{moveTo(d.x+(d.x>0?2:d.x<0?-2:0),d.z+2);pending=d.id});np.append('circle').attr('r',11).attr('fill',d=>d.c).attr('fill-opacity',.20).attr('stroke',d=>d.c).attr('stroke-width',1.4);np.append('circle').attr('r',4).attr('fill',d=>d.c);np.append('text').attr('text-anchor','middle').attr('y',-15).attr('font-size',8).attr('letter-spacing','.1em').attr('fill','#eddcc1').text(d=>d.label);let heroPin=svg.append('g');heroPin.append('circle').attr('r',5).attr('fill','#fff2cb').attr('stroke','#fff').attr('stroke-width',1.5);heroPin.append('circle').attr('r',10).attr('fill','none').attr('stroke','#fff2cb').attr('stroke-opacity',.2);
+function drawMap(){np.select('circle').attr('stroke-width',d=>(state[d.id] || (d.id==='clock' && state.solved)) ? 3 : 1.4);np.select('circle').attr('fill-opacity',d=>(state[d.id] || (d.id==='clock' && state.solved)) ? .75 : .2)}inventory();
+let last=performance.now(),elapsed=0;const camLook=new THREE.Vector3(0,0,0);function tick(now){requestAnimationFrame(tick);let dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;let dx=0,dz=0;if(!state.dialog&&state.active){if(keys.has('w')||keys.has('arrowup'))dz-=1;if(keys.has('s')||keys.has('arrowdown'))dz+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;if(dx||dz)state.moveTarget=null;else if(state.moveTarget){let d=state.moveTarget.clone().sub(hero.position);d.y=0;let l=d.length();if(l>.18){dx=d.x/l;dz=d.z/l}else{state.moveTarget=null;if(pending){let p=pending;pending=null;interact(p)}}}let speed=5.3;hero.position.x=Math.max(-25,Math.min(25,hero.position.x+dx*dt*speed));hero.position.z=Math.max(-24,Math.min(22,hero.position.z+dz*dt*speed));if(dx||dz){hero.rotation.y=Math.atan2(dx,dz);hero.children[0].rotation.z=Math.sin(elapsed*14)*.055;hero.position.y=Math.sin(elapsed*14)*.09}else{hero.position.y=THREE.MathUtils.lerp(hero.position.y,0,.12)}}
+for(let [i,it] of collectibles.entries()){if(it.visible){it.rotation.y+=dt*.7;it.position.y=1.7+Math.sin(elapsed*2.3+i*2)*.16}}keeper.children[1].rotation.z=Math.sin(elapsed*1.2)*.04;singer.rotation.z=Math.sin(elapsed*1.7)*.025;mole.position.y=Math.sin(elapsed*1.1)*.07;if(state.solved){hand1.rotation.z-=dt*.34;hand2.rotation.z-=dt*.07;for(let [i,p] of confetti.entries()){p.position.y+=dt*(.1+i%4*.06);p.position.x+=Math.sin(elapsed+i)*dt*.1;}}else{hand1.rotation.z=-.4+Math.sin(elapsed*.5)*.015}
+camLook.set(hero.position.x*.36,1.3,hero.position.z*.38);camera.position.x=THREE.MathUtils.lerp(camera.position.x,hero.position.x*.42,.018);camera.position.z=THREE.MathUtils.lerp(camera.position.z,hero.position.z*.48+30,.018);camera.lookAt(camLook);heroPin.attr('transform',`translate(${x(hero.position.x)},${y(hero.position.z)})`);renderer.render(scene,camera)}requestAnimationFrame(tick);
+addEventListener('resize',()=>{W=innerWidth;H=innerHeight;camera.aspect=W/H;camera.updateProjectionMatrix();renderer.setSize(W,H)})
+window.__underclayMode = 'three';
+clearTimeout(window.__fallbackTimer);
+window.__underclay={mode:'three',state,hero,interact};
+}
+  } catch (err) {
+    console.warn('Underclay: 3D libraries unavailable; using built-in clay renderer.', err);
+  }
+})();
+</script></body></html>
