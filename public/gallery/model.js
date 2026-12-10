@@ -29,6 +29,13 @@ const featuredMetadata = Object.freeze({
   'underclay.html': {
     title: 'Underclay — The Sleeping Clock',
     description: 'A handmade claymation-style adventure in an original underground village. Wander between crooked houses, meet three unusual villagers, collect a gear, a melody and a spark, and wake a sleeping clock. Play with Three.js and an interactive D3 quest map; a self-contained clay renderer works if 3D is unavailable.'
+  'consensus-chamber.html': {
+    title: 'Consensus Chamber — Collective Choice',
+    description: 'An interactive Three.js and D3 gallery of synthetic citizens gathering around a luminous ballot cube. Cast fictional votes, animate agreement pulses, change population size and explore the chamber from multiple angles. An interactive Canvas fallback works when external 3D libraries cannot load.'
+  },
+  'neural-museum.html': {
+    title: 'Neural Museum — The Living Mind',
+    description: 'Explore a luminous synthetic mind inside a dark exhibition hall with neural filaments, orbiting signal arcs, exhibit kiosks and interactive D3 activity dashboards. Includes camera presets, neural pulses and a tested Canvas 3D fallback when WebGL or external modules are unavailable.'
   },
   'earth-splat-webgpu-mapbox.html': {
     title: 'Earth / Splat — WebGPU Mapbox World Explorer',
@@ -299,6 +306,8 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'underclay.html') return 'Games & meaning';
+  if (path === 'consensus-chamber.html') return 'Society & democracy';
+  if (path === 'neural-museum.html') return 'Memory & mind';
   if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
