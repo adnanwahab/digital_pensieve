@@ -383,18 +383,18 @@ function renderGPU(dt){
   }
   device.queue.submit([encoder.finish()]);
   if(sample){
-    const generation=gpu.generation;
-    gpu.readback.mapAsync(GPUMapMode.READ).then(()=>{
-      const v=new Uint32Array(gpu.readback.getMappedRange());
+    const activeGpu=gpu, generation=activeGpu.generation;
+    activeGpu.readback.mapAsync(GPUMapMode.READ).then(()=>{
+      const v=new Uint32Array(activeGpu.readback.getMappedRange());
       const values=[v[0],v[1],v[2]];
-      gpu.readback.unmap();
-      gpu.pending=false;
-      if(backend==="webgpu"&&generation===gpu.generation){
+      activeGpu.readback.unmap();
+      activeGpu.pending=false;
+      if(backend==="webgpu"&&gpu===activeGpu&&generation===activeGpu.generation){
         displayCounts(...values.map(x=>x*128));
       }
     }).catch(e=>{
-      if(gpu)gpu.pending=false;
-      status("GPU telemetry unavailable: "+String(e.message||e));
+      if(gpu===activeGpu)activeGpu.pending=false;
+      if(backend==="webgpu")status("GPU telemetry unavailable: "+String(e.message||e));
     });
   }
 }
