@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111d">
+<meta name="description" content="Interactive WebGPU microrobot and nanomachine particle laboratory with magnetic guidance, chemical propulsion, tissue barriers and research-vs-future modes.">
+<title>Nanomachine Laboratory · Digital Pensieve</title>
+<style>
+:root{color-scheme:dark;--bg:#071019;--panel:#101d2b;--line:#294456;--text:#e7f8ff;--muted:#9bb4c4;--aqua:#65e4dc;--amber:#efbd74;--future:#db96fd;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#20435c 0%,#091620 48%,#060b14 100%);color:var(--text)}
+main{max-width:1500px;margin:auto;padding:22px clamp(14px,3vw,38px) 46px}
+a{color:#93eaf1}a:hover{text-decoration:underline}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.eyebrow{color:var(--aqua);font-size:11px;font-weight:800;letter-spacing:.18em}
+h1{font-size:clamp(27px,3.8vw,46px);letter-spacing:-.052em;line-height:1.1;margin:5px 0 8px}
+h2{font-size:15px;margin:0 0 14px;letter-spacing:.01em}
+p{color:var(--muted);line-height:1.55}header p{max-width:800px;margin:0}
+.tag{border:1px solid var(--line);background:#15283a;border-radius:100px;padding:5px 9px;display:inline-block;font-size:11px;color:#b3cbda}
+.tag.live{color:var(--aqua);border-color:#3a7775;background:#153837}.tag.future{color:var(--future);border-color:#7c478f;background:#342241}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;margin-top:18px}
+.panel{border:1px solid var(--line);border-radius:16px;background:#0e1b2bdc;box-shadow:0 16px 45px #0002}
+.panel.pad{padding:17px}
+.viewport{position:relative;width:100%;aspect-ratio:1.65;min-height:340px;overflow:hidden;background:#061321;border-radius:14px;touch-action:none;cursor:crosshair}
+.viewport canvas{position:absolute;inset:0;width:100%;height:100%}
+#particles{pointer-events:none}#environment{pointer-events:none}
+.vhud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.vhud .tag{backdrop-filter:blur(8px);background:#071827c9}
+.vhint{position:absolute;bottom:11px;left:14px;font-size:11px;color:#c5e1ec;text-shadow:0 1px 5px #000;pointer-events:none}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+button,select{font:inherit;color:var(--text);background:#1a3043;border:1px solid #3b5b70;border-radius:9px;padding:9px 11px;cursor:pointer}
+button:hover,select:hover{border-color:#7edcde}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+button[disabled],select[disabled]{opacity:.45;cursor:not-allowed}
+button.primary{background:#116d75;border-color:#3ca8aa;font-weight:700}
+button.selected{background:#1a525c;border-color:#72e3d9}
+button.futureMode.selected{background:#5a2d70;border-color:#c388d6}
+button[data-mode]{text-align:left;flex:1 1 120px}
+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.control{margin:12px 0}.control .line{display:flex;justify-content:space-between;font-size:12px;color:#c8dfe9;margin-bottom:8px}
+input[type="range"]{accent-color:var(--aqua);width:100%;cursor:pointer}
+select{width:100%}.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 0}
+.stat{background:#112538;border:1px solid #244459;border-radius:10px;padding:12px;min-width:0}
+.stat .num{font-size:clamp(16px,2vw,25px);font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+.stat .lab{font-size:11px;color:#a0bfd0;margin-top:4px}
+.annotation{margin-top:10px;padding:12px 14px;background:#122b38;border-left:3px solid #4cc5c0;border-radius:0 9px 9px 0}
+.annotation p{margin:6px 0 0;font-size:12px}
+.chartbox{display:grid;grid-template-columns:1fr 195px;align-items:center;gap:10px}
+#history{display:block;width:100%;height:95px;background:#0b1d2d;border-radius:10px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;color:#91aebf;font-size:11px;margin-top:12px}
+.legend b{font-weight:700;color:#c7deea}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.kicker{font-size:10px;color:var(--aqua);letter-spacing:.1em;font-weight:800}
+#scienceText{white-space:pre-line;font-size:12px;color:#c2d6e2;line-height:1.55}
+#status{min-height:19px;font-size:12px;color:#a9d8df}
+.notes{font-size:12px;color:#a7c0cd}
+footer{padding-top:15px;font-size:12px;color:#91a9bb}
+#toast{color:var(--amber);font-size:11px;margin-top:8px;min-height:17px}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls .section{margin-top:0;padding-top:0;border:0}}
+@media(max-width:680px){.controls{display:block}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.chartbox{grid-template-columns:1fr}.viewport{aspect-ratio:1.08;min-height:310px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="eyebrow">DIGITAL PENSIEVE / PARTICLE RESEARCH SERIES</div><h1>Nanomachine Laboratory <span style="font-weight:300;color:#8ac1cf">/ µSWARM</span></h1>
+<p>Steer a synthetic microscopic swarm through two tissue-like membranes. Experiment with magnetic fields, chemical propulsion, flow, and collective behaviors in a <strong>stylized educational model</strong>—not a validated biological simulation.</p></div>
+<div class="row"><span class="tag live" id="engine">Starting engine…</span><a href="/gallery.html">Museum gallery ↗</a></div>
+</header>
+
+<div class="layout">
+<section>
+<div class="panel pad">
+<div class="row" style="justify-content:space-between;margin-bottom:11px"><h2 style="margin:0">MICROENVIRONMENT · INTERACTIVE FIELD</h2><span class="tag" id="modeBadge">Research-inspired</span></div>
+<div class="viewport" id="viewport" aria-label="Interactive particle simulation, click or drag to move the target region">
+<canvas id="environment" aria-hidden="true"></canvas><canvas id="particles" aria-label="Simulated agents navigating through two porous barriers"></canvas>
+<div class="vhud"><span class="tag" id="activeCount">— agents</span><span class="tag" id="targetPosition">Target 84%, 50%</span></div>
+<div class="vhint">Click or drag to relocate the target · Shapes not to microscopic scale</div>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="primary" id="play">Ⅱ Pause simulation</button>
+<button id="reset">↺ Reseed</button>
+<button id="barriers" class="selected" aria-pressed="true">Membranes: on</button>
+<button id="trails" aria-pressed="false">Trails: off</button>
+</div>
+<div class="stats" aria-live="polite">
+<div class="stat"><div class="num" id="fps">—</div><div class="lab">Frames / second</div></div>
+<div class="stat"><div class="num" id="near">—</div><div class="lab">Agents near target*</div></div>
+<div class="stat"><div class="num" id="crossed">—</div><div class="lab">Beyond membrane 2*</div></div>
+<div class="stat"><div class="num" id="delivered">—</div><div class="lab">Target encounters*</div></div>
+</div>
+<div class="chartbox">
+<div><div class="kicker">TARGET-ZONE OCCUPANCY · TIME HISTORY</div><canvas id="history" width="730" height="110" aria-label="Line chart showing percent of simulated agents currently near the target"></canvas></div>
+<div class="notes">*GPU figures are estimates from a 1-in-128 particle sample, refreshed periodically. An encounter means proximity only, <strong>not</strong> a medical delivery or efficacy result.</div>
+</div>
+<div id="status" aria-live="polite"></div>
+</div>
+<div class="panel pad" style="margin-top:16px">
+<div class="kicker">WHAT THIS LAB REPLICATES — AND DOES NOT</div>
+<div class="annotation" id="annotation">
+<strong id="scienceTitle">Research-inspired mechanisms</strong>
+<p id="scienceText">External magnetic actuation, enzyme-powered motion, and barrier penetration have research demonstrations. Exact trajectories, timescales, success rates, and control laws shown here are fictionalized educational approximations.</p>
+</div>
+<div class="legend">
+<span><span class="dot" style="background:#56e8dc"></span>Free agents</span>
+<span><span class="dot" style="background:#ecc27d"></span>Past second membrane</span>
+<span><span class="dot" style="background:#c99df6"></span>Target encounter registered</span>
+<span><b>Blue strips:</b> tissue-like barriers</span>
+<span><b>Gold rings:</b> target region</span>
+</div>
+</div>
+</section>
+<aside class="panel pad controls">
+<div>
+<h2>SCIENTIFIC FRAMING</h2>
+<div class="row"><button id="grounded" class="selected" aria-pressed="true">Research-inspired</button><button id="future" class="futureMode" aria-pressed="false">Speculative future</button></div>
+<div class="notes" style="margin-top:9px" id="evidenceNote">Research principles are real; simulated outcomes are illustrative.</div>
+<div class="section">
+<h2>SWARM PROGRAM</h2>
+<select id="program" aria-label="Collective behavior program">
+<option value="0">Brownian exploration</option>
+<option value="1" selected>Magnetic navigation</option>
+<option value="2">Target-biased motion (abstract)</option>
+<option value="3">Orbital circulation (abstract)</option>
+<option value="4">Field-responsive grouping (abstract)</option>
+<option value="5" disabled>Autonomous tissue repair — future only</option>
+</select><p class="notes" id="programNote">Externally imposed control field; agents do not sense thoughts or make independent decisions.</p>
+</div>
+<div class="section">
+<h2>PARTICLE CAPACITY</h2>
+<select id="particleCount" aria-label="Number of simulated agents">
+<option value="50000">50,000 agents</option><option value="250000" selected>250,000 agents</option><option value="1000000">1,000,000 agents</option><option value="2000000">2,000,000 agents (high GPU load)</option>
+</select><div class="notes" id="capacityNote" style="margin-top:8px">Actual count depends on GPU availability. CPU fallback runs a smaller population and reports the real count.</div>
+</div>
+</div>
+<div>
+<div class="section">
+<h2>ENVIRONMENT / ACTUATORS</h2>
+<div class="control"><div class="line"><label for="magnet">Magnetic field strength</label><output id="magnetVal">62%</output></div><input id="magnet" type="range" min="0" max="100" value="62"></div>
+<div class="control"><div class="line"><label for="direction">Magnetic field direction</label><output id="directionVal">0°</output></div><input id="direction" type="range" min="-180" max="180" value="0"></div>
+<div class="control"><div class="line"><label for="fuel">Chemical propulsion</label><output id="fuelVal">60%</output></div><input id="fuel" type="range" min="0" max="100" value="60"></div>
+<div class="control"><div class="line"><label for="permeability">Membrane permeability</label><output id="permeabilityVal">32%</output></div><input id="permeability" type="range" min="0" max="100" value="32"></div>
+<div class="control"><div class="line"><label for="flow">Background fluid flow</label><output id="flowVal">25%</output></div><input id="flow" type="range" min="-100" max="100" value="25"></div>
+<div class="control"><div class="line"><label for="noise">Stochastic agitation</label><output id="noiseVal">48%</output></div><input id="noise" type="range" min="0" max="100" value="48"></div>
+</div>
+<div class="section">
+<h2>QUICK EXPERIMENTS</h2>
+<div class="row">
+<button data-preset="magnetic">Magnetic routing</button>
+<button data-preset="chemical">Chemical diffusion</button>
+<button data-preset="barrier">Porous barrier</button>
+<button data-preset="orbit">Orbit target</button>
+</div>
+<div id="toast" aria-live="polite"></div>
+</div>
+</div>
+</aside>
+</div>
+
+<div class="panel pad" style="margin-top:17px">
+<h2>RESEARCH AND SCI-FI BOUNDARIES</h2>
+<p class="notes">This is a 2D GPU/CPU particle toy model with unitless geometry and invented motion constants. It does <strong>not</strong> simulate pharmacokinetics, real Brownian motion, tissue biomechanics, magnetic torque, biocompatibility, or clinical outcomes. A rendered particle is a simulated agent, not a claim about individual real nanorobots. Millions of particles are a computational demonstration, not millions of validated working medical devices.</p>
+<p class="notes"><strong>Research examples:</strong> urease-powered nanobots studied in a mouse bladder-cancer model (<a href="https://www.nature.com/articles/s41565-023-01577-y" target="_blank" rel="noopener noreferrer">Nature Nanotechnology, 2024</a>); magnetic actuation and translation challenges (<a href="https://doi.org/10.1002/adhm.202505942" target="_blank" rel="noopener noreferrer">Advanced Healthcare Materials, 2026</a>); magnetic–enzymatic microrobots and mucosal penetration studied in 3D laboratory models (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13474131/" target="_blank" rel="noopener noreferrer">Advanced Healthcare Materials, 2026</a>). General-purpose autonomous tissue-repair swarms are speculative and not an established clinical capability.</p>
+</div>
+<footer>Digital Pensieve · Interactive exhibit · Runs locally in the browser · No camera, microphone, external services or personal data required.</footer>
+</main>
+
+<script id="computeWGSL" type="text/plain">
+struct Agent {
+  pos: vec2<f32>,
+  vel: vec2<f32>,
+  seed: f32,
+  charge: f32,
+  cargo: f32,
+  reserve: f32,
+};
+struct Params {
+  a: vec4<f32>,  // dt, seconds, magnetic force, magnetic angle
+  b: vec4<f32>,  // chemical force, permeability, program number, membranes enabled
+  c: vec4<f32>,  // target x/y, pore1 y, pore2 y
+  d: vec4<f32>,  // agent count, flow, stochasticity, speculation flag
+};
+struct Stats {
+  near: atomic<u32>,
+  across: atomic<u32>,
+  encounters: atomic<u32>,
+  pad: atomic<u32>,
+};
+@group(0) @binding(0) var<storage, read> inputAgents: array<Agent>;
+@group(0) @binding(1) var<storage, read_write> outputAgents: array<Agent>;
+@group(0) @binding(2) var<uniform> params: Params;
+@group(0) @binding(3) var<storage, read_write> counts: Stats;
+fn noise2(v: vec2<f32>) -> f32 {
+  return fract(sin(dot(v, vec2<f32>(127.1, 311.7))) * 43758.5453);
+}
+fn barrierX(index: i32, y: f32, time: f32) -> f32 {
+  if(index == 0) { return 0.35 + 0.017 * sin(y * 13.0 + time * 0.22); }
+  return 0.65 + 0.014 * sin(y * 10.0 - time * 0.19);
+}
+@compute @workgroup_size(256)
+fn step(@builtin(global_invocation_id) id: vec3<u32>) {
+  let i = id.x;
+  if(i >= u32(params.d.x)) {return;}
+  var a = inputAgents[i];
+  let dt = params.a.x;
+  let time = params.a.y;
+  let magnetic = vec2<f32>(cos(params.a.w), sin(params.a.w));
+  let wander = vec2<f32>(noise2(vec2<f32>(a.seed + time * 0.8, f32(i % 4099u))) - 0.5,
+                         noise2(vec2<f32>(f32(i % 1723u), a.seed + time * 0.63)) - 0.5);
+  let heading = vec2<f32>(cos(a.seed * 6.28318 + time * 0.32),
+                          sin(a.seed * 6.28318 + time * 0.32));
+  let direction = normalize(mix(heading, magnetic, params.a.z * 0.85) + vec2<f32>(0.00001, 0.00001));
+  let targetVec = params.c.xy - a.pos;
+  let dist = max(length(targetVec), 0.0001);
+  let toTarget = targetVec / dist;
+  var force = direction * params.b.x * 0.00043
+            + magnetic * params.a.z * 0.00060
+            + wander * (0.00035 + params.d.z * 0.0014)
+            + vec2<f32>(params.d.y * 0.00032, 0.0);
+  let program = i32(params.b.z + 0.5);
+  if(program == 0) {force += wander * 0.0006;}
+  if(program == 1) {force += magnetic * params.a.z * 0.00085;}
+  if(program == 2) {force += toTarget * 0.0014;}
+  if(program == 3) {force += vec2<f32>(-toTarget.y, toTarget.x) * 0.0018;}
+  if(program == 4) {
+    let flockTarget = select(vec2<f32>(0.57,0.29),vec2<f32>(0.78,0.73),a.seed > 0.5);
+    let v = flockTarget - a.pos;
+    force += v / max(length(v),0.001) * 0.00125;
+  }
+  if(program == 5 && params.d.w > 0.5) {
+    force += toTarget * 0.0020;
+    if(dist < 0.085) {force *= 0.04;}
+  }
+  var velocity = (a.vel + force * dt) * 0.987;
+  velocity = clamp(velocity, vec2<f32>(-0.012), vec2<f32>(0.012));
+  var next = a.pos + velocity * dt;
+  if(params.b.w > 0.5) {
+    for(var b=0; b<2; b=b+1) {
+      let x = barrierX(b, a.pos.y, time);
+      if((a.pos.x - x) * (next.x - x) < 0.0) {
+        let poreY = select(params.c.w,params.c.z,b == 0);
+        let poreRadius = 0.035 + params.b.y * 0.055;
+        let inPore = abs(next.y - poreY) < poreRadius;
+        let seep = noise2(vec2<f32>(a.seed + time * 0.012, f32(b) + floor(time * 4.0))) < params.b.y * 0.26;
+        if(!inPore && !seep) {
+          next.x = a.pos.x;
+          velocity.x = -velocity.x * 0.65;
+        }
+      }
+    }
+  }
+  if(next.x < 0.007 || next.x > 0.993) {
+    velocity.x = -velocity.x * 0.78;
+    next.x = clamp(next.x, 0.007, 0.993);
+  }
+  if(next.y < 0.012 || next.y > 0.988) {
+    velocity.y = -velocity.y * 0.78;
+    next.y = clamp(next.y, 0.012, 0.988);
+  }
+  if(distance(next, params.c.xy) < 0.065) {a.cargo = 0.0;}
+  a.pos = next;
+  a.vel = velocity;
+  outputAgents[i] = a;
+  if(i % 128u == 0u) {
+    if(distance(next,params.c.xy) < 0.088) {atomicAdd(&counts.near,1u);}
+    if(next.x > 0.65) {atomicAdd(&counts.across,1u);}
+    if(a.cargo < 0.5) {atomicAdd(&counts.encounters,1u);}
+  }
+}
+</script>
+<script id="renderWGSL" type="text/plain">
+struct Agent {
+  pos: vec2<f32>,
+  vel: vec2<f32>,
+  seed: f32,
+  charge: f32,
+  cargo: f32,
+  reserve: f32,
+};
+struct Params {
+  a: vec4<f32>,
+  b: vec4<f32>,
+  c: vec4<f32>,
+  d: vec4<f32>,
+};
+@group(0) @binding(0) var<storage, read> agents: array<Agent>;
+@group(0) @binding(1) var<uniform> params: Params;
+struct VertexOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) color: vec4<f32>,
+};
+@vertex fn vertex(@builtin(vertex_index) index: u32) -> VertexOut {
+  let a = agents[index];
+  var result: VertexOut;
+  result.position = vec4<f32>(2.0 * a.pos.x - 1.0, 1.0 - 2.0 * a.pos.y, 0.0, 1.0);
+  var color = vec3<f32>(0.25, 0.99, 0.91);
+  if(a.pos.x > 0.66) {color = vec3<f32>(1.0, 0.76, 0.36);}
+  if(a.cargo < 0.5) {color = vec3<f32>(0.85, 0.52, 1.0);}
+  result.color = vec4<f32>(color * 0.45, 0.32);
+  return result;
+}
+@fragment fn fragment(input: VertexOut) -> @location(0) vec4<f32> {
+  return input.color;
+}
+</script>
+<script src="./nanomachine-laboratory.js"></script>
+</body></html>
