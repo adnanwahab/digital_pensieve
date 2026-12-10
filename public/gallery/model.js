@@ -26,6 +26,14 @@ const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, des
 export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
 
 const featuredMetadata = Object.freeze({
+  'consensus-chamber.html': {
+    title: 'Consensus Chamber — Collective Choice',
+    description: 'An interactive Three.js and D3 gallery of synthetic citizens gathering around a luminous ballot cube. Cast fictional votes, animate agreement pulses, change population size and explore the chamber from multiple angles. An interactive Canvas fallback works when external 3D libraries cannot load.'
+  },
+  'neural-museum.html': {
+    title: 'Neural Museum — The Living Mind',
+    description: 'Explore a luminous synthetic mind inside a dark exhibition hall with neural filaments, orbiting signal arcs, exhibit kiosks and interactive D3 activity dashboards. Includes camera presets, neural pulses and a tested Canvas 3D fallback when WebGL or external modules are unavailable.'
+  },
   'earth-splat-webgpu-mapbox.html': {
     title: 'Earth / Splat — WebGPU Mapbox World Explorer',
     description: 'Navigate from the whole Earth to city, neighborhood, and street block using a fixed budget of one million GPU-rendered, Gaussian-shaped point sprites. Optionally load live Mapbox satellite imagery, Terrain-RGB elevation tiles, and Streets building footprints with a public token. The scene is a tile-driven approximation, not a trained 3D Gaussian-splat scan; a 2D geographic preview is provided when WebGPU is unavailable.'
@@ -294,6 +302,8 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'consensus-chamber.html') return 'Society & democracy';
+  if (path === 'neural-museum.html') return 'Memory & mind';
   if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
