@@ -26,6 +26,10 @@ const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, des
 export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
 
 const featuredMetadata = Object.freeze({
+  'earth-splat-webgpu-mapbox.html': {
+    title: 'Earth / Splat — WebGPU Mapbox World Explorer',
+    description: 'Navigate from the whole Earth to city, neighborhood, and street block using a fixed budget of one million GPU-rendered, Gaussian-shaped point sprites. Optionally load live Mapbox satellite imagery, Terrain-RGB elevation tiles, and Streets building footprints with a public token. The scene is a tile-driven approximation, not a trained 3D Gaussian-splat scan; a 2D geographic preview is provided when WebGPU is unavailable.'
+  },
   'sensory-reality-puppet-theater.html': {
     title: 'The Perception Chamber · Sensory Puppet Theater',
     description: 'An interactive Three.js and D3 painting with a seated observer, five sensory channels, and four groups of fictional people pulling symbolic strings that change the simulated environment. Explore influence without implying literal mind control.'
@@ -290,6 +294,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
   if (path === 'braindance-room-investigator.html') return 'Science & discovery';
