@@ -4,7 +4,12 @@ on:
   pull_request:
     paths:
       - 'public/braindance/webgpu-*'
+      - 'public/braindance/assets/**'
+      - 'scripts/braindance/generate-penthouse-assets.py'
+      - 'test/braindance-penthouse-assets.test.ts'
       - 'test/braindance-capture-frames.mjs'
+      - 'test/braindance-browser-fixture.mjs'
+      - 'test/braindance-assets.browser.mjs'
       - 'test/braindance-youtube-frame-capture.py'
       - 'test/braindance-published-stills.py'
       - '.github/workflows/braindance-visual-qa.yml'
@@ -46,12 +51,16 @@ jobs:
             sleep 1
           done
           curl --fail --silent --show-error http://127.0.0.1:8080/braindance/webgpu-lab.html > /dev/null
-      - name: Capture all nine real WebGPU scene screenshots (SwiftShader fallback)
+      - name: Capture all nine actual WebGL2 screenshots (SwiftShader software)
         run: node test/braindance-capture-frames.mjs
         env:
           BRAINDANCE_CAPTURE_BASE: http://127.0.0.1:8080
           BRAINDANCE_CAPTURE_OUT: artifacts/braindance-frames
-        continue-on-error: true
+      - name: Check exhibit assets and interactions
+        run: node test/braindance-assets.browser.mjs
+        env:
+          BRAINDANCE_CAPTURE_BASE: http://127.0.0.1:8080
+          BRAINDANCE_CAPTURE_OUT: artifacts/braindance-frames
       - name: Install YouTube frame extractor
         run: python3 -m pip install --user --quiet yt-dlp
       - name: Attempt to capture five actual source-video frames
