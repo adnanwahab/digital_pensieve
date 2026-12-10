@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070c14">
+<title>Collective Pensieve · 500 Million Synthetic Journals</title>
+<meta name="description" content="Explore synthetic fiction with an all-seeing-eye visualization, journal timelines and live, verified Cloudflare R2 archive progress. Virtual IDs are distinguished from physically stored records.">
+<script type="importmap">{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}</script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-symbol">◈</div><div><h1>COLLECTIVE PENSIEVE</h1><span>THE ALL-SEEING EYE <i></i> PLANETARY MEMORY LAB</span></div></div>
+ <div class="top-right"><span class="status"><b class="status-pulse"></b> ENTIRELY SYNTHETIC · NO REAL PEOPLE</span><button id="resetCamera" class="outline-btn">↺ Reset camera</button></div>
+</header>
+<div class="data-banner"><span>THE IDEA</span> Many individual stories, one navigable map of shared themes. <em>Private impressions are not verified events.</em></div>
+<div class="app-grid">
+ <aside class="left-rail">
+  <section class="panel intro">
+   <p class="eyebrow">THE SIMULATED PLANET</p>
+   <div class="mega">500<span>M</span></div>
+   <div class="subtle">addressable fictional journals</div>
+   <div class="two-metrics">
+    <div><div id="physicalCount" class="number-sm">—</div><span>Physically archived to R2</span></div>
+    <div><div id="storagePacks" class="number-sm">—</div><span>Compressed R2 packs</span></div>
+   </div>
+   <p id="backendStatus" class="backend offline">● Local synthetic explorer · not connected to Cloudflare</p>
+   <button id="refreshStorage" class="microbtn">↻ Check Cloudflare storage</button>
+   <p id="storageUpdated" class="tiny status-updated" aria-live="polite">Connecting to live archive status…</p>
+  </section>
+  <section class="panel archive-dashboard" aria-labelledby="archiveStatusHeading">
+   <h2 id="archiveStatusHeading">LIVE ARCHIVE PROGRESS <a href="/api/status" target="_blank" rel="noopener" title="Open public archive status JSON">STATUS API ↗</a></h2>
+   <p id="archiveState" class="archive-state" aria-live="polite">Checking Cloudflare…</p>
+   <progress id="archiveProgress" max="100" value="0" aria-label="Physically stored share of current archive target"></progress>
+   <p id="archiveProgressText" class="tiny">Only successful R2 archives count toward this progress.</p>
+   <dl class="archive-stats">
+    <div><dt>Stored bytes</dt><dd id="archiveBytes">—</dd></div>
+    <div><dt>Pending packs</dt><dd id="archivePending">—</dd></div>
+    <div><dt>Failed packs</dt><dd id="archiveFailed">—</dd></div>
+    <div class="wide"><dt>Dispatched / target</dt><dd id="archiveDispatch">—</dd></div>
+   </dl>
+   <details class="archive-cost"><summary>First-month cost guard</summary><p id="archiveCost">Projection unavailable</p><p id="archiveMeasuredCost" class="tiny">Measured charges unavailable</p><p id="archiveBudgetNote" class="tiny">Pilot measurements are required before full backfill.</p></details>
+  </section>
+  <section class="panel"><h2>CONTROL THE EYE</h2>
+   <label>Visualization <select id="viewSelect"><option value="collective">◈ Collective eye</option><option value="memory">✧ One person's memories</option><option value="themes">⌁ Shared theme clusters</option></select></label>
+   <label>Day <input id="dayInput" type="date" value="2026-12-07"></label>
+   <label class="dual-label"><span>Memory particles</span><b id="particleLabel">12,000</b></label>
+   <input id="particleSlider" type="range" min="2000" max="36000" step="2000" value="12000">
+   <label class="dual-label"><span>Time-of-day scrubber</span><b id="timeText">12:00</b></label>
+   <input id="timeSlider" type="range" min="0" max="1439" step="5" value="720">
+   <div class="button-pair"><button id="orbitToggle" class="toggle active">⟳ Orbit on</button><button id="pauseToggle" class="toggle active">❚❚ Pause animation</button></div>
+  </section>
+  <section class="panel"><h2>COLLECTIVE PATTERNS</h2><div id="collectiveSource" class="tiny">Illustrative sample, not a census or actual public opinion.</div><div id="themeBars" class="theme-bars"></div></section>
+  <section class="panel network-panel"><h2>THEME CONSTELLATION <span>D3</span></h2><svg id="themeGraph" aria-label="Interactive D3 network of synthetic shared themes"></svg><p class="tiny">Click a node to filter the journal stream.</p></section>
+  <section class="panel"><div class="disclaimer">The eye symbolizes pattern recognition. These are invented voices, events, dreams and imagined experiences—never surveillance, evidence, or recovered memories.</div></section>
+ </aside>
+ <main class="visual-column">
+  <div id="stage" class="stage">
+   <div id="threeLoading" class="loading3d"><div class="orb-loader">◉</div><div>Preparing the memory universe…</div></div>
+   <div class="stage-top"><div><div class="scene-kicker">THE CONVERGENCE</div><h2 id="sceneTitle">An eye composed of a million possible stories</h2><span id="sceneSubtitle">Drag to orbit · scroll to zoom · click a spark to open a journal</span></div><span id="rendererTag" class="tech-tag">3D STARTING</span></div>
+   <div class="stage-bottom"><div class="stage-chip"><span class="green-point">●</span><span id="sceneModeLabel">COLLECTIVE ATTENTION</span></div><div class="stage-chip" id="pickedLabel">500,000,000 possible records</div></div>
+  </div>
+  <div class="bottom-band"><div><b>EVENTS</b><span>fictional daily activity</span></div><div><b>THOUGHTS</b><span>subjective reflections</span></div><div><b>DREAMS</b><span>imagined, not observed</span></div><div><b>THEMES</b><span>synthetic common ground</span></div></div>
+ </main>
+ <aside class="right-rail">
+  <section class="feed-header"><div class="eyebrow">EXPLORE THE ARCHIVE</div><h2>Infinite journal library</h2><p>Mix of diary entries, emails, fictional constitutional amendments, petitions, dreams, work notes, poems, bug reports, and much more.</p>
+   <div class="search-row"><input id="jumpInput" type="number" min="1" max="500000000" placeholder="Journal ID · 1 to 500,000,000"><button id="jumpButton" title="Open journal ID">Go</button><button id="randomButton" title="Explore a random journal">⤨</button></div>
+   <div class="filters"><label>Genre<select id="genreSelect"><option value="all">Every writing format</option></select></label><label>Theme<select id="themeSelect"><option value="all">All themes</option></select></label></div>
+   <div class="feed-meta"><span id="feedCounter">500,000,000 possible journal IDs</span><span id="feedMode">VIRTUAL FEED</span></div>
+  </section>
+  <div id="feedScroller" class="feed-scroll" tabindex="0" aria-label="Journal feed, load more by scrolling"><div id="feedItems"></div><div class="load-state" id="loadState">Scroll to explore more records ↓</div><button id="loadMore" class="load-more">Load more records</button></div>
+  <section class="journal-inspector" id="inspector">
+   <div class="inspector-head"><div><div class="eyebrow">ONE PERSON · ONE DAY</div><h2 id="journalHeading">Choose a memory</h2></div><span id="journalSource" class="source-label">SYNTHETIC</span></div>
+   <p id="journalProvenance" class="journal-provenance" aria-live="polite">Choose a record to inspect its storage source.</p>
+   <div id="journalTags" class="tag-row"></div>
+   <div id="journalText" class="journal-text">Select a journal from the stream to read its imagined contents.</div>
+   <h3>MEMORY SEQUENCE <span>Fictional events + private impressions</span></h3>
+   <div id="memoryTimeline" class="timeline"></div>
+   <div class="inspector-actions"><button id="showMemory3d">✧ Show in 3D</button><button id="downloadJournal">↓ Export JSON</button></div>
+  </section>
+ </aside>
+</div>
+<footer>COLLECTIVE PENSIEVE <span>·</span> 36 WRITING FORMATS <span>·</span> 14 THEMES <span>·</span> CLOUDFLARE WORKERS / R2 / D1 / QUEUES <span>·</span> ZERO REAL JOURNALS</footer>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
