@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>The Perception Chamber · Digital Pensieve</title>
+<meta name="description" content="An interactive Three.js and D3 artwork about sensory perception, social influence, and the boundary between changing an environment and controlling an observer.">
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111c30;--panel2:#16253b;--line:#304361;--text:#ebf4ff;--muted:#a9bad2;--gold:#ffbf64;--mint:#6bebd0;--blue:#8ba9ff;--pink:#df96ff}
+*{box-sizing:border-box}body{margin:0;color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 35% -15%,#1d3153 0,transparent 55%),var(--bg)}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 13px;min-height:42px}
+button:hover{border-color:#6c83a6}button[aria-pressed=true]{border-color:#a9beff;background:#2b4165}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c2e7ff;outline-offset:3px}
+a{color:#a9dcff}.wrap{max-width:1430px;margin:auto;padding:25px clamp(14px,3vw,42px) 50px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding-bottom:25px;border-bottom:1px solid #ffffff20}
+.brand,.eyebrow{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+nav{display:flex;gap:16px;flex-wrap:wrap}nav a{font-size:12px;color:var(--muted);text-decoration:none}
+h1{font:600 clamp(32px,5.2vw,68px)/1.03 Georgia,serif;letter-spacing:-.035em;margin:9px 0 14px}
+.intro{max-width:850px;color:var(--muted);font-size:16px;margin:0 0 25px}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.85fr);gap:15px;align-items:stretch}
+.stage{position:relative;height:clamp(500px,54vw,660px);background:#080d1b;overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+.stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stage .hud{position:absolute;top:15px;left:17px;color:#f0f6ff;pointer-events:none;text-shadow:0 2px 9px #050b1a}
+.hud strong{display:block;letter-spacing:.1em;font-size:11px}.hud small{display:block;color:#b4c8e3;font-size:11px;margin-top:6px}
+.stage .bottom{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;flex-wrap:wrap}
+.pill{border:1px solid #54709877;border-radius:8px;background:#0d1d38dc;padding:6px 9px;font-size:11px}
+.panel{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:16px}
+.panel h2{font-size:15px;margin:0 0 6px}.panel p{color:var(--muted);margin:0;font-size:12px}
+.controls{display:flex;flex-direction:column;gap:13px}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.group{min-height:76px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.group span{font-size:12px;color:var(--muted)}.group strong{font-size:13px}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}.buttons{display:flex;flex-wrap:wrap;gap:7px}.buttons button{font-size:12px}
+.range{width:100%;accent-color:#a1baff;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 8px;background:#14233a}
+.stat strong{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}.stat span{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+#group-description{min-height:54px}.legend{color:var(--muted);font-size:12px;margin:0 0 9px}
+.diagram{margin-top:15px}.diagram svg{width:100%;height:auto;display:block;max-height:240px;overflow:visible}
+.node text{font:12px system-ui,sans-serif;fill:#e3edff}.node circle{stroke:#a7bbdf;stroke-width:1.6;cursor:pointer}
+.link{fill:none;stroke-width:1.6;transition:opacity .2s;stroke-dasharray:3 5;animation:flow 2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.note{margin-top:15px;padding:15px 17px;border-left:3px solid #86aaf5;border-radius:0 10px 10px 0;background:#15243c;color:#c1d0e5;font-size:13px}
+#stage-error{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:#0e1727;padding:30px;color:#f0f6ff}#stage-error.show{display:grid}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.stage{height:460px}.controls{display:grid;grid-template-columns:1fr 1fr;align-content:start}.controls h2,.controls .groups,.controls #group-description{grid-column:1/-1}}
+@media(max-width:520px){.wrap{padding:17px 11px 28px}.stage{height:350px}.controls{display:flex}.diagram{overflow-x:auto}.diagram svg{min-width:550px}.stage .hud small{max-width:160px}}
+@media(prefers-reduced-motion:reduce){.link{animation:none}}
+</style>
+<script src="/vendor/periodic-d3-7.9.0.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">Digital Pensieve / Interactive Painting  ·  Three.js + D3</div><nav aria-label="Museum navigation"><a href="/">Museum</a><a href="/gallery.html">Gallery</a><a href="https://helioshtml.com/public/pensieve-studio.html">Helios · Pensieve Studio</a></nav></header>
+<main>
+<h1>The Perception Chamber</h1>
+<p class="intro">One person sits within a world reconstructed from sensory signals. Outside, four fictional groups tug luminous puppet strings and alter the <em>environment</em> they experience. You choose whose influence is emphasized; the person remains an observer, not a remote-controlled puppet.</p>
+<div class="layout">
+<section class="stage" aria-label="Interactive 3D sensory chamber">
+<canvas id="world" aria-label="Three-dimensional observer in a chair inside a sensory simulation, with groups of stylized people outside pulling symbolic strings"></canvas>
+<div class="hud"><strong>THE PUPPET THEATER / EXPERIMENT 01</strong><small>12 symbolic puppeteers · 5 senses · 1 observer</small></div>
+<div class="bottom"><div class="pill" id="world-label" role="status">Environment: neutral</div><div class="pill">Drag to orbit · Scroll to zoom</div></div>
+<div id="stage-error" role="alert">The 3D scene could not start. WebGL is required; the D3 influence graph and explanation remain below.</div>
+</section>
+<aside class="panel controls" aria-label="Simulation controls">
+<h2>Who is influencing the world?</h2>
+<div class="groups" role="group" aria-label="Select a fictional group">
+<button class="group" data-group="media" aria-pressed="false"><strong><i class="swatch" style="background:var(--gold)"></i>Media</strong><span>Stories &amp; symbols</span></button>
+<button class="group" data-group="social" aria-pressed="false"><strong><i class="swatch" style="background:var(--mint)"></i>Friends</strong><span>Social cues</span></button>
+<button class="group" data-group="tech" aria-pressed="false"><strong><i class="swatch" style="background:var(--blue)"></i>Technology</strong><span>Interface filters</span></button>
+<button class="group" data-group="nature" aria-pressed="false"><strong><i class="swatch" style="background:var(--pink)"></i>Surroundings</strong><span>Light &amp; context</span></button>
+</div>
+<p id="group-description" aria-live="polite">Choose a group to change the environment. All participants and influences in this exhibit are fictional.</p>
+<div><div class="flex"><label for="strength">Influence strength</label><output id="strength-value" for="strength">65%</output></div><input class="range" id="strength" type="range" min="0" max="100" step="1" value="65"></div>
+<div class="buttons"><button id="play" aria-pressed="true">⏸ Pause</button><button id="strings" aria-pressed="true">Hide strings</button><button id="cycle" aria-pressed="false">Auto cycle</button><button id="reset">↺ Reset</button></div>
+<h2>Sensory signal model</h2>
+<div class="stats"><div class="stat"><strong id="vision">72%</strong><span>Visual salience</span></div><div class="stat"><strong id="audio">45%</strong><span>Auditory input</span></div><div class="stat"><strong id="attention">50%</strong><span>Attention</span></div></div>
+<p>These are illustrative values, not measurements of any person's brain or behavior.</p>
+</aside>
+</div>
+<section class="panel diagram" aria-labelledby="diagram-title">
+<h2 id="diagram-title">D3 · Outside influences → sensory channels → observer</h2>
+<p class="legend">Select a group in this diagram or above to illuminate its symbolic pathways.</p>
+<svg id="influence-chart" viewBox="0 0 660 218" role="img" aria-label="Network showing four groups influencing vision, sound, touch, context and attention, which connect to one observer"></svg>
+</section>
+<div class="note"><strong>Interpretation:</strong> The strings make everyday influences visible: stories, relationships, interfaces, and physical surroundings shape what we encounter and notice. Changing what someone sees is not the same as controlling their thoughts or consciousness. No brain-reading, external mind-control technology, or real-world subjects are represented here.</div>
+</main>
+</div>
+<script type="module">
+import * as THREE from '/vendor/three-r170/three.module.min.js';
+const pick = (id) => document.getElementById(id);
+const colors = {media:0xffbf64,social:0x6bebd0,tech:0x8ba9ff,nature:0xdf96ff};
+const groups = {
+ media:{name:'Media',desc:'Headlines and framing tint virtual signs and raise the salience of symbolic objects.',vision:87,audio:58,attention:78},
+ social:{name:'Friends',desc:'Conversation cues and social presence shift the light, rhythm, and perceived companionship.',vision:76,audio:80,attention:69},
+ tech:{name:'Technology',desc:'Digital interfaces illuminate the chamber as a glowing computational grid.',vision:95,audio:37,attention:88},
+ nature:{name:'Surroundings',desc:'Plants, ambient light, and sensory context make the synthetic chamber feel more organic.',vision:78,audio:62,attention:42}
+};
+let selected='',strength=.65,paused=false,showStrings=true,autocycle=false,time=0,cycleClock=0;
+const reducedMotion=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reducedMotion)paused=true;
+const activeOrder=Object.keys(groups);
+const chart=window.d3;
+function highlightGraph(){
+ if(!chart)return;
+ chart.selectAll('.link').attr('stroke',d=>d.source in colors?'#'+colors[d.source].toString(16).padStart(6,'0'):'#b1c6ff')
+  .attr('opacity',d=>d.target==='person'?.55:!selected?.22:d.source===selected?.25+.68*strength:.08);
+ chart.selectAll('.node circle').attr('fill',d=>d.id===selected?'#fff':d.id in colors?'#'+colors[d.id].toString(16).padStart(6,'0'):d.id==='person'?'#c8b1ff':'#5b85b5');
+}
+function renderControls(){
+ document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(selected===b.dataset.group)));
+ const g=groups[selected];
+ pick('group-description').textContent=g?g.desc:'Choose a group to change the environment. All participants and influences in this exhibit are fictional.';
+ pick('world-label').textContent='Environment: '+(g?g.name:'neutral');
+ pick('strength-value').textContent=Math.round(strength*100)+'%';
+ for(const [key,id,neutral] of [['vision','vision',72],['audio','audio',45],['attention','attention',50]]){
+   pick(id).textContent=Math.round(neutral*(1-strength)+(g?g[key]:neutral)*strength)+'%';
+ }
+ pick('play').textContent=paused?'▶ Play':'⏸ Pause';pick('play').setAttribute('aria-pressed',String(!paused));
+ pick('strings').textContent=showStrings?'Hide strings':'Show strings';pick('strings').setAttribute('aria-pressed',String(showStrings));
+ pick('cycle').setAttribute('aria-pressed',String(autocycle));
+ highlightGraph();
+}
+function selectGroup(id){selected=selected===id?'':id;autocycle=false;cycleClock=0;renderControls()}
+document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>selectGroup(b.dataset.group)));
+pick('strength').addEventListener('input',e=>{strength=Number(e.target.value)/100;renderControls()});
+pick('play').addEventListener('click',()=>{paused=!paused;renderControls()});
+pick('strings').addEventListener('click',()=>{showStrings=!showStrings;renderControls()});
+pick('cycle').addEventListener('click',()=>{autocycle=!autocycle;cycleClock=0;renderControls()});
+pick('reset').addEventListener('click',()=>{selected='';strength=.65;autocycle=false;pick('strength').value=65;renderControls()});
+if(chart){
+ const nodes=[
+ {id:'media',x:52,y:26},{id:'social',x:52,y:79},{id:'tech',x:52,y:132},{id:'nature',x:52,y:185},
+ {id:'vision',x:317,y:22},{id:'audio',x:317,y:65},{id:'touch',x:317,y:108},{id:'context',x:317,y:151},{id:'attention',x:317,y:194},{id:'person',x:593,y:108}
+ ];
+ const lookup=Object.fromEntries(nodes.map(n=>[n.id,n]));
+ const edges=[];
+ for(const source of activeOrder)for(const target of ['vision','audio','touch','context','attention'])edges.push({source,target});
+ for(const source of ['vision','audio','touch','context','attention'])edges.push({source,target:'person'});
+ const svg=chart.select('#influence-chart');
+ svg.selectAll('path.link').data(edges).enter().append('path').attr('class','link').attr('d',d=>{
+   const a=lookup[d.source],b=lookup[d.target],mid=(a.x+b.x)/2;
+   return 'M'+(a.x+12)+','+a.y+' C'+mid+','+a.y+' '+mid+','+b.y+' '+(b.x-12)+','+b.y;
+ });
+ const n=svg.selectAll('g.node').data(nodes).enter().append('g').attr('class','node').attr('transform',d=>'translate('+d.x+','+d.y+')');
+ n.append('circle').attr('r',d=>d.id==='person'?18:10).attr('tabindex',d=>d.id in groups?0:-1).attr('role',d=>d.id in groups?'button':null).attr('aria-label',d=>d.id in groups?'Select '+groups[d.id].name:null)
+ .on('click',(event,d)=>{if(d.id in groups)selectGroup(d.id)})
+ .on('keydown',(event,d)=>{if(d.id in groups&&(event.key==='Enter'||event.key===' ')){event.preventDefault();selectGroup(d.id)}});
+ n.append('text').attr('x',d=>d.id==='person'?0:17).attr('y',d=>d.id==='person'?34:4).attr('text-anchor',d=>d.id==='person'?'middle':'start').text(d=>({media:'Media',social:'Friends',tech:'Tech',nature:'Surroundings',vision:'Vision',audio:'Sound',touch:'Touch',context:'Context',attention:'Attention',person:'Observer'})[d.id]);
+}
+renderControls();
+let renderer,scene,camera,orbital,brain,dome,lights=[],pillars=[],motes=[],senses=[],strings=[],members=[];
+try{
+ const canvas=pick('world');
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x080d1b);scene.fog=new THREE.FogExp2(0x080d1b,.022);
+ camera=new THREE.PerspectiveCamera(42,1,.1,120);
+ const hemi=new THREE.HemisphereLight(0xb1d3ff,0x1b1233,2.2);scene.add(hemi);
+ const ambient=new THREE.PointLight(0x8fa6ff,100,35);ambient.position.set(0,6,0);scene.add(ambient);
+ const standard=(color,metalness=.16,roughness=.48)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+ const glow=(color,opacity=1)=>new THREE.MeshBasicMaterial({color,transparent:opacity!==1,opacity});
+ const orb=(r,color,parent,x,y,z,material)=>{
+    const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,13),material||standard(color));o.position.set(x,y,z);parent.add(o);return o;
+ };
+ const bar=(parent,a,b,r,color)=>{
+    const a3=new THREE.Vector3(...a),b3=new THREE.Vector3(...b),d=b3.clone().sub(a3);
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),standard(color));
+    mesh.position.copy(a3.add(b3).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(mesh);return mesh;
+ };
+ const floor=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.6,.26,80),standard(0x172840,.68,.32));floor.position.y=-.19;scene.add(floor);
+ const grid=new THREE.GridHelper(12.8,24,0x516b95,0x304668);grid.position.y=-.045;scene.add(grid);
+ const edge=new THREE.Mesh(new THREE.TorusGeometry(5.5,.024,8,128),glow(0x6a8cdf,.7));edge.position.y=.03;edge.rotation.x=Math.PI/2;scene.add(edge);
+ const world=new THREE.Group();scene.add(world);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(1.55,.17,1.27),standard(0x465d7e,.7,.3));seat.position.set(0,1.1,.21);world.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.55,.17),standard(0x465d7e,.7,.3));back.position.set(0,1.9,.83);world.add(back);
+ for(const x of [-.64,.64])for(const z of [-.33,.7])bar(world,[x,0,z],[x,1.1,z],.07,0x6681a0);
+ const human=new THREE.Group();world.add(human);
+ orb(.53,0x81b9e1,human,0,1.9,.10).scale.set(.96,1.15,.7);
+ const head=orb(.36,0xe0e3ec,human,0,2.96,-.04);
+ orb(.22,0x718fc4,human,0,3.04,.13);
+ orb(.07,0x071b2a,human,-.13,3.02,-.37);
+ orb(.07,0x071b2a,human,.13,3.02,-.37);
+ for(const side of [-1,1]){
+  bar(human,[side*.4,2.13,-.02],[side*.68,1.45,-.44],.12,0x9bc3e5);
+  bar(human,[side*.28,1.4,-.31],[side*.39,1.05,-1.02],.18,0x637fb5);
+  bar(human,[side*.39,1.05,-1.02],[side*.39,.38,-1.30],.15,0x637fb5);
+  orb(.14,0xe0e3ec,human,side*.69,1.43,-.44);
+ }
+ brain=orb(.26,0xb29fff,human,0,2.98,0,glow(0xb29fff,.65));
+ dome=new THREE.Mesh(new THREE.SphereGeometry(4.65,34,22),new THREE.MeshBasicMaterial({color:0x7295ef,wireframe:true,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide}));
+ dome.position.y=2.43;scene.add(dome);
+ const sensePts=[[-2.5,3.1,-1.5],[2.5,2.8,-.7],[0,1.8,-2.8],[-1.9,3.4,2.0],[1.1,4.2,1.6]];
+ const senseColors=[0x8bdcff,0xffce87,0xe7a7fc,0x8ce6b2,0xff91b8];
+ sensePts.forEach((p,i)=>{const o=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),glow(senseColors[i]));o.position.set(...p);scene.add(o);senses.push({object:o,base:p,i})});
+ for(let i=0;i<32;i++){
+  const a=i*Math.PI/16,r=3.5+(i%4)*.12;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.19,1,.23),new THREE.MeshStandardMaterial({color:0x4976b7,emissive:0x0c1c45,emissiveIntensity:.3,metalness:.5,transparent:true,opacity:.74}));
+  m.position.set(Math.cos(a)*r,.58,Math.sin(a)*r);scene.add(m);pillars.push({mesh:m,index:i});
+ }
+ for(let i=0;i<160;i++){
+  const a=i*2.399963,r=.5+Math.sqrt(i/160)*4.2;
+  const m=new THREE.Mesh(new THREE.SphereGeometry(.018+(i%4)*.007,5,4),glow(senseColors[i%5],.65));
+  const y=.35+((i*37)%71)/24;
+  m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);scene.add(m);motes.push({mesh:m,i,base:y});
+ }
+ // Four groups of three stylized people stand outside the observer's sensory bubble.
+ const stations={media:[-4.8,-4.8],social:[4.8,-4.8],tech:[-4.8,4.8],nature:[4.8,4.8]};
+ const order=activeOrder;
+ order.forEach((key,index)=>{
+  const [x,z]=stations[key],color=colors[key];
+  const station=new THREE.Group();station.position.set(x,4.7,z);scene.add(station);
+  const platform=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.38,.15,28),standard(0x253652,.6));station.add(platform);
+  orb(.17,color,station,0,.12,0,glow(color,.85));
+  for(let j=0;j<3;j++){
+   const person=new THREE.Group();station.add(person);person.position.set((j-1)*.63,.14,(j%2)*.24);
+   orb(.17,0xe1e9ff,person,0,.95,0);
+   orb(.24,color,person,0,.48,0).scale.set(.8,1.3,.55);
+   bar(person,[-.15,.34,0],[-.28,.08,-.12],.07,0xa2aacb);
+   bar(person,[.15,.34,0],[.29,.08,-.12],.07,0xa2aacb);
+   bar(person,[-.17,.74,0],[-.42,.46,-.22],.065,0xbbd2ef);
+   bar(person,[.17,.74,0],[.42,.46,-.22],.065,0xbbd2ef);
+   members.push({person,index,j});
+  }
+  const light=new THREE.PointLight(color,12,9);light.position.set(x,5.4,z);scene.add(light);lights.push({key,light});
+  for(let j=0;j<3;j++){
+   const start=new THREE.Vector3(x+(j-1)*.63,5.58,z),end=new THREE.Vector3(...sensePts[(index+j)%5]);
+   const curve=new THREE.QuadraticBezierCurve3(start,new THREE.Vector3(x*.57,6.0+j*.14,z*.58),end);
+   const geometry=new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
+   const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({color,transparent:true,opacity:.10,depthWrite:false}));
+   scene.add(line);strings.push({line,key,j});
+  }
+ });
+ let azimuth=.45,elevation=.43,zoom=16,pointerDown=false,lastX=0,lastY=0;
+ function size(){
+  const box=canvas.parentElement.getBoundingClientRect();
+  if(box.width===0||box.height===0)return;
+  renderer.setSize(Math.max(1,Math.floor(box.width)),Math.max(1,Math.floor(box.height)),false);
+  camera.aspect=box.width/box.height;camera.updateProjectionMatrix();
+ }
+ new ResizeObserver(size).observe(canvas.parentElement);size();
+ canvas.addEventListener('pointerdown',e=>{pointerDown=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointerup',()=>pointerDown=false);
+ canvas.addEventListener('pointercancel',()=>pointerDown=false);
+ canvas.addEventListener('pointermove',e=>{if(!pointerDown)return;azimuth+=(e.clientX-lastX)*.009;elevation=Math.max(-.08,Math.min(1.12,elevation+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY});
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(9,Math.min(25,zoom+e.deltaY*.014))},{passive:false});
+ let last=performance.now();
+ function tick(now){
+  requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused){
+   time+=dt;
+   if(autocycle){cycleClock+=dt;if(cycleClock>4.4){cycleClock=0;selected=activeOrder[(activeOrder.indexOf(selected)+1)%4];renderControls()}}
+  }
+  const influence=selected?strength:0;
+  const tone=selected?colors[selected]:0x7b99ff;
+  ambient.color.setHex(tone);
+  dome.material.color.setHex(tone);
+  dome.rotation.y=time*.035;
+  brain.scale.setScalar(1+.06*Math.sin(time*2.1));head.rotation.y=Math.sin(time*.36)*.11;
+  strings.forEach(s=>{s.line.visible=showStrings;s.line.material.opacity=(s.key===selected?.35+.55*influence:.055)+.035*Math.sin(time*3+s.j)**2});
+  lights.forEach(l=>{l.light.intensity=l.key===selected?20+influence*27:7});
+  pillars.forEach(({mesh,index})=>{
+   const h=1+influence*(.55+Math.abs(Math.sin(time*1.4+index*.5))*2.5);
+   mesh.scale.y=h;mesh.position.y=h*.5;
+   mesh.material.color.setHex(selected==='nature'?0x569e76:selected==='media'?0xd5aa66:selected==='social'?0x4dbcb5:selected==='tech'?0x728ff0:0x4976b7);
+  });
+  senses.forEach(({object,base,i})=>{object.position.y=base[1]+Math.sin(time*1.7+i)*.19;object.rotation.y=time*.6});
+  motes.forEach(({mesh,i,base})=>{
+   mesh.position.y=base+Math.sin(time*(.45+i%4*.15)+i)*.16;
+   mesh.material.opacity=.32+.45*Math.abs(Math.sin(time+i));
+   mesh.material.color.setHex(selected==='nature'?0x9ceac5:selected==='social'?0x75eed8:selected==='media'?0xf6c778:selected==='tech'?0x8aabff:0x91c8ff);
+  });
+  members.forEach(({person,index,j})=>{person.rotation.y=Math.sin(time*.6+index+j)*.12});
+  camera.position.set(Math.sin(azimuth)*Math.cos(elevation)*zoom,3.2+Math.sin(elevation)*zoom*.67,-Math.cos(azimuth)*Math.cos(elevation)*zoom);
+  camera.lookAt(0,2.6,0);
+  renderer.render(scene,camera);
+ }
+ requestAnimationFrame(tick);
+}catch(err){
+ console.error('Perception Chamber renderer unavailable',err);
+ pick('stage-error').classList.add('show');
+}
+</script>
+</body>
+</html>
