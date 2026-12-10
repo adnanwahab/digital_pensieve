@@ -30,6 +30,10 @@ const featuredMetadata = Object.freeze({
     title: 'Underclay — The Sleeping Clock',
     description: 'A handmade claymation-style adventure in an original underground village. Wander between crooked houses, meet three unusual villagers, collect a gear, a melody and a spark, and wake a sleeping clock. Play with Three.js and an interactive D3 quest map; a self-contained clay renderer works if 3D is unavailable.'
   },
+  'earth-splat-webgpu-mapbox.html': {
+    title: 'Earth / Splat — WebGPU Mapbox World Explorer',
+    description: 'Navigate from the whole Earth to city, neighborhood, and street block using a fixed budget of one million GPU-rendered, Gaussian-shaped point sprites. Optionally load live Mapbox satellite imagery, Terrain-RGB elevation tiles, and Streets building footprints with a public token. The scene is a tile-driven approximation, not a trained 3D Gaussian-splat scan; a 2D geographic preview is provided when WebGPU is unavailable.'
+  },
   'sensory-reality-puppet-theater.html': {
     title: 'The Perception Chamber · Sensory Puppet Theater',
     description: 'An interactive Three.js and D3 painting with a seated observer, five sensory channels, and four groups of fictional people pulling symbolic strings that change the simulated environment. Explore influence without implying literal mind control.'
@@ -295,6 +299,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'underclay.html') return 'Games & meaning';
+  if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
   if (path === 'braindance-room-investigator.html') return 'Science & discovery';
