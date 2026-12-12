@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Media → Journal → Blog · Digital Pensieve</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#090f1b;color:#e9f0ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 12%,#1f2c4e 0%,#090f1b 72%);min-height:100vh}
+main{max-width:1200px;margin:auto;padding:28px 20px 60px}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-.04em;margin:6px 0}p{color:#aebad2;line-height:1.55}a{color:#9ddbf9}
+.eyebrow{color:#85c9eb;font-weight:700;letter-spacing:.14em;font-size:11px}.shell{background:#101b30dd;border:1px solid #33415c;border-radius:16px;padding:18px;margin:18px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{font:inherit;color:#ecf3ff;background:#1c2c49;border:1px solid #455a7b;border-radius:10px;padding:10px 13px;cursor:pointer}button:hover,button:focus-visible{border-color:#9fd5ff;outline:none}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#245e84;border-color:#4c9dcc}button.active{border-color:#9ddbf9;background:#254762}.pill{border:1px solid #3b526d;border-radius:100px;padding:5px 9px;font-size:11px;color:#bad3ec}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#111f35;border:1px solid #344761;border-radius:12px;padding:16px;min-height:155px}.card h2{font-size:15px;margin:0 0 12px}.text{white-space:pre-wrap;color:#bacee2;font-size:14px;line-height:1.6}.graph{width:100%;height:auto;display:block}.stage{font-size:11px;letter-spacing:2px;fill:#8fa5c5}.label{font-size:16px;font-weight:700;fill:#f1f5ff}.sub{font-size:11px;fill:#a9bbd6}.node{cursor:pointer}.node:focus{outline:none}.node:hover rect,.node.selected rect{stroke-width:3}.link{fill:none;stroke:#7994b8;stroke-width:2;stroke-opacity:.6}.feedback{stroke-dasharray:5 7;stroke-opacity:.34}.info{font-size:12px;color:#8da5c4}#sources{display:flex;gap:8px;flex-wrap:wrap}#incoming{font-size:15px;color:#e1edff;min-height:45px;margin:12px 0}#status{min-height:20px}footer{font-size:12px;color:#8fa6c1;margin-top:20px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.shell{padding:12px}.graph{min-width:600px}.graphwrap{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><main>
+<div class="eyebrow">DIGITAL PENSIEVE · INTERACTIVE EXHIBIT</div>
+<h1>Social media → Journal → Blog</h1>
+<p>Explore how media we encounter can become private reflection and, only after intentional review, public writing. The examples are fictional; no social accounts are connected and nothing is uploaded or published.</p>
+<div class="shell"><div class="toolbar" style="justify-content:space-between"><strong>Personal knowledge loop</strong><span class="pill" id="count">0 ideas captured</span></div>
+<div class="graphwrap"><svg class="graph" viewBox="0 0 920 415" role="img" aria-label="Five social media sources connect to synthesis, a private journal and an intentionally published blog">
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#7994b8"/></marker></defs>
+<g class="stage"><text x="20" y="25">01 · MEDIA INPUTS</text><text x="267" y="25">02 · REFLECT</text><text x="512" y="25">03 · PRIVATE</text><text x="733" y="25">04 · PUBLIC</text></g>
+<g id="edges"></g><g id="nodes"></g><g id="particles"></g>
+<text x="475" y="392" class="sub" text-anchor="middle">Every captured idea retains its source · Reflection is not the same as fact · Publishing requires a separate action</text>
+</svg></div></div>
+<div class="shell"><h2 style="font-size:15px;margin-top:0">Select a media source</h2><div id="sources"></div><div id="incoming" aria-live="polite"></div>
+<div class="toolbar"><button class="primary" id="capture">+ Capture idea</button><button id="next">Next idea</button><button id="auto">▶ Auto-flow</button><button id="reset">↺ Reset</button></div></div>
+<div class="layout"><section class="card"><h2>▤ Private journal <span class="pill" id="journalCount">0 entries</span></h2><div class="text" id="journalText">Capture an idea, then transform it into a question or personal reflection. This stays in your browser.</div><div class="toolbar" style="margin-top:16px"><button class="primary" id="reflect" disabled>Write reflection</button></div></section>
+<section class="card"><h2>◈ Public blog <span class="pill" id="blogCount">0 drafts</span></h2><div class="text" id="blogText">Only a reflection you explicitly select becomes a blog draft. No publishing service is connected.</div><div class="toolbar" style="margin-top:16px"><button id="publish" disabled>Create public-facing draft</button></div></section></div>
+<p id="status" class="info" aria-live="polite">Choose a platform or capture the current example to begin.</p>
+<footer><a href="/gallery.html">← Back to Digital Pensieve gallery</a> · Concept exhibit · Demo data only · All state is temporary and resets on reload.</footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const sources=[
+{name:'YouTube',color:'#ef7876',samples:[['A video explains how urban forests and green corridors could change city life.','How could green corridors make my own neighborhood more livable?','Designing cities around living corridors'],['A creator demonstrates particles following simple rules to create complex motion.','What can emergence teach me about collaboration?','Small rules and surprising worlds']]},
+{name:'Reddit',color:'#e8a457',samples:[['A forum discussion compares different approaches to shared community spaces.','Which claims deserve verification, and what do I personally value in third places?','What makes a good third place?'],['People debate the value and risks of simulating public policy.','Whose perspectives are missing from this debate?','Can simulations help civic decisions?']]},
+{name:'X / Threads',color:'#b2c1d6',samples:[['A short thread argues that personal knowledge should be portable between apps.','What would user-owned digital memory really require?','Owning your digital memory'],['A post shows a visualization of possible futures.','How can we explore possibilities without confusing them with predictions?','Seeing possible futures clearly']]},
+{name:'Instagram',color:'#d28dd4',samples:[['A photograph shows a tower with planted terraces and rooftop gardens.','Would I want to live here, and what tradeoffs might it involve?','Architecture that grows'],['An illustration shows a glowing library of memories.','How might I curate my own museum of meaningful experiences?','A museum of personal memories']]},
+{name:'Podcasts',color:'#7eb5e9',samples:[['A conversation explores how reflection supports creative work.','Which idea changed how I think today?','Reflection as a creative practice'],['An interview emphasizes examining assumptions before sharing opinions.','Where should I leave room for uncertainty in my writing?','Writing to discover, not declare']]}
+];
+const $=id=>document.getElementById(id);
+let selected=0,position=[0,0,0,0,0],captured=[],entries=[],drafts=[],pending=null,timer=null;
+const svg=(tag,attrs,parent)=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,v);if(parent)parent.append(el);return el};
+const edges=$('edges'),nodes=$('nodes');
+const paths=[];
+for(let i=0;i<5;i++){const y=67+i*66;let p=svg('path',{d:'M200 '+y+' Q250 '+y+' 269 205',class:'link','marker-end':'url(#arrow)'},edges);paths.push(p)}
+paths.push(svg('path',{d:'M458 205 L506 205',class:'link','marker-end':'url(#arrow)'},edges));
+paths.push(svg('path',{d:'M685 205 L730 205',class:'link','marker-end':'url(#arrow)'},edges));
+svg('path',{d:'M819 255 Q820 352 620 352 Q357 352 356 259',class:'link feedback','marker-end':'url(#arrow)'},edges);
+const boxes=[...sources.map((s,i)=>({x:20,y:44+i*66,w:180,h:46,title:s.name,detail:['Video & lessons','Forums & debates','Posts & opinions','Images & inspiration','Long conversations'][i],color:s.color})),{x:269,y:155,w:189,h:101,title:'✦ Synthesis',detail:'Extract · Question · Verify',color:'#a59bf5'},{x:506,y:155,w:179,h:101,title:'▤ Journal',detail:'Private reflection',color:'#63c3a4'},{x:730,y:155,w:170,h:101,title:'◈ Blog',detail:'Reviewed public draft',color:'#e4b768'}];
+boxes.forEach((b,i)=>{const g=svg('g',{class:'node',tabindex:'0',role:'button','aria-label':b.title},nodes);svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:12,fill:b.color,'fill-opacity':'.14',stroke:b.color,'stroke-width':1.4},g);const t=svg('text',{x:b.x+12,y:b.y+(i<5?20:36),class:'label'},g);t.textContent=b.title;const sub=svg('text',{x:b.x+12,y:b.y+(i<5?36:58),class:'sub'},g);sub.textContent=b.detail;if(i<5){g.addEventListener('click',()=>select(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(i)}})}else g.setAttribute('tabindex','-1')});
+const sourceButtons=sources.map((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.addEventListener('click',()=>select(i));$('sources').append(b);return b});
+let animated=[];
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pulse(index,color){if(reduced)return;const path=paths[index],length=path.getTotalLength();let started;function step(now){if(!started)started=now;const t=Math.min(1,(now-started)/850),pt=path.getPointAtLength(t*length);const dot=svg('circle',{cx:pt.x,cy:pt.y,r:5,fill:color},$('particles'));animated.push(dot);if(animated.length>60){animated.shift().remove()}if(t<1)requestAnimationFrame(step);else dot.remove()}requestAnimationFrame(step)}
+function current(){return sources[selected].samples[position[selected]%2]}
+function select(i){selected=i;sourceButtons.forEach((b,j)=>b.classList.toggle('active',j===i));[...nodes.children].slice(0,5).forEach((b,j)=>b.classList.toggle('selected',j===i));$('incoming').textContent=current()[0]}
+function update(){$('count').textContent=captured.length+' ideas captured';$('journalCount').textContent=entries.length+' entries';$('blogCount').textContent=drafts.length+' drafts';$('reflect').disabled=!captured.length;$('publish').disabled=!pending}
+function capture(){const s=sources[selected],sample=current();captured.push({source:s.name,text:sample[0],question:sample[1],title:sample[2]});pulse(selected,s.color);$('status').textContent='Captured a sample from '+s.name+'. Source attribution retained.';update()}
+function reflect(){if(!captured.length)return;const item=captured[captured.length-1];entries.push(item);pending=item;$('journalText').textContent='My reflection:\n'+item.question+'\n\nSource: '+item.source+'\nOriginal idea: '+item.text;pulse(5,'#63c3a4');$('status').textContent='Private journal entry created. Nothing has been published.';update()}
+function publish(){if(!pending)return;const item=pending;drafts.push(item);$('blogText').textContent=item.title+'\n\n'+item.question+'\n\nInspired by '+item.source+'.\n\n[Simulated blog draft — not published]';pending=null;pulse(6,'#e4b768');$('status').textContent='Public-facing draft prepared locally. No content was sent anywhere.';update()}
+function next(){position[selected]++;select(selected)}
+function stop(){if(timer){clearInterval(timer);timer=null}$('auto').textContent='▶ Auto-flow'}
+function reset(){stop();captured=[];entries=[];drafts=[];pending=null;position=[0,0,0,0,0];$('journalText').textContent='Capture an idea, then transform it into a question or personal reflection. This stays in your browser.';$('blogText').textContent='Only a reflection you explicitly select becomes a blog draft. No publishing service is connected.';select(0);$('status').textContent='Demo reset.';update()}
+$('capture').addEventListener('click',capture);$('reflect').addEventListener('click',reflect);$('publish').addEventListener('click',publish);$('next').addEventListener('click',next);$('reset').addEventListener('click',reset);
+$('auto').addEventListener('click',()=>{if(timer){stop();return}const run=()=>{select((selected+1)%5);capture();reflect();if(captured.length%2===0)publish();next()};run();timer=setInterval(run,1750);$('auto').textContent='Ⅱ Pause auto-flow'});
+select(0);update();
+})();
+</script></body></html>
