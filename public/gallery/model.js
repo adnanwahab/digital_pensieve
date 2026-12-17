@@ -26,9 +26,14 @@ const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, des
 export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
 
 const featuredMetadata = Object.freeze({
+  'rainbow-avatar-arena.html': {
+    title: 'Rainbow Avatar Arena — WebGPU Mirror Playground',
+    description: 'A two-player free-roam fantasy arena with 100 original creature, digital-monster, sushi and magical avatar variations. Walk with WASD and arrow keys, change forms any time, and explore a glossy pastel stage. The mirror uses the Three.js WebGPU roughness reflection demo technique: TSL reflector(), mipmaps, animated noise and textureBicubic(). Adjust chrome, aurora, liquid and frosted finishes; a browser-local illustrated fallback appears if the 3D renderer is unavailable.'
+  },
   'underclay.html': {
     title: 'Underclay — The Sleeping Clock',
     description: 'A handmade claymation-style adventure in an original underground village. Wander between crooked houses, meet three unusual villagers, collect a gear, a melody and a spark, and wake a sleeping clock. Play with Three.js and an interactive D3 quest map; a self-contained clay renderer works if 3D is unavailable.'
+  },
   'consensus-chamber.html': {
     title: 'Consensus Chamber — Collective Choice',
     description: 'An interactive Three.js and D3 gallery of synthetic citizens gathering around a luminous ballot cube. Cast fictional votes, animate agreement pulses, change population size and explore the chamber from multiple angles. An interactive Canvas fallback works when external 3D libraries cannot load.'
@@ -305,6 +310,7 @@ export const titleFor = path => {
   return name.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(^|[^\w'’])(\w)/g, (m, pre, c) => pre + c.toUpperCase());
 };
 export function categoryFor(path) {
+  if (path === 'rainbow-avatar-arena.html') return 'Games & meaning';
   if (path === 'underclay.html') return 'Games & meaning';
   if (path === 'consensus-chamber.html') return 'Society & democracy';
   if (path === 'neural-museum.html') return 'Memory & mind';

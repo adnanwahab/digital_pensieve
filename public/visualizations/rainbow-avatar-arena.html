@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rainbow Avatar Arena — WebGPU Roughness Reflections (Fixed)</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#090a23;color:#fff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}canvas{display:block}#stage{position:absolute;inset:0}#stage canvas{width:100%;height:100%}#safeBadge{font-weight:700;color:#d2fefa}#ui{position:absolute;z-index:3;left:18px;top:18px;width:min(386px,calc(100vw - 36px));padding:17px 18px;border:1px solid #ffffff49;border-radius:20px;background:linear-gradient(125deg,#161638dc,#1e204cbd);box-shadow:0 18px 55px #05041b88;backdrop-filter:blur(20px)}h1{margin:0 0 4px;font-weight:850;font-size:21px;letter-spacing:.01em}small{color:#d6d0f8}#topline{font-size:10px;letter-spacing:.22em;color:#b4fbea;font-weight:900;margin-bottom:6px}.player{background:#ffffff0c;border:1px solid #ffffff2d;border-radius:12px;margin-top:12px;padding:10px}.player header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800;font-size:13px}.pill{font-size:10px;border:1px solid #ffffff55;border-radius:30px;padding:3px 8px;color:#cfcafa}.player select{display:block;width:100%;background:#20214c;color:#fff;border:1px solid #ffffff50;border-radius:8px;padding:9px;font:inherit;font-size:12px}.player button,.controls button{background:#ffffff19;border:1px solid #ffffff3a;color:white;border-radius:7px;padding:6px 9px;cursor:pointer;font:inherit;font-size:12px}.player button:hover,.controls button:hover{background:#b093ff55}.buttons{display:flex;gap:7px;margin-top:8px;align-items:center}.buttons span{margin-left:auto;font-size:11px;color:#ddd}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:#eae5ff}.footer{margin-top:10px;color:#b3a8d0;font-size:10px;line-height:1.4}#hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center;z-index:2;border:1px solid #ffffff4a;border-radius:100px;background:#11112ba8;backdrop-filter:blur(8px);padding:10px 18px;font-size:12px;white-space:nowrap;pointer-events:none}#status{position:absolute;z-index:2;right:24px;top:20px;text-align:right;font-weight:900;font-size:16px;text-shadow:0 2px 12px #000}#status span{font-size:11px;font-weight:500;color:#c9c8e9}#mobile{display:none}@media(max-width:720px){#ui{top:8px;left:8px;width:min(340px,calc(100vw - 16px));padding:12px}h1{font-size:18px}.player{margin-top:7px;padding:7px}#hint{bottom:9px;font-size:10px;padding:8px}#status{display:none}#mobile{display:flex;position:absolute;z-index:4;bottom:52px;left:12px;right:12px;justify-content:space-between;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);pointer-events:auto;gap:2px}.pad button{background:#29295eaa;border:1px solid #ffffff5c;border-radius:9px;color:white;font-weight:900;touch-action:none}.pad button[data-dir='up']{grid-column:2}.pad button[data-dir='left']{grid-column:1;grid-row:2}.pad button[data-dir='down']{grid-column:2;grid-row:2}.pad button[data-dir='right']{grid-column:3;grid-row:2}}
+
+/* Mirror controls are built into the existing overlay, not a separate noninteractive demo. */
+#mirrorPanel{margin-top:12px;padding:11px 12px;background:linear-gradient(125deg,#b1fff014,#ff87e91b);border:1px solid #bafef255;border-radius:12px}
+#mirrorPanel header{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.07em;font-weight:800;color:#b8ffef;margin-bottom:8px}
+#mirrorPanel .mirrorRow{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:11px}
+#mirrorPanel label{color:#e9eaff;min-width:80px}
+#mirrorPanel select{flex:1;min-width:0;background:#24234e;color:white;border:1px solid #8bcfdb66;border-radius:7px;padding:6px;font:inherit;font-size:11px}
+#mirrorPanel input[type=range]{flex:1;width:120px;min-width:0;accent-color:#9ffff2;cursor:pointer}
+#mirrorPanel output{width:36px;text-align:right;color:#b8ffef;font-size:10px;font-weight:800}
+#mirrorPanel .mirrorNote{color:#c8c2ec;font-size:10px;line-height:1.4;margin-top:8px}
+@media(max-width:720px){#mirrorPanel{margin-top:8px;padding:8px}#mirrorPanel .mirrorNote{display:none}}
+</style></head><body>
+<div id="stage"></div><div id="ui"><div id="topline">✦ DREAMSTAGE / TWO-PLAYER SANDBOX</div><h1>Rainbow Avatar Arena <span style="font-size:10px;color:#baffef;vertical-align:middle">✦ WEBGPU ROUGHNESS EDITION</span></h1><small>Walk across a real-time WebGPU mirror with animated, adjustable roughness. 100 forms.</small>
+<div class="player"><header><span style="color:#91ffee">● PLAYER 1</span><span class="pill">W A S D</span></header><select id="a1" aria-label="Player 1 avatar"></select><div class="buttons"><button id="prev1">← Form</button><button id="next1">Next →</button><button id="random1">🎲 Random</button><span id="n1">1 / 100</span></div></div>
+<div class="player"><header><span style="color:#ff9de8">● PLAYER 2</span><span class="pill">ARROW KEYS</span></header><select id="a2" aria-label="Player 2 avatar"></select><div class="buttons"><button id="prev2">← Form</button><button id="next2">Next →</button><button id="random2">🎲 Random</button><span id="n2">1 / 100</span></div></div>
+<div id="mirrorPanel"><header><span>✧ WEBGPU · ROUGHNESS REFLECTIONS</span><span id="mirrorStatus">STARTING…</span></header>
+<div class="mirrorRow"><label for="mirrorFinish">Mirror style</label><select id="mirrorFinish"><option value="aurora">Aurora · iridescent polished glass</option><option value="chrome">Chrome · near-perfect mirror</option><option value="liquid">Liquid · shimmering reflections</option><option value="frosted">Frosted · soft satin mirror</option></select></div>
+<div class="mirrorRow"><label for="mirrorPower">Reflectivity</label><input id="mirrorPower" type="range" min="0.30" max="1" step="0.01" value="0.96"><output id="mirrorPercent">96%</output></div>
+<div class="mirrorRow"><label for="mirrorRoughness">Roughness</label><input id="mirrorRoughness" type="range" min="0" max="0.8" step="0.01" value="0.14"><output id="roughPercent">14%</output></div>
+<div class="mirrorRow"><label for="mirrorBlur">Blur / ripple</label><input id="mirrorBlur" type="range" min="0" max="1" step="0.01" value="0.5"><output id="blurPercent">50%</output></div>
+<div class="mirrorRow"><label for="mirrorQuality">Reflection quality</label><select id="mirrorQuality"><option value="0.3">Low · 30%</option><option value="0.5">Balanced · 50%</option><option value="0.75" selected>High · 75%</option><option value="1">Ultra · 100% (GPU intensive)</option></select></div>
+<div class="mirrorNote">Uses Three.js r187 <b>WebGPURenderer + TSL reflector()</b>, mipmaps and <b>textureBicubic()</b> — the same technique as the linked roughness-reflection example. Animated noise changes the reflection softness. Try Chrome for a nearly perfect mirror.</div></div>
+<div class="controls"><span>🖱️ Drag to orbit · Scroll to zoom</span><button id="camera">Reset camera</button><button id="sparkles">✧ Effects: ON</button></div><div class="footer">20 avatar species × 5 magical colorways = 100 forms. Creature designs are original, inspired by monster-collecting adventures.</div></div>
+<div id="status">✧ STARLIGHT FOUNTAIN<br><span>Free roam · no fighting · no timer</span></div><div id="hint">P1: <b>W A S D</b> &nbsp; ✦ &nbsp; P2: <b>↑ ← ↓ →</b> &nbsp; ✦ &nbsp; Change forms any time</div>
+<div id="mobile"><div class="pad" data-player="0"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div><div class="pad" data-player="1"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div></div>
+<script>
+// Self-contained 2D safe mode. The WebGPU example remains the primary engine.
+// This mode only starts if the CDN, GPU initialization, or shader compilation fails.
+(()=>{
+const stage=document.getElementById('stage');
+let active=false, ready=false, canvas=null, ctx=null, last=0, clock=0, raf=0;
+const state={players:[{x:-3,z:2,index:0},{x:3,z:2,index:10}],keys:new Set(),touch:[new Set(),new Set()],effects:true,roughness:.14,blur:.5,power:.96};
+const palette=[['Cloudberry','#b6c8ff','#ff92d8'],['Electric mint','#9affdc','#edff96'],['Sunset','#ffb37d','#e175ef'],['Nebula','#b1a2ff','#7dfff5'],['Candy','#ffa9cf','#fdffac']];
+const creatures=['Electric Mouse','Leaf Fox','Water Slime','Fire Dragon','Moon Moth','Circuit Cub','Digital Rabbit','Gear Sprite','Neon Mech','Holo Wisp','Salmon Nigiri','Tuna Nigiri','Maki Roll','Shrimp Nigiri','Onigiri','Pudding','Lucky Cat','Sea Urchin','Moon Mushroom','Star Dragon'];
+function setupUI(){for(let k=0;k<2;k++){
+const sel=document.getElementById('a'+(k+1));if(!sel.options.length){
+let group=null;for(let n=0;n<100;n++){if(n%25===0){group=document.createElement('optgroup');group.label=['Pocket Creatures','Digital Monsters','Sushi Friends','Fantasy Friends'][Math.floor(n/25)];sel.add(group)}const opt=document.createElement('option');opt.value=String(n);opt.textContent=String(n+1).padStart(3,'0')+' · '+creatures[Math.floor(n/5)]+' · '+palette[n%5][0];group.appendChild(opt)}}
+sel.value=state.players[k].index;
+function update(n){const num=(n+100)%100;state.players[k].index=num;sel.value=num;document.getElementById('n'+(k+1)).textContent=(num+1)+' / 100'}
+sel.addEventListener('change',()=>update(+sel.value));
+document.getElementById('prev'+(k+1)).addEventListener('click',()=>update(state.players[k].index-1));
+document.getElementById('next'+(k+1)).addEventListener('click',()=>update(state.players[k].index+1));
+document.getElementById('random'+(k+1)).addEventListener('click',()=>update(Math.floor(Math.random()*100)));
+}
+document.getElementById('mirrorPower').addEventListener('input',e=>state.power=+e.target.value);
+document.getElementById('mirrorRoughness').addEventListener('input',e=>state.roughness=+e.target.value);
+document.getElementById('mirrorBlur').addEventListener('input',e=>state.blur=+e.target.value);
+document.getElementById('mirrorFinish').addEventListener('change',e=>{const presets={chrome:[1,.01,0],aurora:[.96,.14,.5],liquid:[.96,.29,.87],frosted:[.88,.55,1]};const [power,roughness,blur]=presets[e.target.value];Object.assign(state,{power,roughness,blur})});
+document.getElementById('sparkles').addEventListener('click',()=>state.effects=!state.effects);
+window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key.startsWith('arrow')&&!['input','select','textarea'].includes(document.activeElement.tagName.toLowerCase()))e.preventDefault();state.keys.add(key)});
+window.addEventListener('keyup',e=>state.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>state.keys.clear());
+for(const pad of document.querySelectorAll('.pad')){const i=+pad.dataset.player;for(const btn of pad.querySelectorAll('button')){const dir=btn.dataset.dir;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);state.touch[i].add(dir)});const up=()=>state.touch[i].delete(dir);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up)}}
+}
+const stars=Array.from({length:110},(_,i)=>[Math.sin(i*9.51)*.5+.5,Math.sin(i*3.719)*.5+.5,1+i%3]);
+function resize(){if(!canvas)return;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0)}
+function poly(points,fill,stroke=null){ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function orb(x,y,r,color){const g=ctx.createRadialGradient(x-r*.3,y-r*.4,1,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.19,color);g.addColorStop(1,'#4b3774');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function tower(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.shadowBlur=20;ctx.shadowColor='#ff88f5';ctx.fillStyle='#b897e9';ctx.fillRect(-20,-170,40,170);ctx.fillStyle='#dbc4f7';ctx.fillRect(-6,-170,8,169);ctx.beginPath();ctx.ellipse(0,-175,48,18,0,0,Math.PI*2);ctx.fillStyle='#f4a0eb';ctx.fill();poly([[-47,-176],[0,-270],[47,-176]],'#b77ade');for(let i=0;i<4;i++){ctx.strokeStyle='#ffe2fc';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-37+i*3,-189-i*17);ctx.lineTo(37-i*3,-189-i*17);ctx.stroke()}ctx.restore()}
+function palm(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineCap='round';ctx.strokeStyle='#9d76d3';ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(3,-90,-50,-138,-20,-198);ctx.stroke();for(let j=0;j<9;j++){const a=j*Math.PI*2/9+clock*.015;const hx=-20+Math.cos(a)*67,hy=-198+Math.sin(a)*43;ctx.fillStyle=j%3===0?'#ffa7d2':j%3===1?'#8bcaed':'#b68ce9';poly([[-21,-205],[hx,-hy*0+hy],[hx+Math.cos(a)*14,hy+Math.sin(a)*18]],ctx.fillStyle)}ctx.restore()}
+function avatar(p,x,y,s,alpha=1,flip=false){const type=Math.floor(p.index/5),col=palette[p.index%5];ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.scale(s,flip?-s:s);ctx.shadowColor=col[1];ctx.shadowBlur=18;const bodyY=-31;let color=col[1];const body=()=>{orb(0,bodyY,29,color)};
+if(type>=10&&type<=14){ctx.fillStyle='#fff9f2';ctx.beginPath();ctx.ellipse(0,-22,36,22,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=col[2];ctx.beginPath();ctx.ellipse(0,-37,33,10,0,0,Math.PI*2);ctx.fill();if(type===12){ctx.strokeStyle='#27213b';ctx.lineWidth=9;ctx.strokeRect(-26,-41,52,25)}if(type===14){poly([[-35,-25],[0,-66],[35,-25]],'#fffbe4')}}
+else if(type>=5&&type<=9){ctx.fillStyle=col[2];ctx.fillRect(-22,-65,44,42);ctx.fillStyle=col[1];ctx.fillRect(-24,-47,48,36);ctx.fillStyle='#dfc8ff';ctx.fillRect(-18,-15,12,15);ctx.fillRect(7,-15,12,15);ctx.strokeStyle='#ddfafd';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-22,-62);ctx.lineTo(-14,-72);ctx.moveTo(22,-62);ctx.lineTo(14,-72);ctx.stroke()}
+else {body();if([0,1,4,16].includes(type)){poly([[-20,-53],[-33,-96],[-2,-64]],col[2]);poly([[20,-53],[33,-96],[2,-64]],col[2])}if([3,19].includes(type)){poly([[-26,-30],[-60,-70],[-40,-18]],col[2]);poly([[26,-30],[60,-70],[40,-18]],col[2])}if(type===18){ctx.fillStyle='#fff4c8';ctx.fillRect(-5,-12,10,20)}}
+ctx.shadowBlur=0;ctx.fillStyle='#18162d';ctx.beginPath();ctx.arc(-11,-35,4.1,0,Math.PI*2);ctx.arc(11,-35,4.1,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(-12,-37,1.4,0,Math.PI*2);ctx.arc(10,-37,1.4,0,Math.PI*2);ctx.fill();ctx.restore()}
+function draw(time){if(!active)return;const dt=Math.min((time-last)/1000,.05)||0;last=time;clock+=dt;const w=innerWidth,h=innerHeight,cx=w*.54,cy=h*.67,rx=Math.min(w*.43,510),ry=Math.min(h*.245,190),sc=Math.min(w/1300,h/760,1.25);
+for(let i=0;i<2;i++){const p=state.players[i],keys=i===0?['w','a','s','d']:['arrowup','arrowleft','arrowdown','arrowright'];const moving=state.touch[i];const vx=(state.keys.has(keys[3])||moving.has('right')?1:0)-(state.keys.has(keys[1])||moving.has('left')?1:0),vz=(state.keys.has(keys[2])||moving.has('down')?1:0)-(state.keys.has(keys[0])||moving.has('up')?1:0);const speed=6*dt/Math.max(1,Math.hypot(vx,vz));p.x=Math.max(-9,Math.min(9,p.x+vx*speed));p.z=Math.max(-9,Math.min(9,p.z+vz*speed))}
+const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#04051b');bg.addColorStop(.6,'#191345');bg.addColorStop(1,'#4d3171');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+for(let i=0;i<stars.length;i++){const [a,b,r]=stars[i],tw=.3+.7*Math.sin(time*.0012+i)*Math.sin(time*.0012+i);ctx.fillStyle='rgba(218,246,255,'+tw.toFixed(3)+')';ctx.fillRect(a*w,b*h*.75,r,r)}
+ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
+tower(cx-rx*.78,cy-ry*.74,.8);tower(cx+rx*.84,cy-ry*.95,1.18);palm(cx-rx*.48,cy-ry*.55,.7);palm(cx+rx*.39,cy-ry*.52,.63);ctx.restore();
+// Glass disc and correct clipping of all reflected scene layers.
+ctx.save();ctx.shadowColor='#acfcff';ctx.shadowBlur=28;ctx.fillStyle='#b6ffe8';ctx.beginPath();ctx.ellipse(cx,cy,rx+11,ry+12,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.clip();const floor=ctx.createRadialGradient(cx,cy,10,cx,cy,rx);floor.addColorStop(0,'#3d3774');floor.addColorStop(.26,'#8fffe8');floor.addColorStop(.45,'#fff7e3');floor.addColorStop(.67,'#a8abf3');floor.addColorStop(.82,'#f4a8da');floor.addColorStop(1,'#c4ffec');ctx.fillStyle=floor;ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+// Strong, vertically reflected colored scenery, blurred by floor roughness.
+ctx.save();ctx.globalAlpha=.53*state.power;ctx.filter='blur('+Math.round(1+state.roughness*22)+'px)';ctx.translate(0,cy+ry*.65);ctx.scale(1,-.52);tower(cx-rx*.8,cy-ry*.72,.8);tower(cx+rx*.84,cy-ry*.95,1.18);palm(cx-rx*.48,cy-ry*.55,.7);palm(cx+rx*.39,cy-ry*.52,.63);ctx.restore();
+const sheen=ctx.createLinearGradient(cx-rx,cy-ry,cx+rx,cy+ry);sheen.addColorStop(0,'#ffffff05');sheen.addColorStop(.26,'#fcfcff70');sheen.addColorStop(.35,'#65c5ee12');sheen.addColorStop(.66,'#ffffff60');sheen.addColorStop(1,'#ffdcff11');ctx.globalAlpha=.32;ctx.fillStyle=sheen;ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);ctx.globalAlpha=1;
+for(let i=0;i<10;i++){const rad=(.16+i*.084)*rx;ctx.strokeStyle=i%2?'#ffffff62':'#72e7ec88';ctx.lineWidth=i%2?2.3:5;ctx.beginPath();ctx.ellipse(cx,cy,rad,rad*ry/rx,0,0,Math.PI*2);ctx.stroke()}
+const sorted=[...state.players].sort((a,b)=>a.z-b.z);for(const p of sorted){const ax=cx+(p.x/10)*rx*.85,ay=cy+(p.z/10)*ry*.82;avatar(p,ax,ay,Math.max(.5,Math.min(1.35,w/1100)),.44*state.power,true)}
+ctx.restore();
+// Reflection-casting magic fountain, and the two active players.
+ctx.save();ctx.shadowBlur=22;ctx.shadowColor='#8ffff1';ctx.fillStyle='#a9d9f5';ctx.beginPath();ctx.ellipse(cx,cy-ry*.22,55,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c88fe4';ctx.fillRect(cx-12,cy-ry*.22-53,24,48);ctx.fillStyle='#a1fff6';ctx.beginPath();ctx.ellipse(cx,cy-ry*.22-50,68,17,0,0,Math.PI*2);ctx.fill();orb(cx,cy-ry*.22-90,20,'#a6ffe2');ctx.restore();
+for(let i=0;i<2;i++){const p=state.players[i],ax=cx+(p.x/10)*rx*.85,ay=cy+(p.z/10)*ry*.82;ctx.fillStyle=i?'#fc9dec55':'#a1fff155';ctx.beginPath();ctx.ellipse(ax,ay,28,10,0,0,Math.PI*2);ctx.fill();avatar(p,ax,ay,Math.max(.65,Math.min(1.55,w/950)))}
+ctx.strokeStyle='#c6fff9';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+if(state.effects){ctx.globalAlpha=.5;for(let i=0;i<35;i++){const xx=cx+(Math.sin(i*5.71+clock*.15))*.85*rx,yy=cy+(Math.cos(i*4.1+clock*.32))*.65*ry;ctx.fillStyle='#f8ffff';ctx.fillRect(xx,yy,1.6+(i%3),1.6+(i%3))}ctx.globalAlpha=1}
+raf=requestAnimationFrame(draw)}
+function start(reason,error){if(active)return;ready=false;active=true;const old=document.getElementById('gpuError');if(old)old.remove();canvas=document.createElement('canvas');canvas.id='compatCanvas';canvas.style.cssText='position:absolute;inset:0;display:block;z-index:1';stage.appendChild(canvas);ctx=canvas.getContext('2d');resize();window.addEventListener('resize',resize);setupUI();last=performance.now();raf=requestAnimationFrame(draw);
+const status=document.getElementById('mirrorStatus');status.textContent='2D SAFE MODE';status.style.color='#bfffe6';
+const note=document.getElementById('mirrorPanel').querySelector('.mirrorNote');note.textContent='Compatibility mode is active; WebGPU or its online modules were unavailable. Two-player movement, 100 forms, and a stylized mirror still work. For the full real-time 3D reflector, try a modern browser with GPU acceleration and an internet connection.';
+console.warn('Rainbow Arena compatibility mode:',reason,error||'');}
+window.__rainbowFallback=start;
+window.__rainbowGpuReady=()=>{ready=true;if(active){active=false;cancelAnimationFrame(raf);canvas?.remove();canvas=null;const note=document.querySelector('#mirrorPanel .mirrorNote');if(note)note.textContent='Full Three.js TSL WebGPU roughness reflections are active.'}};
+setTimeout(()=>{if(!ready)start('3D engine did not finish starting')},7500);
+})();
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+<script type="module">
+// Dynamic imports make download failures catchable rather than silently blanking the screen.
+try {
+const THREE = await import('three/webgpu');
+const { Fn, vec2, vec4, texture, uv, textureBicubic, reflector, uniform, mix, time } = await import('three/tsl');
+const stage=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x09091e);scene.fog=new THREE.FogExp2(0x13132f,.015);
+const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,500);camera.position.set(0,15,26);camera.lookAt(0,2,0);
+const renderer=new THREE.WebGPURenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.48;stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdbffff,0x6e3b8d,2.3));const sun=new THREE.DirectionalLight(0xffdcff,3);sun.position.set(-8,20,11);scene.add(sun);const mint=new THREE.PointLight(0x72ffed,85,45);mint.position.set(3,7,4);scene.add(mint);const pink=new THREE.PointLight(0xff76e7,55,35);pink.position.set(-9,5,-5);scene.add(pink);
+// Procedural iridescent studio environment brightens physically reflective materials,
+// while the actual visible arena backdrop stays dark and full of stars.
+function environmentMap(){const c=document.createElement('canvas');c.width=1024;c.height=512;const ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,512);[[0,'#161630'],[.25,'#6856a2'],[.47,'#c3bcf5'],[.53,'#f2e6fa'],[.64,'#8de1dc'],[1,'#222953']].forEach(([p,color])=>g.addColorStop(p,color));ctx.fillStyle=g;ctx.fillRect(0,0,1024,512);for(let i=0;i<9;i++){const x=(i*.137+0.13)*1024,y=205+Math.sin(i*2.18)*52,r=52+(i%3)*50;const b=ctx.createRadialGradient(x,y,1,x,y,r);b.addColorStop(0,i%2?'#e4fff3bb':'#ffc5ff99');b.addColorStop(1,'#ffffff00');ctx.fillStyle=b;ctx.fillRect(x-r,y-r,r*2,r*2)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;return t}
+scene.environment=environmentMap();scene.environmentIntensity=.8;
+const mat=(c,metalness=0,roughness=.45)=>new THREE.MeshStandardMaterial({color:c,metalness,roughness,side:THREE.DoubleSide});const emissive=(c,intensity=.8)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:intensity,roughness:.3});
+const add=(parent,geo,material,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m};const ball=(p,r,m,x,y,z,detail=12)=>add(p,new THREE.SphereGeometry(r,detail,10),m,x,y,z);const cyl=(p,top,bottom,h,m,x,y,z,rad=12)=>add(p,new THREE.CylinderGeometry(top,bottom,h,rad),m,x,y,z);const cone=(p,r,h,m,x,y,z,n=10)=>add(p,new THREE.ConeGeometry(r,h,n),m,x,y,z);const box=(p,w,h,d,m,x,y,z)=>add(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+function seeded(v){return (Math.sin(v*127.1+33.13)*43758.5453)%1}function rand(v){let x=seeded(v);return x<0?x+1:x}
+// Magic mirror floor is built from an original illustrated concentric rainbow texture.
+function floorTexture(){const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d'),w=1024;ctx.fillStyle='#93e2d9';ctx.fillRect(0,0,w,w);const grad=ctx.createRadialGradient(512,512,45,512,512,560);[[0,'#322b69'],[.14,'#8f84cc'],[.29,'#75eeec'],[.42,'#f6f5de'],[.58,'#a6b5e6'],[.73,'#f3a2d7'],[.88,'#abffe4'],[1,'#ffffed']].forEach(([s,col])=>grad.addColorStop(s,col));ctx.fillStyle=grad;ctx.fillRect(0,0,w,w);
+for(let i=0;i<84;i++){const angle=i*Math.PI*2/84;const r=160+rand(i)*300;ctx.beginPath();ctx.moveTo(512+Math.cos(angle)*r,512+Math.sin(angle)*r);ctx.lineTo(512+Math.cos(angle+.025)*(r+rand(i+70)*110),512+Math.sin(angle+.025)*(r+rand(i+70)*110));ctx.strokeStyle=i%3===0?'#ffffff96':i%3===1?'#70f9e08c':'#70489e77';ctx.lineWidth=2+rand(i+200)*13;ctx.stroke()}
+for(let r=55;r<480;r+=32){ctx.beginPath();ctx.ellipse(512,512,r,r,0,0,Math.PI*2);ctx.strokeStyle=r%3===0?'#ffffff8c':'#46407c66';ctx.lineWidth=r%2===0?4:8;ctx.stroke()}
+for(let i=0;i<100;i++){const x=rand(i*13+43)*1024,y=rand(i*31+98)*1024;ctx.fillStyle=i%2?'#fff9':'#a8ffedaa';ctx.fillRect(x,y,1+rand(i)*5,1+rand(i)*5)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+// This is based directly on the official r187 webgpu_reflection_roughness example:
+// reflector({generateMipmaps:true}) -> animated roughness -> textureBicubic(reflection, roughness).
+// Original two-player world remains intact; only the renderer/floor pipeline changes.
+const arena=new THREE.Group();scene.add(arena);
+const disk=add(arena,new THREE.CylinderGeometry(11,11,.45,128),mat(0xb9d9e5,.65,.16),0,-.23,0);
+const floorArt=floorTexture();
+const underPainting=add(arena,new THREE.CircleGeometry(10.98,128),new THREE.MeshBasicMaterial({map:floorArt,side:THREE.DoubleSide}),0,.012,0);underPainting.rotation.x=-Math.PI/2;
+
+// Seamless, multi-octave procedural noise provides the example's Perlin-like roughness.
+// It is generated locally so the game does not depend on external texture downloads.
+function makeRoughnessNoise(){
+ const size=256,data=new Uint8Array(size*size*4),octaves=[];
+ let seed=0x6e9f3a2d;
+ const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296};
+ for(const grid of [4,8,16,32,64]){const values=new Float32Array(grid*grid);for(let i=0;i<values.length;i++)values[i]=random();octaves.push({grid,values})}
+ const fade=t=>t*t*(3-2*t);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  let sum=0,weight=0,amp=1;
+  for(const o of octaves){const fx=x/size*o.grid,fy=y/size*o.grid,ix=Math.floor(fx),iy=Math.floor(fy),tx=fade(fx-ix),ty=fade(fy-iy),g=o.grid;
+   const v=(a,b)=>o.values[((b+g)%g)*g+((a+g)%g)];
+   const a=v(ix,iy)*(1-tx)+v(ix+1,iy)*tx,b=v(ix,iy+1)*(1-tx)+v(ix+1,iy+1)*tx;
+   sum+=(a*(1-ty)+b*ty)*amp;weight+=amp;amp*=.52;
+  }
+  const channel=Math.max(0,Math.min(255,Math.round((sum/weight)*255)));
+  const i=(y*size+x)*4;data[i]=channel;data[i+1]=channel;data[i+2]=channel;data[i+3]=255;
+ }
+ const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;
+}
+const roughnessMap=makeRoughnessNoise();
+
+// Reflected geometry is rendered from a mirrored virtual camera into a GPU texture.
+// Mipmap generation is necessary for the official textureBicubic roughness blur.
+const reflection=reflector({resolutionScale:0.75,bounces:false,generateMipmaps:true});
+reflection.target.position.y=.041;
+reflection.target.rotateX(-Math.PI/2);
+scene.add(reflection.target);
+
+const reflectionAmount=uniform(.96);
+const roughnessAmount=uniform(.14);
+const blurAmount=uniform(.5);
+const animatedUV=uv().mul(10).add(vec2(time.mul(.10),0));
+const softNoise=texture(roughnessMap,animatedUV).r.mul(2).saturate();
+const floorMaterial=new THREE.MeshStandardNodeMaterial();
+floorMaterial.metalness=1;
+floorMaterial.roughnessNode=softNoise.mul(roughnessAmount).add(.005);
+floorMaterial.colorNode=Fn(()=>{
+  // Exactly the same technique as the referenced example: sample generated mipmaps
+  // with a bicubic filter using the animated roughness as the LOD control.
+  const dirtyReflection=textureBicubic(reflection,softNoise.mul(blurAmount));
+  const pastelArt=texture(floorArt,uv());
+  return vec4(mix(pastelArt.rgb,dirtyReflection.rgb,reflectionAmount),1);
+})();
+const mirrorSurface=add(arena,new THREE.CircleGeometry(10.92,128),floorMaterial,0,.042,0);mirrorSurface.rotation.x=-Math.PI/2;
+
+function updateMirrorLabels(){
+ document.getElementById('mirrorPercent').textContent=Math.round(reflectionAmount.value*100)+'%';
+ document.getElementById('roughPercent').textContent=Math.round(roughnessAmount.value*100)+'%';
+ document.getElementById('blurPercent').textContent=Math.round(blurAmount.value*100)+'%';
+}
+const reflectSlider=document.getElementById('mirrorPower'),roughSlider=document.getElementById('mirrorRoughness'),blurSlider=document.getElementById('mirrorBlur');
+reflectSlider.addEventListener('input',()=>{reflectionAmount.value=+reflectSlider.value;updateMirrorLabels()});
+roughSlider.addEventListener('input',()=>{roughnessAmount.value=+roughSlider.value;updateMirrorLabels()});
+blurSlider.addEventListener('input',()=>{blurAmount.value=+blurSlider.value;updateMirrorLabels()});
+const finishes={aurora:[.96,.14,.5],chrome:[1,.01,0],liquid:[.96,.29,.87],frosted:[.88,.55,1]};
+document.getElementById('mirrorFinish').addEventListener('change',e=>{
+ const [r,h,b]=finishes[e.target.value];reflectionAmount.value=r;roughnessAmount.value=h;blurAmount.value=b;
+ reflectSlider.value=r;roughSlider.value=h;blurSlider.value=b;updateMirrorLabels();
+});
+document.getElementById('mirrorQuality').addEventListener('change',e=>{reflection.reflector.resolutionScale=+e.target.value});
+updateMirrorLabels();
+for(let i=0;i<32;i++){const a=i*2*Math.PI/32;const x=Math.cos(a)*11,z=Math.sin(a)*11;const slab=box(arena,2.2,2.9,.2,mat(i%3?0xa58de0:0x9be9eb),x,-1.8,z);slab.rotation.y=-a+Math.PI/2;const window=box(arena,.43,1,.25,mat(0x34275f,.35,.18),x*1.012,-1.9,z*1.012);window.rotation.y=-a+Math.PI/2}
+const rim=add(arena,new THREE.TorusGeometry(10.95,.19,12,128),emissive(0xb6ffe9,.65),0,.07,0);rim.rotation.x=Math.PI/2;
+// Center fountain: layered porcelain dish, animated glass water, flying stars.
+const fountain=new THREE.Group();fountain.position.set(0,0,-1.15);scene.add(fountain);cyl(fountain,1.45,1.1,.4,mat(0xe4b8fa,.2,.15),0,.4,0,32);cyl(fountain,.38,.62,1.25,mat(0x8adbd9,.6,.21),0,1,0);cyl(fountain,1.2,.5,.23,mat(0xa59ce9,.35,.16),0,1.73,0,32);cyl(fountain,1.05,1.12,.11,emissive(0x7fffe7,.7),0,1.88,0,32);const water=ball(fountain,.54,new THREE.MeshPhysicalMaterial({color:0xb5ffff,transparent:true,opacity:.48,metalness:.15,roughness:.06,clearcoat:1}),0,2.3,0);water.scale.y=1.7;
+for(let i=0;i<8;i++){const a=i*Math.PI*2/8;const stream=add(fountain,new THREE.TorusGeometry(.52,.032,5,45,Math.PI),emissive(0xaffff0,1.5),Math.cos(a)*.4,1.8,Math.sin(a)*.4);stream.rotation.set(0,a,Math.PI/2+.55)}
+function starMesh(p,size,material){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?size*.46:size;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();return add(p,new THREE.ExtrudeGeometry(sh,{depth:.13,bevelEnabled:true,bevelThickness:.055,bevelSize:.045,bevelSegments:1}),material)}
+let stars=[];for(let i=0;i<10;i++){let s=starMesh(fountain,.3+rand(i+3)*.34,emissive(i%2?0xffc372:0xffaadd,1.2));stars.push(s)}
+// Floating towers and prism trees form the pastel fantasy background.
+function tower(x,z,scale,hue){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(scale);const m=mat(hue);cyl(g,.75,.9,7,m,0,3.5,0,12);for(let y=.4;y<7;y+=1.1){const ring=add(g,new THREE.TorusGeometry(.79,.06,6,32),emissive(0xf7b8fa,.45),0,y,0);ring.rotation.x=Math.PI/2}cyl(g,1.32,1.18,.7,mat(0xd19beb),0,7.3,0,14);for(let j=0;j<6;j++){const k=cone(g,1.35-j*.17,.63,mat(j%2?0x9f72cd:0xc28bda),0,7.9+j*.45,0,14)}ball(g,.21,emissive(0xffffa2,2),0,10.6,0)}
+tower(-16,-10,1,0xc6a5e4);tower(15,-11,1.35,0xd7b2f4);tower(-12,8,.65,0xbaa7e5);
+function tree(x,z,s,seed){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(s);const trunk=mat(0x9375bc);cyl(g,.19,.32,4,trunk,0,2,0,7);for(let j=0;j<3;j++){const br=cyl(g,.10,.19,1.9,trunk,Math.sin(seed+j)*.75,4.4+j*.25,Math.cos(seed+j)*.7,6);br.rotation.z=.5+j*.18}for(let j=0;j<30;j++){const a=j*2.399+seed,rr=.8+rand(j+seed)*2.1,y=4+rand(j*9+seed)*2;const leaf=cone(g,.35+rand(j+15)*.25,1.35+rand(j+seed*2)*1.5,mat([0xe795d4,0xd6a6ef,0x8fc5d7,0xaebaff,0xf2bdd0][j%5],.04,.52),Math.cos(a)*rr,y,Math.sin(a)*rr,5);leaf.rotation.z=1.1;leaf.rotation.y=a}return g}
+tree(-12,-6,1.25,2);tree(10,-8,1.05,5);tree(-17,4,.8,8);tree(17,5,.8,10);
+for(let i=0;i<180;i++){const x=(rand(i+500)-.5)*100,y=2+rand(i+600)*45,z=(rand(i+700)-.5)*90;const s=ball(scene,.035+rand(i+800)*.08,emissive(i%5?0xaaa8f7:0xffe0a0,1.4),x,y,z,5);s.userData.twinkle=i}
+// 20 original species with 5 independent palettes, including sushi and collectible-creature archetypes.
+const species=[['Sparkmouse','Pocket creatures'],['Leafling','Pocket creatures'],['Bubbletoad','Pocket creatures'],['Flamefox','Pocket creatures'],['Cloudbird','Pocket creatures'],['Pixelmon','Digital monsters'],['Mechadrake','Digital monsters'],['Gearbug','Digital monsters'],['Cyberwolf','Digital monsters'],['Bitghost','Digital monsters'],['Salmon Nigiri','Sushi friends'],['Tuna Nigiri','Sushi friends'],['Maki Roll','Sushi friends'],['Shrimp Sushi','Sushi friends'],['Onigiri','Sushi friends'],['Kirby-like Puff','Fantasy critters'],['Astral Cat','Fantasy critters'],['Star Jelly','Fantasy critters'],['Mushroom Sprite','Fantasy critters'],['Mini Dragon','Fantasy critters']];
+const palettes=[['Classic',0xffd45c,0xff8ea0,0x191534],['Cotton Candy',0xffa4d4,0xa9efff,0x493476],['Mint',0x8df0be,0xffdc93,0x244568],['Galaxy',0x9e8df0,0xf9a8f6,0x251744],['Sunset',0xff977b,0xffd06a,0x4b2e53]];
+const forms=[];for(let j=0;j<species.length;j++)for(let k=0;k<5;k++)forms.push({species:j,palette:k,name:`${species[j][0]} · ${palettes[k][0]}`,category:species[j][1]});
+function makeAvatar(index){const f=forms[index],kind=f.species,c=palettes[f.palette],main=mat(c[1],.08,.36),accent=mat(c[2],.04,.38),dark=mat(c[3],.1,.25),white=mat(0xffffff),pink=mat(0xffa0b8),rice=mat(0xf9f6ef),black=mat(0x17152c),glow=emissive(c[2],.65);let g=new THREE.Group();let body;
+const eye=(x,y,z=.63,r=.105)=>{ball(g,r,black,x,y,z);ball(g,r*.27,white,x-.028,y+.033,z+r*.8,8)};
+if(kind>=10&&kind<=14){if(kind===12){body=cyl(g,.72,.72,1.16,dark,0,.78,0,24);body.rotation.x=Math.PI/2;cyl(g,.62,.62,1.2,rice,0,.78,0,24).rotation.x=Math.PI/2;ball(g,.38,accent,0,.78,.65);eye(-.21,.77,.8,.075);eye(.21,.77,.8,.075)}else if(kind===14){const triangle=cone(g,.87,1.58,rice,0,.82,0,3);triangle.rotation.y=Math.PI;box(g,1.25,.33,.28,dark,0,.46,.55);eye(-.23,.8,.53,.085);eye(.23,.8,.53,.085)}else{body=ball(g,.83,rice,0,.64,0);body.scale.set(1.28,.7,1.02);let topping=ball(g,.84,kind===10?accent:kind===11?main:pink,0,.97,0);topping.scale.set(1.26,.30,1.0);if(kind===13){for(let i=0;i<5;i++){let line=box(g,.065,.025,1.3,rice,(i-2)*.24,1.18,0)}}box(g,.19,.39,1.68,dark,0,.8,0);eye(-.25,.7,.85,.085);eye(.25,.7,.85,.085)}}
+else if(kind===15||kind===17||kind===19){body=ball(g,.7,main,0,.8,0);body.scale.set(1.1,1.03,1);eye(-.23,.83,.63);eye(.23,.83,.63);if(kind===15){for(let i=0;i<2;i++){const foot=ball(g,.36,accent,(i-.5)*.8,.25,.38);foot.scale.set(1.25,.6,1)}}if(kind===17){for(let i=0;i<7;i++){let t=cone(g,.19,.7,accent,Math.cos(i*Math.PI*2/7)*.55,1.12,Math.sin(i*Math.PI*2/7)*.4,5);t.rotation.z=-Math.cos(i*Math.PI*2/7)}}if(kind===19){for(let i=0;i<2;i++){let w=cone(g,.4,.9,accent,(i-.5)*1.35,.95,-.08,3);w.rotation.z=(i?1:-1)*1.1}cone(g,.2,.6,accent,0,1.59,0,6)}}
+else if(kind===16){body=ball(g,.62,main,0,.87,0);for(let i of [-1,1]){const ear=cone(g,.32,.87,main,i*.44,1.65,-.04,3);ear.rotation.z=-i*.18}eye(-.2,.9,.55);eye(.2,.9,.55);ball(g,.1,pink,0,.68,.63)}
+else if(kind===18){cyl(g,.14,.2,.65,rice,0,.35,0);body=ball(g,.82,main,0,1,0);body.scale.y=.6;for(let i=0;i<6;i++){ball(g,.12,rice,Math.cos(i*2.5)*.55,1.1,Math.sin(i*2.5)*.53)}eye(-.24,1.05,.6);eye(.24,1.05,.6)}
+else if(kind>=5&&kind<=9){body=box(g,1.22,1.1,.98,main,0,.85,0);for(let i of [-1,1]){box(g,.24,.55,.26,accent,i*.42,.2,0);box(g,.22,.27,.55,accent,i*.77,.95,0)}eye(-.23,1,.52,.11);eye(.23,1,.52,.11);if(kind===5){for(let i=0;i<3;i++)box(g,.15,.33,.12,glow,(i-1)*.37,1.6,0)}if(kind===6||kind===8){for(let i of [-1,1])cone(g,.25,.9,accent,i*.43,1.72,0,4)}if(kind===7){const gear=add(g,new THREE.TorusGeometry(.35,.13,6,10),accent,0,1.6,0);gear.rotation.x=Math.PI/2}if(kind===9){body.material=new THREE.MeshStandardMaterial({color:c[1],transparent:true,opacity:.74,emissive:c[2],emissiveIntensity:.3});cone(g,.34,.65,glow,0,1.66,0,4)}}
+else{body=ball(g,.73,main,0,.81,0);body.scale.y=.98;eye(-.24,.91,.65,.11);eye(.24,.91,.65,.11);for(let i of [-1,1])ball(g,.17,accent,i*.65,.38,.28);if(kind===0){for(let i of [-1,1]){let ear=cone(g,.24,.97,main,i*.49,1.68,0,4);ear.rotation.z=-i*.15}ball(g,.14,pink,-.51,.65,.47);ball(g,.14,pink,.51,.65,.47)}if(kind===1){for(let i=0;i<3;i++){let l=cone(g,.25,1.0,accent,(i-1)*.35,1.62,-.05,3);l.rotation.z=(i-1)*-.32}}if(kind===2){for(let i of [-1,1])ball(g,.26,accent,i*.52,1.4,.02);ball(g,.2,accent,0,.3,.7)}if(kind===3){for(let i=0;i<3;i++){let flame=cone(g,.3,.8,accent,(i-1)*.3,1.67,-.08,4);flame.rotation.z=(i-1)*-.27}}if(kind===4){for(let i of [-1,1]){let wing=ball(g,.46,accent,i*.89,.95,0);wing.scale.set(.5,.9,.38)}cone(g,.22,.5,accent,0,1.6,.06)}}
+// universal nose, nameless magical aura, circle shadow
+const ring=add(g,new THREE.TorusGeometry(.76,.025,5,48),glow,0,.12,0);ring.rotation.x=Math.PI/2;g.userData.bob=rand(index)*Math.PI*2;return g}
+const players=[{x:-3,z:2,color:0x7ffff0,index:0,keys:['w','a','s','d'],last:0},{x:3,z:2,color:0xff92e7,index:10,keys:['arrowup','arrowleft','arrowdown','arrowright'],last:0}];
+players.forEach((p,i)=>{p.root=new THREE.Group();scene.add(p.root);p.root.position.set(p.x,.1,p.z);p.avatar=makeAvatar(p.index);p.root.add(p.avatar);p.shadow=add(scene,new THREE.CircleGeometry(.82,32),new THREE.MeshBasicMaterial({color:i?0xe988f5:0x43dbd6,transparent:true,opacity:.23,depthWrite:false}),p.x,.048,p.z);p.shadow.rotation.x=-Math.PI/2;const light=new THREE.PointLight(p.color,3,5);light.position.y=1.4;p.root.add(light)});
+const selects=[document.getElementById('a1'),document.getElementById('a2')];for(let i=0;i<2;i++){let current='';for(let j=0;j<100;j++){const f=forms[j];if(f.category!==current){let opt=document.createElement('optgroup');opt.label=f.category;selects[i].appendChild(opt);current=f.category}const o=document.createElement('option');o.value=j;o.textContent=`${String(j+1).padStart(3,'0')} · ${f.name}`;selects[i].lastElementChild.appendChild(o)}selects[i].value=players[i].index;selects[i].addEventListener('change',()=>changeForm(i,Number(selects[i].value)));document.getElementById(`prev${i+1}`).onclick=()=>changeForm(i,(players[i].index+99)%100);document.getElementById(`next${i+1}`).onclick=()=>changeForm(i,(players[i].index+1)%100);document.getElementById(`random${i+1}`).onclick=()=>changeForm(i,Math.floor(Math.random()*100));document.getElementById(`n${i+1}`).textContent=`${players[i].index+1} / 100`}
+function changeForm(i,id){const p=players[i];p.root.remove(p.avatar);p.avatar.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==undefined){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});p.index=id;p.avatar=makeAvatar(id);p.root.add(p.avatar);selects[i].value=id;document.getElementById(`n${i+1}`).textContent=`${id+1} / 100`}
+const held=new Set(),touchHeld=[new Set(),new Set()];window.addEventListener('keydown',e=>{let key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();held.add(key)});window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>held.clear());for(const pad of document.querySelectorAll('.pad')){const index=+pad.dataset.player;for(const b of pad.querySelectorAll('button')){const key=b.dataset.dir;const down=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touchHeld[index].add(key)};const up=e=>{e.preventDefault();touchHeld[index].delete(key)};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}}
+let orbit={az:0,el:.45,dist:28,drag:false,x:0,y:0};function setCamera(){const center=new THREE.Vector3(0,1.8,0);const el=orbit.el;camera.position.set(center.x+Math.sin(orbit.az)*orbit.dist*Math.cos(el),center.y+orbit.dist*Math.sin(el),center.z+Math.cos(orbit.az)*orbit.dist*Math.cos(el));camera.lookAt(center)}setCamera();renderer.domElement.addEventListener('pointerdown',e=>{orbit.drag=true;orbit.x=e.clientX;orbit.y=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!orbit.drag)return;orbit.az-=(e.clientX-orbit.x)*.006;orbit.el=Math.max(.17,Math.min(1.25,orbit.el+(e.clientY-orbit.y)*.004));orbit.x=e.clientX;orbit.y=e.clientY;setCamera()});renderer.domElement.addEventListener('pointerup',()=>orbit.drag=false);renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();orbit.dist=Math.max(14,Math.min(49,orbit.dist+e.deltaY*.02));setCamera()},{passive:false});document.getElementById('camera').onclick=()=>{orbit={...orbit,az:0,el:.45,dist:28};setCamera()};let effects=true;document.getElementById('sparkles').onclick=()=>{effects=!effects;document.getElementById('sparkles').textContent=`✧ Effects: ${effects?'ON':'OFF'}`};
+const clock=new THREE.Clock();let elapsed=0;function animate(){const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+players.forEach((p,i)=>{let [up,left,down,right]=p.keys;const touch=touchHeld[i];let dx=(held.has(right)||touch.has('right')?1:0)-(held.has(left)||touch.has('left')?1:0),dz=(held.has(down)||touch.has('down')?1:0)-(held.has(up)||touch.has('up')?1:0);const length=Math.hypot(dx,dz);if(length){dx/=length;dz/=length;const speed=5.5;p.x+=dx*speed*dt;p.z+=dz*speed*dt;const r=Math.hypot(p.x,p.z);if(r>9.7){p.x*=9.7/r;p.z*=9.7/r}p.last=Math.atan2(dx,dz);p.root.rotation.y+=(p.last-p.root.rotation.y)*Math.min(1,dt*9)}p.root.position.set(p.x,Math.sin(elapsed*7+p.avatar.userData.bob)*.075+.13,p.z);p.shadow.position.x=p.x;p.shadow.position.z=p.z;p.avatar.rotation.z=Math.sin(elapsed*4+i)*.045});
+water.scale.x=1+Math.sin(elapsed*2)*.11;stars.forEach((s,i)=>{const a=elapsed*.62+i*Math.PI*2/stars.length;s.position.set(Math.cos(a)*(2+i%3*.35),2.5+Math.sin(elapsed*2+i)*.25,Math.sin(a)*(2+i%3*.35));s.rotation.y=elapsed+i;s.rotation.z=elapsed*.6});if(effects){fountain.rotation.y+=dt*.12;rim.material.emissiveIntensity=.5+Math.sin(elapsed*1.7)*.23}else{rim.material.emissiveIntensity=.3}
+try {
+  const rendered=renderer.render(scene,camera);
+  if(rendered && typeof rendered.catch==='function') rendered.catch(e=>{ renderer.setAnimationLoop(null); window.__rainbowFallback?.('GPU rendering failed',e); });
+  window.__rainbowGpuReady?.();
+} catch (e) {
+  renderer.setAnimationLoop(null);
+  window.__rainbowFallback?.('GPU rendering failed',e);
+  console.error('Rainbow Arena rendering error',e);
+}
+}
+async function startWebGPU(){
+ const status=document.getElementById('mirrorStatus');
+ try{
+  await renderer.init();
+  status.textContent=renderer.backend?.isWebGLBackend?'TSL · WEBGL2':'WEBGPU · LIVE';
+  clock.start();renderer.setAnimationLoop(animate);
+ }catch(error){
+  console.error('Unable to initialize WebGPU mirror:',error);
+  status.textContent='GPU ERROR';status.style.color='#ffb0b0';
+  const banner=document.createElement('div');banner.id='gpuError';banner.style.cssText='position:fixed;z-index:20;bottom:16px;left:50%;transform:translateX(-50%);max-width:min(680px,95vw);border:1px solid #ff9ba9;background:#32192fe8;color:white;padding:14px 20px;border-radius:12px;line-height:1.5;font-size:13px';
+  banner.textContent='Reflection renderer could not start: '+(error?.message||String(error))+'. Open the game in an up-to-date Chrome or Edge browser with hardware acceleration enabled.';
+  document.body.appendChild(banner);
+  window.__rainbowFallback?.('GPU initialization failed',error);
+ }
+}
+startWebGPU();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+} catch (error) {
+ console.error('Rainbow Avatar Arena failed to initialize:',error);
+ window.__rainbowFallback?.('Three.js module or startup error',error);
+}
+</script></body></html>
