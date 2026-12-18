@@ -99,6 +99,10 @@ const featuredMetadata = Object.freeze({
     title: 'Empress Curator Lauren Whiting — Three.js Museum Character',
     description: 'Speak to an original stylized, fictional Empress Curator Lauren Whiting in a Three.js gallery. Interactive 3D avatar with a crown, animated reactions, a guided local conversation and optional server-side OpenAI dialogue. Explore the Empress Protocol CTF, essay writing, art and Digital Pensieve exhibits. Not the real person or an authenticated likeness.'
   },
+  'signal-sphere-journal.html': {
+    title: 'Signal Sphere — Memory Journal',
+    description: 'Pick a date to change the pattern of light reflected in the lake. Write a journal entry and an on-device language model turns your words into an animated memory. Watch a sailboat cross the water or lanterns rise into the night. The calendar opens with fictional samples. Choose Open Full Screen before writing to save entries in this browser.'
+  },
   'living-pensieve.html': {
     title: 'Living Pensieve — Thoughts Made of Light',
     description: 'A luminous particle companion that transforms into a human presence, firefly forest, spiral galaxy, moonlit ocean, phoenix and connected memory diagram. Native WebGPU compute shaders animate up to 262,144 particles. Speak or type a thought, scatter and reform the light, adjust the atmosphere, and save visual moments. Guided controls work locally; optional OpenAI conversation uses the museum backend.'
