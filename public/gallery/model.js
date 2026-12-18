@@ -75,6 +75,10 @@ const featuredMetadata = Object.freeze({
     description: 'An interactive Three.js and D3 painting with a seated observer, five sensory channels, and four groups of fictional people pulling symbolic strings that change the simulated environment. Explore influence without implying literal mind control.'
   },
 
+  'civic-311/neighborhood-suitability-atlas.html': {
+    title: 'Neighborhood Suitability Atlas',
+    description: 'Choose when you want to hear live music or avoid barking. Compare two sides of a building across eight simulated Fridays, then explore 50 NYC Open Data sources, including 311 noise reports and park events.'
+  },
   'reddit-made-helios.html': { title: 'reddit made helios', description: 'A community-inspired Helios field note with a live planet-formation experiment and a searchable Bills mockup: the original 100 proposals plus Bill 311 on open service-request data.' },
   'source-particle-study.html': {
     title: 'Source — Particle Study',
