@@ -87,6 +87,10 @@ const featuredMetadata = Object.freeze({
     title: 'Quip — Witty Banter Simulator',
     description: 'A browser-local scripted banter simulator with four personalities, five scenes, adjustable sass, suggested comebacks, and autoplay. Trade friendly one-liners or watch both sides spar.'
   },
+  'midnight-pickup.html': {
+    title: 'Midnight Pickup',
+    description: 'A UFO hovers over the campfire. Pick a camper, cow or corgi and ride the tractor beam up to meet two alien pilots. Visit Saturn and Mars, then ask for a lift home. Press C to switch characters and Space to beam up, or use the on-screen controls.'
+  },
   'emberdeep.html': {
     title: 'Emberdeep — Cellular Spellcraft',
     description: 'A Noita-inspired exploration game in a living pixel cavern. Recover three sigils with five spells: flowing water quenches spreading fire into steam, frost freezes pools, lightning conducts through connected liquids, and Burrow carves stone into falling debris. A cellular automata grid simulates the materials. Keyboard and touch controls; no login required.'
@@ -331,6 +335,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'rainbow-avatar-arena.html') return 'Games & meaning';
+  if (path === 'midnight-pickup.html') return 'Games & meaning';
   if (path === 'rumor-mill-pixel-market.html') return 'Games & meaning';
   if (path === 'underclay.html') return 'Games & meaning';
   if (path === 'consensus-chamber.html') return 'Society & democracy';
