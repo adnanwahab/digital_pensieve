@@ -34,6 +34,10 @@ const featuredMetadata = Object.freeze({
     title: 'Archon — Thoughts & Chaos',
     description: 'An original StarCraft II–inspired psionic storm in Three.js and D3: orbit the Archon, raise the chaos intensity, trigger energy pulses, and cast your own thoughts into a draggable force network. Fictional interactive art, not a literal model of minds.'
   },
+  'in-gods-imagination.html': {
+    title: 'In God’s Imagination',
+    description: 'Follow a blue flame into a starry eye and discover a bonsai encircled by two comets. Drag the timeline to explore the ten-second loop, or turn on the original score. An interactive Three.js and D3 interpretation of the cosmic animation by @B1T_B0Y.'
+  },
   'underclay.html': {
     title: 'Underclay — The Sleeping Clock',
     description: 'A handmade claymation-style adventure in an original underground village. Wander between crooked houses, meet three unusual villagers, collect a gear, a melody and a spark, and wake a sleeping clock. Play with Three.js and an interactive D3 quest map; a self-contained clay renderer works if 3D is unavailable.'
