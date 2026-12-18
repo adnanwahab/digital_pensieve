@@ -42,6 +42,10 @@ const featuredMetadata = Object.freeze({
     title: 'In God’s Imagination',
     description: 'Follow a blue flame into a starry eye and discover a bonsai encircled by two comets. Drag the timeline to explore the ten-second loop, or turn on the original score. An interactive Three.js and D3 interpretation of the cosmic animation by @B1T_B0Y.'
   },
+  'rumor-mill-pixel-market.html': {
+    title: 'Rumor Mill · Pixel Market',
+    description: 'Drag fictional headlines onto six communities of one million or eight million people. Track meme stocks, RAM prices and public trust as rumors spread, readers check the facts and two silicon refineries compete for funding.'
+  },
   'underclay.html': {
     title: 'Underclay — The Sleeping Clock',
     description: 'A handmade claymation-style adventure in an original underground village. Wander between crooked houses, meet three unusual villagers, collect a gear, a melody and a spark, and wake a sleeping clock. Play with Three.js and an interactive D3 quest map; a self-contained clay renderer works if 3D is unavailable.'
@@ -327,6 +331,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'rainbow-avatar-arena.html') return 'Games & meaning';
+  if (path === 'rumor-mill-pixel-market.html') return 'Games & meaning';
   if (path === 'underclay.html') return 'Games & meaning';
   if (path === 'consensus-chamber.html') return 'Society & democracy';
   if (path === 'neural-museum.html') return 'Memory & mind';
