@@ -43,6 +43,7 @@ const pages = [
   'a-million-voices.html',
   'read-the-footnotes.html',
   'prime-radiant-dashboard.html',
+  'rumor-mill-pixel-market.html',
   'source-particle-study.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
