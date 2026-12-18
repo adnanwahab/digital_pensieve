@@ -224,3 +224,14 @@ test('Source is searchable by artist and opens in the museum or on its own', () 
  expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
  expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
 });
+
+test('Chimefall Pachinko has its own searchable game and permanent links', () => {
+ const path = 'chimefall-pachinko.html';
+ const items = collection(['pachinko.html', 'pachinko-lab.html', path, path]);
+ expect(items).toHaveLength(3);
+ const matches = filterCollection(items, 'pachinko musical tower jolt', 'Games & meaning');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Chimefall Pachinko');
+ expect(artworkUrl(path)).toBe('/visualizations/chimefall-pachinko.html');
+ expect(museumUrl(path)).toBe('/?painting=chimefall-pachinko.html');
+});

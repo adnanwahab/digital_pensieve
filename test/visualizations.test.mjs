@@ -26,6 +26,7 @@ const pages = [
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
   'pachinko.html',
+  'chimefall-pachinko.html',
   'life-read-for-grace.html',
   'dynamicland-every-city.html',
   'aqueduct-into-brains.html',
