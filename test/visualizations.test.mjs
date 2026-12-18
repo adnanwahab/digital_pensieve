@@ -21,6 +21,7 @@ const pages = [
   'public-proposal-workshop.html',
   'conversation-current-if-then.html',
   'nyc-311-sla-accountability.html',
+  'civic-311/neighborhood-suitability-atlas.html',
   'citizen-lives-wants-memories.html',
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
@@ -124,6 +125,26 @@ test('each HTML exhibit is titled, described, safe, and has valid inline JavaScr
       assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
     }
   }
+});
+
+test('Neighborhood Suitability Atlas keeps simulated checks separate from the 50 public sources', async () => {
+  const path = 'civic-311/neighborhood-suitability-atlas.html';
+  const html = await readFile('public/visualizations/' + path, 'utf8');
+  const { collection, filterCollection } = await import('../public/gallery/model.js');
+  const items = filterCollection(collection([path]), '311 music', 'Society & democracy');
+  assert.equal(items[0]?.title, 'Neighborhood Suitability Atlas');
+  const data = JSON.parse(html.match(/<script type="application\/json" id="nyc">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(data.sources.length, 50);
+  assert.equal(new Set(data.sources.map(s => s.id)).size, 50);
+  assert.equal(data.sources.filter(s => s.pilot).length, 6);
+  for (const s of data.sources) assert.equal(s.url, 'https://data.cityofnewyork.us/d/' + s.id);
+  const fn = html.slice(html.indexOf('function assess('), html.indexOf('function refresh('));
+  const assess = new Function(fn + '\nreturn assess;')();
+  assert.equal(assess(null, '0', '0'), null);
+  assert.equal(assess('11111113', '1', '0').score, 7);
+  assert.equal(assess('00000000', '0', '0').score, 8);
+  assert.equal(assess('01230123', '*', '*').score, 8);
+  assert.deepEqual(assess('0123', '1', '0').matches, [false, true, false, false]);
 });
 
 test('Range of Visions hangs in the hall, is described, and stays quiet inside a museum frame', async () => {
