@@ -58,6 +58,10 @@ const featuredMetadata = Object.freeze({
     title: 'Neural Museum — The Living Mind',
     description: 'Explore a luminous synthetic mind inside a dark exhibition hall with neural filaments, orbiting signal arcs, exhibit kiosks and interactive D3 activity dashboards. Includes camera presets, neural pulses and a tested Canvas 3D fallback when WebGL or external modules are unavailable.'
   },
+  'arcana-spells.html': {
+    title: 'Arcana — Spell Theatre',
+    description: 'Send 24 burning swords into a moonlit lake, call down lightning or watch a luminous whale breach. Choose one of six spells with the icons or keys 1–6. Drag to orbit, slow the cast or pause and step through it with the arrow keys. Includes bright flashes and optional sound. Built with Three.js, WebGPU and a WebGL 2 fallback.'
+  },
   'earth-splat-webgpu-mapbox.html': {
     title: 'Earth / Splat — WebGPU Mapbox World Explorer',
     description: 'Navigate from the whole Earth to city, neighborhood, and street block using a fixed budget of one million GPU-rendered, Gaussian-shaped point sprites. Optionally load live Mapbox satellite imagery, Terrain-RGB elevation tiles, and Streets building footprints with a public token. The scene is a tile-driven approximation, not a trained 3D Gaussian-splat scan; a 2D geographic preview is provided when WebGPU is unavailable.'

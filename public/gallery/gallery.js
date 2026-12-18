@@ -5,6 +5,7 @@ let items = [], category = params.get('category') || '', loaded = false;
 $('search').value = params.get('q') || '';
 const make = (tag, className, text) => {const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
 function illustratedThumbnail(item) {
+  if (item.path === 'arcana-spells.html') return '/gallery/arcana-spells.webp';
   let hash=0;for(const c of item.path)hash=(hash*31+c.charCodeAt(0))>>>0;
   const hue=hash%360;
   // Illustrations deliberately avoid pretending to be screenshots of live exhibits.
