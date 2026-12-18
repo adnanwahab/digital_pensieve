@@ -1,4 +1,4 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=prism-swarm-20261217';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=midnight-pickup-20261217';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;

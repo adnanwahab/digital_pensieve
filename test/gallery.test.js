@@ -169,6 +169,20 @@ test('The Clip Museum is titled and found by what it does', () => {
  expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
 });
 
+test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
+ const path='prism-swarm.html';
+ const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Prism Swarm');
+ expect(matches[0].image).toBe(false);
+ expect(museumUrl(path)).toBe('/?painting=prism-swarm.html');
+ expect(artworkUrl(path)).toBe('/visualizations/prism-swarm.html');
+ const html=await Bun.file(new URL('../public'+artworkUrl(path),import.meta.url)).text();
+ expect(html).toContain('<title>Prism Swarm</title>');
+ expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+ expect(html).toContain('window.claimsMuseumKeys');
+});
+
 test('The Mountain Flood has editorial metadata and is searchable in Nature & life', () => {
  const items=collection(['the-mountain-flood.html']);
  expect(items[0].title).toBe('The Mountain Flood');
@@ -192,18 +206,4 @@ test('Source is searchable by artist and opens in the museum or on its own', () 
  expect(filterCollection(items,'Crego crystal','Art & experiments')).toEqual(items);
  expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
  expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
-});
-
-test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
- const path='prism-swarm.html';
- const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
- expect(matches).toHaveLength(1);
- expect(matches[0].title).toBe('Prism Swarm');
- expect(matches[0].image).toBe(false);
- expect(museumUrl(path)).toBe('/?painting=prism-swarm.html');
- expect(artworkUrl(path)).toBe('/visualizations/prism-swarm.html');
- const html=await Bun.file(new URL('../public'+artworkUrl(path),import.meta.url)).text();
- expect(html).toContain('<title>Prism Swarm</title>');
- expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
- expect(html).toContain('window.claimsMuseumKeys');
 });
