@@ -2,6 +2,7 @@ FROM oven/bun:1.2-alpine
 WORKDIR /app
 COPY server.ts edits.ts mini-symphony.ts ./
 COPY braindance ./braindance
+COPY bookmark-studio ./bookmark-studio
 COPY echo-swarm ./echo-swarm
 COPY battlegrounds/server.mjs ./battlegrounds/server.mjs
 COPY kanto-voice ./kanto-voice
