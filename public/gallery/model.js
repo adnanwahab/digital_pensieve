@@ -26,10 +26,6 @@ const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, des
 export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
 
 const featuredMetadata = Object.freeze({
-  'arcana-spells.html': {
-    title: 'Arcana — Spell Theatre',
-    description: 'Send 24 burning swords into a moonlit lake, call down lightning or watch a luminous whale breach. Choose one of six spells with the icons or keys 1–6. Drag to orbit, slow the cast or pause and step through it with the arrow keys. Includes bright flashes and optional sound. Built with Three.js, WebGPU and a WebGL 2 fallback.'
-  },
   'rainbow-avatar-arena.html': {
     title: 'Rainbow Avatar Arena — WebGPU Mirror Playground',
     description: 'A two-player free-roam fantasy arena with 100 original creature, digital-monster, sushi and magical avatar variations. Walk with WASD and arrow keys, change forms any time, and explore a glossy pastel stage. The mirror uses the Three.js WebGPU roughness reflection demo technique: TSL reflector(), mipmaps, animated noise and textureBicubic(). Adjust chrome, aurora, liquid and frosted finishes; a browser-local illustrated fallback appears if the 3D renderer is unavailable.'
@@ -37,6 +33,10 @@ const featuredMetadata = Object.freeze({
   'archon-thoughts-chaos.html': {
     title: 'Archon — Thoughts & Chaos',
     description: 'An original StarCraft II–inspired psionic storm in Three.js and D3: orbit the Archon, raise the chaos intensity, trigger energy pulses, and cast your own thoughts into a draggable force network. Fictional interactive art, not a literal model of minds.'
+  },
+  'in-gods-imagination.html': {
+    title: 'In God’s Imagination',
+    description: 'Follow a blue flame into a starry eye and discover a bonsai encircled by two comets. Drag the timeline to explore the ten-second loop, or turn on the original score. An interactive Three.js and D3 interpretation of the cosmic animation by @B1T_B0Y.'
   },
   'underclay.html': {
     title: 'Underclay — The Sleeping Clock',
@@ -50,6 +50,10 @@ const featuredMetadata = Object.freeze({
     title: 'Neural Museum — The Living Mind',
     description: 'Explore a luminous synthetic mind inside a dark exhibition hall with neural filaments, orbiting signal arcs, exhibit kiosks and interactive D3 activity dashboards. Includes camera presets, neural pulses and a tested Canvas 3D fallback when WebGL or external modules are unavailable.'
   },
+  'arcana-spells.html': {
+    title: 'Arcana — Spell Theatre',
+    description: 'Send 24 burning swords into a moonlit lake, call down lightning or watch a luminous whale breach. Choose one of six spells with the icons or keys 1–6. Drag to orbit, slow the cast or pause and step through it with the arrow keys. Includes bright flashes and optional sound. Built with Three.js, WebGPU and a WebGL 2 fallback.'
+  },
   'earth-splat-webgpu-mapbox.html': {
     title: 'Earth / Splat — WebGPU Mapbox World Explorer',
     description: 'Navigate from the whole Earth to city, neighborhood, and street block using a fixed budget of one million GPU-rendered, Gaussian-shaped point sprites. Optionally load live Mapbox satellite imagery, Terrain-RGB elevation tiles, and Streets building footprints with a public token. The scene is a tile-driven approximation, not a trained 3D Gaussian-splat scan; a 2D geographic preview is provided when WebGPU is unavailable.'
@@ -60,6 +64,10 @@ const featuredMetadata = Object.freeze({
   },
 
   'reddit-made-helios.html': { title: 'reddit made helios', description: 'A community-inspired Helios field note with a live planet-formation experiment and a searchable Bills mockup: the original 100 proposals plus Bill 311 on open service-request data.' },
+  'source-particle-study.html': {
+    title: 'Source — Particle Study',
+    description: 'A rotating crystal sends a beam of light through a funnel of white particles into a whirlpool. Drag to orbit the sculpture, scrub the 12-second loop or turn on ambient sound. An interactive Three.js and D3 study after A. L. Crego’s Source.'
+  },
   'particle-universe.html': { title: 'Particle Universe Laboratory', description: 'Explore emergent GPU worlds, combine local rules in a species matrix editor, compare seeded experiments, and inspect the governing mechanisms and curated presets. Three.js WebGPU rendering with D3 measurements; synthetic educational models.' },
   'particle-compute-atlas.html': { title: 'Particle Compute Atlas — Thirty Emergent Worlds', description: 'Thirty interactive WebGPU compute experiments: flocking, gravity, fluids, living networks, synthetic ecosystems, cities and typography. Seeded experiments, 4K–65K presets, per-model controls and live GPU measurements.' },
   'emergent-particle-lab.html': { title: 'Emergence Engine — Flocking & Gravity', description: 'The original Emergence Engine, expanded into the Particle Compute Atlas. Start with spatial-grid flocking and approximate particle-mesh gravity, then explore all thirty modes.' },

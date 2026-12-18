@@ -184,3 +184,12 @@ test('Eight Billion Blogs pour is titled and found in Society & democracy', () =
  expect(item.description.length).toBeGreaterThan(80);
  expect(filterCollection([item],'cited summaries','Society & democracy')).toHaveLength(1);
 });
+
+test('Source is searchable by artist and opens in the museum or on its own', () => {
+ const file='source-particle-study.html';
+ const items=collection([file]);
+ expect(items[0].title).toBe('Source — Particle Study');
+ expect(filterCollection(items,'Crego crystal','Art & experiments')).toEqual(items);
+ expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
+ expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
+});
