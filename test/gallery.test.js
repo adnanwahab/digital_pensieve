@@ -185,6 +185,15 @@ test('Eight Billion Blogs pour is titled and found in Society & democracy', () =
  expect(filterCollection([item],'cited summaries','Society & democracy')).toHaveLength(1);
 });
 
+test('Source is searchable by artist and opens in the museum or on its own', () => {
+ const file='source-particle-study.html';
+ const items=collection([file]);
+ expect(items[0].title).toBe('Source — Particle Study');
+ expect(filterCollection(items,'Crego crystal','Art & experiments')).toEqual(items);
+ expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
+ expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
+});
+
 test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
  const path='prism-swarm.html';
  const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
