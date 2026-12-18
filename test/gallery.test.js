@@ -16,6 +16,14 @@ test('collection discovers renderable nested works, deduplicates, excludes suppo
  expect(new URL(museumUrl('new/future #?.html'),'https://museum.example').searchParams.get('painting')).toBe('new/future #?.html');
  expect(artworkUrl('new/future #?.html')).toBe('/visualizations/new/future%20%23%3F.html');
 });
+test('Signal Sphere is discoverable as a calendar journal in Memory & mind', () => {
+ const file='signal-sphere-journal.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('Signal Sphere — Memory Journal');
+ expect(filterCollection([item],'calendar journal language model','Memory & mind')).toEqual([item]);
+ expect(artworkUrl(file)).toBe('/visualizations/signal-sphere-journal.html');
+ expect(new URL(museumUrl(file),'https://museum.example').searchParams.get('painting')).toBe(file);
+});
 test('search combines terms and category and handles no matches', () => {
  const items=collection(['periodic-table-3d.html','ocean_jump.html','voting.html']);
  expect(filterCollection(items,'periodic science','Science & discovery').length).toBe(1);
