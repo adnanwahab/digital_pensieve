@@ -30,6 +30,10 @@ const featuredMetadata = Object.freeze({
     title: 'Rainbow Avatar Arena — WebGPU Mirror Playground',
     description: 'A two-player free-roam fantasy arena with 100 original creature, digital-monster, sushi and magical avatar variations. Walk with WASD and arrow keys, change forms any time, and explore a glossy pastel stage. The mirror uses the Three.js WebGPU roughness reflection demo technique: TSL reflector(), mipmaps, animated noise and textureBicubic(). Adjust chrome, aurora, liquid and frosted finishes; a browser-local illustrated fallback appears if the 3D renderer is unavailable.'
   },
+  'golden-geodesic.html': {
+    title: 'The Golden Geodesic',
+    description: 'Rotate a sphere of blue triangles around a spiral of particles. Click the mesh to open a gap, then follow the gold rim as the surface knits itself back together. This interactive Three.js and D3 animation illustrates a spherical memory model.'
+  },
   'archon-thoughts-chaos.html': {
     title: 'Archon — Thoughts & Chaos',
     description: 'An original StarCraft II–inspired psionic storm in Three.js and D3: orbit the Archon, raise the chaos intensity, trigger energy pulses, and cast your own thoughts into a draggable force network. Fictional interactive art, not a literal model of minds.'
@@ -321,6 +325,7 @@ export function categoryFor(path) {
   if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
+  if (path === 'golden-geodesic.html') return 'Science & discovery';
   if (path === 'braindance-room-investigator.html') return 'Science & discovery';
   if (/^shadow-storm\.html$/i.test(path)) return 'Games & meaning';
   if (path === 'disagreement-observatory.html') return 'Memory & mind';

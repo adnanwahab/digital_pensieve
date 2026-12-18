@@ -11,6 +11,7 @@ const pages = [
   'pours/2026-12-05/helios-law-town.html',
   'pours/2026-12-05/simulate-before-you-legislate.html',
   'dreamcaster.html',
+  'golden-geodesic.html',
   'mini-symphony-research-orchestra.html',
   'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
