@@ -42,6 +42,7 @@ const pages = [
   'a-million-voices.html',
   'read-the-footnotes.html',
   'prime-radiant-dashboard.html',
+  'source-particle-study.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
