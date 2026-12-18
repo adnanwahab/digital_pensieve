@@ -30,6 +30,10 @@ const featuredMetadata = Object.freeze({
     title: 'Rainbow Avatar Arena — WebGPU Mirror Playground',
     description: 'A two-player free-roam fantasy arena with 100 original creature, digital-monster, sushi and magical avatar variations. Walk with WASD and arrow keys, change forms any time, and explore a glossy pastel stage. The mirror uses the Three.js WebGPU roughness reflection demo technique: TSL reflector(), mipmaps, animated noise and textureBicubic(). Adjust chrome, aurora, liquid and frosted finishes; a browser-local illustrated fallback appears if the 3D renderer is unavailable.'
   },
+  'starfall.html': {
+    title: 'Starfall — A Glittering Sky',
+    description: 'A rainbow river winds through silver clouds beneath a crescent moon. Drag to look around, tap to scatter stars, or turn on the chimes. Choose from five palettes in this Three.js and WebGPU particle study inspired by Jen Panepinto’s Notae Ex Spatio.'
+  },
   'golden-geodesic.html': {
     title: 'The Golden Geodesic',
     description: 'Rotate a sphere of blue triangles around a spiral of particles. Click the mesh to open a gap, then follow the gold rim as the surface knits itself back together. This interactive Three.js and D3 animation illustrates a spherical memory model.'
@@ -37,6 +41,10 @@ const featuredMetadata = Object.freeze({
   'archon-thoughts-chaos.html': {
     title: 'Archon — Thoughts & Chaos',
     description: 'An original StarCraft II–inspired psionic storm in Three.js and D3: orbit the Archon, raise the chaos intensity, trigger energy pulses, and cast your own thoughts into a draggable force network. Fictional interactive art, not a literal model of minds.'
+  },
+  'in-gods-imagination.html': {
+    title: 'In God’s Imagination',
+    description: 'Follow a blue flame into a starry eye and discover a bonsai encircled by two comets. Drag the timeline to explore the ten-second loop, or turn on the original score. An interactive Three.js and D3 interpretation of the cosmic animation by @B1T_B0Y.'
   },
   'underclay.html': {
     title: 'Underclay — The Sleeping Clock',
@@ -60,6 +68,10 @@ const featuredMetadata = Object.freeze({
   },
 
   'reddit-made-helios.html': { title: 'reddit made helios', description: 'A community-inspired Helios field note with a live planet-formation experiment and a searchable Bills mockup: the original 100 proposals plus Bill 311 on open service-request data.' },
+  'source-particle-study.html': {
+    title: 'Source — Particle Study',
+    description: 'A rotating crystal sends a beam of light through a funnel of white particles into a whirlpool. Drag to orbit the sculpture, scrub the 12-second loop or turn on ambient sound. An interactive Three.js and D3 study after A. L. Crego’s Source.'
+  },
   'particle-universe.html': { title: 'Particle Universe Laboratory', description: 'Explore emergent GPU worlds, combine local rules in a species matrix editor, compare seeded experiments, and inspect the governing mechanisms and curated presets. Three.js WebGPU rendering with D3 measurements; synthetic educational models.' },
   'particle-compute-atlas.html': { title: 'Particle Compute Atlas — Thirty Emergent Worlds', description: 'Thirty interactive WebGPU compute experiments: flocking, gravity, fluids, living networks, synthetic ecosystems, cities and typography. Seeded experiments, 4K–65K presets, per-model controls and live GPU measurements.' },
   'emergent-particle-lab.html': { title: 'Emergence Engine — Flocking & Gravity', description: 'The original Emergence Engine, expanded into the Particle Compute Atlas. Start with spatial-grid flocking and approximate particle-mesh gravity, then explore all thirty modes.' },
@@ -74,6 +86,10 @@ const featuredMetadata = Object.freeze({
   'witty-banter-simulator.html': {
     title: 'Quip — Witty Banter Simulator',
     description: 'A browser-local scripted banter simulator with four personalities, five scenes, adjustable sass, suggested comebacks, and autoplay. Trade friendly one-liners or watch both sides spar.'
+  },
+  'midnight-pickup.html': {
+    title: 'Midnight Pickup',
+    description: 'A UFO hovers over the campfire. Pick a camper, cow or corgi and ride the tractor beam up to meet two alien pilots. Visit Saturn and Mars, then ask for a lift home. Press C to switch characters and Space to beam up, or use the on-screen controls.'
   },
   'emberdeep.html': {
     title: 'Emberdeep — Cellular Spellcraft',
@@ -319,6 +335,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'rainbow-avatar-arena.html') return 'Games & meaning';
+  if (path === 'midnight-pickup.html') return 'Games & meaning';
   if (path === 'underclay.html') return 'Games & meaning';
   if (path === 'consensus-chamber.html') return 'Society & democracy';
   if (path === 'neural-museum.html') return 'Memory & mind';

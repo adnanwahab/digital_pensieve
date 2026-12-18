@@ -23,6 +23,15 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+test('Golden Geodesic has a searchable science entry and permanent museum links', () => {
+ const file='golden-geodesic.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('The Golden Geodesic');
+ expect(filterCollection([item],'geodesic sphere memory','Science & discovery')).toHaveLength(1);
+ expect(artworkUrl(file)).toBe('/visualizations/golden-geodesic.html');
+ expect(museumUrl(file)).toBe('/?painting=golden-geodesic.html');
+});
+
 test('Prime Radiant dashboard is titled and searchable in Society & democracy', () => {
  const [item]=collection(['prime-radiant-dashboard.html']);
  expect(item.title).toBe('Prime Radiant Dashboard');
@@ -185,11 +194,11 @@ test('Eight Billion Blogs pour is titled and found in Society & democracy', () =
  expect(filterCollection([item],'cited summaries','Society & democracy')).toHaveLength(1);
 });
 
-test('Golden Geodesic has a searchable science entry and permanent museum links', () => {
- const file='golden-geodesic.html';
- const [item]=collection([file]);
- expect(item.title).toBe('The Golden Geodesic');
- expect(filterCollection([item],'geodesic sphere memory','Science & discovery')).toHaveLength(1);
- expect(artworkUrl(file)).toBe('/visualizations/golden-geodesic.html');
- expect(museumUrl(file)).toBe('/?painting=golden-geodesic.html');
+test('Source is searchable by artist and opens in the museum or on its own', () => {
+ const file='source-particle-study.html';
+ const items=collection([file]);
+ expect(items[0].title).toBe('Source — Particle Study');
+ expect(filterCollection(items,'Crego crystal','Art & experiments')).toEqual(items);
+ expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
+ expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
 });

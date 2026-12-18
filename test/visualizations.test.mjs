@@ -10,8 +10,8 @@ const pages = [
   'pours/2026-12-05/eight-billion-blogs.html',
   'pours/2026-12-05/helios-law-town.html',
   'pours/2026-12-05/simulate-before-you-legislate.html',
-  'dreamcaster.html',
   'golden-geodesic.html',
+  'dreamcaster.html',
   'mini-symphony-research-orchestra.html',
   'helios-research-commons.html',
   'tenfold-morpheus-helios.html',
@@ -43,6 +43,7 @@ const pages = [
   'a-million-voices.html',
   'read-the-footnotes.html',
   'prime-radiant-dashboard.html',
+  'source-particle-study.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
