@@ -184,3 +184,17 @@ test('Eight Billion Blogs pour is titled and found in Society & democracy', () =
  expect(item.description.length).toBeGreaterThan(80);
  expect(filterCollection([item],'cited summaries','Society & democracy')).toHaveLength(1);
 });
+
+test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
+ const path='prism-swarm.html';
+ const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Prism Swarm');
+ expect(matches[0].image).toBe(false);
+ expect(museumUrl(path)).toBe('/?painting=prism-swarm.html');
+ expect(artworkUrl(path)).toBe('/visualizations/prism-swarm.html');
+ const html=await Bun.file(new URL('../public'+artworkUrl(path),import.meta.url)).text();
+ expect(html).toContain('<title>Prism Swarm</title>');
+ expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+ expect(html).toContain('window.claimsMuseumKeys');
+});
