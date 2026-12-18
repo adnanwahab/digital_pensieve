@@ -16,6 +16,14 @@ test('collection discovers renderable nested works, deduplicates, excludes suppo
  expect(new URL(museumUrl('new/future #?.html'),'https://museum.example').searchParams.get('painting')).toBe('new/future #?.html');
  expect(artworkUrl('new/future #?.html')).toBe('/visualizations/new/future%20%23%3F.html');
 });
+test('Signal Sphere is discoverable as a calendar journal in Memory & mind', () => {
+ const file='signal-sphere-journal.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('Signal Sphere — Memory Journal');
+ expect(filterCollection([item],'calendar journal language model','Memory & mind')).toEqual([item]);
+ expect(artworkUrl(file)).toBe('/visualizations/signal-sphere-journal.html');
+ expect(new URL(museumUrl(file),'https://museum.example').searchParams.get('painting')).toBe(file);
+});
 test('search combines terms and category and handles no matches', () => {
  const items=collection(['periodic-table-3d.html','ocean_jump.html','voting.html']);
  expect(filterCollection(items,'periodic science','Science & discovery').length).toBe(1);
@@ -176,6 +184,20 @@ test('The Clip Museum is titled and found by what it does', () => {
  expect(item.category).toBe('Art & experiments');
  expect(item.description).toContain('YouTube');
  expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
+});
+
+test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
+ const path='prism-swarm.html';
+ const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Prism Swarm');
+ expect(matches[0].image).toBe(false);
+ expect(museumUrl(path)).toBe('/?painting=prism-swarm.html');
+ expect(artworkUrl(path)).toBe('/visualizations/prism-swarm.html');
+ const html=await Bun.file(new URL('../public'+artworkUrl(path),import.meta.url)).text();
+ expect(html).toContain('<title>Prism Swarm</title>');
+ expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+ expect(html).toContain('window.claimsMuseumKeys');
 });
 
 test('The Mountain Flood has editorial metadata and is searchable in Nature & life', () => {
