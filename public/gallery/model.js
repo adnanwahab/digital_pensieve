@@ -272,6 +272,10 @@ const featuredMetadata = Object.freeze({
     title: 'Range of Visions',
     description: 'A twilight archery range where every letter you type or speak is loosed as an arrow at a bullseye, and every finished word rises into the sky as a vision made of glowing particles.'
   },
+  'psychic-counsel.html': {
+    title: 'Psychic Counsel — Mind Over Malpractice',
+    description: 'Investigate an altered memory in a first-person law office. Read minds, throw mugs with telekinesis and make a simulated audience laugh.'
+  },
   'comlink-meridian.html': {
     title: 'Comlink Meridian — First-Person Simulator',
     description: 'Walk through a simulated city with a persistent augmented-reality comlink, Atlas dialogue that changes the scene, adjustable realism, and interactive pedestrians with branching conversations.'

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101414">
+  <meta name="description" content="Read minds. Throw mugs. Win the room. A first-person psychic lawyer comedy with a million-viewer simulated audience.">
+  <title>Psychic Counsel — Mind Over Malpractice</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101414'/%3E%3Cpath d='M32 6 57 20v24L32 58 7 44V20Z' fill='none' stroke='%23efbb66' stroke-width='3'/%3E%3Cpath d='M18 32q14-18 28 0-14 18-28 0' fill='none' stroke='%23efbb66' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23efbb66'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/psychic-counsel/style.css">
+  <script type="importmap">{"imports":{"three":"/psychic-counsel/vendor/three.module.min.js","cannon-es":"/psychic-counsel/vendor/cannon-es.js","d3":"/psychic-counsel/vendor/d3-module.js"}}</script>
+  <script src="/psychic-counsel/vendor/d3.min.js"></script>
+</head>
+<body>
+<svg class="icon-defs" aria-hidden="true"><defs>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="m7 12-1-7a1.5 1.5 0 0 1 3-.5L10 11V3a1.5 1.5 0 0 1 3 0v8l1-7a1.5 1.5 0 0 1 3 .5l-1 8 2-5a1.5 1.5 0 0 1 3 1l-3 10-4 4H9l-6-7a1.5 1.5 0 0 1 2-2l3 3"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v5c0 5 18 5 18 0V8M6 17v3m12-3v3M12 1v3"/><circle cx="12" cy="8" r="1"/></symbol>
+  <symbol id="i-gavel" viewBox="0 0 24 24"><path d="m8 4 4-3 8 10-4 3Zm6 6L4 19m-1-1 2 3M12 21h10M17 4l3 4M6 6l3 4"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="2" y="2" width="6" height="6"/><rect x="16" y="3" width="6" height="6"/><rect x="9" y="16" width="6" height="6"/><path d="m8 5 8 1M5 8l6 8m7-7-5 7"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8c3 3 3 5 0 8m3-11c5 5 5 9 0 14"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 14c2 5 8 5 10 0M8 8v2m8-2v2"/></symbol>
+</defs></svg>
+<div id="world" aria-label="First-person 3D law office"></div>
+<div class="screen-vignette"></div><div id="scan-effect"></div><div id="hit-flash"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Psychic Counsel, open field manual" id="brand"><span class="brand-mark"><svg><use href="#i-eye"/></svg></span><span>PSYCHIC <b>COUNSEL</b><small>MIND OVER MALPRACTICE</small></span></a>
+  <div class="location"><span class="location-pin">◈</span><span>VOSS & VALE<small>COUNSEL · ESPIONAGE · EXPENSES</small></span><span class="floor">FLOOR 42</span></div>
+  <nav class="top-actions"><button id="sound-btn" class="icon-btn" aria-label="Enable sound" title="Toggle sound"><svg><use href="#i-volume"/></svg><span class="sound-off">/</span></button><button id="board-btn" class="top-button"><svg><use href="#i-board"/></svg><span>Caseboard</span><kbd>Tab</kbd></button><button id="pause-btn" class="icon-btn" aria-label="Pause and controls" title="Pause and controls"><svg><use href="#i-pause"/></svg></button></nav>
+</header>
+
+<section id="briefing" class="briefing">
+  <div class="eyebrow"><span class="tiny-line"></span> CASE 01 / THE GLASS WITNESS</div>
+  <h1>Mind over<br><em>malpractice.</em></h1>
+  <p class="tagline">Read minds. Throw mugs. Win the room.</p>
+  <p class="brief-copy">Someone edited your client’s memory. Every lawyer here is a psychic spy. And a million imaginary viewers expect you to be funny.</p>
+  <div class="brief-goal"><svg><use href="#i-smile"/></svg><span>YOUR MISSION<b>Make 1,000,000 viewers laugh.</b></span></div>
+  <button class="primary large" id="start-btn" disabled>Preparing your extremely legal powers…</button>
+  <div class="brief-keys"><span><kbd>W A S D</kbd> move</span><span><kbd>DRAG</kbd> look</span><span><kbd>E</kbd> interact</span></div>
+  <small class="disclaimer">A fictional comedy stream. No real audience or broadcast.</small>
+</section>
+
+<aside id="mission" class="mission hidden">
+  <div class="eyebrow">ACTIVE CASE <span>01</span></div><h2>The Glass Witness</h2>
+  <p id="objective">Find out who edited your client’s memory.</p>
+  <div id="mission-steps"><div data-step="witness"><i></i>Question the psychic spies</div><div data-step="evidence"><i></i>Collect the paper trail <b id="clue-count">0 / 3</b></div><div data-step="memory"><i></i>Find the splice in the Pensieve</div><div data-step="solve"><i></i>Deliver the closing argument</div></div>
+  <button id="hint-btn" class="text-btn">Need a nudge? <kbd>H</kbd></button>
+  <div class="mission-rule"></div><span class="secondary-label">OFFICE DECORUM</span><div class="mini-meter"><span id="decorum-fill"></span></div><small id="decorum-text">Impeccably suspicious</small>
+</aside>
+
+<aside class="broadcast" id="broadcast">
+  <div class="broadcast-head"><span class="live"><i></i> SIMULATED LIVE</span><span class="viewer-total">1,000,000 watching</span></div>
+  <div class="laugh-stat"><span id="laugh-number">0</span><svg><use href="#i-smile"/></svg></div>
+  <div class="stat-caption">VIEWERS LAUGHING <span id="laugh-pct">0%</span></div>
+  <div class="goal-track"><span id="laugh-fill"></span></div>
+  <div id="laugh-chart" aria-label="Simulated audience laughter over time"></div>
+  <div class="audience-mood"><span id="audience-mood">Tough crowd. Great suits.</span><span id="combo">×1.0</span></div>
+  <div class="chat-title">THE GALLERY <span>FICTIONAL CHAT</span></div><div id="chat" aria-live="off"></div>
+</aside>
+
+<div id="reticle" class="reticle hidden"><i></i><i></i><i></i><i></i><span></span></div>
+<div id="target" class="target hidden"><span id="target-type"></span><strong id="target-name"></strong><div id="target-action"></div></div>
+<div id="score-pop" class="score-pop"></div>
+<div id="toast" class="toast hidden" role="status"><svg><use href="#i-board"/></svg><div><small id="toast-label"></small><span id="toast-text"></span></div></div>
+<div id="subtitle" class="subtitle hidden" aria-live="polite"><b id="subtitle-name"></b><span id="subtitle-text"></span></div>
+<div id="walk-hint" class="walk-hint hidden">Drag to look · <kbd>W A S D</kbd> walk · Aim + <kbd>E</kbd> interact <button id="lock-btn">Capture mouse</button></div>
+
+<footer id="toolbelt" class="toolbelt hidden">
+  <div class="psi-display"><span class="psi-symbol">Ψ</span><div><small>PSYCHIC FOCUS</small><b><span id="focus-value">100</span><em> / 100</em></b><div class="focus-track"><i id="focus-fill"></i></div></div></div>
+  <div class="tools">
+    <button class="tool" id="scan-btn"><kbd>Q</kbd><svg><use href="#i-eye"/></svg><span>Surface read<small>FIND A TELL</small></span></button>
+    <button class="tool" id="grab-btn"><kbd>F</kbd><svg><use href="#i-hand"/></svg><span>Telekinesis<small id="grab-caption">LIFT / THROW</small></span></button>
+    <button class="tool" id="memory-btn"><kbd>M</kbd><svg><use href="#i-memory"/></svg><span>Pensieve<small>ENTER A MEMORY</small></span></button>
+    <button class="tool" id="objection-btn"><kbd>R</kbd><svg><use href="#i-gavel"/></svg><span>Objection!<small>MAKE IT DRAMATIC</small></span></button>
+  </div><div class="controls-note"><kbd>E</kbd> INTERACT<br><kbd>SPACE</kbd> JUMP</div>
+</footer>
+
+<div id="mobile-controls" class="hidden"><div id="movement-pad"><button data-move="KeyW" aria-label="Walk forward">W</button><button data-move="KeyA" aria-label="Walk left">A</button><button data-move="KeyS" aria-label="Walk backward">S</button><button data-move="KeyD" aria-label="Walk right">D</button></div><button id="mobile-interact">INTERACT</button></div>
+
+<div id="modal-wrap" class="modal-wrap hidden">
+  <section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal-header"><div><div class="eyebrow" id="modal-eyebrow">PSYCHIC COUNSEL</div><h2 id="modal-title">Caseboard</h2></div><button id="close-modal" class="icon-btn" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></header>
+    <div id="modal-content"></div>
+  </section>
+</div>
+
+<section id="memory-panel" class="memory-panel hidden" aria-label="Pensieve memory controls">
+  <div class="memory-head"><div><div class="eyebrow">PENSIEVE / FORENSIC REPLAY</div><h2>The missing twelve seconds</h2></div><button id="exit-memory" class="ghost">Exit memory <kbd>Esc</kbd></button></div>
+  <div class="memory-status"><span class="cyan">RECONSTRUCTION · <b id="memory-layer-label">VISUAL</b></span><span id="memory-clock">00:00 / 00:30</span></div>
+  <div id="timeline"></div>
+  <div class="memory-transport"><button id="memory-play" class="icon-btn" aria-label="Play memory"><svg><use href="#i-play"/></svg></button><label class="sr-only" for="memory-range">Memory playhead seconds</label><input id="memory-range" type="range" min="0" max="30" step="0.1" value="0"><div class="layer-buttons"><button class="selected" data-layer="visual">Visual</button><button data-layer="audio">Audio</button><button data-layer="thought">Thought</button></div><button id="analyze-memory" class="primary">Analyze frame</button></div>
+  <p id="memory-detail">Scrub the recording. Compare what was seen, heard, and thought.</p>
+</section>
+<div id="fatal" class="fatal hidden" role="alert"></div>
+<script type="module" src="/psychic-counsel/main.js"></script>
+</body>
+</html>
