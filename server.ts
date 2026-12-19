@@ -797,6 +797,12 @@ const server = Bun.serve({
     const { pathname } = url;
 
     if (pathname === "/healthz") return new Response("ok\n");
+    if ((req.method === "GET" || req.method === "HEAD") &&
+        (pathname === "/warsong-gulch" || pathname === "/warsong-gulch/")) {
+      return new Response(null, { status: 307, headers: {
+        Location: "/visualizations/frostbanner-ridge.html" + url.search, ...apiHeaders()
+      } });
+    }
     if (pathname === "/karaoke" || pathname === "/karaoke/") {
       return new Response(null, { status: 307, headers: { Location: "/visualizations/aurora-karaoke.html", ...apiHeaders() } });
     }

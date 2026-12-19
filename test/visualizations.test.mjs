@@ -651,3 +651,13 @@ test('Frostbanner squad separates tactical questions, confirmation and individua
   assert.match(report.reply, /Gus/);
   assert.deepEqual(report.actions, []);
 });
+
+test('the short game link opens Frostbanner directly and preserves graphics settings', async () => {
+  for (const suffix of ['', '/']) {
+    const base = 'http://127.0.0.1:' + port;
+    const response = await fetch(base + '/warsong-gulch' + suffix + '?classic=1', { redirect: 'manual' });
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get('location'), '/visualizations/frostbanner-ridge.html?classic=1');
+    assert.equal((await fetch(base + response.headers.get('location'))).status, 200);
+  }
+});
