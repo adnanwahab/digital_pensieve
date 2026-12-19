@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice diagnostics — Digital Pensieve</title>
+<meta name="description" content="Check browser microphone access, iframe policy, audio levels and speech recognition.">
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0c1321;color:#e4ecf7}*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:clamp(18px,5vw,52px)}header{margin-bottom:28px}h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:10px 0}h2{font-size:19px;margin:0 0 10px}p{color:#bac8da;margin:8px 0 14px}a{color:#8fddff}small{color:#a3b2c6}section{border:1px solid #304057;border-radius:14px;padding:20px;background:#111d2d;margin:16px 0}dl{margin:0}dl div{display:flex;gap:16px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #29374b}dl div:last-child{border:0}dd{margin:0;text-align:right;overflow-wrap:anywhere}button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #466078;border-radius:8px;padding:9px 14px;background:#20344d;color:white}button.primary{background:#9fe4cf;color:#08251e;border-color:#9fe4cf}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #9fe4cf;outline-offset:3px}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.meter{width:100%;height:20px;accent-color:#9fe4cf}code{overflow-wrap:anywhere;color:#d9e7f8}ol{padding-left:22px}li{margin:8px 0}.eyebrow{color:#9fe4cf;font-size:12px;font-weight:700;letter-spacing:.15em}.output{min-height:2.7em;overflow-wrap:anywhere}.links{display:flex;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">DIGITAL PENSIEVE / VOICE LAB</div><h1>Microphone diagnostics</h1><p>Find out whether the browser, microphone, embedded player, or speech service is stopping your voice game.</p><nav class="links"><a href="/visualizations/voice-diagnostics.html" target="_blank" rel="noopener noreferrer">Open diagnostics in its own tab</a><a href="/visualizations/voice-sorcerer.html" target="_blank" rel="noopener noreferrer">Return to Voice Sorcerer</a><a href="/gallery.html" target="_blank" rel="noopener noreferrer">Museum gallery</a></nav></header>
+<section><h2>01 / Browser and permissions</h2><dl><div><dt>Secure context</dt><dd id="secure">Checking…</dd></div><div><dt>Player</dt><dd id="frame">Checking…</dd></div><div><dt>Microphone policy</dt><dd id="policy">Checking…</dd></div><div><dt>Site permission</dt><dd id="permission">Checking…</dd></div><div><dt>Audio capture API</dt><dd id="capture">Checking…</dd></div><div><dt>Speech recognition API</dt><dd id="speech">Checking…</dd></div></dl><div class="actions"><button id="refresh">Refresh checks</button></div><p id="guidance" role="status"></p></section>
+<section><h2>02 / Test your actual microphone</h2><p>Click Test microphone and allow access if prompted. Speak for up to eight seconds. The meter reads live input locally; it never records or uploads audio. The stream closes automatically.</p><div class="actions"><button class="primary" id="mic">Test microphone</button><button id="stop" disabled>Stop tests</button></div><label for="level">Input signal</label><meter class="meter" id="level" min="0" max="100" value="0"></meter><p class="output" id="micResult" role="status">Not tested yet.</p></section>
+<section><h2>03 / Test browser speech recognition</h2><p>Once the microphone test works, say “form a dragon.” This separate test uses your browser’s speech service, which may process audio remotely. This page does not save transcripts.</p><div class="actions"><button class="primary" id="recognize">Test speech</button></div><p class="output" id="speechResult" role="status">Not tested yet.</p></section>
+<section><h2>04 / Fix permission denied</h2><ol><li>Open this page directly rather than in a gallery thumbnail or external iframe. An outer frame can block microphone access even if the site setting is Allow.</li><li>In Chrome, click the site controls icon to the left of the address bar, open Site settings, set Microphone to Allow, and reload.</li><li>Paste <code>chrome://settings/content/microphone</code> into Chrome’s address bar. Enable microphone requests, remove the site from the blocked list, and select the right input.</li><li>On macOS, open System Settings → Privacy &amp; Security → Microphone (on older versions: System Preferences → Security &amp; Privacy → Privacy). Enable Chrome, quit it completely with Command-Q, and reopen it.</li><li>If capture succeeds but recognition fails, check browser speech-service support, network access, and whether a managed browser policy blocks the service. Use typed commands while troubleshooting.</li></ol><p>In a cloud browser, the remote session must expose an actual microphone. A website cannot grant operating-system or browser permission on your behalf.</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let generation=0,stream=null,ctx=null,recognition=null,frameId=0,timer=0,mode='',permissionCheck=0;
+function policyState(){
+  try{const p=document.permissionsPolicy||document.featurePolicy;return typeof p?.allowsFeature==='function'?(p.allowsFeature('microphone')?'Allowed by page policy':'Blocked by page policy'):'Not exposed by browser';}catch{return 'Not exposed by browser';}
+}
+async function inspect(){
+  const check=++permissionCheck;
+  const policy=policyState();
+  $('secure').textContent=window.isSecureContext?'HTTPS / secure':'Not secure';
+  $('frame').textContent=window.self===window.top?'Direct page':'Embedded frame';
+  $('policy').textContent=policy;
+  $('capture').textContent=typeof navigator.mediaDevices?.getUserMedia==='function'?'Available':'Unavailable';
+  $('speech').textContent=SR?'Available':'Unavailable';
+  let permission='Not exposed by browser';
+  try{permission=(await navigator.permissions.query({name:'microphone'})).state;}catch{}
+  if(check!==permissionCheck)return;
+  $('permission').textContent=permission;
+  $('guidance').textContent=!window.isSecureContext?'Open the HTTPS museum page.':policy==='Blocked by page policy'?'Open diagnostics directly. A parent frame may block microphone access.':permission==='denied'?'Microphone access is denied. Check Chrome site settings and macOS microphone permissions.':permission==='prompt'?'The browser may request permission when you click Test microphone.':'Run the microphone test to confirm actual device access.';
+}
+function controls(){
+  $('mic').disabled=!!mode||typeof navigator.mediaDevices?.getUserMedia!=='function';
+  $('recognize').disabled=!!mode||!SR;
+  $('stop').disabled=!mode;
+}
+function stopTests(){
+  generation++;clearTimeout(timer);cancelAnimationFrame(frameId);
+  const old=recognition;recognition=null;if(old){try{old.abort();}catch{}}
+  if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+  if(ctx){const oldCtx=ctx;ctx=null;oldCtx.close().catch(()=>{});}
+  mode='';$('level').value=0;controls();
+}
+function explain(error){
+  const name=error?.name||String(error||'Unknown error');
+  return ({NotAllowedError:'Access denied. Check site settings, macOS privacy, and iframe policy.',SecurityError:'The browser or document blocked capture.',NotFoundError:'No microphone device found. Check your input or cloud-browser forwarding.',NotReadableError:'The device could not be opened. Check OS access or another app using it.',AbortError:'The browser interrupted capture.',OverconstrainedError:'The requested device is unavailable.'})[name]||name;
+}
+$('refresh').addEventListener('click',inspect);
+$('stop').addEventListener('click',()=>{
+  if(mode==='mic')$('micResult').textContent='Microphone test stopped.';
+  if(mode==='speech')$('speechResult').textContent='Speech test stopped.';
+  stopTests();inspect();
+});
+$('mic').addEventListener('click',async()=>{
+  stopTests();mode='mic';controls();const run=generation;
+  $('micResult').textContent='Requesting microphone access…';
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){try{ctx=new AC();ctx.resume().catch(()=>{});}catch{}}
+    const acquired=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    if(run!==generation||document.hidden){acquired.getTracks().forEach(t=>t.stop());return;}
+    stream=acquired;
+    const track=stream.getAudioTracks()[0];
+    let peak=0, measured=false;
+    $('micResult').textContent='Microphone opened. Speak now.';
+    if(ctx){
+      try{
+        const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);
+        const data=new Float32Array(analyser.fftSize);
+        const sample=()=>{if(run!==generation)return;analyser.getFloatTimeDomainData(data);const rms=Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length);if(ctx.state==='running'){measured=true;peak=Math.max(peak,rms);$('level').value=Math.min(100,rms*350);}frameId=requestAnimationFrame(sample);};sample();
+      }catch{}
+    }
+    timer=setTimeout(()=>{if(run!==generation)return;$('micResult').textContent=measured?(peak>.005?'Microphone access succeeded and an input signal was detected.':'Microphone access succeeded, but little or no signal was detected. Check the selected input and mute switch.'):'Microphone access succeeded; the audio level could not be measured.';stopTests();inspect();},8000);
+    if(track)track.addEventListener('ended',()=>{if(run!==generation)return;$('micResult').textContent='Microphone disconnected during the test.';stopTests();inspect();},{once:true});
+  }catch(error){if(run!==generation)return;$('micResult').textContent=explain(error);stopTests();inspect();}
+});
+$('recognize').addEventListener('click',()=>{
+  stopTests();mode='speech';controls();const run=generation;
+  $('speechResult').textContent='Starting browser speech recognition…';
+  try{
+    recognition=new SR();recognition.lang='en-US';recognition.continuous=false;recognition.interimResults=false;
+    recognition.onstart=()=>{if(run===generation)$('speechResult').textContent='Listening… say “form a dragon”.';};
+    recognition.onresult=event=>{if(run!==generation)return;$('speechResult').textContent='Speech service succeeded. Heard: '+event.results[0][0].transcript;stopTests();inspect();};
+    recognition.onerror=event=>{if(run!==generation)return;const messages={'not-allowed':'Speech access denied. Check browser permission and iframe policy.','service-not-allowed':'Browser speech service is blocked. Try the direct page or check managed browser settings.','audio-capture':'Speech service could not open an audio input.',network:'Speech service network error.','no-speech':'No speech detected. Try again.'};$('speechResult').textContent=messages[event.error]||('Speech error: '+event.error);stopTests();inspect();};
+    recognition.onend=()=>{if(run!==generation)return;$('speechResult').textContent='Recognition ended without a result. Try speaking after the listening indicator appears.';stopTests();inspect();};
+    recognition.start();timer=setTimeout(()=>{if(run!==generation)return;$('speechResult').textContent='Speech test timed out. Check permissions or network access.';stopTests();inspect();},15000);
+  }catch(error){if(run!==generation)return;$('speechResult').textContent=explain(error);stopTests();inspect();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='mic')$('micResult').textContent='Test stopped because the page was hidden.';if(mode==='speech')$('speechResult').textContent='Test stopped because the page was hidden.';stopTests();}else inspect();});
+window.addEventListener('pagehide',stopTests);
+controls();inspect();
+</script>
+</body></html>

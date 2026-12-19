@@ -1,10 +1,28 @@
 import {test, expect} from 'bun:test';
 import {collection,filterCollection,artworkUrl,museumUrl} from '../public/gallery/model.js';
+test('Braindance is discoverable by webcam investigation and explains private GPU reconstruction', () => {
+ const file='braindance-room-investigator.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('Braindance Room Investigator');
+ expect(item.category).toBe('Science & discovery');
+ expect(item.description).toContain('private GPU studio');
+ expect(filterCollection([item],'webcam clues photogrammetry','Science & discovery')).toHaveLength(1);
+ expect(artworkUrl(file)).toBe('/visualizations/braindance-room-investigator.html');
+ expect(new URL(museumUrl(file),'https://museum.example').searchParams.get('painting')).toBe(file);
+});
 test('collection discovers renderable nested works, deduplicates, excludes support and unsafe paths', () => {
  const items=collection(['a.html','a.html','new/future #?.html','image.PNG','data.json','script.js','mesh.glb','../bad.html','/bad.html']);
  expect(items.map(x=>x.path).sort()).toEqual(['a.html','image.PNG','new/future #?.html'].sort());
  expect(new URL(museumUrl('new/future #?.html'),'https://museum.example').searchParams.get('painting')).toBe('new/future #?.html');
  expect(artworkUrl('new/future #?.html')).toBe('/visualizations/new/future%20%23%3F.html');
+});
+test('Signal Sphere is discoverable as a calendar journal in Memory & mind', () => {
+ const file='signal-sphere-journal.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('Signal Sphere — Memory Journal');
+ expect(filterCollection([item],'calendar journal language model','Memory & mind')).toEqual([item]);
+ expect(artworkUrl(file)).toBe('/visualizations/signal-sphere-journal.html');
+ expect(new URL(museumUrl(file),'https://museum.example').searchParams.get('painting')).toBe(file);
 });
 test('search combines terms and category and handles no matches', () => {
  const items=collection(['periodic-table-3d.html','ocean_jump.html','voting.html']);
@@ -13,6 +31,15 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+test('Golden Geodesic has a searchable science entry and permanent museum links', () => {
+ const file='golden-geodesic.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('The Golden Geodesic');
+ expect(filterCollection([item],'geodesic sphere memory','Science & discovery')).toHaveLength(1);
+ expect(artworkUrl(file)).toBe('/visualizations/golden-geodesic.html');
+ expect(museumUrl(file)).toBe('/?painting=golden-geodesic.html');
+});
+
 test('Prime Radiant dashboard is titled and searchable in Society & democracy', () => {
  const [item]=collection(['prime-radiant-dashboard.html']);
  expect(item.title).toBe('Prime Radiant Dashboard');
@@ -159,6 +186,20 @@ test('The Clip Museum is titled and found by what it does', () => {
  expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
 });
 
+test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
+ const path='prism-swarm.html';
+ const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Prism Swarm');
+ expect(matches[0].image).toBe(false);
+ expect(museumUrl(path)).toBe('/?painting=prism-swarm.html');
+ expect(artworkUrl(path)).toBe('/visualizations/prism-swarm.html');
+ const html=await Bun.file(new URL('../public'+artworkUrl(path),import.meta.url)).text();
+ expect(html).toContain('<title>Prism Swarm</title>');
+ expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+ expect(html).toContain('window.claimsMuseumKeys');
+});
+
 test('The Mountain Flood has editorial metadata and is searchable in Nature & life', () => {
  const items=collection(['the-mountain-flood.html']);
  expect(items[0].title).toBe('The Mountain Flood');
@@ -173,4 +214,33 @@ test('Eight Billion Blogs pour is titled and found in Society & democracy', () =
  expect(item.category).toBe('Society & democracy');
  expect(item.description.length).toBeGreaterThan(80);
  expect(filterCollection([item],'cited summaries','Society & democracy')).toHaveLength(1);
+});
+
+test('Source is searchable by artist and opens in the museum or on its own', () => {
+ const file='source-particle-study.html';
+ const items=collection([file]);
+ expect(items[0].title).toBe('Source — Particle Study');
+ expect(filterCollection(items,'Crego crystal','Art & experiments')).toEqual(items);
+ expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
+ expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
+});
+
+test('Chimefall Pachinko has its own searchable game and permanent links', () => {
+ const path = 'chimefall-pachinko.html';
+ const items = collection(['pachinko.html', 'pachinko-lab.html', path, path]);
+ expect(items).toHaveLength(3);
+ const matches = filterCollection(items, 'pachinko musical tower jolt', 'Games & meaning');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Chimefall Pachinko');
+ expect(artworkUrl(path)).toBe('/visualizations/chimefall-pachinko.html');
+ expect(museumUrl(path)).toBe('/?painting=chimefall-pachinko.html');
+});
+
+test('Frostbanner Ridge is searchable as a voice game and has a direct link', () => {
+ const path = 'frostbanner-ridge.html';
+ const matches = filterCollection(collection([path, path]), 'penguin voice druid', 'Games & meaning');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Frostbanner Ridge 3D');
+ expect(artworkUrl(path)).toBe('/visualizations/frostbanner-ridge.html');
+ expect(museumUrl(path)).toBe('/?painting=frostbanner-ridge.html');
 });

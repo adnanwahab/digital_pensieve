@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-gpu-access="private-studio">
+<head>
+  <base href="/braindance/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101618">
+  <meta name="description" content="Capture a room, explore a depth view, and leave clues in space. A browser-local webcam and Three.js investigation studio.">
+  <title>Braindance · Room Investigator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101618'/%3E%3Cpath d='M14 21h25v25H14zM25 11h25v25H25z' fill='none' stroke='%237ce7d4' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./openai-scene.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"}}</script>
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M18 9c0 5-6 11-6 11S6 14 6 9a6 6 0 0 1 12 0Z"/><circle cx="12" cy="9" r="2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+  <header class="topbar">
+    <div class="brand-block"><a class="brand" href="./" aria-label="Braindance home"><span class="brand-mark"><span></span><span></span></span><span>BRAINDANCE<small>ROOM INVESTIGATOR</small></span></a><span id="modal-connection-tagline" class="modal-connection-tagline" data-connection-state="private-studio" role="status" aria-live="polite">Modal · private studio</span></div>
+    <div class="top-middle"><span class="privacy-dot"></span> Local capture · private GPU studio</div>
+    <nav class="top-actions" aria-label="Project actions">
+      <a class="button primary" href="./webgpu-lab.html" title="Investigate Gaussian splats and Cyberpunk clue timelines">WebGPU evidence lab</a>
+      <button id="guide-button" class="button quiet"><svg><use href="#i-info"/></svg><span>Guide</span></button>
+      <button id="import-model" class="button"><svg><use href="#i-upload"/></svg><span>Import scan</span></button>
+      <button id="import-splat" class="button"><svg><use href="#i-spark"/></svg><span>Import Gaussian splat</span></button>
+      <button id="export-case" class="button primary"><svg><use href="#i-download"/></svg><span>Export case</span></button>
+    </nav>
+  </header>
+
+  <main class="studio">
+    <aside class="capture-panel" aria-label="Capture and reconstruction">
+      <div class="section-heading"><h1>Capture a memory.</h1><p>Turn a place into a story you can explore.</p></div>
+      <div class="capture-card">
+        <div class="camera-preview">
+          <video id="camera-video" playsinline muted autoplay aria-label="Live webcam preview"></video>
+          <div id="camera-placeholder"><svg><use href="#i-camera"/></svg><span>Your point of view</span><small>Camera is off</small></div>
+          <span id="camera-badge" class="camera-badge" hidden>LIVE · LOCAL</span>
+        </div>
+        <button id="camera-toggle" class="button primary full"><svg><use href="#i-camera"/></svg>Enable camera</button>
+        <select id="camera-select" aria-label="Choose camera" hidden></select>
+        <div class="capture-actions"><button id="capture-frame" class="button" disabled>Capture frame</button><button id="auto-capture" class="button" disabled aria-pressed="false">Auto · 2s</button></div>
+        <div class="video-recorder">
+          <button id="record-video" class="button record-video full" type="button" aria-pressed="false" disabled>Record room video</button>
+          <button id="download-video" class="text-button" type="button" hidden>Download original video</button>
+          <p id="record-status" class="helper" role="status">Record up to 75 seconds of video (no audio). Sharp keyframes are captured alongside the recording. The video stays local; only selected frames are uploaded when you explicitly submit them from the private GPU studio.</p>
+        </div>
+        <p id="camera-status" class="helper" role="status">Camera access starts only when you enable it. Audio is off.</p>
+      </div>
+      <button id="import-images" class="button full file-button"><svg><use href="#i-upload"/></svg>Use photos or a video</button>
+      <p class="helper capture-tip">Walk sideways and around furniture, keeping each object in several frames. Rotating from a fixed spot gives little triangulation information.</p>
+
+      <section class="openai-section" aria-labelledby="openai-section-heading">
+        <div class="section-label"><svg><use href="#i-spark"/></svg><h2 id="openai-section-heading">Video / multi-photo scene reconstruction</h2></div>
+        <p class="helper">Record a webcam walkthrough in this modal, import a video, or choose captured photos. Send 2–12 selected keyframes to OpenAI and compare them against an editable, inferred Three.js room. This is not measured geometry.</p>
+        <button id="openai-open" type="button" class="button full">Scene reconstruction w/ OpenAI</button>
+        <p class="fine-print">Requires a configured server-side OpenAI API key. You explicitly choose and authorize both photos before upload. Uses a limited paid request budget.</p>
+      </section>
+      <section class="fusion-section" aria-labelledby="fusion-heading">
+        <div class="section-label"><svg><use href="#i-cube"/></svg><h2 id="fusion-heading">One 3D room · all frames</h2></div>
+        <p class="helper">Combine every sampled frame in your current room capture (up to 60 views) into one shared-coordinate 3D scene. Unlike the quick preview below, this requires camera alignment and multi-view reconstruction on the private GPU. A video contains many more raw frames than this demo samples.</p>
+        <p id="fusion-count" class="fusion-count" role="status">0 room views captured</p>
+        <button id="fusion-prepare" class="button primary full" type="button" disabled>Prepare all frames for one 3D room</button>
+        <a id="fusion-open-studio" class="button full fusion-studio" target="_blank" rel="noopener noreferrer" hidden>Open private GPU studio</a>
+        <p id="fusion-status" class="fine-print" role="status">Capture at least three overlapping views of the same room. Then prepare a ZIP and explicitly upload it from your signed-in GPU studio.</p>
+        <p class="fine-print">The resulting registered point cloud opens as ONE Three.js scene. Unregistered frames, hidden surfaces, and missing geometry remain unknown. This public page never starts a paid GPU or uploads your photos.</p>
+      </section>
+      <section class="splat-section" aria-labelledby="splat-heading">
+        <div class="section-label"><svg><use href="#i-spark"/></svg><h2 id="splat-heading">Photorealistic room · Gaussian splats</h2></div>
+        <p class="helper">Import a trained Gaussian-splat PLY, SPZ, SPLAT or KSPLAT to render a photographed room with Spark + Three.js. Click visible splats to place clues. An ordinary COLMAP point-cloud PLY is not a trained Gaussian splat.</p>
+        <button id="splat-import-panel" class="button full" type="button">Open a trained Gaussian splat</button>
+        <p id="splat-status" class="fine-print" role="status">Splat rendering runs locally with WebGL2. Use the GPU training instructions to create a splat from your overlapping room frames. Training is not yet connected to the current Modal reconstruction button.</p>
+      </section>
+      <section class="depth-section" aria-labelledby="depth-heading">
+        <div class="section-label"><svg><use href="#i-cube"/></svg><h2 id="depth-heading">Give it depth · one frame</h2></div>
+        <p class="helper" id="depth-description">Capture or import a frame to create an estimated 3D view.</p>
+        <button id="estimate-depth" class="button depth-button full" disabled><svg><use href="#i-spark"/></svg>Estimate this frame</button>
+        <div id="depth-progress" class="progress-area" hidden><progress id="depth-meter" max="100" aria-label="Depth processing progress"></progress><p id="depth-status" class="helper" role="status"></p><button id="cancel-depth" class="text-button">Cancel processing</button></div>
+        <p class="fine-print">Fast single-image preview, not a merged room. Optional depth model runs in your browser; for a shared 3D scene use the video-derived frames in the private GPU studio.</p>
+        <button id="sample-frame" class="text-button">Try a sample frame</button>
+        <div id="depth-adjustments" hidden>
+          <label class="slider-label" for="relief">Depth relief <output id="relief-value">1.00×</output></label><input id="relief" type="range" min="0.2" max="1.8" step="0.05" value="1">
+          <label class="slider-label" for="fov">Assumed field of view <output id="fov-value">60°</output></label><input id="fov" type="range" min="35" max="100" step="1" value="60">
+          <p class="fine-print">Relative estimate · no measured scale</p>
+        </div>
+      </section>
+      <section class="selection-section" aria-labelledby="selection-heading">
+        <div class="section-label"><svg><use href="#i-pin"/></svg><h2 id="selection-heading">Select an object</h2></div>
+        <p class="helper">Pause on a captured frame. Outline an object with MediaPipe, refine it, and make it a clue.</p>
+        <button id="select-object" class="button full" disabled>Select in this frame</button>
+        <p class="fine-print">Local model download · manual brush available. Selections follow visible surfaces only.</p>
+      </section>
+      <div class="session-tools"><button id="show-demo" class="text-button">Explore the demo room</button><button id="show-model" class="text-button" hidden>View imported scan</button><button id="save-device" class="text-button">Save case on this device</button><button id="restore-device" class="text-button" hidden>Restore saved case</button><button id="import-case" class="text-button">Open a case ZIP</button></div>
+      <p class="local-note">Video recordings are held locally until downloaded or the tab closes. Exported case ZIPs contain sampled JPEG frames, depth, and clues—not the original video. Uploading frames for GPU reconstruction requires a separate explicit action.</p>
+    </aside>
+
+    <section class="workspace" aria-label="3D scene and captured frames">
+      <div class="scene-toolbar">
+        <div><div class="eyebrow" id="scene-eyebrow">DEMO MEMORY</div><h2 id="scene-title">The room after midnight</h2></div>
+        <div class="view-modes" role="group" aria-label="Rendering mode"><button data-view="surface" aria-pressed="true">Scene</button><button data-view="points" aria-pressed="false">Points</button><button data-view="depth" aria-pressed="false">Depth</button></div>
+      </div>
+      <div class="scene-shell">
+        <div id="scene" role="img" aria-label="Interactive Three.js room. Drag to orbit, scroll to zoom, click a clue to inspect."></div>
+        <div class="scene-top-overlay"><span id="geometry-kind" class="scene-chip">Fictional demo · sample clues</span><span id="point-count" class="scene-chip faint"></span></div><span id="software-badge" class="software-badge" hidden>Software preview · graphics unavailable</span>
+        <div id="scene-error" class="scene-error" hidden><h3>The 3D view couldn’t start</h3><p id="scene-error-text"></p></div>
+        <div class="scene-bottom-overlay"><span id="scene-hint">Drag to orbit <span>·</span> Scroll to explore</span><div><button id="reset-view" class="icon-button" title="Reset view" aria-label="Reset view"><svg><use href="#i-reset"/></svg></button><button id="pin-mode" class="button primary" aria-pressed="false"><svg><use href="#i-pin"/></svg>Add a clue</button></div></div>
+        <div class="view-corners" aria-hidden="true"></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-header"><div><svg><use href="#i-play"/></svg><h2>Captured moments</h2><span id="frame-count">0 frames</span></div><div><button id="play-frames" class="text-button" disabled>Play</button><button id="export-cloud" class="text-button">Export PLY</button></div></div>
+        <div id="frame-strip" class="frame-strip"><div class="empty-timeline"><span class="film-squares" aria-hidden="true">▯ ▯ ▯</span><p>Your room starts with a single frame.<small>Capture a view or add your photos to begin.</small></p></div></div>
+      </div>
+      <footer class="workspace-footer"><span id="geometry-note">Explore a fictional room, then bring in your own.</span><button id="full-room-guide" class="text-button">How do I scan a whole room?</button></footer>
+    </section>
+
+    <aside class="clue-panel" aria-label="Clue annotations">
+      <div class="clue-header"><div><div class="eyebrow">THE INVESTIGATION</div><h2>Case notes <span id="clue-count">4</span></h2></div><svg><use href="#i-pin"/></svg></div>
+      <p class="helper" id="clue-context">Sample story notes. Select a marker to take a closer look.</p>
+      <div id="clue-list" class="clue-list"></div>
+      <div id="clue-editor" class="clue-editor" hidden>
+        <div class="editor-top"><span class="eyebrow">EDIT CLUE</span><button id="close-editor" class="icon-button" title="Close editor" aria-label="Close clue editor"><svg><use href="#i-close"/></svg></button></div>
+        <label for="clue-title">Title</label><input id="clue-title" type="text" maxlength="80" placeholder="A curious detail">
+        <label for="clue-kind">Note type</label><select id="clue-kind"><option value="observation">Observation</option><option value="question">Question</option><option value="hypothesis">Story idea</option></select>
+        <label for="clue-note">What did you notice?</label><textarea id="clue-note" rows="4" maxlength="2000" placeholder="Describe what you see or leave a clue for someone to discover."></textarea>
+        <p id="clue-anchor" class="fine-print"></p>
+        <button id="edit-selection" class="text-button" hidden>Refine object outline</button>
+        <div class="editor-actions"><button id="save-clue" class="button primary">Save note</button><button id="delete-clue" class="text-button danger">Delete</button></div>
+      </div>
+      <div class="clue-bottom"><span class="line-symbol" aria-hidden="true">⌖</span><p>Look closer.<br><span>The small details tell the story.</span></p></div>
+    </aside>
+  </main>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-top"><div class="eyebrow">FIELD GUIDE</div><button id="close-guide" class="icon-button" aria-label="Close guide"><svg><use href="#i-close"/></svg></button></div>
+    <h2 id="guide-title">Your room, reconstructed.</h2>
+    <p class="guide-intro">A braindance is a place you can revisit, inspect, and annotate. Start with a depth preview, or import a full scan.</p>
+    <div id="braindance-impact-note" class="guide-callout"><h3>Clearer evidence, more informed decisions.</h3><p>Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.</p></div>
+    <div class="guide-grid">
+      <section><span class="guide-step">CAPTURE</span><h3>Move through the room</h3><p>Enable your camera, record a video walkthrough (up to 75 seconds), or capture individual frames. While recording, the camera also captures sharp keyframes for reconstruction. Stop to save them in the timeline. Move sideways and around objects with substantial overlap; changing position reveals depth. A still camera cannot reveal hidden surfaces.</p><p>Use steady lighting. Shiny mirrors, blank walls, blur, and moving objects make reconstruction harder. Capture several angles of each clue.</p></section>
+      <section><span class="guide-step">PREVIEW</span><h3>Explore one view in 3D</h3><p>Select a frame and choose Estimate this frame. A depth model downloads and runs locally. The result is an approximate single-view point cloud, with an assumed camera field of view.</p><p>It is relative depth, not a measured or fused room: each frame has its own coordinate space. Use One 3D room · all frames to prepare the captured views for GPU reconstruction. You do not need to run this single-frame estimator on every video frame. Missing or hidden surfaces remain unknown.</p></section>
+      <section><span class="guide-step">INVESTIGATE</span><h3>Leave a spatial clue</h3><p>Choose Add a clue, then click a visible surface. Give the pin a title and a note. Observations, questions, and fictional story ideas are kept distinct.</p><p>Frame clues remember the source image and image coordinates. Imported scans keep scene-space anchors.</p></section>
+      <section><span class="guide-step">RECONSTRUCT</span><h3>Build the whole room</h3><p>After recording a video, review its extracted frames. Choose One 3D room · all frames to prepare a compact reconstruction ZIP. Open the private GPU studio, import it, then explicitly submit all selected frames. Sign in, open the case there, select overlapping frames, and explicitly start reconstruction. Export the finished PLY and use Import scan here to explore it and place clues. You can also export the case ZIP. Process its overlapping photos with a multi-view reconstruction tool such as COLMAP to recover camera poses and a fused point cloud or mesh. Import a regular PLY or self-contained GLB here. For more photographic appearance, train a separate Gaussian-splat model and use Import Gaussian splat (PLY/SPZ). The existing Modal COLMAP gateway still returns an ordinary point cloud, not a trained splat.</p><p>Our optional <a href="./reconstruct.py" download>local reconstruction helper</a> runs an installed COLMAP. Dense reconstruction needs a compatible GPU build. Read the <a href="./reconstruction-guide.html" target="_blank" rel="noopener">complete reconstruction guide</a>.</p></section>
+    </div>
+    <div class="guide-callout"><h3>Camera not available?</h3><p>Open this page in its own HTTPS tab on the device with your camera. Allow Camera in your browser’s site settings and check your operating system’s camera permission. Embedded museum views also need camera delegation from their parent page. Importing photos works without camera permission.</p></div>
+    <div class="guide-callout"><h3>What gets saved?</h3><p>Camera access is video-only (no microphone). The original recording stays in memory unless you download it; exported cases contain camera-source JPEG frames rather than the video file. The compact all-frames reconstruction ZIP may resize the JPEGs if needed to satisfy the GPU upload limit, but it never modifies your originals. Capture, video sampling, depth previews, and MediaPipe selection run on your device. Scripts and model weights download from their providers. The optional cloud reconstruction button uploads only your selected images to your configured service and Modal GPU worker. Clue notes and other case files are not included in that upload. Save case on this device stores a case in this browser. Export case downloads the images, estimated depth, clues, and imported model together.</p></div>
+    <p class="guide-source">This prototype provides object outlines, spatial clue pins, local per-frame depth, and an optional authenticated GPU reconstruction connection. Automatic selection needs WebGL2; the manual brush remains available. Room reconstruction uses the linked private GPU studio or your own COLMAP installation. Frame clues are not automatically transferred to a reconstructed room. Gaussian splat imports use the Spark renderer, require WebGL2, and can be picked approximately by ray-splat intersections; these are not precision measurements.</p>
+  </dialog>
+  <dialog id="openai-scene-dialog" class="openai-scene-dialog" aria-labelledby="openai-scene-heading">
+    <div class="dialog-top">
+      <div class="eyebrow">BRAINDANCE · VIDEO / MULTI-PHOTO OPENAI SCENE</div>
+      <button id="openai-close" class="icon-button" aria-label="Close OpenAI video scene comparison"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <h2 id="openai-scene-heading">Video frames → editable Three.js room</h2>
+    <p class="guide-intro">Record a webcam video, import an existing video, or select photos. Review 2–12 keyframes on the left and compare them with one generated Three.js scene on the right. Orbit, inspect, export GLB, or annotate clues in Braindance.</p>
+    <div class="openai-compare-grid">
+      <section class="openai-photo-column" aria-label="Webcam video, photographs and selected reference frames">
+        <h3>Webcam video / source photos</h3>
+        <div class="openai-source-actions" role="group" aria-label="Choose a recording or photo source">
+          <button id="openai-use-captured" type="button" class="button">Use captured frames</button>
+          <label class="button openai-upload-trigger" for="openai-video-file">Import video</label>
+          <label class="button openai-upload-trigger" for="openai-photo-files">Import photos</label>
+        </div>
+        <input id="openai-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" hidden>
+        <input id="openai-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <div class="openai-video-stage">
+          <video id="openai-live-video" autoplay muted playsinline aria-label="Live webcam preview for OpenAI video scene recording" hidden></video>
+          <video id="openai-clip-video" controls muted playsinline aria-label="Locally recorded or imported video walkthrough" hidden></video>
+          <div id="openai-video-placeholder">Enable webcam to record, import a video, or choose photos from your capture timeline.</div>
+          <span id="openai-recording-indicator" hidden>● RECORDING · NO AUDIO</span>
+        </div>
+        <div class="openai-camera-actions">
+          <button id="openai-camera-toggle" type="button" class="button">Enable webcam</button>
+          <button id="openai-capture-still" type="button" class="button" disabled>Capture photo</button>
+          <button id="openai-record-toggle" type="button" class="button primary" disabled>Record video</button>
+          <button id="openai-download-recording" type="button" class="text-button" hidden>Download original video</button>
+        </div>
+        <p id="openai-video-status" class="helper" role="status">Video is captured and sampled locally. Nothing is sent to OpenAI until you approve and submit the selected frames.</p>
+        <div class="openai-frame-heading">
+          <strong>Keyframe timeline</strong><span id="openai-selected-count">0 selected · 0 available</span>
+        </div>
+        <div class="openai-frame-actions">
+          <button id="openai-select-even" type="button" class="text-button">Select evenly spaced</button>
+          <button id="openai-select-none" type="button" class="text-button">Clear selection</button>
+        </div>
+        <div id="openai-frame-list" class="openai-frame-list" aria-label="Select up to twelve reference video frames"></div>
+        <div class="openai-reference-pair" aria-label="First and last selected reference views">
+          <div class="openai-photo"><img id="openai-photo-a" alt="First selected reference frame" hidden><span id="openai-placeholder-0">First selected frame</span></div>
+          <div class="openai-photo"><img id="openai-photo-b" alt="Last selected reference frame" hidden><span id="openai-placeholder-1">Last selected frame</span></div>
+        </div>
+        <label for="openai-notes">Reconstruction priorities</label>
+        <textarea id="openai-notes" rows="3" maxlength="900" placeholder="What matters about this room or its furniture?"></textarea>
+        <div id="openai-access-code-wrap" hidden><label for="openai-access-code">Optional owner access code</label><input type="password" id="openai-access-code" autocomplete="off" placeholder="Only if configured on the server"></div>
+        <label class="openai-consent"><input id="openai-consent" type="checkbox"><span>I agree to upload only the checked reference frames (2–12) to the OpenAI API for this paid, approximate room reconstruction. The original video stays in my browser.</span></label>
+        <button id="openai-run" type="button" class="button primary full" disabled>Scene reconstruction w/ OpenAI</button>
+        <p id="openai-scene-status" class="helper" role="status">Record a video or choose at least two overlapping room frames.</p>
+      </section>
+      <section class="openai-view-column" aria-label="Generated Three.js scene">
+        <div class="openai-view-heading"><h3 id="openai-view-kind">Generated Three.js scene</h3><small>Drag to orbit · scroll to zoom · click an object</small></div>
+        <div class="openai-view-stage" id="openai-scene-viewport">
+          <div id="openai-viewer-empty" class="openai-viewer-empty">Your inferred 3D room will appear here beside the selected video frames.</div>
+        </div>
+        <section id="openai-splat-panel" class="openai-splat-panel" aria-labelledby="openai-splat-heading">
+          <div class="openai-splat-heading"><svg width="19" height="19" aria-hidden="true"><use href="#i-spark"/></svg><h3 id="openai-splat-heading">Photorealistic room · Gaussian splats</h3></div>
+          <p>Import a trained Gaussian-splat PLY, SPZ, SPLAT or KSPLAT to render a photographed room with Spark + Three.js. Preview it beside your source video frames, or transfer it to Braindance to click visible splats and annotate clues. An ordinary COLMAP point-cloud PLY is not a trained Gaussian splat.</p>
+          <input id="openai-splat-file" type="file" accept=".ply,.spz,.splat,.ksplat" hidden>
+          <button id="openai-splat-import" class="button full" type="button">Open a trained Gaussian splat</button>
+          <p id="openai-splat-status" class="fine-print" role="status">Splat rendering runs locally with WebGL2. Train a Gaussian splat from overlapping room frames first; the OpenAI scene button and current Modal reconstruction button do not train splats automatically.</p>
+          <a class="text-button openai-splat-guide" href="https://github.com/adnanwahab/digital_pensieve/blob/main/docs/braindance-gaussian-splats.md" target="_blank" rel="noopener noreferrer">How to train a Gaussian splat</a>
+        </section>
+        <div class="openai-compare-actions">
+          <button id="openai-download-glb" class="button" type="button" disabled>Export GLB</button>
+          <button id="openai-use-scene" class="button primary" type="button" disabled>Use scene in Braindance</button>
+        </div>
+        <p id="openai-object-detail" class="helper">Select an object in the generated scene for its description and evidence.</p>
+        <h3>Selectable objects</h3>
+        <div id="openai-object-list" class="openai-object-list"></div>
+        <div id="openai-scene-note-list" class="openai-scene-notes"></div>
+        <p class="fine-print">OpenAI’s inferred room and trained Gaussian splats are different scene formats. The OpenAI scene exports editable GLB geometry; a trained splat preserves its own special appearance data. Use the separate Modal/COLMAP path for registered point-cloud geometry.</p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="selection-dialog" aria-labelledby="selection-title">
+    <div class="dialog-top"><div class="eyebrow">OBJECT SELECTION · LOCAL</div><button id="close-selection" class="icon-button" aria-label="Close object selection"><svg><use href="#i-close"/></svg></button></div>
+    <h2 id="selection-title">What caught your eye?</h2>
+    <p class="helper">Click an object for an automatic outline, or paint your own. This marks its visible pixels; it does not recover hidden surfaces.</p>
+    <div class="selection-tools" role="group" aria-label="Selection tool"><button class="button" data-selection-mode="auto" aria-pressed="true">MediaPipe click</button><button class="button" data-selection-mode="paint" aria-pressed="false">Paint</button><button class="button" data-selection-mode="erase" aria-pressed="false">Erase</button><button id="selection-undo" class="text-button" disabled>Undo</button><button id="selection-clear" class="text-button" disabled>Clear</button></div>
+    <div id="selection-brush-controls" hidden><label class="slider-label" for="selection-brush-size">Brush size</label><input id="selection-brush-size" type="range" min="4" max="80" value="24"></div>
+    <div class="selection-canvas-wrap"><canvas id="selection-canvas" width="512" height="320" aria-label="Source image selection. Click an object with MediaPipe or drag with the Paint or Erase tool."></canvas></div>
+    <p id="selection-status" class="helper" role="status">Choose a captured frame to begin.</p>
+    <div class="selection-footer"><span id="selection-summary" class="fine-print">No pixels selected</span><button id="selection-apply" class="button primary" disabled>Use selection as clue</button></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input type="file" id="images-input" accept="image/*,video/*" multiple hidden>
+  <input type="file" id="model-input" accept=".ply,.glb" hidden>
+  <input type="file" id="splat-input" accept=".ply,.spz,.splat,.ksplat" hidden>
+  <input type="file" id="case-input" accept=".zip" hidden>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

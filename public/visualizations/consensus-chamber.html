@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Consensus Chamber · Three.js × D3</title>
+<meta name="description" content="An interactive voting world: a luminous ballot cube, thousands of digital citizens, and a living D3 consensus graph." />
+<style>
+  :root { --cyan:#69f2ff; --cyan-soft:#b9f9ff; --blue:#4f92ff; --text:#dfedff; --muted:#8b9db6; --edge:rgba(129,215,255,.18); --panel:rgba(4,12,35,.7); }
+  * {box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#030a1e;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  #three{position:absolute;inset:0;display:block;width:100%;height:100%;outline:none;touch-action:none}
+  .vignette{position:absolute;pointer-events:none;inset:0;background:radial-gradient(ellipse 56% 48% at 51% 49%,transparent 30%,rgba(2,7,24,.24) 85%,rgba(2,6,22,.8) 100%)}
+  .grain{position:absolute;pointer-events:none;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E")}
+  .ui{position:absolute;z-index:4;pointer-events:none}.ui *{pointer-events:auto}
+  .brand{top:29px;left:35px;max-width:400px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:10px}.eyebrow::before{content:"";height:6px;width:6px;background:var(--cyan);box-shadow:0 0 18px var(--cyan);border-radius:50%}
+  h1{font-weight:650;letter-spacing:-.045em;font-size:clamp(26px,3.15vw,48px);line-height:1.03;margin:14px 0 9px;text-wrap:balance;text-shadow:0 6px 50px rgba(0,0,0,.55)}
+  .tagline{font-size:13px;line-height:1.55;color:#a7b9d4;max-width:330px;margin:0}.accent{color:#b8fbff}
+  .panel{backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);background:linear-gradient(140deg,rgba(5,18,43,.78),rgba(4,10,30,.68));border:1px solid var(--edge);box-shadow:0 17px 70px rgba(0,0,0,.22),inset 0 1px 0 rgba(200,245,255,.06);border-radius:17px}
+  .stats{top:29px;right:32px;width:264px;padding:19px 19px 16px}
+  .minihead{font-size:10px;letter-spacing:.23em;font-weight:700;color:#a4bfdc;display:flex;justify-content:space-between;align-items:center}.live{color:var(--cyan);font-size:9px;letter-spacing:.12em;display:inline-flex;align-items:center;gap:5px}.live i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 13px var(--cyan)}
+  #donut{width:174px;height:170px;margin:10px auto 0;display:block;overflow:visible}.split{display:flex;justify-content:space-between;font-size:11px;line-height:1.6;margin-top:-8px}.split .label{color:#9faec7}.split .value{font-variant-numeric:tabular-nums;font-weight:700;color:#e1f9ff}
+  .legend{display:flex;gap:14px;margin:10px 0 0}.legend span{font-size:10px;color:#a7b9d1;display:inline-flex;align-items:center;gap:5px}.sw{width:7px;height:7px;display:inline-block;border-radius:50%}.sw.yes{background:#71f6ff}.sw.no{background:#6178d9}.sw.wait{background:#b88bdf}
+  .metricrow{display:flex;justify-content:space-between;align-items:end;margin:14px 0 7px}.metricrow b{font-size:27px;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}.metricrow small{font-size:10px;color:var(--muted);letter-spacing:.06em}
+  #trend{width:100%;height:62px;display:block}
+  .console{bottom:30px;left:32px;padding:16px;width:275px}.console p{color:#99abc5;font-size:11px;line-height:1.5;margin:8px 0 10px}.controls{display:flex;gap:7px;flex-wrap:wrap}.button{border:1px solid rgba(107,222,255,.25);background:rgba(12,43,70,.57);border-radius:9px;color:#d8edff;font-size:11px;padding:9px 10px;font-family:inherit;font-weight:600;cursor:pointer;transition:all .18s}.button:hover{border-color:#7eeefa;background:rgba(28,85,121,.68)}.button.primary{background:linear-gradient(110deg,#9af8ff,#4bd1ea);border-color:transparent;color:#04243d;box-shadow:0 0 20px rgba(73,238,255,.15)}.button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .fields{display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:10px;color:#adc2da}.fields strong{color:#e4f9ff;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);height:3px;cursor:pointer;margin:11px 0 0}
+  .navigation{position:absolute;z-index:4;bottom:34px;right:32px;display:flex;gap:7px;align-items:center}.navigation button{background:rgba(6,23,49,.72);border:1px solid rgba(98,187,239,.23);padding:10px 12px;border-radius:10px;color:#c3d8ed;cursor:pointer;font:600 11px inherit;backdrop-filter:blur(10px)}.navigation button:hover{border-color:#95eeff;color:white}.navigation .active{border-color:rgba(111,243,253,.7);color:#bffcff}.navhint{display:block;position:absolute;right:0;bottom:44px;white-space:nowrap;font-size:10px;color:#8babc6;text-align:right;letter-spacing:.04em}
+  .footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);z-index:3;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#6595b6;pointer-events:none;white-space:nowrap}
+  .toast{position:absolute;z-index:8;top:23%;left:50%;transform:translate(-50%,-10px);border:1px solid rgba(155,246,255,.48);background:rgba(4,22,49,.82);padding:12px 22px;border-radius:100px;color:#c1faff;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}.toast.show{opacity:1;transform:translate(-50%,0)}
+  .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#040c23;z-index:100;transition:opacity .8s;pointer-events:none}.loading.off{opacity:0}.loading .ring{width:33px;height:33px;border-radius:50%;border:2px solid rgba(104,244,255,.22);border-top-color:#9df9ff;animation:spin 1s linear infinite;box-shadow:0 0 22px rgba(93,245,255,.15)}.loading p{font-size:11px;color:#a0d9e9;letter-spacing:.2em;text-transform:uppercase}@keyframes spin{to{transform:rotate(360deg)}}
+  .unsupported{position:absolute;z-index:50;inset:0;display:none;align-items:center;justify-content:center;padding:25px;text-align:center;color:white;background:#050d24}
+  @media(max-width:950px){.brand{left:22px;top:19px;max-width:270px}.brand h1{font-size:30px}.stats{right:20px;top:19px;width:210px;padding:12px}.stats #donut{height:120px;width:125px}.metricrow{margin-top:4px}.metricrow b{font-size:20px}.console{left:20px;bottom:20px;width:250px;padding:12px}.navigation{right:20px;bottom:24px}.navhint{display:none}}
+  @media(max-width:640px){.brand{left:16px;top:13px}.brand h1{font-size:24px;margin:9px 0}.tagline{display:none}.stats{right:12px;top:12px;width:150px;padding:9px 11px}.stats #donut{width:110px;height:100px;margin:0 auto}.metricrow{margin:2px 0}.metricrow b{font-size:16px}.stats .legend{display:none}.stats #trend{height:35px}.split{font-size:9px}.minihead{font-size:8px}.console{width:204px;bottom:12px;left:12px;padding:11px}.console p{display:none}.console .button{font-size:10px;padding:7px}.navigation{right:11px;bottom:12px;gap:4px}.navigation button{font-size:10px;padding:7px}.footer{display:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","d3":"https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm"}}
+</script>
+</head>
+<body>
+<canvas id="three" aria-label="Interactive 3D democracy visualization: a glowing ballot cube surrounded by thousands of digital citizens"></canvas>
+<div class="vignette"></div><div class="grain"></div>
+<div class="ui brand"><div class="eyebrow">Helios · Civic Synthesis</div><h1>THE CONSENSUS<br><span class="accent">CHAMBER</span></h1><p class="tagline">A million voices. One luminous decision.<br>A living, interactive model of collective choice.</p></div>
+<div class="ui stats panel"><div class="minihead">COLLECTIVE PULSE <span class="live"><i></i> LIVE</span></div><svg id="donut" viewBox="0 0 180 180" role="img" aria-label="D3 consensus donut chart"></svg><div class="split"><span class="label">Approval threshold</span><span class="value">60%</span></div><div class="legend"><span><i class="sw yes"></i>Agree</span><span><i class="sw no"></i>Disagree</span><span><i class="sw wait"></i>Undecided</span></div><div class="metricrow"><div><b id="population-display">1,200</b><br><small>DIGITAL CITIZENS</small></div><div style="text-align:right"><b id="count-display">0</b><br><small>YOUR VOTES</small></div></div><svg id="trend" viewBox="0 0 224 62" preserveAspectRatio="none" role="img" aria-label="D3 approval trend over time"></svg></div>
+<div class="ui console panel"><div class="minihead">✦ CAST A THOUGHT</div><p>Each choice sends a visible pulse through the citizen network. This is synthetic demo data, not real votes.</p><div class="controls"><button class="button primary" id="approve">✓ Approve</button><button class="button" id="reject">✕ Disagree</button><button class="button" id="simulate">⏸ Pause</button></div><div class="fields"><span>People in the chamber</span><strong id="pop-value">1,200</strong></div><input id="crowd-range" type="range" min="300" max="3000" step="100" value="1200" aria-label="Number of simulated citizens"/><div class="fields"><span>Energy field</span><strong id="energy-value">75%</strong></div><input id="energy-range" type="range" min="0" max="100" step="5" value="75" aria-label="Energy field intensity"/></div>
+<div class="navigation"><span class="navhint">DRAG TO ORBIT · SCROLL TO ZOOM · CLICK CUBE TO VOTE</span><button class="active" id="view-overview">Overview</button><button id="view-inside">Inside</button><button id="view-top">Top</button><button id="capture">↧ PNG</button></div>
+<div class="footer">THREE.JS · D3.JS · WEBGL · PROCEDURAL DIGITAL CITIZENS</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="loading" id="loading"><div class="ring"></div><p>Summoning the chamber</p></div>
+<div class="unsupported" id="unsupported">This visualization requires WebGL and access to the Three.js and D3 libraries. Please open it in a modern browser with an internet connection.</div>
+<script>
+// If a browser or network policy blocks the CDN imports, explain the issue instead of leaving an endless spinner.
+setTimeout(() => {
+  const loader = document.getElementById('loading');
+  if (loader && !loader.classList.contains('off') && !document.getElementById('consensus-canvas-fallback')) {
+    document.getElementById('unsupported').style.display = 'flex';
+    loader.remove();
+  }
+}, 14000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as d3 from 'd3';
+
+const $ = id => document.getElementById(id);
+let seed = 9812345;
+function rand(){ seed = (Math.imul(seed,1664525) + 1013904223) >>> 0; return seed/4294967296; }
+function between(a,b){return a+(b-a)*rand()}
+const TAU = Math.PI*2;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050d25);
+scene.fog = new THREE.FogExp2(0x050d25,0.0087);
+const camera = new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,190);
+camera.position.set(20.5,12.2,30.5); camera.lookAt(0,4.7,0);
+let renderer, composer, bloom;
+try { renderer = new THREE.WebGLRenderer({canvas:$('three'),antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true}); }
+catch (e) {$('unsupported').style.display='flex';$('loading').remove();throw e;}
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.4;
+composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),1.05,.58,.48);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,4.45,0); controls.enableDamping=true; controls.dampingFactor=.06;
+controls.autoRotate=true; controls.autoRotateSpeed=.24;
+controls.minDistance=12; controls.maxDistance=83;
+controls.minPolarAngle=.18; controls.maxPolarAngle=1.53;
+controls.enablePan=false;
+
+// Lights, distant dust, and radial arena.
+scene.add(new THREE.AmbientLight(0x95d9ff,.9));
+const key = new THREE.PointLight(0xa3faff,130,33,2);key.position.set(0,8,2);scene.add(key);
+const rim = new THREE.PointLight(0x4574eb,90,35,2);rim.position.set(-9,5,-6);scene.add(rim);
+const fill = new THREE.PointLight(0xefc0ff,40,38,2);fill.position.set(14,7,8);scene.add(fill);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(62,128),new THREE.MeshBasicMaterial({color:0x07142a})); floor.rotation.x=-Math.PI/2; floor.position.y=-.19;scene.add(floor);
+function line(points,color=0x70d7ed,opacity=.4){const geo=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p))); const obj=new THREE.Line(geo,new THREE.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(obj);return obj;}
+for(let r=5;r<24;r+=.8){const n=170,points=[];for(let j=0;j<=n;j++){let a=j/n*TAU;points.push([Math.cos(a)*r,-.145,Math.sin(a)*r]);}line(points,r<10?0x6eeeff:r<18?0x6599ca:0xc77e99,r<10?.25:.10)}
+for(let j=0;j<84;j++){const a=j/84*TAU;const p=[[Math.cos(a)*6,-.14,Math.sin(a)*6],[Math.cos(a)*24,-.14,Math.sin(a)*24]];line(p,j%6===0?0xacf2ff:0x61728f,j%6===0?.21:.065)}
+for(let k=0;k<170;k++){const a=between(0,TAU),r=between(8,25),s=between(.12,.66);line([[Math.cos(a)*r,-.13,Math.sin(a)*r],[Math.cos(a)*(r+s),-.13,Math.sin(a)*(r+s)]],0x6deeff,.08)}
+// Starfield and suspended filaments.
+function makePoints(positions,size,color,opacity){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color,size,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));scene.add(pts);return pts;}
+const stars=[];for(let i=0;i<1650;i++){let theta=between(0,TAU),r=between(12,80);stars.push(Math.cos(theta)*r,between(1,34),Math.sin(theta)*r)}const starfield=makePoints(stars,.08,0x7fcbea,.65);
+const fibers=new THREE.Group();scene.add(fibers);
+for(let i=0;i<330;i++){let x=between(-31,31),z=between(-28,27),y=between(8,24),len=between(.6,13);if(Math.abs(x)<3.3&&Math.abs(z)<3.3)continue;const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,y,z),new THREE.Vector3(x,y+len,z)]);const m=new THREE.LineBasicMaterial({color:i%4===0?0xd7fdff:0x4ca2da,transparent:true,opacity:between(.07,.28),blending:THREE.AdditiveBlending,depthWrite:false});fibers.add(new THREE.Line(g,m))}
+
+// Glowing sprite texture gives sharp geometry a soft neon aura.
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;
+const ctx=glowCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);
+grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.09,'rgba(170,252,255,.85)');grad.addColorStop(.3,'rgba(53,220,255,.28)');grad.addColorStop(1,'rgba(40,120,255,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+const glowTex=new THREE.CanvasTexture(glowCanvas);
+function glow(x,y,z,size,opacity=.75,tint=0x8dfdff){const mat=new THREE.SpriteMaterial({map:glowTex,color:tint,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending});const s=new THREE.Sprite(mat);s.position.set(x,y,z);s.scale.set(size,size,size);scene.add(s);return s;}
+const centerGlow=glow(0,1.2,0,13,1);
+for(let k=0;k<10;k++){let a=k/10*TAU;glow(Math.cos(a)*4.2,.05,Math.sin(a)*4.2,between(2.6,5.8),.42)}
+
+// Full-depth crystal ballot: translucent glass, bright edges, and check mark.
+const cube=new THREE.Group();scene.add(cube);
+const low=1.06,high=8.65,half=3.75;
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x39c7ff,transparent:true,opacity:.095,roughness:.06,metalness:.18,side:THREE.DoubleSide,depthWrite:false,transmission:0});
+const glass=new THREE.Mesh(new THREE.BoxGeometry(half*2,high-low,half*2),glassMat);glass.position.y=(low+high)/2;cube.add(glass);
+const cubeHit=new THREE.Mesh(new THREE.BoxGeometry(half*2,high-low,half*2),new THREE.MeshBasicMaterial({visible:false}));cubeHit.position.y=(low+high)/2;cube.add(cubeHit);
+const edgeMat=new THREE.MeshBasicMaterial({color:0xbffeff,transparent:true,opacity:.95});
+const auraMat=new THREE.MeshBasicMaterial({color:0x37cfff,transparent:true,opacity:.1,depthWrite:false,blending:THREE.AdditiveBlending});
+function rod(a,b,r,material,parent=scene){const p1=new THREE.Vector3(...a),p2=new THREE.Vector3(...b),d=p2.clone().sub(p1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),material);m.position.copy(p1).add(p2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m}
+const corners=[];for(let x of [-half,half])for(let z of [-half,half])corners.push([x,z]);
+for(const [x,z] of corners){rod([x,low,z],[x,high,z],.025,edgeMat,cube);rod([x,low,z],[x,high,z],.14,auraMat,cube);glow(x,high,z,1.9,.62)}
+for(let y of [low,high]){for(let q of [-half,half]){rod([-half,y,q],[half,y,q],y===high?.09:.035,edgeMat,cube);rod([q,y,-half],[q,y,half],y===high?.09:.035,edgeMat,cube)}}
+// White, angular top frame floats above the transparent voting volume.
+const topMat=new THREE.MeshBasicMaterial({color:0xe5ffff});
+const topPts=[[-half,high,-half],[half,high,-half],[half,high,half],[-half,high,half],[-half,high,-half]];
+for(let i=0;i<4;i++){rod(topPts[i],topPts[i+1],.105,topMat,cube)}
+const tickMat=new THREE.MeshBasicMaterial({color:0xf1ffff});
+rod([-1.28,9.25,.35],[-.02,8.43,.35],.2,tickMat,cube);
+rod([-.02,8.43,.35],[2.28,11.13,.35],.21,tickMat,cube);
+rod([-1.28,9.25,.35],[-.02,8.43,.35],.43,auraMat,cube);
+rod([-.02,8.43,.35],[2.28,11.13,.35],.45,auraMat,cube);
+glow(0,9.2,.35,4,.7);
+// Glowing internal neural network.
+const verts=[];for(let i=0;i<110;i++)verts.push(new THREE.Vector3(between(-3.25,3.25),between(1.6,8.1),between(-3.25,3.25)));
+const netPositions=[];
+for(let i=0;i<verts.length;i++)for(let j=i+1;j<verts.length;j++)if(verts[i].distanceToSquared(verts[j])<8.9 && rand()<.14){netPositions.push(verts[i].x,verts[i].y,verts[i].z,verts[j].x,verts[j].y,verts[j].z)}
+const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.Float32BufferAttribute(netPositions,3));
+const network=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({color:0x6df8ff,transparent:true,opacity:.43,blending:THREE.AdditiveBlending,depthWrite:false}));cube.add(network);
+const nodeArray=verts.flatMap(v=>[v.x,v.y,v.z]);
+const nodeGeo=new THREE.BufferGeometry();nodeGeo.setAttribute('position',new THREE.Float32BufferAttribute(nodeArray,3));const nodes=new THREE.Points(nodeGeo,new THREE.PointsMaterial({color:0xc6faff,size:.10,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));cube.add(nodes);
+for(let i=0;i<34;i++){const x=between(-3.2,3.2),z=between(-3.2,3.2);line([[x,high,z],[x,between(13,24),z]],0x89edff,between(.10,.25))}
+// Diffuse aurora beams rising inside the box.
+const streamCount=230,streamData=new Float32Array(streamCount*3),streamVel=[];
+for(let i=0;i<streamCount;i++){streamData[3*i]=between(-3.15,3.15);streamData[3*i+1]=between(low,high);streamData[3*i+2]=between(-3.15,3.15);streamVel[i]=between(.45,1.7)}
+const streams=makePoints(streamData,.065,0x97fcff,.83);cube.add(streams);scene.remove(streams);
+
+// Hanging person pictograms and little symbolic satellites.
+const iconMat=new THREE.MeshBasicMaterial({color:0x80faff,transparent:true,opacity:.72,depthWrite:false,blending:THREE.AdditiveBlending});
+function hangingPerson(x,y,z,s,dress){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);scene.add(g);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),iconMat);head.position.y=.95;g.add(head);
+const torso=new THREE.Mesh(dress?new THREE.ConeGeometry(.52,.9,6):new THREE.CylinderGeometry(.25,.35,.75,7),iconMat);torso.position.y=.28;if(dress)torso.rotation.y=Math.PI/6;g.add(torso);
+const ar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.63,6),iconMat);ar.position.set(.37,.28,0);ar.rotation.z=-.18;g.add(ar);
+const al=ar.clone();al.position.x=-.37;al.rotation.z=.18;g.add(al);
+for(let k of [-1,1]){const lg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.53,6),iconMat);lg.position.set(k*.14,-.46,0);g.add(lg)}
+line([[x,y+1.25*s,z],[x,y+15*s,z]],0x87d7ff,.22);
+glow(x,y+.4*s,z,2.3*s,.26);return g}
+for(const v of [[-12,11,-3,1.4,1],[-18,13,-10,.8,0],[11.6,12,-8,1.55,1],[18,10,1,1.2,1],[-10,15,9,.7,0],[6,16,-14,.7,0],[22,14,-13,.6,0],[-19,8,11,.7,1]])hangingPerson(...v);
+function diamond(x,y,z,s){const pts=[[0,s,0],[s,0,0],[0,-s,0],[-s,0,0],[0,s,0]];const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(x+p[0],y+p[1],z)));const mat=new THREE.LineBasicMaterial({color:0xa4f9ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending});const o=new THREE.Line(g,mat);scene.add(o);return o}
+for(let i=0;i<28;i++){const x=between(-25,25),y=between(8.5,19),z=between(-20,14);diamond(x,y,z,between(.15,.65));if(i%2===0)line([[x,y+.5,z],[x,y+between(3,9),z]],0x8bb7f1,.14)}
+for(let i=0;i<17;i++){let x=between(-19,19),y=between(8,18),z=between(-17,16),sz=between(.22,.7);const geo=new THREE.TorusGeometry(sz,.02,4,18);const o=new THREE.Mesh(geo,iconMat);o.position.set(x,y,z);o.rotation.y=between(0,TAU);o.rotation.x=between(0,TAU);scene.add(o)}
+
+// Citizens: six instanced meshes, not individual draw calls for each person.
+const personGeos=[new THREE.IcosahedronGeometry(.145,0),new THREE.CylinderGeometry(.15,.21,.72,6),new THREE.CylinderGeometry(.052,.063,.64,5),new THREE.CylinderGeometry(.052,.063,.64,5),new THREE.CylinderGeometry(.044,.054,.46,5),new THREE.CylinderGeometry(.044,.054,.46,5)];
+const citizenMat=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:false});
+let citizenMeshes=[],citizens=[],population=1200;
+const dummy=new THREE.Object3D();
+const COLOR_YES=new THREE.Color(0x86f6ff),COLOR_NO=new THREE.Color(0x6477d5),COLOR_WAIT=new THREE.Color(0xb794e6),COLOR_DARK=new THREE.Color(0x102b54);
+function pose(mesh,index,x,y,z,scaleX,scaleY,scaleZ,rotZ=0){dummy.position.set(x,y,z);dummy.rotation.set(0,0,rotZ);dummy.scale.set(scaleX,scaleY,scaleZ);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix)}
+function recolorCitizens(){for(let i=0;i<citizens.length;i++){const c=citizens[i],target=c.vote===0?COLOR_YES:c.vote===1?COLOR_NO:COLOR_WAIT;const brightness=c.r<10?.35:.72;const col=COLOR_DARK.clone().lerp(target,brightness*between(.85,1));for(let m of citizenMeshes)m.setColorAt(i,col)}for(let m of citizenMeshes){m.instanceColor.needsUpdate=true}}
+function rebuildCitizens(count){for(let m of citizenMeshes){scene.remove(m);m.dispose();}citizenMeshes=[];citizens=[];population=count;
+ for(let j=0;j<6;j++){const mesh=new THREE.InstancedMesh(personGeos[j],citizenMat,count);mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.frustumCulled=false;scene.add(mesh);citizenMeshes.push(mesh)}
+ for(let i=0;i<count;i++){let a=rand()*TAU,r=Math.sqrt(rand()*(22.5**2-6.2**2)+6.2**2),x=Math.cos(a)*r,z=Math.sin(a)*r,s=between(.72,1.26)*(r>17?.74:1);let vote=rand()<.72?0:rand()<.6?1:2;citizens.push({x,z,r,s,vote});
+ pose(citizenMeshes[0],i,x,1.54*s,z,s,s,s);
+ pose(citizenMeshes[1],i,x,.98*s,z,s,s,s);
+ pose(citizenMeshes[2],i,x-.115*s,.36*s,z,s,s,s);
+ pose(citizenMeshes[3],i,x+.115*s,.36*s,z,s,s,s);
+ pose(citizenMeshes[4],i,x-.205*s,1.00*s,z,s,s,s,.19);
+ pose(citizenMeshes[5],i,x+.205*s,1.00*s,z,s,s,s,-.19);
+ }
+ for(let m of citizenMeshes)m.instanceMatrix.needsUpdate=true;
+ recolorCitizens();$('population-display').textContent=count.toLocaleString();$('pop-value').textContent=count.toLocaleString();updateD3();
+}
+
+// D3 is responsible for every data visualization and the share of synthetic votes.
+const svg=d3.select('#donut'),circle=svg.append('g').attr('transform','translate(90,90)');
+const pie=d3.pie().sort(null).value(d=>d.value).padAngle(.025);const arc=d3.arc().innerRadius(57).outerRadius(73).cornerRadius(4);
+const shades=['#6eefff','#6276d5','#bd8de2'];
+const middle=circle.append('g');middle.append('text').attr('id','d3-percent').attr('text-anchor','middle').attr('y',4).attr('fill','#c2faff').attr('font-size',31).attr('font-weight',700).attr('font-family','ui-sans-serif,system-ui').text('72%');middle.append('text').attr('text-anchor','middle').attr('y',23).attr('fill','#94aeca').attr('font-size',9).attr('letter-spacing','.18em').text('APPROVAL');
+const trendSvg=d3.select('#trend');trendSvg.append('defs').append('linearGradient').attr('id','trendfill').attr('x1','0').attr('y1','0').attr('x2','0').attr('y2','1').selectAll('stop').data([{offset:'0%',color:'rgba(108,240,255,.38)'},{offset:'100%',color:'rgba(108,240,255,0)'}]).enter().append('stop').attr('offset',d=>d.offset).attr('stop-color',d=>'#70f8ff').attr('stop-opacity',(d,i)=>i?0:.42);
+const trendArea=trendSvg.append('path').attr('fill','url(#trendfill)');const trendLine=trendSvg.append('path').attr('fill','none').attr('stroke','#77faff').attr('stroke-width',2);
+const trend=[.69,.695,.688,.707,.7,.705,.713,.723,.72,.729,.731,.718,.723,.735,.729,.725,.72,.718,.727,.72,.733,.73,.727,.72,.729,.724,.721,.718,.722,.719,.722,.719,.721,.72,.719,.719];
+let approval=.72, userVotes=0, energy=.75;
+function updateD3(){const counts=[0,0,0];for(let c of citizens)counts[c.vote]++;
+ if(!counts[0]&&!counts[1]&&!counts[2])return;
+ approval=counts[0]/citizens.length;
+ const data=[{key:'yes',value:counts[0]},{key:'no',value:counts[1]},{key:'wait',value:counts[2]}];
+ circle.selectAll('path.slice').data(pie(data),d=>d.data.key).join(enter=>enter.append('path').attr('class','slice').attr('stroke','rgba(13,31,66,.65)').attr('stroke-width',2).attr('fill',(d,i)=>shades[i]).attr('d',arc),update=>update.attr('d',arc));
+ circle.select('#d3-percent').text(Math.round(approval*100)+'%');
+ trend.push(approval);if(trend.length>44)trend.shift();const x=d3.scaleLinear().domain([0,trend.length-1]).range([1,223]);const y=d3.scaleLinear().domain([.33,.91]).range([61,5]);const area=d3.area().x((d,i)=>x(i)).y0(62).y1(d=>y(d)).curve(d3.curveBasis);const path=d3.line().x((d,i)=>x(i)).y(d=>y(d)).curve(d3.curveBasis);trendArea.attr('d',area(trend));trendLine.attr('d',path(trend));}
+rebuildCitizens(population);
+
+// Animated vote pulses flow inward along floor rings and up through the network.
+const pulses=[];
+function castVote(yes){userVotes++;$('count-display').textContent=userVotes.toLocaleString();let changed=0;
+ for(let k=0;k<Math.min(citizens.length,44);k++){const idx=Math.floor(rand()*citizens.length);if(citizens[idx].vote!==(yes?0:1)){citizens[idx].vote=yes?0:1;changed++}}
+ recolorCitizens();updateD3();
+ for(let i=0;i<16;i++){const a=between(0,TAU),r=between(10,23);const dot=glow(Math.cos(a)*r,.2,Math.sin(a)*r,between(.3,.8),.8,yes?0x8effff:0xa5a1ff);pulses.push({sprite:dot,x:Math.cos(a),z:Math.sin(a),r,speed:between(3.5,7),t:0});}
+ toast(yes?'APPROVAL TRANSMITTED · '+changed+' citizens illuminated':'OBJECTION RECEIVED · '+changed+' citizens illuminated');
+}
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-(down?.x??0))>8||Math.abs(e.clientY-(down?.y??0))>8)return;pointer.x=(e.clientX/innerWidth)*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);if(raycaster.intersectObject(cubeHit,false).length)castVote(true)});
+let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};controls.autoRotate=false});
+$('approve').addEventListener('click',()=>castVote(true));$('reject').addEventListener('click',()=>castVote(false));
+let playing=true;
+function toggle(){playing=!playing;$('simulate').textContent=playing?'⏸ Pause':'▶ Resume';}
+$('simulate').addEventListener('click',toggle);
+$('crowd-range').addEventListener('input',e=>{rebuildCitizens(+e.target.value)});
+$('energy-range').addEventListener('input',e=>{energy=+e.target.value/100;$('energy-value').textContent=Math.round(energy*100)+'%';bloom.strength=.40+energy*.87;network.material.opacity=.13+energy*.42;centerGlow.material.opacity=.25+energy*.75});
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
+const views={overview:{pos:[20.5,12.2,30.5],target:[0,4.45,0]},inside:{pos:[2.8,5.3,4.6],target:[0,5.2,-1.7]},top:{pos:[.01,33,8],target:[0,2,0]}};
+function view(name){const v=views[name];controls.minDistance=name==='inside'?2.1:12;camera.position.set(...v.pos);controls.target.set(...v.target);controls.autoRotate=name==='overview';controls.update();for(const x of ['overview','inside','top'])$('view-'+x).classList.toggle('active',x===name)}
+for(const name of Object.keys(views))$('view-'+name).addEventListener('click',()=>view(name));
+$('capture').addEventListener('click',()=>{composer.render();const a=document.createElement('a');a.download='the-consensus-chamber.png';a.href=renderer.domElement.toDataURL('image/png');a.click();toast('CHAMBER IMAGE SAVED')});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}if(e.key.toLowerCase()==='r')view('overview')});
+function stepSynthetic(){if(!playing)return;for(let k=0;k<18;k++){const i=Math.floor(rand()*citizens.length);citizens[i].vote=rand()<.69+Math.sin(performance.now()*.0002)*.045?0:rand()<.66?1:2;}recolorCitizens();updateD3();}
+setInterval(stepSynthetic,2200);
+
+const timer=new THREE.Clock();let last=0;let frame=0;
+function animate(){requestAnimationFrame(animate);const delta=Math.min(timer.getDelta(),.05),t=timer.elapsedTime;controls.update();
+ if(playing){frame++;
+ const arr=streams.geometry.attributes.position.array;for(let i=0;i<streamCount;i++){arr[3*i+1]+=delta*streamVel[i]*(1.8+energy*2.4);if(arr[3*i+1]>high-.3)arr[3*i+1]=low+.15;}streams.geometry.attributes.position.needsUpdate=true;
+ nodes.material.opacity=.66+Math.sin(t*1.9)*.26;
+ network.material.opacity=(.16+energy*.28)*(1+.15*Math.sin(t*1.3));
+ cube.rotation.y=Math.sin(t*.13)*.028; centerGlow.scale.setScalar(12.7+Math.sin(t*1.6)*1.0);
+ fibers.rotation.y=Math.sin(t*.035)*.02;
+ for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.r-=delta*p.speed;p.t+=delta;p.sprite.position.set(p.x*p.r,.2+Math.sin(p.t*6)*.1,p.z*p.r);p.sprite.material.opacity=Math.max(0,Math.min(1,p.r/3))*.9;if(p.r<.6){scene.remove(p.sprite);p.sprite.material.dispose();pulses.splice(i,1)}}
+ }
+ composer.render();}
+window.__consensusThreeReady = true;
+animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);bloom.setSize(innerWidth,innerHeight)});
+setTimeout(()=>$('loading').classList.add('off'),650);setTimeout(()=>$('loading').remove(),1550);
+</script>
+<script>// Offline renderer for Consensus Chamber. Three.js + D3 remains the preferred engine.
+// If CDN imports or WebGL are blocked, render an interactive Canvas scene and SVG charts.
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = document.createElement('canvas');
+  canvas.id = 'consensus-canvas-fallback';
+  canvas.setAttribute('aria-label', 'Canvas perspective view of a glowing ballot chamber with digital citizens');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none';
+  $('three').insertAdjacentElement('afterend', canvas);
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let active = false, paused = false, view = 'overview', crowd = 1200, strength = .75;
+  let votes = [610, 350, 240], userVotes = 0, angle = .6, time = 0, flash = 0;
+  let W = 1280, H = 800, dpr = 1;
+  const TAU = Math.PI * 2;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function project(x,y,z) {
+    const a = view === 'top' ? -.8 : angle;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const u = x * ca - z * sa, v = x * sa + z * ca;
+    const s = Math.min(W / 20, H / 15) * (view === 'inside' ? 1.4 : view === 'top' ? .98 : 1);
+    const vertical = view === 'top' ? .92 : .32;
+    return [W*.52 + u*s, H*(view === 'top' ? .50 : .70) + (v*vertical-y*(view === 'top'?.14:1))*s];
+  }
+  function strokePath(points, color, width=1, alpha=1) {
+    ctx.beginPath(); points.forEach((p,i) => {const [x,y]=project(...p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.stroke();ctx.globalAlpha=1;
+  }
+  function glow(x,y,r,color) {
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color);g.addColorStop(1,'rgba(3,8,23,0)');
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function draw() {
+    if(!active || window.__consensusThreeReady){canvas.style.display='none';active=false;return;}
+    if(!paused){time+=.014;angle+=.00075;flash*=.96;}
+    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#020c27');bg.addColorStop(.64,'#08152d');bg.addColorStop(1,'#040718');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    const [cx,cy]=project(0,3,0);glow(cx,cy,Math.min(W,H)*.37,'rgba(22,143,255,.16)');
+    // Floor grids and luminous concentric audience rings.
+    for(let j=-13;j<=13;j+=2){strokePath([[j,0,-13],[j,0,13]],'#426a91',.6,.18);strokePath([[-13,0,j],[13,0,j]],'#426a91',.6,.18)}
+    for(let r=3;r<=11;r+=1.2){const ps=[];for(let i=0;i<=120;i++){const a=i*TAU/120;ps.push([Math.cos(a)*r,0,Math.sin(a)*r])}strokePath(ps,r<7?'#80ecff':'#5c8dd8',r<7?1.2:.7,.27)}
+    // Synthetic citizens; evenly distributed around the monument.
+    const citizens=[];
+    for(let i=0;i<crowd;i++){
+      const a=i*2.39996323, r=4.6 + (i%91)/91*7.2;
+      const x=Math.cos(a)*r,z=Math.sin(a)*r;const p=project(x,0,z);
+      citizens.push({p,light:(i*37)%23===0});
+    }
+    citizens.sort((a,b)=>a.p[1]-b.p[1]);
+    for(const c of citizens){const [x,y]=c.p;const h=Math.max(2.1,Math.min(W,H)*.012);ctx.strokeStyle=c.light?'rgba(140,237,255,.78)':'rgba(72,120,169,.65)';ctx.lineWidth=c.light?1.5:1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-h);ctx.stroke();ctx.fillStyle=c.light?'#bffaff':'#497da7';ctx.beginPath();ctx.arc(x,y-h-1,1.1,0,TAU);ctx.fill()}
+    // Suspended data beacons and neural-light strings.
+    for(let i=0;i<70;i++){
+      const x=Math.sin(i*19.72)*12,z=Math.cos(i*13.31)*11,h=6+(i%11)*1.1;
+      const [px,py]=project(x,h,z),[qx,qy]=project(x,Math.min(h+10,22),z);
+      ctx.strokeStyle=i%5?'rgba(86,175,254,.14)':'rgba(197,251,255,.32)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(qx,qy);ctx.stroke();
+    }
+    // The luminous ballot cube at the center.
+    const A=[[-2.7,.5,-2.7],[2.7,.5,-2.7],[2.7,.5,2.7],[-2.7,.5,2.7]];
+    const B=A.map(([x,_,z])=>[x,6.5,z]);
+    const faces=[[A[0],A[1],B[1],B[0]],[A[1],A[2],B[2],B[1]],[A[2],A[3],B[3],B[2]],[A[3],A[0],B[0],B[3]]];
+    faces.forEach((f,i)=>{const pts=f.map(p=>project(...p));ctx.beginPath();pts.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=i%2?'rgba(40,169,255,.10)':'rgba(74,248,255,.12)';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='rgba(89,227,255,.4)';ctx.stroke()});
+    for(let i=0;i<4;i++){strokePath([A[i],B[i]],'#b0ffff',2.2,.95);strokePath([B[i],B[(i+1)%4]],'#b5faff',4.5,.94)}
+    for(let i=0;i<18;i++){
+      const a=i*TAU/18+time*.3;
+      const p=[Math.cos(a)*2.1,1.2+(i%7)*.67,Math.sin(a)*2.1];
+      const q=[Math.cos(a*1.3)*2.1,1.7+((i+5)%7)*.69,Math.sin(a*1.3)*2.1];
+      strokePath([p,q],i%3?'#80dbff':'#ddfaff',1,.22+.15*Math.sin(time+i));
+    }
+    const [gx,gy]=project(0,.7,0);glow(gx,gy,Math.min(W,H)*.33,'rgba(72,240,255,.31)');
+    // Floating approval check inside an illuminated top plane.
+    strokePath([[-1.2,7.15,0],[-.25,6.65,0],[1.5,8.0,0]],'#f0ffff',Math.max(3,W/340),.85);
+    // Voting wave intentionally uses synthetic data only.
+    if(flash>.01){const r=4+flash*7;const pts=[];for(let i=0;i<=88;i++){const a=i*TAU/88;pts.push([Math.cos(a)*r,.2,Math.sin(a)*r])}strokePath(pts,'#bfffff',3,flash)}
+    requestAnimationFrame(draw);
+  }
+  function donut(){
+    const svg=$('donut');if(!svg)return;
+    const total=votes.reduce((a,b)=>a+b,0), colors=['#71f6ff','#6178d9','#b88bdf'];
+    let start=-Math.PI/2;
+    const arcs=votes.map((v,i)=>{const t=v/total*TAU,stop=start+t;const p=r=>[90+64*Math.cos(r),88+64*Math.sin(r)];const [x1,y1]=p(start),[x2,y2]=p(stop-.00001);const result=`<path d="M ${x1} ${y1} A 64 64 0 ${t>Math.PI?1:0} 1 ${x2} ${y2}" fill="none" stroke="${colors[i]}" stroke-width="19" stroke-linecap="round"/>`;start=stop;return result}).join('');
+    svg.innerHTML=`${arcs}<text x="90" y="88" text-anchor="middle" fill="#e7ffff" font-size="27" font-family="sans-serif" font-weight="700">${Math.round(votes[0]/total*100)}%</text><text x="90" y="105" text-anchor="middle" fill="#a3c2d5" font-size="9" font-family="sans-serif">SUPPORT</text>`;
+    $('population-display').textContent=crowd.toLocaleString();$('pop-value').textContent=crowd.toLocaleString();$('count-display').textContent=userVotes.toLocaleString();
+  }
+  function cast(yes){if(!active || window.__consensusThreeReady)return;votes[yes?0:1]++;userVotes++;flash=1;donut()}
+  function setup(){
+    if(window.__consensusThreeReady)return;
+    active=true;resize();canvas.style.display='block';
+    const loader=$('loading');if(loader){loader.classList.add('off');setTimeout(()=>loader.remove(),900)}
+    $('unsupported').style.display='none';
+    $('approve').addEventListener('click',()=>cast(true));$('reject').addEventListener('click',()=>cast(false));
+    $('crowd-range').addEventListener('input',e=>{if(!active)return;crowd=+e.target.value;donut()});
+    $('energy-range').addEventListener('input',e=>{if(!active)return;strength=(+e.target.value)/100;$('energy-value').textContent=Math.round(strength*100)+'%'});
+    $('simulate').addEventListener('click',()=>{if(!active)return;paused=!paused;$('simulate').textContent=paused?'▶ Resume':'⏸ Pause';if(!paused)requestAnimationFrame(draw)});
+    for(const [name,id] of [['overview','view-overview'],['inside','view-inside'],['top','view-top']])$(id).addEventListener('click',()=>{if(!active)return;view=name});
+    $('capture').addEventListener('click',()=>{if(!active)return;const a=document.createElement('a');a.download='consensus-chamber.png';a.href=canvas.toDataURL('image/png');a.click()});
+    window.addEventListener('resize',resize);donut();requestAnimationFrame(draw);
+  }
+  setTimeout(setup,2400);
+})();
+</script>
+</body>
+</html>

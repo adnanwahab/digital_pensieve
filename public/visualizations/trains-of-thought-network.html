@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trains of Thought — Shared Phrase Network</title><style>
+:root{color-scheme:light dark;--font-size-base:16px;--background:light-dark(#fafafa,#11151e);--foreground:light-dark(#1b2433,#edf2fc);--muted-foreground:light-dark(#566476,#a5b4ca);--border:light-dark(#dce2e9,#344154);--popover:light-dark(#fff,#1c2738);--viz-series-1:light-dark(#2478d0,#83c3ff);--viz-series-2:light-dark(#cb6428,#f59a56);--viz-series-3:light-dark(#198e50,#74d58b);--viz-series-4:light-dark(#c34a90,#f08fc0);--viz-series-5:light-dark(#7854c2,#aa91ef);--viz-series-6:light-dark(#138b85,#5acbc2)}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,2.5vw,28px);font:16px/1.5 system-ui,sans-serif;color:var(--foreground);background:var(--background)}h2{margin:0;font-size:1.6rem;line-height:1.2}.viz-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.btn,.form-control,.form-select{font:inherit;color:var(--foreground);background:var(--popover);border:1px solid var(--border);border-radius:8px;padding:8px 12px;max-width:100%;min-height:40px}.btn{cursor:pointer}.btn:hover,.btn[aria-pressed=true]{border-color:var(--viz-series-1);background:color-mix(in srgb,var(--viz-series-1) 15%,var(--popover))}.btn-ghost{background:transparent}.form-control{width:100%}.form-check{display:inline-flex;align-items:center;gap:6px}.form-check-input{accent-color:var(--viz-series-1);width:18px;height:18px}.text-small{font-size:.875rem}.text-muted{color:var(--muted-foreground)}.text-destructive{color:light-dark(#b32626,#ffa09c)}.tooltip{background:var(--popover);border:1px solid var(--border);color:var(--foreground);padding:6px 10px;border-radius:8px;font-size:.85rem}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--viz-series-1);outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<div id="thought-trains-viz">
+  <style>
+    #thought-trains-viz { color: var(--foreground); }
+    #thought-trains-viz .tt-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--font-size-base) * .65); padding-right: 90px; }
+    #thought-trains-viz .tt-controls { margin-top: calc(var(--font-size-base) * .8); }
+    #thought-trains-viz .tt-person-field { display: flex; align-items: center; gap: calc(var(--font-size-base) * .5); }
+    #thought-trains-viz .tt-person-field > span { white-space: nowrap; }
+    #thought-trains-viz .tt-stage { position: relative; margin-top: calc(var(--font-size-base) * .8); }
+    #thought-trains-viz canvas { display: block; width: 100%; height: 508px; touch-action: pan-y; }
+    #thought-trains-viz .tt-legend { display: flex; flex-wrap: wrap; align-items: center; column-gap: calc(var(--font-size-base) * 1.2); row-gap: calc(var(--font-size-base) * .4); margin-top: calc(var(--font-size-base) * .4); }
+    #thought-trains-viz .tt-legend > span { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * .4); }
+    #thought-trains-viz .tt-line { display: inline-block; width: 22px; height: 2px; background: var(--viz-series-1); }
+    #thought-trains-viz .tt-line-shared { background: var(--viz-series-2); }
+    #thought-trains-viz .tt-detail { min-height: calc(var(--font-size-base) * 1.5); margin-top: calc(var(--font-size-base) * .75); overflow-wrap: anywhere; }
+    #thought-trains-viz .tt-word-controls { margin-top: calc(var(--font-size-base) * .5); }
+    #thought-trains-viz .tt-word-controls > span { margin-right: calc(var(--font-size-base) * .25); }
+    #thought-trains-viz .tt-composer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--font-size-base) * .6); margin-top: calc(var(--font-size-base) * .6); }
+    #thought-trains-viz .tt-compose-field { flex: 1 1 220px; min-width: 0; }
+    #thought-trains-viz .tt-input-label { display: block; margin-bottom: calc(var(--font-size-base) * .25); }
+    #thought-trains-viz .tt-tip { position: absolute; display: none; pointer-events: none; z-index: 2; max-width: min(250px, 85%); }
+    #thought-trains-viz .tt-color-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+    @media (max-width: 599px) {
+      #thought-trains-viz canvas { height: 550px; }
+    }
+    @media (max-width: 480px) {
+      #thought-trains-viz .tt-person-field { flex-basis: 100%; }
+    }
+  </style>
+  <div class="tt-heading">
+    <h2>Trains of thought</h2>
+    <span class="text-small text-muted">1,000 simulated people</span>
+  </div>
+  <div class="viz-controls tt-controls">
+    <button type="button" class="btn" id="tt-play" aria-pressed="false">Pause</button>
+    <button type="button" class="btn" id="tt-view" aria-pressed="false">See all 1,000</button>
+    <label class="tt-person-field" for="tt-person"><span class="text-small">Follow</span><select class="form-select" id="tt-person" aria-label="Choose a person to follow"></select></label>
+    <label class="form-check"><input class="form-check-input" id="tt-links" type="checkbox" checked><span class="form-check-label text-small">Connections</span></label>
+  </div>
+  <div class="viz-controls tt-controls">
+    <label class="tt-person-field" for="tt-match"><span class="text-small">Connect by</span><select class="form-select" id="tt-match"><option value="exact">Exact phrase</option><option value="word" selected>Shared word</option></select></label>
+    <button type="button" class="btn btn-ghost" id="tt-poo">I like poo</button>
+    <button type="button" class="btn btn-ghost" id="tt-soda">I like soda</button>
+  </div>
+  <div class="tt-composer" id="tt-compose">
+    <label class="form-label tt-compose-field" for="tt-thought"><span class="tt-input-label text-small">Try a thought</span><input class="form-control" id="tt-thought" type="text" maxlength="160" value="I like soda" autocomplete="off" aria-describedby="tt-error" required></label>
+    <button type="button" class="btn" id="tt-share">Share with 24 people</button>
+  </div>
+  <div id="tt-error" class="text-small text-destructive" role="alert" hidden></div>
+  <div class="tt-stage">
+    <canvas id="tt-canvas" role="img" aria-label="One thousand simulated people, each with six recent thoughts. Choose exact phrases or shared words to connect their trains of thought.">One thousand fictional people and their trains of thought. Use Follow to choose a person, and Connect by to match full phrases or words inside them.</canvas>
+    <div class="tooltip tt-tip" id="tt-tooltip" role="tooltip"></div>
+    <span class="tt-color-probe" id="tt-color-probe" aria-hidden="true"></span>
+  </div>
+  <div class="tt-legend text-small text-muted">
+    <span><i class="tt-line" aria-hidden="true"></i>One person’s train</span>
+    <span><i class="tt-line tt-line-shared" aria-hidden="true"></i><span id="tt-match-legend">Same phrase, another person</span></span>
+    <span id="tt-view-label">5 people in focus · 1,000 in the crowd</span>
+  </div>
+  <div id="tt-detail" class="tt-detail text-small" aria-live="polite" aria-atomic="true"></div>
+  <div class="viz-controls tt-word-controls" id="tt-words" aria-label="Explore matching thoughts or words in the selected person's train"></div>
+  <div class="sr-only" id="tt-accessible"></div>
+  <script>
+  /*
+ * Deterministic, fictional trains of thought. No network, user data, or ML.
+ *
+ * const model = createThoughtModel(42, 1000);
+ * model.agents: {id, name, homeTheme, theme, phase, speed, position:[x,y,z],
+ *                word, train:[{word,topic,born,serial}]}[]
+ *   id is a zero-based index; train contains exactly 6 tokens, oldest first.
+ *   position components are seeded values in [0,1); phase is in [0,2π).
+ * model.themes: {id,name,words}[]
+ * model.tick(seconds), model.advance(seconds): advance time; return changed.
+ * model.injectThought(phrase, ids, {recurring:true}): append a custom thought
+ *   to each unique target person. Returns number of people updated. Invalid
+ *   phrase/IDs atomically return 0 without mutation. Phrase whitespace is
+ *   trimmed/collapsed and length must be 1–80 Unicode code points. Original
+ *   display case is preserved. Recurring thoughts return every fifth new
+ *   token, so one stays in the person's six-token window. Passing
+ *   {recurring:false} also clears an earlier recurring thought assignment.
+ * model.groups(): Map<exactWord,{word,topic,ids,occurrences:[{id,slot}]}>
+ *   Includes all 6 visible tokens; ids contains each person at most once.
+ * model.currentGroups(): same format for each person's newest token only.
+ * model.time, model.revision are read-only values.
+ * Tick partitioning does not change the resulting trains or event times.
+ */
+(function (root) {
+  'use strict';
+
+  const rawThemes = [
+    ['Home', 'home shelter window sunlight warmth blanket tea kitchen garden roots family welcome belonging care rest quiet safety nest Sunday together'],
+    ['Food', 'coffee aroma toast breakfast kitchen recipe market bread soup spice dinner table sharing warmth sweet hunger comfort feast home together'],
+    ['Journeys', 'road map horizon train station ticket city footsteps bridge river coast distance return home discovery freedom detour stars adventure wonder'],
+    ['Nature', 'rain river forest roots leaf garden seed growth spring sunlight meadow birds ocean tide moon stars quiet balance change wonder'],
+    ['Making', 'idea sketch pencil shape design build tools hands craft texture color pattern rhythm practice change repair care invention tomorrow'],
+    ['Music', 'rhythm beat melody harmony song voice chorus listening echo memory piano strings silence movement dance joy together belonging wonder'],
+    ['People', 'friend voice listening story laughter kindness care trust promise family home belonging sharing together conversation patience courage memory love hello'],
+    ['Tomorrow', 'tomorrow future possibility dream plan choice courage change growth hope beginning progress balance city home promise uncertainty wonder care freedom'],
+    ['Learning', 'question wonder curiosity book story idea pattern connection discovery practice mistake patience lesson understanding memory insight possibility growth change tomorrow'],
+    ['Play', 'play game puzzle challenge team strategy surprise laughter imagination story dragon adventure victory practice movement rhythm joy friend freedom wonder'],
+    ['Care', 'care kindness patience listening breath rest quiet balance warmth comfort trust safety home health support together hope healing love tomorrow'],
+    ['Wonder', 'wonder stars moon night light color sky dream imagination question possibility mystery ocean distance silence memory time connection idea infinity']
+  ];
+  const themes = rawThemes.map(function (entry, id) {
+    return Object.freeze({ id: id, name: entry[0], words: Object.freeze(entry[1].split(' ')) });
+  });
+
+  const memberships = new Map();
+  themes.forEach(function (theme) {
+    theme.words.forEach(function (word, index) {
+      if (!memberships.has(word)) memberships.set(word, []);
+      memberships.get(word).push({ topic: theme.id, index: index });
+    });
+  });
+
+  // Connections offer occasional associative jumps; nearby entries in each
+  // theme's word list supply the more frequent, locally coherent transitions.
+  const associations = {
+    coffee: ['aroma', 'breakfast', 'warmth'],
+    rain: ['river', 'garden', 'quiet'],
+    river: ['bridge', 'ocean', 'home'],
+    home: ['family', 'warmth', 'safety', 'belonging'],
+    family: ['love', 'home', 'care'],
+    bread: ['warmth', 'sharing', 'table'],
+    garden: ['seed', 'growth', 'sunlight'],
+    roots: ['home', 'growth', 'forest'],
+    idea: ['sketch', 'question', 'possibility'],
+    question: ['curiosity', 'wonder', 'discovery'],
+    discovery: ['wonder', 'possibility', 'idea'],
+    memory: ['story', 'home', 'song'],
+    story: ['memory', 'imagination', 'voice'],
+    voice: ['listening', 'song', 'conversation'],
+    listening: ['kindness', 'understanding', 'harmony'],
+    rhythm: ['movement', 'dance', 'pattern'],
+    pattern: ['connection', 'design', 'rhythm'],
+    stars: ['night', 'wonder', 'distance'],
+    dream: ['tomorrow', 'imagination', 'possibility'],
+    tomorrow: ['hope', 'plan', 'change'],
+    change: ['growth', 'possibility', 'courage'],
+    hope: ['tomorrow', 'beginning', 'care'],
+    care: ['kindness', 'patience', 'home'],
+    friend: ['laughter', 'trust', 'together'],
+    together: ['sharing', 'belonging', 'joy'],
+    silence: ['quiet', 'listening', 'night'],
+    freedom: ['road', 'horizon', 'possibility'],
+    play: ['game', 'imagination', 'joy']
+  };
+
+  function hashSeed(value) {
+    const str = String(value);
+    let hash = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function generator(seed) {
+    let state = seed >>> 0;
+    return function () {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let value = state;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function createThoughtModel(seed, count) {
+    if (seed === undefined) seed = 42;
+    if (count === undefined) count = 1000;
+    if (!Number.isInteger(count) || count < 1 || count > 100000) {
+      throw new RangeError('count must be an integer between 1 and 100000');
+    }
+
+    const baseSeed = hashSeed(seed);
+    const internal = [];
+    const agents = [];
+    let time = 0;
+    let revision = 0;
+    let groupRevision = -1;
+    let currentRevision = -1;
+    let allGroups = new Map();
+    let newestGroups = new Map();
+
+    function appendThought(agent, state, word, topic, born) {
+      state.serial++;
+      agent.theme = topic;
+      agent.word = word;
+      agent.train.push({ word: word, topic: topic, born: born, serial: agent.id * 1000000 + state.serial });
+      if (agent.train.length > 6) agent.train.shift();
+    }
+
+    function pickNext(agent, state, born) {
+      if (agent.recurringThought) {
+        state.sinceRecurring++;
+        if (state.sinceRecurring >= 5) {
+          state.sinceRecurring = 0;
+          appendThought(agent, state, agent.recurringThought, agent.theme, born);
+          return;
+        }
+      }
+      const random = state.random;
+      const last = agent.train.length ? agent.train[agent.train.length - 1].word : null;
+      let topic = agent.theme;
+      let word;
+      const associated = last && Object.prototype.hasOwnProperty.call(associations, last) ? associations[last] : null;
+
+      if (associated && random() < 0.23) {
+        const options = associated;
+        word = options[Math.floor(random() * options.length)];
+        const possible = memberships.get(word);
+        const local = possible.find(function (entry) { return entry.topic === topic; });
+        topic = local ? local.topic : possible[Math.floor(random() * possible.length)].topic;
+      } else {
+        // A shared word can bridge themes; most transitions stay personal.
+        const bridges = last ? memberships.get(last) : null;
+        if (bridges && bridges.length > 1 && random() < 0.14) {
+          topic = bridges[Math.floor(random() * bridges.length)].topic;
+        } else if (random() < 0.04) {
+          topic = agent.homeTheme;
+        }
+        const words = themes[topic].words;
+        const index = last ? words.indexOf(last) : -1;
+        const offset = random() < 0.73 ? 1 : 2 + Math.floor(random() * 3);
+        word = index < 0 ? words[Math.floor(random() * words.length)] : words[(index + offset) % words.length];
+      }
+
+      // No consecutive duplicate token, including an associative theme jump.
+      if (word === last) {
+        const words = themes[topic].words;
+        word = words[(words.indexOf(word) + 1) % words.length];
+      }
+      appendThought(agent, state, word, topic, born);
+    }
+
+    for (let id = 0; id < count; id++) {
+      const random = generator((baseSeed ^ Math.imul(id + 1, 0x9E3779B1)) >>> 0);
+      const homeTheme = id % themes.length;
+      const interval = 3.6 + random() * 3.2;
+      const agent = {
+        id: id,
+        name: 'Person ' + String(id + 1).padStart(3, '0'),
+        homeTheme: homeTheme,
+        theme: homeTheme,
+        phase: random() * Math.PI * 2,
+        speed: 4.5 / interval,
+        position: [random(), random(), random()],
+        recurringThought: null,
+        word: '',
+        train: []
+      };
+      const state = { random: random, interval: interval, nextAt: 0, serial: 0, sinceRecurring: 0 };
+      for (let slot = 0; slot < 6; slot++) pickNext(agent, state, (slot - 5) * interval);
+      state.nextAt = 0.25 + random() * interval;
+      internal.push(state);
+      agents.push(agent);
+    }
+
+    function tick(dt) {
+      if (!Number.isFinite(dt) || dt < 0) throw new RangeError('dt must be a finite nonnegative number');
+      const target = time + dt;
+      let changed = false;
+      for (let id = 0; id < agents.length; id++) {
+        const agent = agents[id];
+        const state = internal[id];
+        while (state.nextAt <= target) {
+          pickNext(agent, state, state.nextAt);
+          state.nextAt += state.interval * (0.85 + state.random() * 0.3);
+          changed = true;
+        }
+      }
+      time = target;
+      if (changed) revision++;
+      return changed;
+    }
+
+    function injectThought(phrase, ids, options) {
+      if (typeof phrase !== 'string' || !Array.isArray(ids) || ids.length === 0) return 0;
+      const normalized = phrase.trim().replace(/\s+/gu, ' ');
+      if (!normalized || Array.from(normalized).length > 80) return 0;
+      if (Array.from(ids).some(function (id) { return !Number.isInteger(id) || id < 0 || id >= agents.length; })) return 0;
+      if (options !== undefined && (options === null || typeof options !== 'object')) return 0;
+      const recurring = options === undefined || options.recurring !== false;
+      const uniqueIds = Array.from(new Set(ids));
+      for (const id of uniqueIds) {
+        const agent = agents[id];
+        const state = internal[id];
+        agent.recurringThought = recurring ? normalized : null;
+        state.sinceRecurring = 0;
+        appendThought(agent, state, normalized, agent.theme, time);
+      }
+      revision++;
+      return uniqueIds.length;
+    }
+
+    function buildGroups(currentOnly) {
+      const result = new Map();
+      for (let id = 0; id < agents.length; id++) {
+        const train = agents[id].train;
+        const seen = new Set();
+        const start = currentOnly ? train.length - 1 : 0;
+        for (let slot = start; slot < train.length; slot++) {
+          const token = train[slot];
+          let group = result.get(token.word);
+          if (!group) {
+            const known = memberships.get(token.word);
+            group = { word: token.word, topic: known ? known[0].topic : token.topic, ids: [], occurrences: [] };
+            result.set(token.word, group);
+          }
+          if (!seen.has(token.word)) {
+            group.ids.push(id);
+            seen.add(token.word);
+          }
+          group.occurrences.push({ id: id, slot: slot });
+        }
+      }
+      return result;
+    }
+
+    return {
+      agents: agents,
+      themes: themes,
+      tick: tick,
+      advance: tick,
+      injectThought: injectThought,
+      groups: function () {
+        if (groupRevision !== revision) {
+          allGroups = buildGroups(false);
+          groupRevision = revision;
+        }
+        return allGroups;
+      },
+      currentGroups: function () {
+        if (currentRevision !== revision) {
+          newestGroups = buildGroups(true);
+          currentRevision = revision;
+        }
+        return newestGroups;
+      },
+      get time() { return time; },
+      get revision() { return revision; }
+    };
+  }
+
+  root.createThoughtModel = createThoughtModel;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const root = document.getElementById('thought-trains-viz');
+    const $ = id => root.querySelector('#' + id);
+    const canvas = $('tt-canvas');
+    const ctx = canvas.getContext('2d');
+    const model = createThoughtModel(42, 1000);
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const personSelect = $('tt-person');
+    const playButton = $('tt-play');
+    const viewButton = $('tt-view');
+    const wordsContainer = $('tt-words');
+    const tooltip = $('tt-tooltip');
+    const probe = $('tt-color-probe');
+    const state = { mode: 'focus', selected: 42, word: 'like', match: 'word', running: !reducedMotion.matches, links: true, hover: null, focused: [], transition: 1, time: 0 };
+    let width = 736, height = 508, dpr = 1, palette = {}, lastTime = 0, lastPaint = 0, uiClock = 0;
+    let baseFont = 14, fontFamily = 'system-ui';
+    let hitRegions = [], crowdPositions = [], visibleEdges = [], lastSignature = '', pointerDown = null;
+    let renderedPeople = 0, frame = 0, inView = true, destroyed = false;
+    const grammar = new Set(['i','a','an','the','and','or','to','of','is','am','are','it','my','your','we','you','he','she','they','in','on','this','that','for','with']);
+    const keyCache = new Map();
+    let indexRevision = -1, indexMode = '', matchIndex = new Map();
+    const presetIds = {
+      'I like soda': Array.from({length:40},(_,i)=>(42+i*23)%1000),
+      'I like poo': Array.from({length:40},(_,i)=>(43+i*23)%1000)
+    };
+    Object.entries(presetIds).forEach(([phrase,ids])=>model.injectThought(phrase,ids));
+    function normalize(value) { return String(value).normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase(); }
+    function keysForThought(value) {
+      const key=state.match+'|'+value;
+      if(keyCache.has(key))return keyCache.get(key);
+      const normal=normalize(value);
+      let keys;
+      if(state.match==='exact')keys=[normal];
+      else {const words=[...new Set(normal.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[])];const useful=words.filter(word=>!grammar.has(word));keys=useful.length?useful:words.length?words:[normal];}
+      keyCache.set(key,keys);return keys;
+    }
+    function groups() {
+      if(indexRevision===model.revision&&indexMode===state.match)return matchIndex;
+      matchIndex=new Map();
+      model.agents.forEach(agent=>{
+        const seen=new Set();
+        agent.train.forEach((token,slot)=>{
+          keysForThought(token.word).forEach(key=>{
+            let group=matchIndex.get(key);
+            if(!group){group={word:key,label:state.match==='exact'?token.word:key,ids:[],occurrences:[]};matchIndex.set(key,group);}
+            if(!seen.has(key)){group.ids.push(agent.id);seen.add(key);}
+            group.occurrences.push({id:agent.id,slot});
+          });
+        });
+      });
+      indexRevision=model.revision;indexMode=state.match;return matchIndex;
+    }
+    function displayKey(key) { return groups().get(key)?.label || key; }
+    function matches(value,key=state.word) { return keysForThought(value).includes(key); }
+    function chooseKey(value) {
+      const keys=keysForThought(value);
+      if(keys.includes(state.word))return state.word;
+      if(state.match==='word'&&keys.includes('like'))return 'like';
+      return keys.slice().sort((a,b)=>(groups().get(b)?.ids.length||0)-(groups().get(a)?.ids.length||0))[0];
+    }
+    const options = document.createDocumentFragment();
+    model.agents.forEach(agent => {
+      const option = document.createElement('option');
+      option.value = String(agent.id);
+      option.textContent = agent.name;
+      options.appendChild(option);
+    });
+    personSelect.appendChild(options);
+    personSelect.value = String(state.selected);
+
+    function color(name) {
+      probe.style.color = 'var(' + name + ')';
+      return getComputedStyle(probe).color;
+    }
+    function readTheme() {
+      const style = getComputedStyle(root);
+      baseFont = parseFloat(style.getPropertyValue('--font-size-base')) || 14;
+      fontFamily = style.fontFamily || 'system-ui';
+      palette = {
+        bg: color('--background'), fg: color('--foreground'), muted: color('--muted-foreground'),
+        border: color('--border'), train: color('--viz-series-1'), shared: color('--viz-series-2'),
+        paper: color('--popover'), shades: [1,2,3,4,5,6].map(i => color('--viz-series-' + i))
+      };
+      draw();
+    }
+    function setFill(c, opacity = 1) { ctx.fillStyle = c; ctx.globalAlpha = opacity; }
+    function setStroke(c, opacity = 1, weight = 1) { ctx.strokeStyle = c; ctx.globalAlpha = opacity; ctx.lineWidth = weight; }
+    function text(message, x, y, options = {}) {
+      ctx.font = (options.weight || 400) + ' ' + Math.max(12, baseFont * (options.small ? .86 : 1)) + 'px ' + fontFamily;
+      ctx.textBaseline = 'middle'; ctx.textAlign = options.align || 'center';
+      const measure = ctx.measureText(message).width;
+      if (options.backing) {
+        setFill(palette.bg, .96);
+        ctx.fillRect(x - (ctx.textAlign === 'left' ? 0 : measure / 2) - 4, y - 9, measure + 8, 18);
+      }
+      setFill(options.color || palette.fg, options.opacity === undefined ? 1 : options.opacity);
+      ctx.fillText(message, x, y);
+      return measure;
+    }
+    function point(x, y, radius, fill, opacity = 1) {
+      setFill(fill, opacity); ctx.beginPath(); ctx.arc(x,y,radius,0,Math.PI*2); ctx.fill();
+    }
+    function wrapThought(value,maxWidth,maxLines,weight) {
+      ctx.font=weight+' '+Math.max(12,baseFont*.86)+'px '+fontFamily;
+      const lines=[];let line='';
+      for(const part of value.split(/\s+/u)){
+        const trial=line?line+' '+part:part;
+        if(ctx.measureText(trial).width<=maxWidth){line=trial;continue;}
+        if(line){lines.push(line);line='';}
+        if(ctx.measureText(part).width<=maxWidth)line=part;
+        else {let segment='';for(const ch of part){if(segment&&ctx.measureText(segment+ch).width>maxWidth){lines.push(segment);segment=ch;}else segment+=ch;}line=segment;}
+      }
+      if(line)lines.push(line);
+      if(lines.length>maxLines){lines.length=maxLines;let last=lines[maxLines-1];while(last&&ctx.measureText(last+'…').width>maxWidth)last=Array.from(last).slice(0,-1).join('');lines[maxLines-1]=last+'…';}
+      return lines.length?lines:[''];
+    }
+    function human(x, y, size, colorValue, opacity, selected) {
+      if (selected) {
+        setStroke(palette.train, .24, 1); ctx.beginPath(); ctx.arc(x,y,size*2.9,0,Math.PI*2); ctx.stroke();
+      }
+      point(x, y - size * .95, size * .65, colorValue, opacity);
+      setFill(colorValue, opacity); ctx.beginPath();
+      ctx.moveTo(x-size*1.16,y+size*1.3);
+      ctx.bezierCurveTo(x-size*1.2,y-size*.25,x+size*1.2,y-size*.25,x+size*1.16,y+size*1.3);
+      ctx.closePath(); ctx.fill();
+    }
+    function curvedPath(points) {
+      ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        const a=points[i-1], b=points[i];
+        const middle=(a.x+b.x)/2;
+        ctx.bezierCurveTo(middle,a.y,middle,b.y,b.x,b.y);
+      }
+    }
+    function getGroup() { return groups().get(state.word); }
+    function selectFocus(id, word) {
+      state.selected = Math.max(0,Math.min(999,Number(id)||0));
+      personSelect.value = String(state.selected);
+      const train = model.agents[state.selected].train;
+      if (word) state.word = chooseKey(word);
+      else if (!train.some(token => matches(token.word))) {
+        state.word = train.flatMap(token=>keysForThought(token.word)).sort((a,b)=>(groups().get(b)?.ids.length||0)-(groups().get(a)?.ids.length||0))[0];
+      }
+      state.mode = 'focus'; state.transition = reducedMotion.matches ? 1 : 0;
+      chooseNeighbors(true); updateUI(true); draw();
+    }
+    function chooseNeighbors(force) {
+      force=force||state.focused.length===0;
+      const count = width < 600 ? 3 : 5;
+      const main = model.agents[state.selected];
+      const mainWords = new Set(main.train.flatMap(t=>keysForThought(t.word)));
+      const group = getGroup();
+      const candidates = (group ? group.ids : []).filter(id=>id!==main.id);
+      const current = state.focused.filter(id => id!==main.id && candidates.includes(id));
+      const keep = force ? [] : current.slice(0,count-1);
+      candidates.sort((a,b)=> {
+        const aa=model.agents[a], bb=model.agents[b];
+        const sa=aa.train.filter(t=>keysForThought(t.word).some(key=>mainWords.has(key))).length + (aa.homeTheme!==main.homeTheme?2:0);
+        const sb=bb.train.filter(t=>keysForThought(t.word).some(key=>mainWords.has(key))).length + (bb.homeTheme!==main.homeTheme?2:0);
+        return sb-sa || a-b;
+      });
+      if(state.match==='word'&&force){
+        const phrases=new Set(main.train.filter(t=>matches(t.word)).map(t=>normalize(t.word)));
+        const different=candidates.find(id=>model.agents[id].train.some(t=>matches(t.word)&&!phrases.has(normalize(t.word))));
+        if(different!==undefined&&!keep.includes(different))keep.push(different);
+      }
+      for (const id of candidates) { if (keep.length>=count-1) break; if (!keep.includes(id)) keep.push(id); }
+      if (keep.length<count-1) {
+        const alternatives = model.agents.filter(a=>a.id!==main.id && !keep.includes(a.id)).sort((a,b)=>b.train.filter(t=>keysForThought(t.word).some(key=>mainWords.has(key))).length-a.train.filter(t=>keysForThought(t.word).some(key=>mainWords.has(key))).length || a.id-b.id);
+        for (const a of alternatives) { if (keep.length>=count-1) break; keep.push(a.id); }
+      }
+      state.focused = [main.id].concat(keep);
+    }
+    function populationLayout() {
+      const cols = width < 500 ? 25 : 40;
+      const rows = 1000 / cols;
+      const marginX = width < 500 ? 15 : 22, marginY = 31;
+      const dx = (width-marginX*2)/cols, dy=(height-marginY*2)/rows;
+      crowdPositions = model.agents.map((a,id)=>({
+        x: marginX+(id%cols+.5)*dx+(a.position[0]-.5)*dx*.28,
+        y: marginY+(Math.floor(id/cols)+.5)*dy+(a.position[1]-.5)*dy*.3,
+        r: Math.max(1.25,Math.min(2.25,dx*.13,dy*.13))
+      }));
+    }
+    function drawCrowd(focusMode) {
+      const sharedIds = new Set(getGroup()?.ids || []);
+      const focusIds = new Set(focusMode ? state.focused : []);
+      const mutedAlpha = focusMode ? .095 : .47;
+      model.agents.forEach((agent,id)=> {
+        if (focusIds.has(id)) return;
+        const p = crowdPositions[id], related = sharedIds.has(id);
+        human(p.x,p.y,p.r,related?palette.shared:palette.muted,related?(focusMode?.19:.95):mutedAlpha,false);
+        renderedPeople++;
+        const trail = agent.train.map((token,k)=>({
+          x:p.x+3+k*1.75, y:p.y-3-Math.sin(k*.62+agent.phase)*2-k*.36, word:token.word
+        }));
+        setStroke(related?palette.shared:palette.train,focusMode?.07:.16,.65); curvedPath([{x:p.x,y:p.y-3},...trail]); ctx.stroke();
+        trail.forEach(q=>point(q.x,q.y,.48,related?palette.shared:palette.train,focusMode?.1:.4));
+      });
+      if (!focusMode) {
+        hitRegions.push(...crowdPositions.map((p,id)=>({type:'person',id,x:p.x,y:p.y,r:Math.max(8,p.r*3)})));
+        if (state.links) {
+          const group = getGroup();
+          const occurrences = group ? group.ids.map(id=>({id,slot:model.agents[id].train.findIndex(t=>matches(t.word))})) : [];
+          const bounded = occurrences.slice(0,90);
+          const connected = [];
+          bounded.forEach((a,i)=> {
+            if (i===0) { connected.push(a); return; }
+            const pa=crowdPositions[a.id];
+            let b=connected[0], nearest=Infinity;
+            for (const other of connected) { const q=crowdPositions[other.id]; const d=(q.x-pa.x)**2+(q.y-pa.y)**2; if(d<nearest){nearest=d;b=other;} }
+            const pb=crowdPositions[b.id];
+            const from={x:pa.x+3+a.slot*1.75,y:pa.y-3-Math.sin(a.slot*.62+model.agents[a.id].phase)*2-a.slot*.36};
+            const to={x:pb.x+3+b.slot*1.75,y:pb.y-3-Math.sin(b.slot*.62+model.agents[b.id].phase)*2-b.slot*.36};
+            const rise=Math.min(25,Math.hypot(to.x-from.x,to.y-from.y)*.2);
+            setStroke(palette.shared,.46,1);
+            ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.quadraticCurveTo((from.x+to.x)/2,(from.y+to.y)/2-rise,to.x,to.y);ctx.stroke();
+            visibleEdges.push({word:state.word,match:state.match,a:a.id,as:a.slot,b:b.id,bs:b.slot});
+            connected.push(a);
+          });
+        }
+        const selected=crowdPositions[state.selected];
+        setStroke(palette.train,.95,1.5);ctx.beginPath();ctx.arc(selected.x,selected.y,7,0,Math.PI*2);ctx.stroke();
+        text('1,000 people · 6,000 recent thoughts',width/2,13,{small:true,color:palette.muted,backing:true});
+        if (state.word) {
+          const label='“'+displayKey(state.word)+'” · '+sharedIds.size+' people';
+          const lines=wrapThought(label,width-24,2,400);
+          lines.forEach((line,i)=>text(line,width/2,height-10-(lines.length-1-i)*15,{small:true,backing:true}));
+        }
+      }
+    }
+    function focusGeometry() {
+      const compact=width<600, count=state.focused.length;
+      const top=compact?55:58, bottom=compact?45:42;
+      const step=(height-top-bottom)/count;
+      return state.focused.map((id,row)=>{
+        const y=top+step*(row+.5), agent=model.agents[id];
+        const avatar={x:compact?27:47,y:compact?y-15:y};
+        const points=agent.train.map((token,k)=>{
+          let x, yy;
+          if(compact){
+            if(width<350){const line=Math.floor(k/2),col=line%2===0?k%2:1-k%2;x=100+col*(width-156);yy=y+(line-1)*44+Math.sin(k*1.6+row)*3;}
+            else {const col=k<3?k:5-k;x=88+col*(width-144)/2;yy=y+(k<3?-30:22)+Math.sin(k*1.6+row)*5;}
+          }
+          else{x=133+k*(width-190)/5;yy=y+Math.sin(k*1.4+row*.75)*10;}
+          return {x,y:yy,word:token.word,keys:keysForThought(token.word),slot:k,id,serial:token.serial,topic:token.topic};
+        });
+        return {id,row,agent,avatar,points,y};
+      });
+    }
+    function drawFocus() {
+      const compact=width<600;
+      const rows=focusGeometry();
+      const wordNodes=new Map();
+      rows.forEach(row=>row.points.forEach(p=>p.keys.forEach(key=>{if(!wordNodes.has(key))wordNodes.set(key,[]);wordNodes.get(key).push(p);})));
+      const edgePairs=new Map();
+      wordNodes.forEach((nodes,word)=>{
+        const unique=[];const seen=new Set();
+        for(const p of nodes){if(!seen.has(p.id)){seen.add(p.id);unique.push(p);}}
+        for(let i=1;i<unique.length;i++) {
+          const a=unique[i-1],b=unique[i],pair=a.id+':'+a.slot+'|'+b.id+':'+b.slot;
+          const edge={a,b,word,active:word===state.word};
+          if(!edgePairs.has(pair)||edge.active)edgePairs.set(pair,edge);
+        }
+      });
+      const edges=[...edgePairs.values()];
+      edges.sort((a,b)=>Number(a.active)-Number(b.active));
+      if(state.links) for(const edge of edges){
+        const a=edge.a,b=edge.b,dy=b.y-a.y;
+        setStroke(edge.active?palette.shared:palette.border,edge.active?.64:.58,edge.active?1.6:1);
+        ctx.beginPath();ctx.moveTo(a.x,a.y);
+        ctx.bezierCurveTo(a.x+Math.sin(a.slot+1)*19,a.y+dy*.48,b.x-Math.sin(b.slot+1)*19,b.y-dy*.48,b.x,b.y);ctx.stroke();
+        visibleEdges.push({word:edge.word,match:state.match,a:a.id,as:a.slot,b:b.id,bs:b.slot});
+        if(edge.active && state.running && !reducedMotion.matches){
+          const u=(model.time*.18+(a.id%9)*.12)%1, v=1-u;
+          const ax=a.x+Math.sin(a.slot+1)*19,bx=b.x-Math.sin(b.slot+1)*19;
+          const xx=v*v*v*a.x+3*v*v*u*ax+3*v*u*u*bx+u*u*u*b.x;
+          const yy=v*v*v*a.y+3*v*v*u*(a.y+dy*.48)+3*v*u*u*(b.y-dy*.48)+u*u*u*b.y;
+          point(xx,yy,2.3,palette.shared,.95);
+        }
+      }
+      rows.forEach(row=>{
+        const {agent,avatar,points}=row, main=row.id===state.selected;
+        const personColor=main?palette.train:palette.muted;
+        const path=[{x:avatar.x+13,y:avatar.y-7},...points];
+        setStroke(palette.train,main?.65:.33,main?1.6:1.15);curvedPath(path);ctx.stroke();
+        human(avatar.x,avatar.y,main?7.8:6.5,personColor,main?1:.8,main);
+        renderedPeople++;
+        hitRegions.push({type:'person',id:row.id,x:avatar.x,y:avatar.y,r:25});
+        const personLabel=compact?'#'+String(row.id+1).padStart(3,'0'):agent.name;
+        text(personLabel,avatar.x,avatar.y+31,{small:true,weight:main?500:400,backing:true});
+        if(!compact) text(model.themes[agent.homeTheme].name,avatar.x,avatar.y+47,{small:true,color:palette.muted,backing:true});
+        points.forEach((p,k)=>{
+          const shared=p.keys.some(key=>(wordNodes.get(key)||[]).some(other=>other.id!==p.id));
+          const active=p.keys.includes(state.word);
+          if(active) point(p.x,p.y,10,palette.shared,.1);
+          point(p.x,p.y,k===5?4.7:3.2,active?palette.shared:palette.train,active?1:shared?.8:.48);
+          if(k===5){setStroke(active?palette.shared:palette.train,.4,1);ctx.beginPath();ctx.arc(p.x,p.y,7.5,0,Math.PI*2);ctx.stroke();}
+          const labelY=p.y-(compact?15:18);
+          const gap=compact?(width<350?width-156:(width-144)/2):(width-190)/5;
+          const labelWidth=Math.max(48,Math.min(gap-10,p.x*2-12,(width-p.x)*2-12));
+          const lines=wrapThought(p.word,labelWidth,compact?2:3,active?500:400);
+          let widest=0;
+          lines.forEach((line,i)=>{widest=Math.max(widest,text(line,p.x,labelY-(lines.length-1-i)*15,{small:true,weight:active?500:400,backing:true}));});
+          if(active){setStroke(palette.shared,.8,1.5);ctx.beginPath();ctx.moveTo(p.x-widest/2,labelY+10);ctx.lineTo(p.x+widest/2,labelY+10);ctx.stroke();}
+          hitRegions.push({type:'word',word:p.word,id:p.id,x:p.x,y:labelY+7-(lines.length-1)*7.5,w:Math.max(40,widest+12),h:37+(lines.length-1)*15});
+        });
+        if(state.running&&!reducedMotion.matches){
+          const f=(model.time*.36+agent.phase)%5,k=Math.floor(f),t=f-k,a=points[k],b=points[k+1];
+          const ease=t*t*(3-2*t);
+          point(a.x+(b.x-a.x)*ease,a.y+(b.y-a.y)*ease,2,palette.train,.75);
+        }
+      });
+      if(compact) text('Six thoughts · earlier → now',width/2,18,{small:true,color:palette.muted});
+      else {
+        text('EARLIER',133,18,{small:true,color:palette.muted});
+        text('NOW',width-57,18,{small:true,color:palette.muted});
+      }
+    }
+    function draw() {
+      if(!width||!palette.fg||destroyed||crowdPositions.length!==1000)return;
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+      hitRegions=[];visibleEdges=[];renderedPeople=0;
+      drawCrowd(state.mode==='focus');
+      if(state.mode==='focus')drawFocus();
+      if(state.hover?.type==='person'&&state.mode==='crowd'){
+        const p=crowdPositions[state.hover.id];setStroke(palette.fg,.6,1);ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }
+    function updateUI(announce) {
+      playButton.textContent=state.running?'Pause':'Play';playButton.setAttribute('aria-pressed',String(!state.running));
+      viewButton.textContent=state.mode==='focus'?'See all 1,000':'Read the trains';viewButton.setAttribute('aria-pressed',String(state.mode==='crowd'));
+      $('tt-view-label').textContent=state.mode==='focus'?state.focused.length+' people in focus · 1,000 in the crowd':'All 1,000 people · click anyone to follow';
+      $('tt-match-legend').textContent=state.match==='exact'?'Same phrase, another person':'Shared word · phrases can differ';
+      $('tt-poo').setAttribute('aria-pressed',String(model.agents[state.selected].train.some(t=>normalize(t.word)==='i like poo')&&state.word===(state.match==='exact'?'i like poo':'like')));
+      $('tt-soda').setAttribute('aria-pressed',String(model.agents[state.selected].train.some(t=>normalize(t.word)==='i like soda')&&state.word===(state.match==='exact'?'i like soda':'like')));
+      const main=model.agents[state.selected],group=getGroup();
+      const count=group?.ids.length||0;
+      const detail=(state.match==='exact'?'Exact thought “':'Shared word “')+displayKey(state.word)+'” · '+count+' people'+(state.mode==='crowd'?' · up to 90 linked trains.':'.');
+      if(announce||!$('tt-detail').textContent) {$('tt-detail').setAttribute('aria-live','polite');$('tt-detail').textContent=detail;}
+      else if($('tt-detail').textContent!==detail){$('tt-detail').setAttribute('aria-live','off');$('tt-detail').textContent=detail;}
+      const signature=state.match+'|'+state.selected+'|'+main.train.map(t=>t.word).join('|')+'|'+state.word;
+      if(signature!==lastSignature){
+        lastSignature=signature;
+        const focusedWord=document.activeElement?.dataset?.word;
+        const fragment=document.createDocumentFragment();
+        const label=document.createElement('span');label.className='text-small text-muted';label.textContent=state.match==='exact'?'Follow a thought':'Follow a word';fragment.appendChild(label);
+        [...new Set(main.train.flatMap(t=>keysForThought(t.word)))].forEach(word=>{
+          const button=document.createElement('button');button.type='button';button.className='btn btn-ghost';
+          const fullLabel=displayKey(word),characters=Array.from(fullLabel);
+          button.textContent=characters.length>18?characters.slice(0,18).join('')+'…':fullLabel;
+          if(characters.length>18){button.setAttribute('data-tooltip',fullLabel);button.setAttribute('aria-label','Follow '+fullLabel);}
+          button.dataset.word=word;button.setAttribute('aria-pressed',String(word===state.word));
+          button.addEventListener('click',()=>{state.word=word;chooseNeighbors(true);$('tt-detail').setAttribute('aria-live','polite');updateUI(true);draw();});
+          fragment.appendChild(button);
+        });
+        wordsContainer.replaceChildren(fragment);
+        if(focusedWord){const target=[...wordsContainer.querySelectorAll('button')].find(b=>b.dataset.word===focusedWord);if(target)target.focus();}
+      }
+      $('tt-accessible').textContent=state.focused.map(id=>model.agents[id].name+': '+model.agents[id].train.map(t=>t.word).join(' → ')).join('. ');
+      canvas.setAttribute('aria-label',(state.mode==='crowd'?'All 1,000 simulated people. ':state.focused.length+' enlarged trains over 1,000 people. ')+count+' people share '+(state.match==='exact'?'the exact thought “':'the word “')+displayKey(state.word)+'”.');
+    }
+    function resize() {
+      width=Math.max(1,canvas.clientWidth);height=canvas.clientHeight;dpr=Math.min(devicePixelRatio||1,2);
+      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      populationLayout();chooseNeighbors(false);updateUI(false);draw();
+    }
+    function getHit(x,y) {
+      if(state.mode==='crowd') {
+        let closest=null,best=Infinity;
+        for(const h of hitRegions){const distance=Math.hypot(x-h.x,y-h.y);if(distance<=h.r&&distance<best){best=distance;closest=h;}}
+        return closest;
+      }
+      for(let i=hitRegions.length-1;i>=0;i--){const h=hitRegions[i];if(h.w?Math.abs(x-h.x)<=h.w/2&&Math.abs(y-h.y)<=h.h/2:Math.hypot(x-h.x,y-h.y)<=h.r)return h;}
+      return null;
+    }
+    canvas.addEventListener('pointerdown',event=>{pointerDown={x:event.clientX,y:event.clientY};});
+    canvas.addEventListener('pointerup',event=>{
+      if(!pointerDown||Math.hypot(event.clientX-pointerDown.x,event.clientY-pointerDown.y)>10){pointerDown=null;return;}
+      pointerDown=null;const rect=canvas.getBoundingClientRect(),hit=getHit(event.clientX-rect.left,event.clientY-rect.top);if(!hit)return;
+      if(hit.type==='word'){selectFocus(hit.id,hit.word);}
+      else selectFocus(hit.id);
+      tooltip.style.display='none';
+    });
+    canvas.addEventListener('pointermove',event=>{
+      if(event.pointerType==='touch')return;
+      const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top,hit=getHit(x,y);state.hover=hit;
+      if(!hit){tooltip.style.display='none';return;}
+      if(hit.type==='person')tooltip.textContent=model.agents[hit.id].name+' · '+model.agents[hit.id].train.map(t=>t.word).join(' → ');
+      else {const key=chooseKey(hit.word);tooltip.textContent='“'+hit.word+'” · '+(state.match==='word'?'shared “'+key+'” · ':'')+(groups().get(key)?.ids.length||0)+' people';}
+      tooltip.style.display='block';tooltip.style.left=Math.max(5,Math.min(width-tooltip.offsetWidth-5,x+12))+'px';tooltip.style.top=Math.max(5,Math.min(height-tooltip.offsetHeight-5,y+16))+'px';
+      if(!state.running)draw();
+    });
+    canvas.addEventListener('pointerleave',()=>{state.hover=null;tooltip.style.display='none';if(!state.running)draw();});
+    personSelect.addEventListener('change',()=>selectFocus(personSelect.value));
+    playButton.addEventListener('click',()=>{state.running=!state.running;updateUI(true);draw();});
+    viewButton.addEventListener('click',()=>{state.mode=state.mode==='focus'?'crowd':'focus';updateUI(true);draw();});
+    $('tt-links').addEventListener('change',event=>{state.links=event.target.checked;draw();});
+    $('tt-match').addEventListener('change',event=>{
+      const main=model.agents[state.selected];
+      const source=main.train.find(t=>matches(t.word))?.word||main.train[5].word;
+      state.match=event.target.value;state.word=chooseKey(source);chooseNeighbors(true);updateUI(true);draw();
+    });
+    function showPreset(phrase) {
+      const ids=presetIds[phrase];
+      let id=ids.find(id=>model.agents[id].train.some(t=>normalize(t.word)===normalize(phrase)));
+      if(id===undefined){model.injectThought(phrase,ids);id=ids[0];}
+      $('tt-thought').value=phrase;$('tt-error').hidden=true;
+      state.word=state.match==='word'?'like':normalize(phrase);selectFocus(id,phrase);
+    }
+    $('tt-poo').addEventListener('click',()=>showPreset('I like poo'));
+    $('tt-soda').addEventListener('click',()=>showPreset('I like soda'));
+    function shareThought() {
+      const phrase=$('tt-thought').value.trim().replace(/\s+/gu,' ');
+      if(!phrase||Array.from(phrase).length>80){$('tt-error').textContent='Enter a thought with 1–80 characters.';$('tt-error').hidden=false;return;}
+      const ids=[state.selected];let offset=0;
+      while(ids.length<24){const id=(state.selected+113+offset*37)%1000;offset++;if(!ids.includes(id))ids.push(id);}
+      model.injectThought(phrase,ids);$('tt-thought').value=phrase;$('tt-error').hidden=true;
+      state.word=chooseKey(phrase);selectFocus(state.selected,phrase);
+    }
+    $('tt-share').addEventListener('click',shareThought);
+    $('tt-thought').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();shareThought();}});
+    reducedMotion.addEventListener('change',event=>{if(event.matches){state.running=false;updateUI(true);draw();}});
+    function animate(now) {
+      if(destroyed)return;
+      const dt=lastTime?Math.min((now-lastTime)/1000,.1):0;lastTime=now;
+      if(state.running&&inView&&!document.hidden){
+        const changed=model.tick(dt);uiClock+=dt;
+        if(changed&&uiClock>.45){
+          const main=model.agents[state.selected];
+          if(!main.train.some(t=>matches(t.word))){state.word=chooseKey(main.train[main.train.length-1].word);chooseNeighbors(true);}
+          else chooseNeighbors(false);
+          updateUI(false);uiClock=0;
+        }
+        if(now-lastPaint>31){draw();lastPaint=now;}
+      }
+      frame=requestAnimationFrame(animate);
+    }
+    new ResizeObserver(resize).observe(canvas);
+    const themeObserver=new MutationObserver(readTheme);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTheme);
+    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;}).observe(root);
+    readTheme();resize();updateUI(true);frame=requestAnimationFrame(animate);
+    // Read-only diagnostics for export verification; no external services.
+    root.thoughtScene={
+      inspect:()=>({count:model.agents.length,tokenCount:model.agents.reduce((n,a)=>n+a.train.length,0),renderedPeople,mode:state.mode,match:state.match,selected:state.selected,word:state.word,running:state.running,sharedCount:getGroup()?.ids.length||0,time:model.time,focus:state.focused.slice(),edges:visibleEdges.map(e=>({...e})),trains:model.agents.map(a=>a.train.map(t=>t.word)),hits:hitRegions.map(h=>({...h})),size:{width,height}})
+    };
+  })();
+  </script>
+</div>
+</body></html>

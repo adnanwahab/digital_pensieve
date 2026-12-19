@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091114">
+  <meta name="description" content="Speak into a field of water. A WebGPU sound instrument with draggable speakers, spectral audio analysis, and beautiful wave interference.">
+  <title>Sonic Water — Voice Ripple Lab</title>
+  <style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dce9e8;background:#091114;font-synthesis:none;--aqua:#9effe1;--muted:#84999b;--line:#253135;--panel:#111a1d}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button{color:inherit;cursor:pointer;border:0}button:disabled{opacity:.45;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}button{transition:background .18s,color .18s,border-color .18s}a{color:var(--aqua)}svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}h1,h2,h3,p{margin:0}[hidden]{display:none!important}.app-header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 30px;border-bottom:1px solid var(--line);position:relative;z-index:3;background:#0c1417}.brand{display:flex;gap:14px;align-items:center;text-decoration:none;color:#eef8f5;font-size:14px;font-weight:650;letter-spacing:2px;white-space:nowrap}.brand-detail{font-size:13px;letter-spacing:0;color:var(--muted);font-weight:400;margin-left:20px}.brand-mark{width:29px;height:29px;display:flex;align-items:center;justify-content:center;gap:4px;transform:rotate(-16deg)}.brand-mark i{display:block;width:3px;border-radius:3px;background:var(--aqua)}.brand-mark i:nth-child(1){height:13px}.brand-mark i:nth-child(2){height:26px}.brand-mark i:nth-child(3){height:18px}.header-actions{display:flex;align-items:center;gap:12px}.engine-status{font:12px ui-monospace,SFMono-Regular,monospace;color:var(--muted);margin-right:10px}.engine-status.ready:before{content:"";display:inline-block;width:5px;height:5px;background:#a6f7cf;border-radius:50%;margin-right:9px;vertical-align:2px}.icon-button{border:1px solid #2d3a3d;border-radius:50%;background:transparent;width:33px;height:33px;display:grid;place-items:center;font-size:16px}.icon-button:hover{background:#223338}.icon-button svg{width:16px;height:16px}main{height:calc(100dvh - 76px);display:grid;grid-template-columns:minmax(0,1fr) 320px}.stage{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 52% 48%,#142d31 0,#0c1b20 39%,#091114 75%)}#water{display:block;width:100%;height:100%;touch-action:none;cursor:grab;position:relative}#water.dragging{cursor:grabbing}.scene-heading{position:absolute;top:36px;left:36px;pointer-events:none}.eyebrow{font:11px ui-monospace,SFMono-Regular,monospace;letter-spacing:2.2px;color:#829997}.scene-heading h1{font-weight:450;letter-spacing:-2.3px;line-height:1.08;font-size:clamp(35px,3.5vw,53px);margin:14px 0 15px;color:#e6efed}.scene-heading h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#b2ecd9}.scene-heading p{font-size:14px;line-height:1.55;max-width:280px;color:#90a4a7}.scene-meta{position:absolute;right:26px;top:32px;display:flex;align-items:center;gap:10px;color:#71918f;font:10px ui-monospace,monospace;letter-spacing:.8px}.meta-divider{height:9px;width:1px;background:#3f5354}.scene-toolbar{position:absolute;bottom:57px;left:28px;right:28px;display:flex;align-items:center;justify-content:space-between;gap:10px}.view-toggle,.scene-tools{display:flex;gap:3px;padding:5px;background:#0b161bd9;border:1px solid #283b40;backdrop-filter:blur(12px);border-radius:30px}.view-toggle button,.scene-tools button{background:transparent;border-radius:22px;padding:10px 16px;font-size:13px;color:#8caaac}.view-toggle button[aria-pressed=true]{background:#263c40;color:#d7f6ec}.scene-tools button{display:flex;align-items:center;gap:7px;padding:10px 12px}.scene-tools button:hover{background:#24383c;color:#edfaf5}.scene-tools svg{width:16px;height:16px}.scene-hint{position:absolute;left:20px;right:20px;bottom:22px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:12px;color:#637e82;pointer-events:none}.mouse-icon{width:10px;height:14px;border:1px solid #637e82;border-radius:6px;position:relative}.mouse-icon:after{content:"";height:3px;width:1px;background:#637e82;position:absolute;left:4px;top:2px}.speaker-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.speaker-label{position:absolute;transform:translate(-50%,0);white-space:nowrap;font:11px ui-monospace,monospace;letter-spacing:1px;color:var(--speaker);text-shadow:0 1px 10px #000;background:#09191dbf;border:1px solid #ffffff14;border-radius:15px;padding:5px 9px;pointer-events:auto;cursor:grab;user-select:none;touch-action:none}.speaker-label.selected{box-shadow:0 0 0 1px var(--speaker)}.speaker-label.muted{opacity:.4}.control-panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;scrollbar-color:#354549 transparent;scrollbar-width:thin;padding:0 24px}.control-section{padding:24px 0;border-bottom:1px solid var(--line)}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.section-title h2{font-weight:500;font-size:14px;color:#dce6e6}.source-state{font:10px ui-monospace,monospace;letter-spacing:1px;padding:4px 6px;border:1px solid #526656;border-radius:3px;color:#b2c49e}.source-state.live{color:#a1ffe0;border-color:#427b67}.mic-button{width:100%;background:#a8f1d5;color:#0e302a;border:1px solid #a8f1d5;border-radius:8px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:11px;font-size:14px;font-weight:600}.mic-button:hover{background:#cafae6}.mic-button.live{background:#183e35;border-color:#65a991;color:#b7f8e0}.mic-button svg{height:19px;width:19px}.source-note{font-size:12px;line-height:1.5;color:var(--muted);text-align:center;margin-top:10px}.demo-row{display:flex;justify-content:space-between;margin-top:19px}.demo-row button{display:flex;gap:7px;align-items:center;background:none;font-size:13px;color:#839a9e;padding:4px 0}.demo-row button[aria-pressed=true]{color:#cfdfd9}.demo-row button:hover{color:#c9f0e1}.demo-row svg{width:15px;height:15px}.play-icon{width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid currentColor;margin-right:4px}.demo-row button[aria-pressed=true] .play-icon{width:6px;height:9px;border-top:0;border-bottom:0;border-right:2px solid currentColor;border-left:2px solid currentColor}.level-value{font:11px ui-monospace,monospace;color:#94aaa6}.spectrum-section .section-title{margin-bottom:4px}#spectrum{display:block;width:100%;height:69px}.spectrum-labels{display:flex;justify-content:space-between;margin:5px 0 16px;font:10px ui-monospace,monospace;letter-spacing:1px}.spectrum-labels span:nth-child(1){color:#88dbc4}.spectrum-labels span:nth-child(2){color:#e0b078}.spectrum-labels span:nth-child(3){color:#b1a4e6}.input-gain{display:flex;align-items:center;gap:10px;font-size:12px;color:#91a4a4}.input-gain label{white-space:nowrap}.input-gain input{flex:1;min-width:20px}.input-gain output{font:11px ui-monospace,monospace;min-width:32px;text-align:right}input[type=range]{display:block;width:100%;height:14px;margin:0;accent-color:#a8dfce;cursor:pointer;background:transparent}input[type=range]::-webkit-slider-runnable-track{height:3px;background:#34484c;border-radius:4px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:11px;height:11px;border-radius:50%;background:#c7f2e2;border:0;margin-top:-4px}input[type=range]{-webkit-appearance:none;appearance:none}.text-button{background:none;color:#a4c9be;font-size:12px;padding:0}.text-button:hover{color:#d6fff1}.speaker-list{display:flex;flex-direction:column;gap:7px}.speaker-row{display:flex;align-items:center;gap:11px;width:100%;background:#162126;border:1px solid #27383d;border-radius:7px;padding:11px;text-align:left;position:relative}.speaker-row[aria-pressed=true]{background:#1c3032;border-color:#4b766d}.speaker-row:hover{background:#203035}.speaker-color{display:block;width:9px;height:9px;border-radius:50%;background:var(--speaker);box-shadow:0 0 12px color-mix(in srgb,var(--speaker) 25%,transparent);flex-shrink:0}.speaker-name{font-size:13px;flex:1}.speaker-route{font:10px ui-monospace,monospace;color:#799794;text-transform:uppercase}.speaker-meter{position:absolute;bottom:0;left:11px;right:11px;height:2px;transform-origin:left;border-radius:1px;background:var(--speaker);opacity:.45;transform:scaleX(0)}.speaker-row.muted{opacity:.5}.small-note{font-size:11px;line-height:1.55;color:#768c91;margin:11px 0 17px}.selected-settings{font-size:12px;color:#9fb1b2}.selected-settings>label{display:block;margin-bottom:8px}select{width:100%;font-size:12px;border:1px solid #35464a;border-radius:6px;padding:9px 30px 9px 10px;color:#c7dbd5;background:#142226;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%239bb5ac' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}.slider-label{display:flex;justify-content:space-between;align-items:center;margin:17px 0 10px;font-size:12px;color:#9fb1b2}.slider-label output{font:11px ui-monospace,monospace;color:#bfd6cf}.speaker-actions{display:flex;justify-content:space-between;margin-top:12px}.speaker-actions button{font-size:11px;padding:3px 0;background:none;color:#90aaa6}.speaker-actions button:hover{color:#d7f8e9}.speaker-actions button:last-child{color:#927e7a}.water-settings .section-title{margin-bottom:0}.material-toggle{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2c4146;border-radius:7px;padding:3px;margin-top:20px}.material-toggle button{font-size:12px;padding:8px 4px;background:transparent;color:#789392;border-radius:4px}.material-toggle button[aria-pressed=true]{background:#2d4546;color:#d5ebe1}.panel-footer{display:grid;grid-template-columns:18px 1fr;gap:9px;padding:22px 0 24px;color:#6e8588;font-size:11px;line-height:1.6}.local-icon svg{width:13px;height:13px;margin-top:4px}.panel-footer button{grid-column:2;text-align:left;justify-self:start;font-size:11px}.audio-error{margin-top:15px;padding:12px;background:#322b24;border:1px solid #68563d;border-radius:7px;color:#edcfaa;font-size:12px;line-height:1.55}.audio-error a{display:block;color:#c8eddc;margin-top:6px}.boot{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:flex;align-items:center;flex-direction:column;gap:10px;color:#c3ddd4;background:#0a191ee8;border:1px solid #34534f;box-shadow:0 20px 70px #0008;border-radius:16px;padding:32px;min-width:220px;font-size:13px}.boot>span:last-child{color:#7c9b95}.boot-ring{width:29px;height:29px;border:2px solid #29433f;border-top-color:#b7ffdf;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:6px}@keyframes spin{to{transform:rotate(360deg)}}.fallback{position:absolute;top:45%;left:50%;transform:translate(-50%,-30%);width:min(420px,90%);border:1px solid #3c514f;background:#112325;box-shadow:0 20px 90px #0009;border-radius:14px;padding:30px;text-align:center}.fallback h2{font-size:23px;font-weight:500}.fallback p{font-size:14px;line-height:1.6;color:#a1b5b2;margin:15px 0}.primary{background:#b0efda;color:#183e32;padding:10px 18px;border-radius:6px}.fallback a{display:block;font-size:13px;margin-top:15px}.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);max-width:calc(100% - 36px);background:#d9eee4;color:#1d4136;padding:12px 20px;font-size:13px;border-radius:8px;z-index:50;box-shadow:0 10px 30px #0006}dialog{color:#c5d9d4;background:#152226;border:1px solid #395049;border-radius:18px;max-width:min(570px,calc(100vw - 32px));padding:40px;box-shadow:0 40px 100px #000b}dialog::backdrop{background:#030a0dd4;backdrop-filter:blur(9px)}.dialog-close{position:absolute;right:16px;top:12px;font-size:27px;color:#87aaa0;background:transparent}dialog h2{font-weight:450;font-size:31px;line-height:1.16;letter-spacing:-1px;margin:15px 0 20px;color:#e7f4ef}dialog p{font-size:14px;line-height:1.65;color:#a1b7b2;margin:14px 0}dialog h3{font-size:14px;font-weight:550;color:#daeee4;margin-top:24px}dialog .credit{font-size:12px;border-top:1px solid #334743;padding-top:19px;margin-top:24px}.open-own-tab{font-size:13px}dialog[open]{animation:appear .2s ease-out}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1500px){main{grid-template-columns:minmax(0,1fr) 350px}.control-panel{padding:0 28px}.scene-heading{top:43px;left:45px}}
+@media(max-height:850px) and (min-width:801px){.control-section{padding:19px 0}.selected-settings{display:grid;grid-template-columns:1fr}.speaker-row{padding:9px}.small-note{margin:9px 0 13px}.section-title{margin-bottom:13px}}
+@media(max-width:1100px){.brand-detail{display:none}.scene-meta{top:auto;bottom:125px;right:24px;font-size:9px}.scene-heading h1{font-size:40px}.scene-heading p{max-width:235px}.scene-hint{font-size:10px;gap:7px}.scene-toolbar{left:18px;right:18px}.view-toggle button,.scene-tools button{padding:9px 10px;font-size:11px}.scene-tools svg{width:14px;height:14px}}
+@media(max-width:800px){body{overflow:auto}.app-header{height:62px;padding:0 19px}.brand{font-size:12px;letter-spacing:1.4px;gap:9px}.brand-mark{width:23px}.header-actions{gap:8px}.engine-status{font-size:10px;margin:0}.icon-button{width:29px;height:29px}.header-actions #about-button{display:none}main{height:auto;display:flex;flex-direction:column}.stage{height:72dvh;min-height:490px;max-height:760px;width:100%}.scene-heading{top:25px;left:22px}.scene-heading h1{font-size:36px;letter-spacing:-1.4px;margin:10px 0}.eyebrow{font-size:9px;letter-spacing:1.4px}.scene-heading p{font-size:12px;max-width:210px}.scene-meta{font-size:8px;bottom:112px;right:17px}.scene-toolbar{left:14px;right:14px;bottom:47px}.scene-hint{bottom:20px;font-size:10px}.scene-hint>span:nth-of-type(3){display:none}.control-panel{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:0 28px;overflow:visible;padding:0 22px}.control-section{padding:24px 0}.source-section{grid-column:1}.spectrum-section{grid-column:2}.panel-footer{grid-column:1/-1;display:flex;align-items:center;gap:10px}.panel-footer button{margin-left:auto}.speaker-label{font-size:9px;padding:4px 7px}dialog{padding:28px}}
+@media(max-width:480px){.engine-status{max-width:100px;text-align:right;font-size:9px}.stage{min-height:450px;height:66dvh}.scene-heading h1{font-size:32px}.scene-heading p{font-size:11px;max-width:180px}.scene-toolbar{gap:5px}.view-toggle,.scene-tools{padding:3px;gap:0}.view-toggle button,.scene-tools button{padding:9px 9px;font-size:10px}.scene-tools svg{display:none}.scene-hint{font-size:9px;gap:6px}.scene-meta{bottom:105px}.control-panel{display:block;padding:0 23px}.control-section{padding:22px 0}.spectrum-section #spectrum{height:80px}.panel-footer{display:flex}.source-note{font-size:12px}}
+
+.compatibility-note{position:absolute;top:238px;left:36px;font-size:11px;color:#688380;display:flex;gap:8px;align-items:center}.compatibility-note button{background:none;color:#86aa9e;font-size:11px;padding:0;text-decoration:underline;text-underline-offset:3px}@media(max-width:800px){.compatibility-note{top:187px;left:22px;font-size:10px}.compatibility-note button{font-size:10px}}@media(max-width:480px){.compatibility-note{top:170px;font-size:9px}}
+
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/gallery.html?q=sonic%20water" aria-label="Find Sonic Water in the Digital Pensieve museum"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>SONIC WATER<span class="brand-detail">An experiment in resonance</span></a>
+    <div class="header-actions"><span class="engine-status" id="engine-status">Starting water engine</span><button class="icon-button" id="about-button" aria-label="About this experiment" title="About this experiment">?</button><button class="icon-button" id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div>
+  </header>
+  <main>
+    <section class="stage" id="stage" aria-label="Interactive water and speaker playground">
+      <canvas id="water" aria-label="Three-dimensional water: drag a speaker to move it, drag empty water to orbit, and click to make a ripple" tabindex="0"></canvas>
+      <div class="scene-heading"><span class="eyebrow">THE RESONANCE PLAYGROUND</span><h1>Give your voice<br>a little <em>surface.</em></h1><p>Speak. Move the speakers. Watch sound take shape.</p></div>
+      <div class="scene-meta"><span id="source-caption">DEMO SIGNAL</span><span class="meta-divider"></span><span id="grid-caption">65,536 water cells</span></div>
+      <p id="compatibility-note" class="compatibility-note" hidden>CPU compatibility mode <button id="compatibility-help">About WebGPU</button></p>
+      <div class="speaker-labels" id="speaker-labels"></div>
+      <div id="boot" class="boot"><span class="boot-ring"></span><strong>Preparing the water</strong><span>Warming up the GPU.</span></div>
+      <div id="fallback" class="fallback" hidden><h2>This water needs WebGPU.</h2><p id="fallback-message">Open this page in a browser with WebGPU enabled.</p><button id="reload-button" class="primary">Try again</button><a href="" target="_blank" rel="noopener" class="open-own-tab">Open in its own tab</a></div>
+      <div class="scene-toolbar"><div class="view-toggle" aria-label="Camera view"><button id="perspective-view" aria-pressed="true">Perspective</button><button id="top-view" aria-pressed="false">Overhead</button></div><div class="scene-tools"><button id="drop-button" title="Drop a pebble into the water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-2 3-6 7-6 11a6 6 0 0 0 12 0c0-4-4-8-6-11Z"/></svg>Pebble</button><button id="pause-button" aria-pressed="false" title="Pause water simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button id="clear-button" title="Clear the water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Clear</button></div></div>
+      <div class="scene-hint" id="scene-hint"><span class="mouse-icon" aria-hidden="true"></span>Drag a speaker to move it<span>·</span>Drag water to orbit<span>·</span>Scroll to zoom</div>
+    </section>
+    <aside class="control-panel" aria-label="Audio and water controls">
+      <section class="control-section source-section"><div class="section-title"><h2>The sound source</h2><span class="source-state" id="source-state">DEMO</span></div><button id="mic-button" class="mic-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Enable microphone</span></button><p class="source-note" id="source-note">Your voice stays on this device.</p><div class="demo-row"><button id="demo-button" aria-pressed="true"><span class="play-icon" aria-hidden="true"></span><span>Demo signal</span></button><button id="listen-button" aria-pressed="false" title="Hear the demo tone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 4-6 5H2v6h3l6 5V4Zm5 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span>Listen</span></button></div><div class="audio-error" id="audio-error" role="status" hidden></div></section>
+      <section class="control-section spectrum-section"><div class="section-title"><h2>Sound, separated</h2><span class="level-value" id="rms-value">— dB</span></div><canvas id="spectrum" width="560" height="130" aria-label="Live GPU-computed audio spectrum"></canvas><div class="spectrum-labels"><span>BASS</span><span>MIDS</span><span>TREBLE</span></div><div class="input-gain"><label for="input-gain">Input gain</label><input id="input-gain" type="range" min="0.5" max="8" step="0.1" value="2"><output for="input-gain" id="gain-value">2.0×</output></div></section>
+      <section class="control-section"><div class="section-title"><h2>Your speakers</h2><button id="add-speaker" class="text-button" title="Add a full-spectrum speaker">+ Add</button></div><div id="speaker-list" class="speaker-list"></div><p class="small-note">Select a speaker here, then use arrow keys to move it.</p><div class="selected-settings"><label for="speaker-band">Listen to</label><select id="speaker-band"><option value="1">Bass · 60–250 Hz</option><option value="2">Mids · 250–2,000 Hz</option><option value="3">Treble · 2,000–14,000 Hz</option><option value="6">Full spectrum</option></select><div class="slider-label"><label for="speaker-gain">Speaker strength</label><output id="speaker-gain-value">100%</output></div><input id="speaker-gain" type="range" min="0" max="2" value="1" step="0.05"><div class="speaker-actions"><button id="mute-speaker" aria-pressed="false">Mute speaker</button><button id="remove-speaker">Remove</button></div></div></section>
+      <section class="control-section water-settings"><div class="section-title"><h2>Shape the water</h2></div><div class="slider-label"><label for="wave-strength">Wave strength</label><output id="strength-value">1.2×</output></div><input id="wave-strength" type="range" min="0.2" max="3" step="0.1" value="1.2"><div class="slider-label"><label for="wave-tail">Ripple persistence</label><output id="tail-value">Medium</output></div><input id="wave-tail" type="range" min="0" max="100" step="1" value="65"><div class="material-toggle" aria-label="Water appearance"><button data-look="0" aria-pressed="true">Water</button><button data-look="1" aria-pressed="false">Spectrum</button><button data-look="2" aria-pressed="false">Mesh</button></div></section>
+      <footer class="panel-footer"><span class="local-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10V7a7 7 0 0 1 14 0v3M4 10h16v12H4z"/></svg></span><span>Local sound. Real-time ripples.<br>No recording, no upload.</span><button id="help-button" class="text-button">How it works</button></footer>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="about-dialog"><button id="close-about" class="dialog-close" aria-label="Close information">×</button><span class="eyebrow">SONIC WATER</span><h2>A small instrument<br>for seeing sound.</h2><p>Speak, hum, or play music near your microphone. The speakers turn bass, mids, and treble into waves. Move them closer together to discover patterns of interference.</p><h3>What runs on the GPU?</h3><p>Raw microphone samples are captured with an AudioWorklet. WebGPU analyzes 512 frequency bins, groups them into 64 display bands, and computes sound levels, then feeds those results directly into a 256 × 256 water simulation. The water and speakers are rendered with native WebGPU.</p><p>If your browser has no WebGPU adapter, the page automatically uses a smaller CPU simulation and CPU audio analysis. The header explicitly shows which engine is active. For the full GPU version, open this page in a WebGPU-capable browser with graphics acceleration enabled.</p><p>Audio frequencies are translated into slower visual waves so you can see them. This is an expressive water instrument, not an acoustic pressure measurement.</p><h3>Microphone help</h3><p>Open this page in its own tab and allow Microphone in your browser's site controls. An embedded page also needs permission from its parent page. Your mic is never played back, recorded, or sent to a server.</p><a class="open-own-tab" href="" target="_blank" rel="noopener">Open in its own tab</a><p class="credit">Inspired by the <a href="https://threejs.org/examples/webgpu_compute_water.html" target="_blank" rel="noopener">three.js Compute Water experiment</a>. The wave solver and renderer were rebuilt in WGSL for this audio remix.</p></dialog>
+  <script>
+(() => {
+'use strict';
+// Self-contained Digital Pensieve port. The original ES-module boundaries are
+// maintained as closures, preserving private constants and helper functions.
+const sonicAudioModule = (() => {
+/**
+ * Microphone capture + GPU spectral analysis, with no audio-analysis dependency.
+ *
+ * Lifecycle: await init(); update(seconds); encode(commandEncoder); submit();
+ * readLevels() is optional and is deliberately outside the simulation data path.
+ *
+ * featureBuffer, 16 float32 values / 64 bytes:
+ *   0: smoothed loudness envelope 0..1
+ *   1: smoothed bass (60–250 Hz) 0..1
+ *   2: smoothed midrange (250–2,000 Hz) 0..1
+ *   3: smoothed treble (2,000–14,000 Hz) 0..1
+ *   4: input sample peak after gain, clamped to 0..1
+ *   5: uncompressed RMS after input gain
+ *   6: instantaneous compressed loudness 0..1
+ *   7: dominant sampled frequency in Hz
+ *   8..15: reserved, initially zero
+ *
+ * spectrumBuffer: 64 float32 peak magnitudes, aggregated into logarithmic bands.
+ * Internal spectrum: all 512 nonnegative frequency bins from 1,024 PCM samples.
+ * waveformBuffer: 1,024 float32 raw mono PCM samples (before gain).
+ *
+ * AudioWorklet only captures PCM. Hann-windowed spectral analysis, RMS,
+ * peak detection, band aggregation, and envelope smoothing run in WGSL.
+ * If constructed with a null device, a radix-2 FFT performs equivalent analysis
+ * on the CPU at most 30 Hz. Check backend before describing the implementation.
+ */
+
+const SAMPLE_COUNT = 1024;
+const BIN_COUNT = 64;
+const LINEAR_BIN_COUNT = SAMPLE_COUNT / 2;
+const LOW_HZ = 60;
+const HIGH_HZ = 14000;
+
+const DFT_SHADER = /* wgsl */ `
+struct AudioParams {
+  sampleRate: f32,
+  inputGain: f32,
+  deltaTime: f32,
+  mode: f32,
+}
+@group(0) @binding(0) var<storage, read> pcm: array<f32>;
+@group(0) @binding(1) var<storage, read> windowCoefficients: array<f32>;
+@group(0) @binding(2) var<storage, read_write> spectrum: array<f32>;
+@group(0) @binding(3) var<uniform> params: AudioParams;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+  let bin = id.x;
+  if (bin >= 512u) { return; }
+  let step = 6.28318530718 * f32(bin) / 1024.0;
+  let rotation = vec2<f32>(cos(step), -sin(step));
+  var phase = vec2<f32>(1.0, 0.0);
+  var sum = vec2<f32>(0.0);
+  for (var n = 0u; n < 1024u; n += 1u) {
+    let sample = pcm[n] * windowCoefficients[n] * params.inputGain;
+    sum += sample * phase;
+    phase = vec2<f32>(phase.x * rotation.x - phase.y * rotation.y,
+                     phase.x * rotation.y + phase.y * rotation.x);
+  }
+  // The Hann window has coherent gain ~0.5; factor 4/N recovers sine amplitude.
+  spectrum[bin] = length(sum) * (4.0 / 1024.0);
+}
+`;
+
+const FEATURES_SHADER = /* wgsl */ `
+struct AudioParams {
+  sampleRate: f32,
+  inputGain: f32,
+  deltaTime: f32,
+  mode: f32,
+}
+@group(0) @binding(0) var<storage, read> pcm: array<f32>;
+@group(0) @binding(1) var<storage, read> spectrum: array<f32>;
+@group(0) @binding(2) var<storage, read_write> features: array<f32>;
+@group(0) @binding(3) var<uniform> params: AudioParams;
+@group(0) @binding(4) var<storage, read_write> displaySpectrum: array<f32>;
+
+var<workgroup> sums: array<f32, 64>;
+var<workgroup> peaks: array<f32, 64>;
+
+fn envelope(previous: f32, desired: f32) -> f32 {
+  let speed = select(7.0, 50.0, desired > previous);
+  let blend = 1.0 - exp(-clamp(params.deltaTime, 0.001, 0.1) * speed);
+  return mix(previous, desired, blend);
+}
+
+@compute @workgroup_size(64)
+fn main(@builtin(local_invocation_index) lane: u32) {
+  // Every positive DFT bin contributes to the display. Sparse logarithmic
+  // center-frequency sampling would miss narrow peaks at higher frequencies.
+  let high = min(14000.0, params.sampleRate * 0.45);
+  let binWidth = params.sampleRate / 1024.0;
+  let center = 60.0 * pow(high / 60.0, f32(lane) / 63.0);
+  let lower = 60.0 * pow(high / 60.0, (f32(lane) - 0.5) / 63.0);
+  let upper = 60.0 * pow(high / 60.0, (f32(lane) + 0.5) / 63.0);
+  let firstBin = u32(clamp(ceil(lower / binWidth), 1.0, 511.0));
+  let lastBin = u32(clamp(floor(upper / binWidth), 1.0, 511.0));
+  var displayPeak = 0.0;
+  if (firstBin > lastBin) {
+    let nearest = u32(clamp(round(center / binWidth), 1.0, 511.0));
+    displayPeak = spectrum[nearest];
+  } else {
+    for (var bin = firstBin; bin <= lastBin; bin += 1u) {
+      displayPeak = max(displayPeak, spectrum[bin]);
+    }
+  }
+  displaySpectrum[lane] = displayPeak;
+  var squareSum = 0.0;
+  var peak = 0.0;
+  for (var n = lane; n < 1024u; n += 64u) {
+    let sample = pcm[n] * params.inputGain;
+    squareSum += sample * sample;
+    peak = max(peak, abs(sample));
+  }
+  sums[lane] = squareSum;
+  peaks[lane] = peak;
+  workgroupBarrier();
+  for (var stride = 32u; stride > 0u; stride /= 2u) {
+    if (lane < stride) {
+      sums[lane] += sums[lane + stride];
+      peaks[lane] = max(peaks[lane], peaks[lane + stride]);
+    }
+    workgroupBarrier();
+  }
+  if (lane == 0u) {
+    var bass = 0.0;
+    var mids = 0.0;
+    var treble = 0.0;
+    var largest = 0.0;
+    var dominant = 0.0;
+    for (var bin = 1u; bin < 512u; bin += 1u) {
+      let frequency = f32(bin) * binWidth;
+      let magnitude = spectrum[bin];
+      if (frequency >= 60.0 && frequency <= high) {
+        if (frequency < 250.0) {
+          bass = max(bass, magnitude);
+        } else if (frequency < 2000.0) {
+          mids = max(mids, magnitude);
+        } else {
+          treble = max(treble, magnitude);
+        }
+      }
+      if (magnitude > largest) {
+        largest = magnitude;
+        dominant = frequency;
+      }
+    }
+    let rms = sqrt(sums[0] / 1024.0);
+    let loudness = clamp(pow(max(0.0, rms - 0.0015) * 5.0, 0.7), 0.0, 1.0);
+    let bandTargets = clamp(pow(max(vec3<f32>(bass, mids, treble) - vec3<f32>(0.001),
+                                            vec3<f32>(0.0)) * 7.0,
+                                            vec3<f32>(0.6)), vec3<f32>(0.0), vec3<f32>(1.0));
+    features[0] = envelope(features[0], loudness);
+    features[1] = envelope(features[1], bandTargets.x);
+    features[2] = envelope(features[2], bandTargets.y);
+    features[3] = envelope(features[3], bandTargets.z);
+    features[4] = min(peaks[0], 1.0);
+    features[5] = rms;
+    features[6] = loudness;
+    features[7] = select(0.0, dominant, largest > 0.001);
+  }
+}
+`;
+
+const CAPTURE_WORKLET = `
+class RippleCapture extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.block = new Float32Array(1024);
+    this.cursor = 0;
+  }
+  process(inputs, outputs) {
+    // Never send microphone audio to the physical speakers.
+    for (const output of outputs) for (const channel of output) channel.fill(0);
+    const channels = inputs[0];
+    if (!channels || !channels.length) return true;
+    const frameCount = channels[0].length;
+    for (let i = 0; i < frameCount; i++) {
+      let mono = 0;
+      for (let ch = 0; ch < channels.length; ch++) mono += channels[ch][i];
+      this.block[this.cursor++] = mono / channels.length;
+      if (this.cursor === 1024) {
+        this.port.postMessage(this.block, [this.block.buffer]);
+        this.block = new Float32Array(1024);
+        this.cursor = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('ripple-capture', RippleCapture);
+`;
+
+class AudioEngine {
+  constructor(device) {
+    this.device = device;
+    this.mode = 'demo';
+    this.gain = 1;
+    this.sampleRate = 48000;
+    this.samples = new Float32Array(SAMPLE_COUNT);
+    this._params = new Float32Array(4);
+    this._previousTime = null;
+    this._lastMicFrame = -Infinity;
+    this._generation = 0;
+    this._startPromise = null;
+    this._context = null;
+    this._stream = null;
+    this._capture = null;
+    this._source = null;
+    this._silentGain = null;
+    this._tone = null;
+    this._readBusy = false;
+    this._lastReadAt = -Infinity;
+    this._disposed = false;
+    this._initialized = false;
+    this._lastCpuAnalysis = null;
+    this.levels = {
+      rms: 0, bass: 0, mids: 0, mid: 0, treble: 0,
+      peak: 0, rawRms: 0, overall: 0, dominantHz: 0,
+      spectrum: new Float32Array(BIN_COUNT),
+    };
+  }
+
+  async init() {
+    if (this._initialized) return this;
+    if (this._disposed) throw new Error('This audio engine has been disposed.');
+    const device = this.device;
+    if (!device) {
+      this._windowCoefficients = new Float32Array(SAMPLE_COUNT);
+      this._fftReal = new Float64Array(SAMPLE_COUNT);
+      this._fftImaginary = new Float64Array(SAMPLE_COUNT);
+      this._fftReverse = new Uint16Array(SAMPLE_COUNT);
+      this._fftCosines = new Float64Array(LINEAR_BIN_COUNT);
+      this._fftSines = new Float64Array(LINEAR_BIN_COUNT);
+      this._linearSpectrum = new Float32Array(LINEAR_BIN_COUNT);
+      this._displayBandFirst = new Uint16Array(BIN_COUNT);
+      this._displayBandLast = new Uint16Array(BIN_COUNT);
+      this._cpuSampleRate = 0;
+      for (let n = 0; n < SAMPLE_COUNT; n++) {
+        this._windowCoefficients[n] = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / (SAMPLE_COUNT - 1));
+        let reversed = 0;
+        let index = n;
+        for (let bit = 0; bit < 10; bit++) {
+          reversed = (reversed << 1) | (index & 1);
+          index >>>= 1;
+        }
+        this._fftReverse[n] = reversed;
+        if (n < LINEAR_BIN_COUNT) {
+          this._fftCosines[n] = Math.cos(-2 * Math.PI * n / SAMPLE_COUNT);
+          this._fftSines[n] = Math.sin(-2 * Math.PI * n / SAMPLE_COUNT);
+        }
+      }
+      this._initialized = true;
+      return this;
+    }
+    const storageUsage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+    this.waveformBuffer = device.createBuffer({label: 'Audio · mono PCM', size: SAMPLE_COUNT * 4, usage: storageUsage});
+    this.spectrumBuffer = device.createBuffer({label: 'Audio · GPU spectrum', size: BIN_COUNT * 4, usage: storageUsage});
+    this._linearSpectrumBuffer = device.createBuffer({label: 'Audio · full linear spectrum', size: LINEAR_BIN_COUNT * 4, usage: storageUsage});
+    this.featureBuffer = device.createBuffer({label: 'Audio · GPU features', size: 64, usage: storageUsage});
+    this._windowBuffer = device.createBuffer({label: 'Audio · Hann window', size: SAMPLE_COUNT * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
+    this._uniformBuffer = device.createBuffer({label: 'Audio · parameters', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+    this._readBuffer = device.createBuffer({label: 'Audio · optional UI readback', size: 64 + BIN_COUNT * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST});
+    const hann = new Float32Array(SAMPLE_COUNT);
+    for (let n = 0; n < SAMPLE_COUNT; n++) hann[n] = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / (SAMPLE_COUNT - 1));
+    device.queue.writeBuffer(this._windowBuffer, 0, hann);
+
+    const dftModule = device.createShaderModule({label: 'Audio · Hann DFT shader', code: DFT_SHADER});
+    const featuresModule = device.createShaderModule({label: 'Audio · reduction shader', code: FEATURES_SHADER});
+    const modules = [dftModule, featuresModule];
+    for (const module of modules) {
+      const info = await module.getCompilationInfo();
+      const errors = info.messages.filter(message => message.type === 'error');
+      if (errors.length) throw new Error(errors.map(error => `Audio shader ${error.lineNum}:${error.linePos}: ${error.message}`).join('\n'));
+    }
+    [this._dftPipeline, this._featuresPipeline] = await Promise.all([
+      device.createComputePipelineAsync({label: 'Audio · GPU DFT', layout: 'auto', compute: {module: dftModule, entryPoint: 'main'}}),
+      device.createComputePipelineAsync({label: 'Audio · GPU band features', layout: 'auto', compute: {module: featuresModule, entryPoint: 'main'}}),
+    ]);
+    this._dftBindings = device.createBindGroup({
+      layout: this._dftPipeline.getBindGroupLayout(0),
+      entries: [
+        {binding: 0, resource: {buffer: this.waveformBuffer}},
+        {binding: 1, resource: {buffer: this._windowBuffer}},
+        {binding: 2, resource: {buffer: this._linearSpectrumBuffer}},
+        {binding: 3, resource: {buffer: this._uniformBuffer}},
+      ],
+    });
+    this._featuresBindings = device.createBindGroup({
+      layout: this._featuresPipeline.getBindGroupLayout(0),
+      entries: [
+        {binding: 0, resource: {buffer: this.waveformBuffer}},
+        {binding: 1, resource: {buffer: this._linearSpectrumBuffer}},
+        {binding: 2, resource: {buffer: this.featureBuffer}},
+        {binding: 3, resource: {buffer: this._uniformBuffer}},
+        {binding: 4, resource: {buffer: this.spectrumBuffer}},
+      ],
+    });
+    this._initialized = true;
+    return this;
+  }
+
+  async _getAudioContext() {
+    const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!Context) throw new Error('This browser does not provide Web Audio.');
+    if (!this._context || this._context.state === 'closed') {
+      this._context = new Context({latencyHint: 'interactive'});
+      this._workletContext = null;
+    }
+    if (this._context.state === 'suspended') await this._context.resume();
+    this.sampleRate = this._context.sampleRate;
+    return this._context;
+  }
+
+  async startMicrophone() {
+    if (this._disposed) throw new Error('This audio engine has been disposed.');
+    if (this.mode === 'microphone' && this._stream?.active) return this._stream;
+    if (this._startPromise) return this._startPromise;
+    if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Microphone input needs HTTPS or localhost. Open this demo in its own secure tab.');
+    }
+    const generation = ++this._generation;
+    this._stopTone();
+    this.mode = 'silent';
+    this.samples.fill(0);
+    this._startPromise = (async () => {
+      let stream;
+      try {
+        const context = await this._getAudioContext();
+        if (!context.audioWorklet || !globalThis.AudioWorkletNode) {
+          throw new Error('This browser needs AudioWorklet support for microphone capture.');
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: false},
+          video: false,
+        });
+        if (generation !== this._generation || this._disposed) {
+          stream.getTracks().forEach(track => track.stop());
+          throw new DOMException('Microphone request was cancelled.', 'AbortError');
+        }
+        if (this._workletContext !== context) {
+          const url = URL.createObjectURL(new Blob([CAPTURE_WORKLET], {type: 'text/javascript'}));
+          try { await context.audioWorklet.addModule(url); }
+          finally { URL.revokeObjectURL(url); }
+          this._workletContext = context;
+        }
+        if (generation !== this._generation || this._disposed) {
+          stream.getTracks().forEach(track => track.stop());
+          throw new DOMException('Microphone request was cancelled.', 'AbortError');
+        }
+        this._stream = stream;
+        this._source = context.createMediaStreamSource(stream);
+        this._capture = new AudioWorkletNode(context, 'ripple-capture', {
+          numberOfInputs: 1,
+          numberOfOutputs: 1,
+          outputChannelCount: [1],
+        });
+        this._silentGain = context.createGain();
+        this._silentGain.gain.value = 0;
+        this._capture.port.onmessage = event => {
+          if (this.mode !== 'microphone' || generation !== this._generation) return;
+          this.samples.set(event.data);
+          this._lastMicFrame = performance.now();
+        };
+        this._capture.onprocessorerror = () => {
+          this.stopMicrophone();
+          this.onError?.(new Error('Microphone capture stopped. Try enabling the microphone again.'));
+        };
+        this.mode = 'microphone';
+        this._source.connect(this._capture);
+        this._capture.connect(this._silentGain);
+        this._silentGain.connect(context.destination);
+        for (const track of stream.getAudioTracks()) {
+          track.addEventListener('ended', () => {
+            if (generation === this._generation) {
+              this.stopMicrophone();
+              this.onEnded?.();
+            }
+          }, {once: true});
+        }
+        return stream;
+      } catch (error) {
+        stream?.getTracks().forEach(track => track.stop());
+        if (generation === this._generation) {
+          this.mode = 'silent';
+          this.samples.fill(0);
+        }
+        throw error;
+      } finally {
+        this._startPromise = null;
+      }
+    })();
+    return this._startPromise;
+  }
+
+  stopMicrophone() {
+    this._generation++;
+    if (this.mode === 'microphone') this.mode = 'silent';
+    this._stream?.getTracks().forEach(track => track.stop());
+    this._stream = null;
+    this._source?.disconnect();
+    this._source = null;
+    if (this._capture) {
+      this._capture.port.onmessage = null;
+      this._capture.port.close();
+      this._capture.disconnect();
+    }
+    this._capture = null;
+    this._silentGain?.disconnect();
+    this._silentGain = null;
+    this.samples.fill(0);
+    this._lastMicFrame = -Infinity;
+  }
+
+  /** Enable analytical test PCM. Audible playback is optional and user initiated. */
+  async setTestTone(enabled, {audible = true} = {}) {
+    if (this._disposed) return;
+    this.stopMicrophone();
+    this._stopTone();
+    const generation = this._generation;
+    this.mode = enabled ? 'demo' : 'silent';
+    this.samples.fill(0);
+    if (!enabled || !audible) return;
+    const context = await this._getAudioContext();
+    if (this.mode !== 'demo' || this._disposed || generation !== this._generation) return;
+    const output = context.createGain();
+    output.gain.value = 0.045;
+    output.connect(context.destination);
+    const oscillators = [];
+    for (const [frequency, level] of [[180, 1], [540, 0.36], [2800, 0.14]]) {
+      const oscillator = context.createOscillator();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      const gain = context.createGain();
+      gain.gain.value = level;
+      oscillator.connect(gain);
+      gain.connect(output);
+      oscillator.start();
+      oscillators.push({oscillator, gain});
+    }
+    this._tone = {output, oscillators};
+  }
+
+  get audible() { return !!this._tone; }
+
+  get backend() { return this.device ? 'gpu' : 'cpu'; }
+
+  _stopTone() {
+    if (!this._tone) return;
+    for (const {oscillator, gain} of this._tone.oscillators) {
+      try { oscillator.stop(); } catch {}
+      oscillator.disconnect();
+      gain.disconnect();
+    }
+    this._tone.output.disconnect();
+    this._tone = null;
+  }
+
+  update(time) {
+    if (!this._initialized || this._disposed) return;
+    const delta = this._previousTime === null ? 1 / 60 : Math.min(0.1, Math.max(0.001, time - this._previousTime));
+    this._previousTime = time;
+    if (this.mode === 'demo') {
+      const bassHz = 160 + 28 * Math.sin(time * 0.27);
+      const midHz = 490 + 110 * Math.sin(time * 0.19);
+      const highHz = 2750 + 450 * Math.sin(time * 0.13);
+      const beat = Math.pow(0.5 + 0.5 * Math.sin(time * 3.4), 4);
+      const bassLevel = 0.018 + 0.095 * beat;
+      const midLevel = 0.014 + 0.025 * (0.5 + 0.5 * Math.sin(time * 1.8 + 1));
+      const highLevel = 0.005 + 0.017 * Math.pow(0.5 + 0.5 * Math.sin(time * 4.3 + 2), 5);
+      for (let i = 0; i < SAMPLE_COUNT; i++) {
+        const sampleTime = time + i / this.sampleRate;
+        this.samples[i] = bassLevel * Math.sin(2 * Math.PI * bassHz * sampleTime)
+                        + midLevel * Math.sin(2 * Math.PI * midHz * sampleTime)
+                        + highLevel * Math.sin(2 * Math.PI * highHz * sampleTime);
+      }
+      if (this._tone && this._context?.state === 'running') {
+        const current = this._context.currentTime;
+        const frequencies = [bassHz, midHz, highHz];
+        const levels = [bassLevel / 0.1, midLevel / 0.1, highLevel / 0.1];
+        this._tone.oscillators.forEach(({oscillator, gain}, i) => {
+          oscillator.frequency.setTargetAtTime(frequencies[i], current, 0.03);
+          gain.gain.setTargetAtTime(levels[i], current, 0.02);
+        });
+      }
+    } else if (this.mode !== 'microphone' || performance.now() - this._lastMicFrame > 500) {
+      this.samples.fill(0);
+    }
+    this._params[0] = this.sampleRate;
+    this._params[1] = Math.max(0, Math.min(12, Number(this.gain) || 0));
+    this._params[2] = delta;
+    this._params[3] = this.mode === 'microphone' ? 1 : this.mode === 'demo' ? 2 : 0;
+    if (!this.device) {
+      const elapsed = this._lastCpuAnalysis === null ? 1 / 30 : time - this._lastCpuAnalysis;
+      if (elapsed >= 1 / 30 - 0.000001 || elapsed < 0) {
+        this._analyzeCpu(Math.min(0.1, Math.max(0.001, elapsed)));
+        this._lastCpuAnalysis = time;
+      }
+      return;
+    }
+    this.device.queue.writeBuffer(this.waveformBuffer, 0, this.samples);
+    this.device.queue.writeBuffer(this._uniformBuffer, 0, this._params);
+  }
+
+  _analyzeCpu(delta) {
+    const binWidth = this.sampleRate / SAMPLE_COUNT;
+    const high = Math.min(HIGH_HZ, this.sampleRate * 0.45);
+    if (this._cpuSampleRate !== this.sampleRate) {
+      for (let bin = 0; bin < BIN_COUNT; bin++) {
+        const center = LOW_HZ * Math.pow(high / LOW_HZ, bin / (BIN_COUNT - 1));
+        const lower = LOW_HZ * Math.pow(high / LOW_HZ, (bin - 0.5) / (BIN_COUNT - 1));
+        const upper = LOW_HZ * Math.pow(high / LOW_HZ, (bin + 0.5) / (BIN_COUNT - 1));
+        let first = Math.max(1, Math.min(LINEAR_BIN_COUNT - 1, Math.ceil(lower / binWidth)));
+        let last = Math.max(1, Math.min(LINEAR_BIN_COUNT - 1, Math.floor(upper / binWidth)));
+        if (first > last) first = last = Math.max(1, Math.min(LINEAR_BIN_COUNT - 1, Math.round(center / binWidth)));
+        this._displayBandFirst[bin] = first;
+        this._displayBandLast[bin] = last;
+      }
+      this._cpuSampleRate = this.sampleRate;
+    }
+    const inputGain = this._params[1];
+    let squareSum = 0;
+    let peak = 0;
+    for (let n = 0; n < SAMPLE_COUNT; n++) {
+      const sample = this.samples[n] * inputGain;
+      squareSum += sample * sample;
+      peak = Math.max(peak, Math.abs(sample));
+      const reversed = this._fftReverse[n];
+      this._fftReal[reversed] = sample * this._windowCoefficients[n];
+      this._fftImaginary[reversed] = 0;
+    }
+    // Iterative radix-2 FFT: the complete spectrum in O(N log N), avoiding
+    // sparse high-frequency sampling while keeping the compatibility path light.
+    for (let width = 2; width <= SAMPLE_COUNT; width *= 2) {
+      const half = width / 2;
+      const twiddleStep = SAMPLE_COUNT / width;
+      for (let start = 0; start < SAMPLE_COUNT; start += width) {
+        for (let offset = 0; offset < half; offset++) {
+          const even = start + offset;
+          const odd = even + half;
+          const twiddle = offset * twiddleStep;
+          const cosine = this._fftCosines[twiddle];
+          const sine = this._fftSines[twiddle];
+          const oddReal = this._fftReal[odd] * cosine - this._fftImaginary[odd] * sine;
+          const oddImaginary = this._fftReal[odd] * sine + this._fftImaginary[odd] * cosine;
+          const evenReal = this._fftReal[even];
+          const evenImaginary = this._fftImaginary[even];
+          this._fftReal[even] = evenReal + oddReal;
+          this._fftImaginary[even] = evenImaginary + oddImaginary;
+          this._fftReal[odd] = evenReal - oddReal;
+          this._fftImaginary[odd] = evenImaginary - oddImaginary;
+        }
+      }
+    }
+    let bass = 0;
+    let mids = 0;
+    let treble = 0;
+    let largest = 0;
+    let dominant = 0;
+    for (let bin = 0; bin < LINEAR_BIN_COUNT; bin++) {
+      const magnitude = Math.hypot(this._fftReal[bin], this._fftImaginary[bin]) * (4 / SAMPLE_COUNT);
+      this._linearSpectrum[bin] = magnitude;
+      if (bin === 0) continue;
+      const frequency = bin * binWidth;
+      if (frequency >= LOW_HZ && frequency <= high) {
+        if (frequency < 250) bass = Math.max(bass, magnitude);
+        else if (frequency < 2000) mids = Math.max(mids, magnitude);
+        else treble = Math.max(treble, magnitude);
+      }
+      if (magnitude > largest) {
+        largest = magnitude;
+        dominant = frequency;
+      }
+    }
+    for (let bin = 0; bin < BIN_COUNT; bin++) {
+      let displayPeak = 0;
+      for (let k = this._displayBandFirst[bin]; k <= this._displayBandLast[bin]; k++) {
+        displayPeak = Math.max(displayPeak, this._linearSpectrum[k]);
+      }
+      this.levels.spectrum[bin] = displayPeak;
+    }
+    const rawRms = Math.sqrt(squareSum / SAMPLE_COUNT);
+    const loudness = Math.min(1, Math.pow(Math.max(0, rawRms - 0.0015) * 5, 0.7));
+    const bandTarget = magnitude => Math.min(1, Math.pow(Math.max(0, magnitude - 0.001) * 7, 0.6));
+    const smooth = (previous, target) => {
+      const blend = 1 - Math.exp(-delta * (target > previous ? 50 : 7));
+      return previous + (target - previous) * blend;
+    };
+    this.levels.rms = smooth(this.levels.rms, loudness);
+    this.levels.bass = smooth(this.levels.bass, bandTarget(bass));
+    this.levels.mids = smooth(this.levels.mids, bandTarget(mids));
+    this.levels.mid = this.levels.mids;
+    this.levels.treble = smooth(this.levels.treble, bandTarget(treble));
+    this.levels.peak = Math.min(1, peak);
+    this.levels.rawRms = rawRms;
+    this.levels.overall = loudness;
+    this.levels.dominantHz = largest > 0.001 ? dominant : 0;
+  }
+
+  encode(encoder) {
+    if (!this._initialized || this._disposed || !this.device) return;
+    const pass = encoder.beginComputePass({label: 'Audio analysis · GPU'});
+    pass.setPipeline(this._dftPipeline);
+    pass.setBindGroup(0, this._dftBindings);
+    pass.dispatchWorkgroups(LINEAR_BIN_COUNT / 64);
+    pass.setPipeline(this._featuresPipeline);
+    pass.setBindGroup(0, this._featuresBindings);
+    pass.dispatchWorkgroups(1);
+    pass.end();
+  }
+
+  /** Optional UI-only readback, at most 12.5 Hz, with exactly one map in flight. */
+  async readLevels() {
+    if (!this.device) return this.levels;
+    if (!this._initialized || this._disposed || this._readBusy || performance.now() - this._lastReadAt < 80) return this.levels;
+    this._readBusy = true;
+    this._lastReadAt = performance.now();
+    try {
+      const encoder = this.device.createCommandEncoder({label: 'Audio · optional meter readback'});
+      encoder.copyBufferToBuffer(this.featureBuffer, 0, this._readBuffer, 0, 64);
+      encoder.copyBufferToBuffer(this.spectrumBuffer, 0, this._readBuffer, 64, BIN_COUNT * 4);
+      this.device.queue.submit([encoder.finish()]);
+      await this._readBuffer.mapAsync(GPUMapMode.READ);
+      if (this._disposed) return this.levels;
+      const values = new Float32Array(this._readBuffer.getMappedRange());
+      this.levels.rms = values[0];
+      this.levels.bass = values[1];
+      this.levels.mids = values[2];
+      this.levels.mid = values[2];
+      this.levels.treble = values[3];
+      this.levels.peak = values[4];
+      this.levels.rawRms = values[5];
+      this.levels.overall = values[6];
+      this.levels.dominantHz = values[7];
+      this.levels.spectrum.set(values.subarray(16, 16 + BIN_COUNT));
+      this._readBuffer.unmap();
+    } catch (error) {
+      if (!this._disposed) this.lastReadError = error;
+      if (this._readBuffer.mapState === 'mapped') this._readBuffer.unmap();
+    } finally {
+      this._readBusy = false;
+    }
+    return this.levels;
+  }
+
+  dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
+    this.stopMicrophone();
+    this._stopTone();
+    if (this._context?.state !== 'closed') this._context?.close().catch(() => {});
+    for (const buffer of [this.waveformBuffer, this.spectrumBuffer, this._linearSpectrumBuffer, this.featureBuffer,
+                          this._windowBuffer, this._uniformBuffer, this._readBuffer]) buffer?.destroy();
+  }
+}
+
+const AUDIO_SAMPLE_COUNT = SAMPLE_COUNT;
+const AUDIO_BIN_COUNT = BIN_COUNT;
+const AUDIO_LOW_HZ = LOW_HZ;
+const AUDIO_HIGH_HZ = HIGH_HZ;
+
+return { AudioEngine };
+})();
+const sonicGpuModule = (() => {
+// A native WebGPU reimagining of the finite-difference water in three.js Compute Water.
+// Wave propagation, sound features, and rendering share one GPU queue.
+const N = 256, EXTENT = 18, MAX_SPEAKERS = 8, DT = 1 / 120, MAX_STEPS = 6;
+const COLORS = [[.39, .96, .78], [1, .64, .32], [.66, .53, 1], [.35, .73, 1], [1, .47, .63], [.91, .87, .38], [.34, .93, .96], [.85, .63, 1]];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+class WaterEngine {
+  constructor(canvas, device, audio) {
+    this.canvas=canvas; this.device=device; this.audio=audio; this.speakers=[]; this.selected=0;
+    this.strength=1.2; this.persistence=.65; this.look=0; this.paused=false;
+    this.camera={azimuth:.1, elevation:.70, distance:34}; this.targetCamera={...this.camera};
+    this.impulses=[]; this.time=0; this.accumulator=0; this.current=0; this.frame=0;
+    this.viewProjection=new Float32Array(16); this.inverseViewProjection=new Float32Array(16);
+    this.eye=[0,18,20]; this.lastTime=0; this.width=0; this.height=0; this.lastGpuError=null;
+    this.addSpeaker(-4.6,1.4,1); this.addSpeaker(3.5,1.8,2); this.addSpeaker(.2,-4.4,3);
+  }
+  addSpeaker(x=(Math.random()-.5)*10,z=(Math.random()-.5)*10,band=6) {
+    if(this.speakers.length>=MAX_SPEAKERS)return false;
+    const id=this.speakers.reduce((max,s)=>Math.max(max,s.id),0)+1;
+    this.speakers.push({id,x,z,band,gain:1,enabled:true,color:COLORS[(id-1)%COLORS.length]});
+    this.selected=this.speakers.length-1; return true;
+  }
+  async init() {
+    const d=this.device;
+    this.context=this.canvas.getContext('webgpu'); this.format=navigator.gpu.getPreferredCanvasFormat();
+    this.context.configure({device:d,format:this.format,alphaMode:'opaque'});
+    this.sceneBuffer=d.createBuffer({label:'Camera and surface',size:128,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    this.speakerBuffer=d.createBuffer({label:'Movable sound sources',size:MAX_SPEAKERS*32,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+    this.states=[0,1].map(i=>d.createBuffer({label:`Water height and prior height ${i}`,size:N*N*8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC}));
+    this.simBuffer=d.createBuffer({label:'Fixed-step wave parameters',size:MAX_STEPS*256,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    this.simLayout=d.createBindGroupLayout({entries:[
+      {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+      {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+      {binding:2,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:64}},
+      {binding:3,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}},
+      {binding:4,visibility:GPUShaderStage.COMPUTE,buffer:{type:'read-only-storage'}}]});
+    const simModule=await this.shader(WAVE_SHADER,'Water propagation');
+    this.simPipeline=await d.createComputePipelineAsync({label:'Wave finite difference',layout:d.createPipelineLayout({bindGroupLayouts:[this.simLayout]}),compute:{module:simModule,entryPoint:'main'}});
+    this.simGroups=this.states.map((state,i)=>d.createBindGroup({layout:this.simLayout,entries:[{binding:0,resource:{buffer:state}},{binding:1,resource:{buffer:this.states[1-i]}},{binding:2,resource:{buffer:this.simBuffer,size:64}},{binding:3,resource:{buffer:this.speakerBuffer}},{binding:4,resource:{buffer:this.audio.featureBuffer}}]}));
+    this.renderLayout=d.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'uniform'}},...[1,2,3].map(binding=>({binding,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:'read-only-storage'}}))]});
+    this.renderGroups=this.states.map(state=>d.createBindGroup({layout:this.renderLayout,entries:[{binding:0,resource:{buffer:this.sceneBuffer}},{binding:1,resource:{buffer:state}},{binding:2,resource:{buffer:this.speakerBuffer}},{binding:3,resource:{buffer:this.audio.featureBuffer}}]}));
+    const renderModule=await this.shader(RENDER_SHADER,'Water and speaker rendering');
+    const layout=d.createPipelineLayout({bindGroupLayouts:[this.renderLayout]});
+    const common={layout,multisample:{count:4},depthStencil:{format:'depth24plus',depthWriteEnabled:true,depthCompare:'less'},primitive:{topology:'triangle-list',cullMode:'none'}};
+    this.waterPipeline=await d.createRenderPipelineAsync({...common,label:'Reflective water surface',vertex:{module:renderModule,entryPoint:'waterVertex'},fragment:{module:renderModule,entryPoint:'waterFragment',targets:[{format:this.format}]}});
+    const vertexBuffers=[{arrayStride:40,attributes:[{shaderLocation:0,format:'float32x3',offset:0},{shaderLocation:1,format:'float32x3',offset:12},{shaderLocation:2,format:'float32x3',offset:24},{shaderLocation:3,format:'float32',offset:36}]}];
+    this.objectPipeline=await d.createRenderPipelineAsync({...common,label:'Speaker cones and pool frame',vertex:{module:renderModule,entryPoint:'objectVertex',buffers:vertexBuffers},fragment:{module:renderModule,entryPoint:'objectFragment',targets:[{format:this.format}]}});
+    const bgModule=await this.shader(BACKGROUND_SHADER,'Atmosphere');
+    this.bgPipeline=await d.createRenderPipelineAsync({label:'Studio backdrop',layout:'auto',multisample:{count:4},vertex:{module:bgModule,entryPoint:'vert'},fragment:{module:bgModule,entryPoint:'frag',targets:[{format:this.format}]},primitive:{topology:'triangle-list'},depthStencil:{format:'depth24plus',depthWriteEnabled:false,depthCompare:'always'}});
+    const indices=new Uint32Array((N-1)*(N-1)*6);let k=0;
+    for(let z=0;z<N-1;z++)for(let x=0;x<N-1;x++){const a=z*N+x,b=a+1,c=a+N,dd=c+1;indices.set([a,c,b,b,c,dd],k);k+=6;}
+    this.indexBuffer=this.buffer(indices,GPUBufferUsage.INDEX,'Water mesh indices');this.indexCount=indices.length;
+    this.speakerMesh=this.buffer(makeSpeaker(),GPUBufferUsage.VERTEX,'Speaker mesh');this.speakerVertexCount=makeSpeaker().length/10;
+    const frame=makePool();this.poolMesh=this.buffer(frame,GPUBufferUsage.VERTEX,'Pool base');this.poolVertexCount=frame.length/10;
+    this.selected=0;
+    this.resize(); this.drop(0,0,.7);return this;
+  }
+  async shader(code,label){const module=this.device.createShaderModule({code,label});const info=await module.getCompilationInfo();const errors=info.messages.filter(m=>m.type==='error');if(errors.length)throw new Error(label+': '+errors.map(m=>`${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));return module;}
+  buffer(data,usage,label){const b=this.device.createBuffer({label,size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST});this.device.queue.writeBuffer(b,0,data);return b;}
+  resize(){const rect=this.canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.75);const width=Math.max(2,Math.round(rect.width*dpr)),height=Math.max(2,Math.round(rect.height*dpr));if(width===this.width&&height===this.height)return;this.width=width;this.height=height;this.canvas.width=width;this.canvas.height=height;this.depth?.destroy();this.color?.destroy();this.depth=this.device.createTexture({size:[width,height],sampleCount:4,format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT});this.color=this.device.createTexture({size:[width,height],sampleCount:4,format:this.format,usage:GPUTextureUsage.RENDER_ATTACHMENT});}
+  updateCamera(){
+    const c=this.camera,t=this.targetCamera;for(const key of ['azimuth','elevation','distance'])c[key]+=(t[key]-c[key])*.12;
+    const aspect=this.width/this.height;const distance=c.distance*Math.max(1,1/aspect);
+    this.eye=[Math.sin(c.azimuth)*Math.cos(c.elevation)*distance,Math.sin(c.elevation)*distance,Math.cos(c.azimuth)*Math.cos(c.elevation)*distance];
+    const view=lookAt(this.eye,[0,-.4,0],[0,1,0]);const proj=perspective(.74,aspect,.1,120);
+    // Extra headroom keeps the water clear of the title without shrinking its surface.
+    proj[9]=aspect<.8?.17:.17;
+    multiply(proj,view,this.viewProjection);invert(this.viewProjection,this.inverseViewProjection);
+  }
+  drop(x,z,strength=1){this.impulses.push({x,z,strength});if(this.impulses.length>12)this.impulses.shift();}
+  clear(){for(const state of this.states)this.device.queue.writeBuffer(state,0,new Float32Array(N*N*2));this.impulses=[];}
+  setView(view){if(view==='top'){this.targetCamera.elevation=1.53;this.targetCamera.azimuth=0;this.targetCamera.distance=34;}else{this.targetCamera.elevation=.7;this.targetCamera.azimuth=.1;this.targetCamera.distance=34;}}
+  render(now){
+    this.resize(); this.updateCamera();
+    const elapsed=this.lastTime?Math.min((now-this.lastTime)/1000,.05):1/60;this.lastTime=now;
+    if(!this.paused)this.accumulator+=elapsed;else this.accumulator=0;
+    const steps=Math.min(MAX_STEPS,Math.floor(this.accumulator/DT));this.accumulator-=steps*DT;
+    const scene=new Float32Array(32);scene.set(this.viewProjection);scene.set([...this.eye,1],16);scene.set([this.time,N,EXTENT,this.selected],20);scene.set([this.look,1.6,1,0],24);
+    this.device.queue.writeBuffer(this.sceneBuffer,0,scene);
+    const spData=new Float32Array(MAX_SPEAKERS*8);this.speakers.forEach((sp,i)=>{spData.set([sp.x,sp.z,sp.band,sp.enabled?sp.gain:0,...sp.color,1],i*8);});this.device.queue.writeBuffer(this.speakerBuffer,0,spData);
+    this.audio.update(now/1000);const encoder=this.device.createCommandEncoder({label:'Audio → water → scene'});this.audio.encode(encoder);
+    if(steps){const params=new Float32Array(MAX_STEPS*64);for(let step=0;step<steps;step++){this.time+=DT;const impulse=step===0?this.impulses.shift():null;params.set([this.time,.27,.978+this.persistence*.021,this.strength,impulse?.x||0,impulse?.z||0,impulse?.strength||0,.45,N,EXTENT,this.speakers.length,step,0,0,0,0],step*64);}this.device.queue.writeBuffer(this.simBuffer,0,params);
+      for(let step=0;step<steps;step++){const pass=encoder.beginComputePass({label:'Water fixed step'});pass.setPipeline(this.simPipeline);pass.setBindGroup(0,this.simGroups[this.current],[step*256]);pass.dispatchWorkgroups(Math.ceil(N/16),Math.ceil(N/16));pass.end();this.current=1-this.current;}
+    }
+    const pass=encoder.beginRenderPass({label:'Sonic Water',colorAttachments:[{view:this.color.createView(),resolveTarget:this.context.getCurrentTexture().createView(),clearValue:{r:.035,g:.067,b:.079,a:1},loadOp:'clear',storeOp:'store'}],depthStencilAttachment:{view:this.depth.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
+    pass.setPipeline(this.bgPipeline);pass.draw(3);
+    pass.setBindGroup(0,this.renderGroups[this.current]);pass.setPipeline(this.objectPipeline);pass.setVertexBuffer(0,this.poolMesh);pass.draw(this.poolVertexCount,1,0,MAX_SPEAKERS);
+    pass.setPipeline(this.waterPipeline);pass.setIndexBuffer(this.indexBuffer,'uint32');pass.drawIndexed(this.indexCount);
+    pass.setPipeline(this.objectPipeline);pass.setVertexBuffer(0,this.speakerMesh);pass.draw(this.speakerVertexCount,this.speakers.length);pass.end();
+    this.device.queue.submit([encoder.finish()]);this.frame++;
+  }
+  project(x,y,z){const m=this.viewProjection,w=m[3]*x+m[7]*y+m[11]*z+m[15],rect=this.canvas.getBoundingClientRect();return{x:((m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5+.5)*rect.width,y:(.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5)*rect.height,visible:w>0};}
+  unproject(clientX,clientY){const rect=this.canvas.getBoundingClientRect(),x=(clientX-rect.left)/rect.width*2-1,y=1-(clientY-rect.top)/rect.height*2;const a=transform(this.inverseViewProjection,[x,y,0,1]),b=transform(this.inverseViewProjection,[x,y,1,1]);const dir=b.map((v,i)=>v-a[i]);if(Math.abs(dir[1])<1e-6)return null;const t=-a[1]/dir[1];if(t<0)return null;return{x:a[0]+dir[0]*t,z:a[2]+dir[2]*t};}
+  pick(clientX,clientY){const rect=this.canvas.getBoundingClientRect();let best=-1,dist=48;this.speakers.forEach((s,i)=>{const p=this.project(s.x,.35,s.z),d=Math.hypot(p.x-(clientX-rect.left),p.y-(clientY-rect.top));if(d<dist){dist=d;best=i;}});return best;}
+  move(index,x,z){const s=this.speakers[index];if(s){s.x=clamp(x,-8.1,8.1);s.z=clamp(z,-8.1,8.1);}}
+  dispose(){this.depth?.destroy();this.color?.destroy();this.sceneBuffer?.destroy();this.speakerBuffer?.destroy();this.simBuffer?.destroy();for(const b of this.states||[])b.destroy();this.indexBuffer?.destroy();this.speakerMesh?.destroy();this.poolMesh?.destroy();}
+}
+
+const WAVE_SHADER=/* wgsl */`
+struct Speaker { position: vec4f, color: vec4f };
+struct Params { wave: vec4f, impulse: vec4f, grid: vec4f, extra: vec4f };
+@group(0) @binding(0) var<storage,read> inputState:array<vec2f>;
+@group(0) @binding(1) var<storage,read_write> outputState:array<vec2f>;
+@group(0) @binding(2) var<uniform> p:Params;
+@group(0) @binding(3) var<storage,read> speakers:array<Speaker>;
+@group(0) @binding(4) var<storage,read> audio:array<f32>;
+@compute @workgroup_size(16,16) fn main(@builtin(global_invocation_id) id:vec3u){
+  let n=u32(p.grid.x);if(id.x>=n||id.y>=n){return;}let index=id.y*n+id.x;
+  let h=inputState[index].x;let previous=inputState[index].y;
+  let l=inputState[id.y*n+select(id.x-1u,0u,id.x==0u)].x;
+  let r=inputState[id.y*n+min(id.x+1u,n-1u)].x;
+  let u=inputState[select(id.y-1u,0u,id.y==0u)*n+id.x].x;
+  let d=inputState[min(id.y+1u,n-1u)*n+id.x].x;
+  let pos=(vec2f(id.xy)/f32(n-1u)-.5)*p.grid.y;
+  let edge=min(min(id.x,id.y),min(n-1u-id.x,n-1u-id.y));
+  let absorb=mix(.83,1.,smoothstep(0.,17.,f32(edge)));
+  var next=h+(h-previous)*p.wave.z*absorb+p.wave.y*(l+r+u+d-4.*h);
+  for(var i=0u;i<u32(p.grid.z);i++){
+    let source=speakers[i];let delta=pos-source.position.xy;let rr=dot(delta,delta);
+    let band=u32(source.position.z);let energy=max(0.,audio[band]-.018);
+    let rate=select(1.15+f32(band)*.57,1.65,band==6u);
+    let drive=sin(p.wave.x*6.2831853*rate+f32(i)*.43);
+    next+=exp(-rr/0.12)*energy*drive*source.position.w*p.wave.w*.0065;
+  }
+  let delta=pos-p.impulse.xy;next+=exp(-dot(delta,delta)/p.impulse.w)*p.impulse.z*.35;
+  next*=mix(.96,1.,smoothstep(0.,7.,f32(edge)));
+  outputState[index]=vec2f(clamp(next,-.8,.8),h);
+}`;
+
+const RENDER_SHADER=/* wgsl */`
+struct Scene{vp:mat4x4f,eye:vec4f,settings:vec4f,appearance:vec4f,extra:vec4f};
+struct Speaker{position:vec4f,color:vec4f};
+@group(0) @binding(0) var<uniform> scene:Scene;
+@group(0) @binding(1) var<storage,read> heights:array<vec2f>;
+@group(0) @binding(2) var<storage,read> speakers:array<Speaker>;
+@group(0) @binding(3) var<storage,read> audio:array<f32>;
+struct WaterOut{@builtin(position) clip:vec4f,@location(0) world:vec3f,@location(1) normal:vec3f,@location(2) uv:vec2f,@location(3) curvature:f32};
+@vertex fn waterVertex(@builtin(vertex_index) id:u32)->WaterOut{
+  let n=u32(scene.settings.y);let x=id%n;let z=id/n;let uv=vec2f(f32(x),f32(z))/f32(n-1u);
+  let h=heights[id].x;let l=heights[z*n+select(x-1u,0u,x==0u)].x;let r=heights[z*n+min(x+1u,n-1u)].x;
+  let u=heights[select(z-1u,0u,z==0u)*n+x].x;let d=heights[min(z+1u,n-1u)*n+x].x;
+  let scale=scene.appearance.y;let dx=scene.settings.z/f32(n-1u);
+  let pos=vec3f((uv.x-.5)*scene.settings.z,h*scale,(uv.y-.5)*scene.settings.z);
+  var out:WaterOut;out.clip=scene.vp*vec4f(pos,1.);out.world=pos;
+  out.normal=normalize(vec3f((l-r)*scale,2.*dx,(u-d)*scale));out.uv=uv;out.curvature=l+r+u+d-4.*h;return out;
+}
+fn env(dir:vec3f)->vec3f{
+  let sky=mix(vec3f(.024,.065,.084),vec3f(.17,.36,.38),smoothstep(-.1,.9,dir.y));
+  let strip=pow(max(0.,1.-abs(dir.x*.6+dir.z*.28-.2)),55.)*smoothstep(-.15,.7,dir.y);
+  let soft=pow(max(0.,dot(dir,normalize(vec3f(-.6,.8,-.7)))),18.);
+  return sky+strip*vec3f(.20,.46,.42)+soft*vec3f(.18,.30,.29);
+}
+fn tone(color:vec3f)->vec3f{return pow(color/(color+vec3f(1.)),vec3f(.82));}
+@fragment fn waterFragment(in:WaterOut)->@location(0) vec4f{
+  let normal=normalize(in.normal);let view=normalize(scene.eye.xyz-in.world);let reflected=reflect(-view,normal);
+  let fresnel=.08+.85*pow(1.-max(0.,dot(normal,view)),3.);
+  let light=normalize(vec3f(-.3,1.,.4));let halfVector=normalize(view+light);
+  let spec=pow(max(dot(normal,halfVector),0.),150.);
+  let nlight=max(dot(normal,light),0.);
+  var tint=vec3f(.025,.16,.18);var glow=vec3f(0.);
+  for(var i=0u;i<8u;i++){let source=speakers[i];if(source.color.w<.5){continue;}
+    let dist=distance(in.world.xz,source.position.xy);
+    let weight=exp(-dist*.28);tint+=source.color.rgb*weight*.032;
+    let strength=audio[u32(source.position.z)]*source.position.w;
+    glow+=source.color.rgb*exp(-dist*1.9)*(.06+strength*.17);
+    glow+=source.color.rgb*weight*abs(in.curvature)*2.4;
+  }
+  let lines=abs(fract((in.world.xz+normal.xz*.12)*.6-.5)-.5)/max(fwidth(in.world.xz*.6),vec2f(.001));
+  let grid=1.-clamp(min(lines.x,lines.y),0.,1.);
+  let diagonal=pow(.5+.5*sin(in.world.x*3.7+normal.x*12.+sin(in.world.z*4.4+normal.z*12.)),13.);
+  var col=mix(tint*(.6+nlight*.8),env(reflected),fresnel);
+  col+=vec3f(.02,.1,.095)*grid*.26+vec3f(.025,.12,.11)*diagonal*.16;
+  col+=vec3f(.8,1.,.92)*spec*.65+glow;
+  let slope=length(normal.xz);col+=vec3f(.03,.13,.12)*slope;
+  if(scene.appearance.x>.5&&scene.appearance.x<1.5){
+    let a=.5+.5*sin(in.world.y*11.+slope*2.);
+    col=mix(vec3f(.01,.06,.18),vec3f(.18,.7,.6),a);
+    col=mix(col,vec3f(.62,.32,.16),smoothstep(.15,.5,in.world.y));
+    col+=glow*1.7+spec*.25;
+  }
+  if(scene.appearance.x>1.5){
+    let cells=abs(fract(in.uv*128.-.5)-.5)/max(fwidth(in.uv*128.),vec2f(.001));
+    let wire=1.-clamp(min(cells.x,cells.y),0.,1.);
+    col=vec3f(.008,.025,.035)+vec3f(.06,.43,.35)*wire+glow*.6;
+  }
+  let edge=min(min(in.uv.x,in.uv.y),min(1.-in.uv.x,1.-in.uv.y));
+  col+=vec3f(.12,.33,.31)*exp(-edge*700.);
+  return vec4f(tone(col*1.6),1.);
+}
+struct ObjectOut{@builtin(position) clip:vec4f,@location(0) normal:vec3f,@location(1) color:vec3f,@location(2) world:vec3f,@location(3) emission:f32};
+@vertex fn objectVertex(@location(0) pos:vec3f,@location(1) normal:vec3f,@location(2) color:vec3f,@location(3) material:f32,@builtin(instance_index) index:u32)->ObjectOut{
+  var p=pos;var c=color;var emission=0.;
+  if(index<8u){let source=speakers[index];let strength=audio[u32(source.position.z)]*source.position.w;
+    if(material>1.5){p.y+=sin(scene.settings.x*10.+f32(index))*.07*strength;}
+    let n=u32(scene.settings.y);
+    let cell=vec2u(clamp((source.position.xy/scene.settings.z+.5)*f32(n-1u),vec2f(0.),vec2f(f32(n-1u))));
+    let bob=heights[cell.y*n+cell.x].x*scene.appearance.y;
+    p+=vec3f(source.position.x,.08+bob,source.position.y);
+    if(material>.5&&material<1.5){c=source.color.rgb*(.55+strength*.4);emission=.8;}
+    if(f32(index)==scene.settings.w&&material>.5&&material<1.5){c*=1.3;}
+    if(source.position.w<.001){c*=.24;emission*=.4;}
+  }
+  var out:ObjectOut;out.clip=scene.vp*vec4f(p,1.);out.normal=normal;out.color=c;out.world=p;out.emission=emission;return out;
+}
+@fragment fn objectFragment(in:ObjectOut)->@location(0) vec4f{
+  let n=normalize(in.normal);let v=normalize(scene.eye.xyz-in.world);let light=normalize(vec3f(-.4,1.,.3));
+  let diffuse=.45+.55*max(dot(n,light),0.);let spec=pow(max(dot(n,normalize(v+light)),0.),38.);
+  var color=in.color*diffuse+vec3f(.1,.16,.17)*spec;
+  color=mix(color,in.color,in.emission);
+  return vec4f(tone(color*1.5),1.);
+}`;
+
+const BACKGROUND_SHADER=/* wgsl */`
+struct Out{@builtin(position) clip:vec4f,@location(0) uv:vec2f};
+@vertex fn vert(@builtin(vertex_index) i:u32)->Out{var p=array<vec2f,3>(vec2f(-1.,-1.),vec2f(3.,-1.),vec2f(-1.,3.));var o:Out;o.clip=vec4f(p[i],.999,1.);o.uv=p[i]*.5+.5;return o;}
+@fragment fn frag(in:Out)->@location(0) vec4f{let r=length((in.uv-vec2f(.5,.5))*vec2f(1.,1.2));let glow=exp(-r*r*6.);let grain=fract(sin(dot(in.uv,vec2f(12578.5,78653.2)))*43758.5453)*.003;return vec4f(vec3f(.028,.052,.065)+glow*vec3f(.022,.047,.047)+grain,1.);}`;
+
+// Position / normal / RGB / material. Built locally: no model or texture downloads.
+function makeSpeaker(){
+  const out=[];const push=(p,n,c,m)=>out.push(...p,...n,...c,m);
+  const tri=(a,b,c,n,col,m=0)=>{push(a,n,col,m);push(b,n,col,m);push(c,n,col,m);};
+  const cylinder=(r1,r2,y1,y2,col,material=0,segments=64)=>{for(let i=0;i<segments;i++){const a=i/segments*Math.PI*2,b=(i+1)/segments*Math.PI*2;const p=[Math.cos(a)*r1,y1,Math.sin(a)*r1],q=[Math.cos(b)*r1,y1,Math.sin(b)*r1],r=[Math.cos(a)*r2,y2,Math.sin(a)*r2],s=[Math.cos(b)*r2,y2,Math.sin(b)*r2];const ny=(r1-r2)/(y2-y1||.001),len=Math.hypot(1,ny),n=[Math.cos((a+b)/2)/len,ny/len,Math.sin((a+b)/2)/len];tri(p,r,q,n,col,material);tri(q,r,s,n,col,material);}};
+  const torus=(radius,tube,y,col,material=0)=>{const ns=64,nt=8;const point=(a,b)=>[(radius+Math.cos(b)*tube)*Math.cos(a),y+Math.sin(b)*tube,(radius+Math.cos(b)*tube)*Math.sin(a)];for(let i=0;i<ns;i++)for(let j=0;j<nt;j++){let a=i/ns*Math.PI*2,b=(i+1)/ns*Math.PI*2,u=j/nt*Math.PI*2,v=(j+1)/nt*Math.PI*2;const p=point(a,u),q=point(b,u),r=point(a,v),s=point(b,v);let n=[Math.cos((a+b)/2)*Math.cos((u+v)/2),Math.sin((u+v)/2),Math.sin((a+b)/2)*Math.cos((u+v)/2)];tri(p,q,r,n,col,material);tri(q,s,r,n,col,material);}};
+  cylinder(.59,.59,-.03,.27,[.055,.075,.082]);cylinder(.59,.52,.27,.34,[.08,.105,.11]);
+  cylinder(.51,.4,.34,.29,[.045,.058,.063]);cylinder(.4,.13,.29,.14,[.038,.05,.058],2);
+  cylinder(.13,0,.14,.23,[.11,.14,.15],2);
+  torus(.54,.024,.337,[1,1,1],1);torus(.425,.022,.28,[.105,.13,.14],2);
+  torus(.58,.018,.07,[1,1,1],1);
+  return new Float32Array(out);
+}
+function makePool(){const out=[];const box=(x,y,z,sx,sy,sz,color)=>{const corners=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];const faces=[[[0,3,2,1],[0,0,-1]],[[4,5,6,7],[0,0,1]],[[0,4,7,3],[-1,0,0]],[[1,2,6,5],[1,0,0]],[[3,7,6,2],[0,1,0]],[[0,1,5,4],[0,-1,0]]];for(const [f,n]of faces)for(const idx of [f[0],f[1],f[2],f[0],f[2],f[3]]){const p=corners[idx];out.push(x+p[0]*sx/2,y+p[1]*sy/2,z+p[2]*sz/2,...n,...color,0);}};
+  box(0,-1.7,0,18.45,.25,18.45,[.034,.055,.064]);
+  for(const side of [-1,1]){box(side*9.14,-.85,0,.20,1.5,18.5,[.034,.055,.064]);box(0,-.85,side*9.14,18.5,1.5,.20,[.034,.055,.064]);}
+  for(const side of [-1,1]){box(side*9.14,-.10,0,.20,.18,18.5,[.10,.16,.17]);box(0,-.10,side*9.14,18.5,.18,.20,[.10,.16,.17]);box(side*9.14,-.34,0,.22,.028,18.5,[.08,.29,.25]);box(0,-.34,side*9.14,18.5,.028,.22,[.08,.29,.25]);}
+  return new Float32Array(out);
+}
+function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),out=new Float32Array(16);out[0]=f/aspect;out[5]=f;out[10]=far/(near-far);out[11]=-1;out[14]=far*near/(near-far);return out;}
+function lookAt(eye,target,up){const z=normal(eye.map((v,i)=>v-target[i])),x=normal(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);}
+function normal(a){const l=Math.hypot(...a);return a.map(v=>v/l);}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}function dot(a,b){return a.reduce((n,v,i)=>n+v*b[i],0);}
+function multiply(a,b,out){for(let c=0;c<4;c++)for(let r=0;r<4;r++)out[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return out;}
+function transform(m,v){const out=[];for(let r=0;r<4;r++)out[r]=m[r]*v[0]+m[r+4]*v[1]+m[r+8]*v[2]+m[r+12]*v[3];return out.map(n=>n/out[3]);}
+function invert(a,out){const rows=Array.from({length:4},(_,r)=>Array.from({length:8},(_,c)=>c<4?a[c*4+r]:(c-4===r?1:0)));for(let c=0;c<4;c++){let p=c;for(let r=c+1;r<4;r++)if(Math.abs(rows[r][c])>Math.abs(rows[p][c]))p=r;[rows[c],rows[p]]=[rows[p],rows[c]];const div=rows[c][c];for(let k=0;k<8;k++)rows[c][k]/=div;for(let r=0;r<4;r++)if(r!==c){const f=rows[r][c];for(let k=0;k<8;k++)rows[r][k]-=f*rows[c][k];}}for(let r=0;r<4;r++)for(let c=0;c<4;c++)out[c*4+r]=rows[r][c+4];return out;}
+
+return { WaterEngine };
+})();
+const sonicSoftwareModule = (() => {
+const { WaterEngine } = sonicGpuModule;
+// Explicit CPU compatibility path. The primary engine remains native WebGPU.
+// The same finite-difference wave model runs at 64² cells when no adapter exists.
+const SIZE = 64;
+// Keep the simulation at 64², but rasterize 32² quads on the CPU.
+const DRAW_COORDS = Array.from({ length: 33 }, (_, index) => Math.min(SIZE - 1, index * 2));
+const DRAW_SIZE = DRAW_COORDS.length;
+const EXTENT = 18;
+const DX = EXTENT / (SIZE - 1);
+const STEP = 1 / 120;
+const LAMBDA = .27 * ((SIZE - 1) / 255) ** 2;
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const smooth = (value) => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
+
+class SoftwareWaterEngine extends WaterEngine {
+  constructor(canvas, device, audio) {
+    super(canvas, null, audio);
+    this.backend = 'cpu';
+    this.gridSize = SIZE;
+    this.h = new Float32Array(SIZE * SIZE);
+    this.previous = new Float32Array(SIZE * SIZE);
+    this.next = new Float32Array(SIZE * SIZE);
+    this.points = new Float32Array(SIZE * SIZE * 3);
+    this.edgeDamping = new Float32Array(SIZE * SIZE);
+    this.edgeHeight = new Float32Array(SIZE * SIZE);
+    this.sourceMaps = new Map();
+    this.cellOrder = Array.from({ length: (DRAW_SIZE - 1) ** 2 }, (_, i) => i);
+    this.cells = this.cellOrder.map(cell => {
+      const x = cell % (DRAW_SIZE - 1), z = Math.floor(cell / (DRAW_SIZE - 1));
+      const x0 = DRAW_COORDS[x], x1 = DRAW_COORDS[x + 1], z0 = DRAW_COORDS[z], z1 = DRAW_COORDS[z + 1];
+      return { a: z0 * SIZE + x0, b: z0 * SIZE + x1, c: z1 * SIZE + x0, d: z1 * SIZE + x1,
+        dx: (x1 - x0) * DX, dz: (z1 - z0) * DX, wx: (x0 + x1) * DX / 2 - 9, wz: (z0 + z1) * DX / 2 - 9 };
+    });
+    this.neighbors = new Uint16Array(SIZE * SIZE * 4);
+    this.lastOrderAngle = Infinity;
+    this.cssWidth = 1;
+    this.cssHeight = 1;
+    for (let z = 0; z < SIZE; z++) for (let x = 0; x < SIZE; x++) {
+      const edge = Math.min(x, z, SIZE - 1 - x, SIZE - 1 - z);
+      this.edgeDamping[z * SIZE + x] = .83 + .17 * smooth(edge / 4.2);
+      this.edgeHeight[z * SIZE + x] = .96 + .04 * smooth(edge / 1.8);
+      this.neighbors.set([z * SIZE + Math.max(0, x - 1), z * SIZE + Math.min(SIZE - 1, x + 1), Math.max(0, z - 1) * SIZE + x, Math.min(SIZE - 1, z + 1) * SIZE + x], (z * SIZE + x) * 4);
+    }
+  }
+
+  async init() {
+    this.context = this.canvas.getContext('2d', { alpha: false });
+    if (!this.context) throw new Error('This browser could not create a canvas for compatibility mode.');
+    this.selected = 0;
+    this.resize();
+    this.updateCamera();
+    this.drop(0, 0, .7);
+    return this;
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.cssWidth = Math.max(2, rect.width);
+    this.cssHeight = Math.max(2, rect.height);
+    // Canvas2D software rasterization can be costly on high-DPI cloud machines.
+    this.dpr = 1;
+    const width = Math.round(this.cssWidth * this.dpr), height = Math.round(this.cssHeight * this.dpr);
+    if (width === this.width && height === this.height) return;
+    this.width = width; this.height = height;
+    this.canvas.width = width; this.canvas.height = height;
+    this.background = null;
+  }
+
+  clear() {
+    this.h.fill(0); this.previous.fill(0); this.next.fill(0);
+    this.impulses = [];
+  }
+
+  _level(band) {
+    const levels = this.audio.levels || {};
+    return band === 1 ? levels.bass || 0 : band === 2 ? levels.mids || levels.mid || 0 : band === 3 ? levels.treble || 0 : levels.overall || levels.rms || 0;
+  }
+
+  _sourceMap(speaker) {
+    let map = this.sourceMaps.get(speaker.id);
+    if (!map || map.x !== speaker.x || map.z !== speaker.z) {
+      map = { x: speaker.x, z: speaker.z, values: new Float32Array(SIZE * SIZE) };
+      // A slightly wider footprint keeps a sub-cell source smooth on the coarse grid.
+      for (let z = 0; z < SIZE; z++) for (let x = 0; x < SIZE; x++) {
+        const dx = x * DX - EXTENT / 2 - speaker.x, dz = z * DX - EXTENT / 2 - speaker.z;
+        map.values[z * SIZE + x] = Math.exp(-(dx * dx + dz * dz) / .15);
+      }
+      this.sourceMaps.set(speaker.id, map);
+    }
+    return map.values;
+  }
+
+  _step(impulse) {
+    const { h, previous, next } = this;
+    const damping = .978 + this.persistence * .021;
+    const sources = this.speakers.map((s, index) => ({
+      map: this._sourceMap(s),
+      drive: s.enabled ? Math.max(0, this._level(s.band) - .018) * s.gain * this.strength * .0055 * Math.sin(this.time * Math.PI * 2 * (s.band === 6 ? 1.65 : 1.15 + s.band * .57) + index * .43) : 0,
+    }));
+    for (let z = 0; z < SIZE; z++) for (let x = 0; x < SIZE; x++) {
+      const i = z * SIZE + x, value = h[i];
+      const offset = i * 4;
+      const laplacian = h[this.neighbors[offset]] + h[this.neighbors[offset + 1]] + h[this.neighbors[offset + 2]] + h[this.neighbors[offset + 3]] - 4 * value;
+      let result = value + (value - previous[i]) * damping * this.edgeDamping[i] + LAMBDA * laplacian;
+      for (const source of sources) result += source.map[i] * source.drive;
+      if (impulse) {
+        const dx = x * DX - EXTENT / 2 - impulse.x, dz = z * DX - EXTENT / 2 - impulse.z;
+        result += Math.exp(-(dx * dx + dz * dz) / .45) * impulse.strength * .10;
+      }
+      next[i] = clamp(result * this.edgeHeight[i], -.8, .8);
+    }
+    this.previous = h; this.h = next; this.next = previous;
+  }
+
+  _project(x, y, z) {
+    const m = this.viewProjection;
+    const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+    return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5) * this.cssWidth,
+      (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5) * this.cssHeight, w];
+  }
+
+  _polygon(points, fill, stroke, lineWidth = 1) {
+    const ctx = this.context;
+    ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+  }
+
+  _sample(x, z) {
+    const gx = clamp((x + 9) / DX, 0, SIZE - 1), gz = clamp((z + 9) / DX, 0, SIZE - 1);
+    const ix = Math.min(SIZE - 2, Math.floor(gx)), iz = Math.min(SIZE - 2, Math.floor(gz));
+    const fx = gx - ix, fz = gz - iz, a = iz * SIZE + ix;
+    return (this.h[a] * (1 - fx) + this.h[a + 1] * fx) * (1 - fz) + (this.h[a + SIZE] * (1 - fx) + this.h[a + SIZE + 1] * fx) * fz;
+  }
+
+  _drawPool() {
+    const ctx = this.context;
+    const top = [[-9.18, -.10, -9.18], [9.18, -.10, -9.18], [9.18, -.10, 9.18], [-9.18, -.10, 9.18]];
+    const projected = top.map(p => this._project(...p));
+    const base = top.map(([x, , z]) => this._project(x, -1.62, z));
+    this._polygon(base, '#051013');
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      const gradient = ctx.createLinearGradient(projected[i][0], projected[i][1], base[i][0], base[i][1]);
+      gradient.addColorStop(0, '#1c363a'); gradient.addColorStop(1, '#0b171c');
+      this._polygon([projected[i], projected[j], base[j], base[i]], gradient, '#253e43', .8);
+    }
+    this._polygon(projected, '#173e42', '#457470', 1.4);
+    const bottomRim = top.map(([x, , z]) => this._project(x, -.43, z));
+    ctx.globalAlpha = .36;
+    this._polygon(bottomRim, null, '#5fc6b0', 1);
+    ctx.globalAlpha = 1;
+  }
+
+  _drawWater() {
+    const { h, points } = this;
+    const m = this.viewProjection, w = this.cssWidth, hh = this.cssHeight;
+    for (const z of DRAW_COORDS) for (const x of DRAW_COORDS) {
+      const i = z * SIZE + x, wx = x * DX - 9, wz = z * DX - 9, wy = h[i] * 1.6;
+      const clipW = m[3] * wx + m[7] * wy + m[11] * wz + m[15];
+      points[i * 3] = ((m[0] * wx + m[4] * wy + m[8] * wz + m[12]) / clipW * .5 + .5) * w;
+      points[i * 3 + 1] = (.5 - (m[1] * wx + m[5] * wy + m[9] * wz + m[13]) / clipW * .5) * hh;
+      points[i * 3 + 2] = clipW;
+    }
+    if (Math.abs(this.camera.azimuth - this.lastOrderAngle) > .025) {
+      const ex = this.eye[0], ez = this.eye[2];
+      this.cellOrder.sort((a, b) => (this.cells[a].wx - this.cells[b].wx) * ex + (this.cells[a].wz - this.cells[b].wz) * ez);
+      this.lastOrderAngle = this.camera.azimuth;
+    }
+    const ctx = this.context;
+    const sourceColors = this.speakers.map(s => ({ x: s.x, z: s.z, color: s.color, level: (s.enabled ? this._level(s.band) * s.gain : 0) }));
+    for (const cell of this.cellOrder) {
+      const { a, b, c, d, dx, dz, wx, wz } = this.cells[cell];
+      const sx = (h[b] + h[d] - h[a] - h[c]) * 1.6 / (2 * dx), sz = (h[c] + h[d] - h[a] - h[b]) * 1.6 / (2 * dz);
+      const norm = Math.sqrt(1 + sx * sx + sz * sz), nx = -sx / norm, ny = 1 / norm, nz = -sz / norm;
+      const height = (h[a] + h[b] + h[c] + h[d]) * .4;
+      const wave = Math.abs(sx) + Math.abs(sz);
+      const diffuse = Math.max(0, nx * -.32 + ny * .88 + nz * .34);
+      const reflection = Math.pow(Math.max(0, nx * .24 + ny * .91 + nz * .33), 45);
+      const ridge = Math.min(1.8, wave * 1.7);
+      let r = 14 + diffuse * 6 + reflection * 28 + ridge * 16;
+      let g = 46 + diffuse * 19 + reflection * 58 + ridge * 48;
+      let blue = 52 + diffuse * 19 + reflection * 50 + ridge * 44;
+      for (const source of sourceColors) {
+        const dist = Math.hypot(wx - source.x, wz - source.z);
+        const influence = Math.exp(-dist * .33) * (5 + ridge * 30) + Math.exp(-dist * 1.7) * source.level * 26;
+        r += source.color[0] * influence; g += source.color[1] * influence; blue += source.color[2] * influence;
+      }
+      if (this.look === 1) {
+        const t = .5 + .5 * Math.sin(height * 10 + wave * 1.4);
+        r = 10 + 36 * t + Math.max(0, height) * 175;
+        g = 35 + 110 * t;
+        blue = 80 + 55 * t - Math.max(0, height) * 55;
+      }
+      if (this.look === 2) { r = 7 + wave * 8; g = 25 + wave * 25; blue = 31 + wave * 20; }
+      const color = `rgb(${Math.min(255, r) | 0},${Math.min(255, g) | 0},${Math.min(255, blue) | 0})`;
+      ctx.beginPath(); ctx.moveTo(points[a * 3], points[a * 3 + 1]); ctx.lineTo(points[b * 3], points[b * 3 + 1]); ctx.lineTo(points[d * 3], points[d * 3 + 1]); ctx.lineTo(points[c * 3], points[c * 3 + 1]); ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+    // A fine grid catches the real displaced surface, making small ripple slopes legible.
+    ctx.strokeStyle = this.look === 2 ? '#67d5b677' : '#8ce6d014';
+    ctx.lineWidth = this.look === 2 ? .8 : .55;
+    const stride = this.look === 2 ? 1 : 2;
+    for (let row = 0; row < DRAW_SIZE; row += stride) {
+      const z = DRAW_COORDS[row];
+      ctx.beginPath();
+      for (const x of DRAW_COORDS) { const i = (z * SIZE + x) * 3; if (x === 0) ctx.moveTo(points[i], points[i + 1]); else ctx.lineTo(points[i], points[i + 1]); }
+      ctx.stroke();
+    }
+    for (let column = 0; column < DRAW_SIZE; column += stride) {
+      const x = DRAW_COORDS[column];
+      ctx.beginPath();
+      for (const z of DRAW_COORDS) { const i = (z * SIZE + x) * 3; if (z === 0) ctx.moveTo(points[i], points[i + 1]); else ctx.lineTo(points[i], points[i + 1]); }
+      ctx.stroke();
+    }
+    const corners = [[-9.1, -.08, -9.1], [9.1, -.08, -9.1], [9.1, -.08, 9.1], [-9.1, -.08, 9.1]].map(p => this._project(...p));
+    this._polygon(corners, null, '#7cb6aa99', 1.3);
+  }
+
+  _ring(x, y, z, radius, segments = 32) {
+    return Array.from({ length: segments }, (_, i) => { const a = i * Math.PI * 2 / segments; return this._project(x + Math.cos(a) * radius, y, z + Math.sin(a) * radius); });
+  }
+
+  _drawSpeaker(speaker, index) {
+    const ctx = this.context, { x, z, color } = speaker;
+    const level = speaker.enabled ? this._level(speaker.band) * speaker.gain : 0;
+    const y = this._sample(x, z) * 1.6 + .08;
+    const rgb = color.map(value => Math.round(value * 255));
+    const center = this._project(x, y, z), edge = this._project(x + .65, y, z);
+    const radius = Math.max(8, Math.hypot(edge[0] - center[0], edge[1] - center[1]));
+    ctx.save(); ctx.translate(center[0], center[1]); ctx.scale(1, Math.max(.22, Math.sin(this.camera.elevation)));
+    const glow = ctx.createRadialGradient(0, 0, radius * .3, 0, 0, radius * 3.2);
+    glow.addColorStop(0, `rgba(${rgb},${speaker.enabled ? .20 + level * .14 : .03})`); glow.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, radius * 3.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    const bottom = this._ring(x, y, z, .59), top = this._ring(x, y + .29, z, .59);
+    this._polygon(bottom, '#080e12', '#27383f', 1);
+    const front = top.filter((_, i) => (i / top.length * Math.PI * 2 - this.camera.azimuth + Math.PI * 4) % (Math.PI * 2) < Math.PI);
+    if (front.length > 2) {
+      const bottomFront = bottom.filter((_, i) => (i / top.length * Math.PI * 2 - this.camera.azimuth + Math.PI * 4) % (Math.PI * 2) < Math.PI).reverse();
+      this._polygon([...front, ...bottomFront], '#111f25', '#30444b', 1);
+    }
+    this._polygon(top, '#1b2c32', '#5a7778', 1);
+    ctx.save(); ctx.shadowBlur = speaker.enabled ? 5 + level * 5 : 0; ctx.shadowColor = `rgb(${rgb})`;
+    this._polygon(this._ring(x, y + .315, z, .53), '#0d191e', `rgba(${rgb},${speaker.enabled ? .75 + level * .25 : .22})`, 2);
+    ctx.restore();
+    const pulse = Math.sin(this.time * 10 + index) * .065 * level;
+    this._polygon(this._ring(x, y + .285 + pulse, z, .40), '#162329', '#45615f', 1.1);
+    this._polygon(this._ring(x, y + .18 + pulse, z, .29), '#0b151c', '#243f43', .6);
+    this._polygon(this._ring(x, y + .24 + pulse, z, .13), '#3f5356', '#7c9190', .5);
+    if (index === this.selected) this._polygon(this._ring(x, y + .01, z, .76), null, `rgba(${rgb},.42)`, 1);
+  }
+
+  render(now) {
+    this.resize(); this.updateCamera();
+    const elapsed = this.lastTime ? Math.min((now - this.lastTime) / 1000, .05) : 1 / 60;
+    this.lastTime = now;
+    const audioStart = performance.now();
+    this.audio.update(now / 1000);
+    const audioEnd = performance.now();
+    this.accumulator = this.paused ? 0 : this.accumulator + elapsed;
+    const steps = Math.min(6, Math.floor(this.accumulator / STEP));
+    this.accumulator -= steps * STEP;
+    for (let step = 0; step < steps; step++) { this.time += STEP; this._step(step === 0 ? this.impulses.shift() : null); }
+    const simEnd = performance.now();
+    const ctx = this.context;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (!this.background) {
+      this.background = ctx.createRadialGradient(this.cssWidth * .51, this.cssHeight * .48, 30, this.cssWidth * .5, this.cssHeight * .51, this.cssWidth * .7);
+      this.background.addColorStop(0, '#173035'); this.background.addColorStop(.6, '#0b1b21'); this.background.addColorStop(1, '#091114');
+    }
+    ctx.fillStyle = this.background; ctx.fillRect(0, 0, this.cssWidth, this.cssHeight);
+    this._drawPool(); this._drawWater();
+    const order = this.speakers.map((s, i) => ({ s, i, depth: this._project(s.x, 0, s.z)[2] })).sort((a, b) => b.depth - a.depth);
+    for (const { s, i } of order) this._drawSpeaker(s, i);
+    this.timings = { audio: audioEnd - audioStart, simulation: simEnd - audioEnd, paint: performance.now() - simEnd };
+    this.frame++;
+  }
+
+  dispose() { this.sourceMaps.clear(); }
+}
+
+return { SoftwareWaterEngine };
+})();
+const { AudioEngine } = sonicAudioModule;
+const { WaterEngine } = sonicGpuModule;
+const { SoftwareWaterEngine } = sonicSoftwareModule;
+const $=id=>document.getElementById(id);
+const bandNames={1:'Bass',2:'Mids',3:'Treble',6:'Full spectrum'};
+let engine, audio, running=true, readBusy=false, latestLevels=null, listening=false, microphoneBusy=false, toastTimer, backendLabel='WebGPU';
+let fpsFrames=0, fpsSince=performance.now(), fps=0;
+const spectrum=$('spectrum'), spectrumContext=spectrum.getContext('2d');
+document.querySelectorAll('.open-own-tab').forEach(link=>link.href=location.href);
+const dialog=$('about-dialog');
+$('about-button').onclick=$('help-button').onclick=$('compatibility-help').onclick=()=>dialog.showModal();
+$('close-about').onclick=()=>dialog.close();
+dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+$('reload-button').onclick=()=>location.reload();
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Fullscreen is unavailable here. Open the demo in its own tab.');}};
+window.addEventListener('error',event=>{if(!engine)showFatal(event.message||'The graphics engine could not start.');});
+
+function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000);}
+function showFatal(message){running=false;$('boot').hidden=true;$('fallback').hidden=false;$('fallback-message').textContent=message;$('engine-status').textContent='WebGPU unavailable';$('engine-status').classList.remove('ready');$('mic-button').disabled=true;}
+function micMessage(error){
+  const policy=document.permissionsPolicy||document.featurePolicy;
+  if(!window.isSecureContext)return 'The microphone needs a secure page. Open the HTTPS demo link in its own tab.';
+  if(policy?.allowsFeature&&!policy.allowsFeature('microphone'))return 'This embedded preview does not allow microphone access. Open the demo in its own tab, then click Enable microphone.';
+  if(error.name==='NotAllowedError'||error.name==='SecurityError')return 'Microphone permission was blocked. Open this page in its own tab, allow Microphone in the address-bar site controls, and try again.';
+  if(error.name==='NotFoundError')return 'No microphone was found. Connect or enable a microphone, then try again. The demo signal still works.';
+  if(error.name==='NotReadableError'||error.name==='AbortError')return 'The microphone could not start. Check that it is connected and not exclusively in use by another app, then try again.';
+  return error.message||'The microphone could not start. You can still explore with the demo signal.';
+}
+function audioError(error){const panel=$('audio-error');panel.replaceChildren(document.createTextNode(micMessage(error)));const link=document.createElement('a');link.href=location.href;link.target='_blank';link.rel='noopener';link.textContent='Open in its own tab';panel.append(link);panel.hidden=false;updateSource();}
+function updateSource(){
+  if(!audio)return;const live=audio.mode==='microphone',demo=audio.mode==='demo';
+  $('mic-button').classList.toggle('live',live);$('mic-button').querySelector('span').textContent=live?'Stop microphone':'Enable microphone';
+  $('source-state').textContent=live?'LIVE MIC':demo?'DEMO':'SILENT';$('source-state').classList.toggle('live',live);
+  $('source-caption').textContent=live?'LIVE MICROPHONE':demo?'DEMO SIGNAL':'SILENT · TRY A PEBBLE';
+  $('source-note').textContent=live?'Listening locally. Your mic is not played back.':'Your voice stays on this device.';
+  $('demo-button').setAttribute('aria-pressed',demo);$('listen-button').disabled=!demo;
+  if(!demo)listening=false;$('listen-button').setAttribute('aria-pressed',listening);$('listen-button').querySelector('span').textContent=listening?'Mute tone':'Listen';
+}
+function rebuildSpeakers(){
+  const list=$('speaker-list'),labels=$('speaker-labels');list.replaceChildren();labels.replaceChildren();
+  engine.speakers.forEach((s,i)=>{
+    const color=`rgb(${s.color.map(c=>Math.round(c*255)).join(',')})`;
+    const button=document.createElement('button');button.className='speaker-row'+(s.enabled?'':' muted');button.style.setProperty('--speaker',color);button.setAttribute('aria-pressed',i===engine.selected);button.setAttribute('aria-label',`Speaker ${s.id}, ${bandNames[s.band]}. Select then use arrow keys to move.`);button.dataset.index=i;
+    button.innerHTML='<span class="speaker-color"></span><span class="speaker-name"></span><span class="speaker-route"></span><span class="speaker-meter"></span>';
+    button.querySelector('.speaker-name').textContent=`Speaker ${String(s.id).padStart(2,'0')}`;button.querySelector('.speaker-route').textContent=bandNames[s.band];button.onclick=()=>selectSpeaker(i);button.onkeydown=event=>keyboardSpeaker(event,i);list.append(button);
+    const label=document.createElement('button');label.className='speaker-label'+(i===engine.selected?' selected':'')+(s.enabled?'':' muted');label.style.setProperty('--speaker',color);label.textContent=`${String(s.id).padStart(2,'0')} · ${bandNames[s.band].toUpperCase()}`;label.setAttribute('aria-label',`Drag speaker ${s.id}`);label.dataset.index=i;label.onpointerdown=event=>beginDrag(event,i);label.onpointermove=movePointer;label.onpointerup=finishPointer;label.onpointercancel=cancelPointer;label.onkeydown=event=>keyboardSpeaker(event,i);labels.append(label);
+  });
+  $('add-speaker').disabled=engine.speakers.length>=8;syncSelected();
+}
+function syncSelected(){const s=engine.speakers[engine.selected];if(!s)return;$('speaker-band').value=s.band;$('speaker-gain').value=s.gain;$('speaker-gain-value').value=Math.round(s.gain*100)+'%';$('mute-speaker').textContent=s.enabled?'Mute speaker':'Unmute speaker';$('mute-speaker').setAttribute('aria-pressed',!s.enabled);$('remove-speaker').disabled=engine.speakers.length<=1;}
+function selectSpeaker(index){engine.selected=index;document.querySelectorAll('.speaker-row').forEach((el,i)=>el.setAttribute('aria-pressed',i===index));document.querySelectorAll('.speaker-label').forEach((el,i)=>el.classList.toggle('selected',i===index));syncSelected();}
+function keyboardSpeaker(event,index){if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();selectSpeaker(index);const s=engine.speakers[index],step=event.shiftKey?.75:.25;engine.move(index,s.x+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),s.z+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0));}
+let pointer=null;
+function beginDrag(event,index){if(!engine||event.button>0)return;event.preventDefault();selectSpeaker(index);const hit=engine.unproject(event.clientX,event.clientY),speaker=engine.speakers[index];pointer={id:event.pointerId,index,startX:event.clientX,startY:event.clientY,lastX:event.clientX,lastY:event.clientY,moved:false,offsetX:hit?speaker.x-hit.x:0,offsetZ:hit?speaker.z-hit.z:0,target:event.currentTarget};event.currentTarget.setPointerCapture(event.pointerId);$('water').classList.add('dragging');}
+function movePointer(event){
+  if(!pointer||pointer.id!==event.pointerId){if(engine&&event.currentTarget===$('water'))$('water').style.cursor=engine.pick(event.clientX,event.clientY)>=0?'grab':'crosshair';return;}
+  const dx=event.clientX-pointer.lastX,dy=event.clientY-pointer.lastY;pointer.lastX=event.clientX;pointer.lastY=event.clientY;
+  if(Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY)>4)pointer.moved=true;
+  if(pointer.index>=0){const hit=engine.unproject(event.clientX,event.clientY);if(hit)engine.move(pointer.index,hit.x+pointer.offsetX,hit.z+pointer.offsetZ);}
+  else if(pointer.moved){engine.targetCamera.azimuth-=dx*.006;engine.targetCamera.elevation=Math.max(.28,Math.min(1.53,engine.targetCamera.elevation+dy*.005));$('perspective-view').setAttribute('aria-pressed','false');$('top-view').setAttribute('aria-pressed','false');}
+}
+function finishPointer(event){if(!pointer||pointer.id!==event.pointerId)return;if(pointer.index<0&&!pointer.moved){const p=engine.unproject(event.clientX,event.clientY);if(p&&Math.abs(p.x)<9&&Math.abs(p.z)<9)engine.drop(p.x,p.z,1.5);}cancelPointer(event);}
+function cancelPointer(event){if(pointer?.target?.hasPointerCapture?.(pointer.id))pointer.target.releasePointerCapture(pointer.id);pointer=null;$('water').classList.remove('dragging');}
+function setupControls(){
+  $('mic-button').onclick=async()=>{if(microphoneBusy)return;$('audio-error').hidden=true;if(audio.mode==='microphone'){audio.stopMicrophone();updateSource();return;}microphoneBusy=true;$('mic-button').disabled=true;$('mic-button').querySelector('span').textContent='Waiting for microphone…';try{await audio.startMicrophone();listening=false;updateSource();toast('Microphone connected. Speak or hum to make waves.');}catch(error){audioError(error);}finally{microphoneBusy=false;$('mic-button').disabled=false;updateSource();}};
+  $('demo-button').onclick=async()=>{try{await audio.setTestTone(audio.mode!=='demo',{audible:false});listening=false;$('audio-error').hidden=true;updateSource();}catch(error){audioError(error);}};
+  $('listen-button').onclick=async()=>{try{listening=!listening;await audio.setTestTone(true,{audible:listening});updateSource();}catch(error){listening=false;audioError(error);}};
+  $('input-gain').oninput=event=>{audio.gain=+event.target.value;$('gain-value').value=audio.gain.toFixed(1)+'×';};audio.gain=2;
+  $('add-speaker').onclick=()=>{engine.addSpeaker();rebuildSpeakers();toast('Speaker added. Drag it to a new position.');};
+  $('speaker-band').onchange=event=>{engine.speakers[engine.selected].band=+event.target.value;rebuildSpeakers();};
+  $('speaker-gain').oninput=event=>{engine.speakers[engine.selected].gain=+event.target.value;$('speaker-gain-value').value=Math.round(+event.target.value*100)+'%';};
+  $('mute-speaker').onclick=()=>{const s=engine.speakers[engine.selected];s.enabled=!s.enabled;rebuildSpeakers();};
+  $('remove-speaker').onclick=()=>{if(engine.speakers.length<=1)return;engine.speakers.splice(engine.selected,1);engine.selected=Math.max(0,engine.selected-1);rebuildSpeakers();};
+  $('wave-strength').oninput=event=>{engine.strength=+event.target.value;$('strength-value').value=engine.strength.toFixed(1)+'×';};
+  $('wave-tail').oninput=event=>{engine.persistence=+event.target.value/100;$('tail-value').value=engine.persistence<.35?'Short':engine.persistence<.8?'Medium':'Long';};
+  document.querySelectorAll('[data-look]').forEach(button=>button.onclick=()=>{engine.look=+button.dataset.look;document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',b===button));});
+  $('perspective-view').onclick=() =>{engine.setView('perspective');$('perspective-view').setAttribute('aria-pressed','true');$('top-view').setAttribute('aria-pressed','false');};
+  $('top-view').onclick=()=>{engine.setView('top');$('perspective-view').setAttribute('aria-pressed','false');$('top-view').setAttribute('aria-pressed','true');};
+  $('pause-button').onclick=()=>{engine.paused=!engine.paused;$('pause-button').setAttribute('aria-pressed',engine.paused);$('pause-button').querySelector('span').textContent=engine.paused?'Resume':'Pause';};
+  $('clear-button').onclick=()=>{engine.clear();toast('Water cleared. Active speakers will make new waves.');};
+  $('drop-button').onclick=()=>{if(engine.paused){toast('Resume the water to see the pebble ripple.');return;}engine.drop((Math.random()-.5)*9,(Math.random()-.5)*9,2);};
+  const canvas=$('water');canvas.onpointerdown=event=>{if(event.button>0)return;const index=engine.pick(event.clientX,event.clientY);if(index>=0){beginDrag(event,index);return;}pointer={id:event.pointerId,index:-1,startX:event.clientX,startY:event.clientY,lastX:event.clientX,lastY:event.clientY,moved:false,target:canvas};canvas.setPointerCapture(event.pointerId);canvas.classList.add('dragging');};canvas.onpointermove=movePointer;canvas.onpointerup=finishPointer;canvas.onpointercancel=cancelPointer;
+  canvas.addEventListener('wheel',event=>{event.preventDefault();engine.targetCamera.distance=Math.max(17,Math.min(43,engine.targetCamera.distance+event.deltaY*.018));},{passive:false});
+  canvas.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))keyboardSpeaker(event,engine.selected);else if(event.code==='Space'){event.preventDefault();$('pause-button').click();}});
+  new ResizeObserver(()=>engine.resize()).observe($('stage'));
+  audio.onError=audioError;audio.onEnded=()=>{updateSource();toast('The microphone stopped. You can reconnect or use the demo signal.');};
+  rebuildSpeakers();updateSource();
+}
+function drawSpectrum(){const ctx=spectrumContext,w=spectrum.width,h=spectrum.height;ctx.clearRect(0,0,w,h);const values=latestLevels?.spectrum;const colors=['#82dabb','#dca66f','#a99adc'];for(let i=0;i<64;i++){const value=Math.min(1,Math.pow((values?.[i]||0)*3,.65));const barHeight=Math.max(3,Math.min(1,value)*h*.92);const x=i*w/64;const frequency=60*Math.pow(Math.min(14000,(audio?.sampleRate||48000)*.45)/60,i/63);const band=frequency<250?0:frequency<2000?1:2;ctx.fillStyle=colors[band];ctx.globalAlpha=.35+Math.min(1,value)*.65;ctx.beginPath();ctx.roundRect(x,h-barHeight,w/64-3,barHeight,2);ctx.fill();}ctx.globalAlpha=1;}
+function updateMeters(){
+  if(!latestLevels)return;const raw=latestLevels.rawRms||0;$('rms-value').textContent=raw>1e-5?Math.round(20*Math.log10(raw))+' dBFS':'−∞ dBFS';
+  const levels={1:latestLevels.bass,2:latestLevels.mids,3:latestLevels.treble,6:latestLevels.overall};
+  document.querySelectorAll('.speaker-meter').forEach((el,i)=>{const s=engine.speakers[i];el.style.transform=`scaleX(${Math.min(1,(levels[s.band]||0)*s.gain*(s.enabled?1:0))})`;});
+}
+function frame(now){if(!running)return;try{engine.render(now);}catch(error){showFatal(error.message);audio.stopMicrophone();return;}
+  document.querySelectorAll('.speaker-label').forEach((label,i)=>{const s=engine.speakers[i],p=engine.project(s.x,.4,s.z);label.style.left=p.x+'px';label.style.top=(p.y+19)+'px';label.hidden=!p.visible;});
+  fpsFrames++;if(now-fpsSince>1000){fps=Math.round(fpsFrames*1000/(now-fpsSince));fpsFrames=0;fpsSince=now;$('engine-status').textContent=`${backendLabel} · ${fps} fps`;}
+  if(engine.frame%5===0&&!readBusy){readBusy=true;audio.readLevels().then(levels=>{if(levels){latestLevels=levels;drawSpectrum();updateMeters();}}).catch(error=>{console.warn('Audio meter readback unavailable:',error.message);}).finally(()=>readBusy=false);}
+  requestAnimationFrame(frame);
+}
+async function init(){
+  try{
+    let adapter=null;
+    if(navigator.gpu){try{adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)adapter=await navigator.gpu.requestAdapter();}catch(error){console.warn('WebGPU adapter unavailable:',error.message);}}
+    if(adapter){
+      const device=await adapter.requestDevice();
+      device.addEventListener('uncapturederror',event=>{console.error('WebGPU:',event.error);if(!running)return;showFatal('The GPU reported a problem: '+event.error.message);audio?.stopMicrophone();});
+      device.lost.then(info=>{if(!running)return;showFatal('The GPU connection was interrupted. Reload to reconnect. '+(info.message||''));audio?.stopMicrophone();});
+      audio=await new AudioEngine(device).init();engine=await new WaterEngine($('water'),device,audio).init();
+    }else{
+      backendLabel='CPU preview';audio=await new AudioEngine(null).init();engine=await new SoftwareWaterEngine($('water'),null,audio).init();
+      $('grid-caption').textContent='4,096 water cells';$('spectrum').setAttribute('aria-label','Live audio spectrum in CPU compatibility mode');
+      $('compatibility-note').hidden=false;$('engine-status').title='No WebGPU adapter is available here. This is the CPU compatibility mode.';
+    }
+    setupControls();$('boot').hidden=true;$('engine-status').classList.add('ready');$('engine-status').textContent=backendLabel+' · live';drawSpectrum();requestAnimationFrame(frame);
+  }catch(error){console.error(error);showFatal(error.message);}
+}
+window.addEventListener('pagehide',()=>{running=false;audio?.dispose();engine?.dispose();});
+// Museum portability: release active microphone input and audible playback when
+// this document is hidden. Returning never reactivates either without a gesture.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden' || !audio) return;
+  audio.stopMicrophone();
+  if (audio.audible) void audio.setTestTone(true, { audible: false });
+  listening = false;
+  updateSource();
+});
+
+init();
+
+})();
+
+</script>
+</body>
+</html>

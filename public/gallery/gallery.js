@@ -1,10 +1,13 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=frostbanner-ridge-20261218';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
 $('search').value = params.get('q') || '';
 const make = (tag, className, text) => {const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
 function illustratedThumbnail(item) {
+  if (item.path === 'frostbanner-ridge.html') return '/gallery/frostbanner-ridge.svg';
+  if (item.path === 'chimefall-pachinko.html') return '/gallery/chimefall-pachinko.svg';
+  if (item.path === 'arcana-spells.html') return '/gallery/arcana-spells.webp';
   let hash=0;for(const c of item.path)hash=(hash*31+c.charCodeAt(0))>>>0;
   const hue=hash%360;
   // Illustrations deliberately avoid pretending to be screenshots of live exhibits.
@@ -54,6 +57,7 @@ function render() {
       frame.loading = 'lazy';
       frame.setAttribute('title', item.title);
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      frame.setAttribute('allow', "microphone 'none'; camera 'none'");
       preview.append(frame, make('span','kind','LIVE EXHIBIT · IFRAME'));
     } else {
       const img=make('img');img.alt=item.image?item.title:'';img.loading='lazy';img.decoding='async';img.src=item.image?artworkUrl(item.path):illustratedThumbnail(item);img.onerror=()=>{img.onerror=null;img.src=illustratedThumbnail(item);};preview.append(img,make('span','kind',item.image?'IMAGE':'LIVE EXHIBIT · ILLUSTRATED THUMBNAIL'));
@@ -62,7 +66,7 @@ function render() {
     const actions=make('div','actions'),visit=make('a','visit','Visit in museum');visit.href=museumUrl(item.path);
     const copy=make('button','','Copy Link');copy.type='button';copy.setAttribute('aria-label',`Copy museum link for ${item.title}`);copy.onclick=()=>copyLink(item.path,copy);
     const full=make('a','full','Open Full Screen');full.href=artworkUrl(item.path);full.target='_blank';full.rel='noopener';full.setAttribute('aria-label',`Open ${item.title} full screen in a new tab`);
-    actions.append(visit,copy,full);body.append(make('p','category',item.category),title);if(item.description)body.append(make('p','description',item.description));body.append(make('p','path',item.path),actions);card.append(preview,body);fragment.append(card);
+    actions.append(visit,copy,full);body.append(make('p','category',item.category),title);if(item.description)for(const paragraph of item.description.split(/\n\s*\n/))body.append(make('p','description',paragraph));body.append(make('p','path',item.path),actions);card.append(preview,body);fragment.append(card);
   }
   $('grid').replaceChildren(fragment);$('empty').hidden=matches.length!==0;
   $('count').textContent=`${matches.length} of ${items.length} visualizations`;

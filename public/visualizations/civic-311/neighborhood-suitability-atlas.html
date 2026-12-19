@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neighborhood Suitability Atlas · Digital Pensieve</title>
+<meta name="description" content="Choose the sounds you want at home. Compare eight simulated Fridays on two sides of an apartment building and explore 50 NYC Open Data sources.">
+<style>
+:root{color-scheme:dark;--bg:#0c1520;--surface:#13212f;--ink:#f1eee4;--soft:#aebfcd;--green:#93e4cb;--gold:#ffce80;--edge:#314150;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main,header,footer{width:min(1210px,92%);margin:auto}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{color:var(--gold)}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button,input,select{min-width:0;border:1px solid var(--edge);background:#0f1c29;border-radius:8px;min-height:44px;padding:9px 12px}
+button:hover,select:hover,summary:hover{border-color:var(--green);color:var(--green)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:19px 0;font-size:13px}
+header{border-bottom:1px solid var(--edge)}
+header a,footer a{text-decoration:none}
+header a:first-child{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:650}
+.seal{width:24px;height:24px;border:1px solid var(--green);border-radius:50%;display:grid;place-items:center;transform:rotate(-28deg)}
+.seal:before{content:'';width:10px;height:18px;border-radius:50%;border:1px solid var(--green);box-shadow:4px 0 0 -1px var(--bg),4px 0 0 0 var(--green)}
+h1,h2,p,h3{margin:0}
+h1,h2,.headline{font:normal clamp(32px,4.3vw,63px)/1.05 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:clamp(28px,3vw,42px)}
+.intro{margin:clamp(22px,4vh,42px) 0 24px}
+.intro p{margin-top:11px;font-size:clamp(15px,1.35vw,19px);color:var(--soft)}
+.eyebrow{font:600 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.experiment{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,31%);border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:var(--surface)}
+.art{isolation:isolate;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 35% 97%,var(--glow),transparent 68%),linear-gradient(var(--sky),var(--horizon) 78%,#11212e);padding:22px 0 18px;--paper:#314963;--wire:#a4c5d8;--stone:#20384e;--shade:#152b40;--muteline:#50677a;--match:var(--gold)}
+[data-time="0"]{--sky:#263750;--horizon:#985e5b;--glow:#ef984959;--paper:#6a5d69;--stone:#453d52;--shade:#302c43;--wire:#efcab5;--muteline:#7e6b78}
+[data-time="1"]{--sky:#102139;--horizon:#274968;--glow:#b6688550}
+[data-time="2"]{--sky:#080f1b;--horizon:#142c47;--glow:#42598652;--paper:#25384c;--stone:#182a3c;--shade:#122030}
+#skyline{position:absolute;inset:0;height:100%;width:100%;z-index:-1;pointer-events:none}
+.art .row,.legend{padding:0 clamp(15px,2vw,28px)}
+.art .row{gap:8px}
+.plate{color:#deeaf3;font:12px var(--mono);letter-spacing:.05em}
+.nf-drawing{display:block;width:100%;max-width:920px;margin:auto;overflow:visible;font:500 14px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.nf-drawing text{fill:#fff7e5;paint-order:stroke;stroke:#15283c;stroke-width:3px;stroke-linejoin:round}
+.nf-drawing .text-small{font-size:12px}
+.nf-drawing path,.nf-drawing polygon{stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.nf-glass{transition:fill .28s}
+.nf-glass.on{filter:drop-shadow(0 0 3px #ffb153ab)}
+.floor{cursor:pointer;outline:none}
+.floor:hover .pane,.floor:focus-visible .pane,.floor.chosen .pane{stroke:var(--green);stroke-width:1.6}
+.legend{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:12px;color:#e4eaf1;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.key{width:8px;height:13px;background:var(--gold);box-shadow:0 0 6px #ffc57660}
+.key.other{background:#526a81;box-shadow:none;border:1px solid #96aabd}
+#controls{padding:clamp(18px,2.2vw,30px);display:grid;gap:17px;align-content:start;min-width:0}
+#controls h2{font:normal 28px/1.14 Georgia,serif;letter-spacing:-.025em}
+.times{display:flex;gap:4px;padding:3px;background:#0b1724;border-radius:10px}
+.times button{flex:1;border:none;background:none;padding:5px;min-height:39px;font-weight:600;font-size:14px}
+.times button[aria-pressed=true]{background:var(--green);color:#142934}
+.selectors{display:grid;gap:13px}
+label{display:grid;gap:6px;font-size:13px;font-weight:550}
+select{width:100%;font-size:15px}
+#result{border-top:1px solid var(--edge);padding-top:16px}
+#location{font:24px/1.15 Georgia,serif;margin:6px 0;color:var(--ink);letter-spacing:-.018em}
+#visits{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:13px 0 9px}
+#visits i{display:block;height:9px;border-radius:2px;background:var(--edge)}
+#visits .yes{background:var(--gold)}
+#detail,#score{font-size:14px}
+#detail,footer,.note{color:var(--soft)}
+#follow{padding:0;min-height:26px;background:none;border:none;border-radius:0;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.note{font-size:13px;max-width:88ch;margin:16px 0 0}
+section+section{margin-top:clamp(30px,6vh,60px);border-top:1px solid var(--edge);padding-top:30px}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:22px 0 34px}
+.ideas p{color:var(--soft);font-size:14px}
+.ideas h3{font:normal 23px Georgia,serif;color:var(--gold);margin:0 0 8px}
+.ideas blockquote{margin:0 0 7px;font-size:16px}
+#catalog{scroll-margin:20px}
+.filters{display:grid;grid-template-columns:1fr minmax(235px,33%);gap:12px;align-items:end;margin:22px 0 14px}
+#filtersummary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:13px;margin-bottom:16px}
+#filtersummary label{display:flex;align-items:center;gap:7px;cursor:pointer}
+input[type=checkbox]{min-height:0;width:17px;height:17px;accent-color:var(--green)}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{border:1px solid var(--edge);border-radius:10px;padding:18px;display:grid;gap:8px;align-content:start;background:#101d2a}
+article h3{font-size:17px;line-height:1.3}
+article h3 a{color:var(--ink);text-decoration:none}
+article p{font-size:14px;color:var(--soft)}
+article p strong{font-weight:500;color:var(--gold)}
+article .eyebrow{letter-spacing:.06em}
+article .question{color:var(--ink)}
+#more{margin:18px auto 0;width:100%}
+footer{padding:25px 0 38px}
+.inwall footer{padding-bottom:92px}
+#empty{margin:14px 0}
+@media(max-width:860px){
+.experiment{grid-template-columns:1fr}
+#controls{grid-template-columns:1fr 1fr;gap:12px 22px}
+#controls h2{align-self:center}
+#result{border-top:none;padding-top:0;align-self:center}
+#controls .times{align-self:center}
+.art{gap:15px}
+.ideas{gap:16px}
+}
+@media(max-width:600px){
+header{padding:14px 0;gap:8px;font-size:12px}
+main,header,footer{width:94%}
+h1{font-size:clamp(34px,9.6vw,50px)}
+.intro{margin:19px 0}
+.art{padding:15px 0;gap:5px}
+.art .row span{font-size:10px}
+.legend{font-size:11px;gap:6px 14px}
+#controls,.filters,#list,.ideas{grid-template-columns:1fr}
+#controls{padding:16px;gap:14px}
+#controls h2{font-size:24px}
+.selectors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+select,input{font-size:16px;padding:9px 5px}
+#result{border-top:1px solid var(--edge);padding-top:12px}
+#visits{margin:9px 0}
+#location{font-size:22px}
+.ideas{gap:24px}
+}
+@media(max-width:370px){.selectors{grid-template-columns:1fr}header .seal{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/gallery.html" target="_top"><i class="seal" aria-hidden="true"></i>Digital Pensieve</a>
+  <a href="#catalog">50 NYC datasets ↓</a>
+</header>
+<main id="nf-sound-study">
+  <div class="intro">
+    <h1>Neighborhood Suitability Atlas</h1>
+    <p>Can you enjoy a concert from your window and still get a quiet night’s sleep?</p>
+  </div>
+  <section class="experiment" aria-label="Sound preferences">
+    <div class="art" id="art" data-time="1">
+      <svg id="skyline" viewBox="0 0 800 470" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="row"><span class="eyebrow">Simulated block</span><span id="clock" class="plate">FRIDAY  /  9 PM</span></div>
+      <svg class="nf-drawing" role="group" aria-label="Compare the stage side and dog park side"></svg>
+      <div class="legend">
+        <span><i class="key"></i>Matching Friday</span><span><i class="key other"></i>Other Friday</span>
+        <span>— No checks</span>
+      </div>
+    </div>
+    <div id="controls">
+      <h2>What do you want to hear?</h2>
+      <div class="times" role="group" aria-label="Time on Friday">
+        <button aria-pressed="false">6 pm</button><button aria-pressed="true">9 pm</button><button aria-pressed="false">11 pm</button>
+      </div>
+      <div class="selectors">
+        <label>Live music
+          <select id="nf-music"><option value="1">Want to hear</option><option value="0">Avoid</option><option value="*">Either</option></select>
+        </label>
+        <label>Dogs barking
+          <select id="nf-bark"><option value="0">Avoid</option><option value="*">Either</option><option value="1">Want to hear</option></select>
+        </label>
+      </div>
+      <div id="result" aria-live="polite">
+        <div class="eyebrow" id="status"></div>
+        <p id="location"></p>
+        <div id="visits" aria-hidden="true"></div>
+        <p id="score"></p>
+        <p id="detail"></p>
+        <button id="follow" hidden>Return to best match</button>
+      </div>
+    </div>
+  </section>
+  <p class="note">Select a row of windows to inspect a floor. Each window represents one of eight simulated Fridays, in order. A light means both choices matched. The building and observations are fictional.</p>
+  <section>
+    <h2>What would you change?</h2>
+    <div class="ideas">
+      <div><h3>Keep this</h3><blockquote>“Please keep the Friday jazz in the plaza.”</blockquote><p>Compare how many people can walk to a show before and after a schedule change.</p></div>
+      <div><h3>Fix this</h3><blockquote>“The bass still reaches my window after ten.”</blockquote><p>Try pointing the speakers inward. Repeat the listening checks from the same windows.</p></div>
+      <div><h3>Add this</h3><blockquote>“Put a shaded bench by the bus stop.”</blockquote><p>Check where the afternoon shadow falls and how far people have to walk between seats.</p></div>
+    </div>
+  </section>
+  <section id="catalog">
+    <div class="row"><h2>NYC Open Data field guide</h2><button id="download">Download catalog ↓</button></div>
+    <p class="note">Explore 50 public sources for a real neighborhood study. A 311 report records what someone reported. A permit shows what was allowed. Neither tells you how loud it was inside an apartment. Treat gaps in reporting as unknown.</p>
+    <div class="filters">
+      <label>Search the catalog<input type="search" id="query" placeholder="Try parks, noise, shade or 311"></label>
+      <label>Topic<select id="group"><option value="">All topics</option></select></label>
+    </div>
+    <div id="filtersummary"><label><input type="checkbox" id="pilot">Only the six pilot sources</label><span aria-live="polite" id="count"></span></div>
+    <div id="list"></div>
+    <p id="empty" hidden>No matching datasets. <button id="clear">Clear filters</button></p>
+    <button id="more">Show more sources</button>
+  </section>
+</main>
+<footer><span>Digital Pensieve &nbsp; / &nbsp; Society &amp; democracy</span><a href="../nyc-311-sla-accountability.html">Related exhibit · NYC 311 — The Promise Clock ↗</a></footer>
+<script type="application/json" id="nyc">
+{
+  "title": "Helios · Neighborhood Fit",
+  "asOf": "2026-12-17",
+  "status": "proposal",
+  "proposedPublicDesignSlot": 50,
+  "city": "New York City",
+  "timeZone": "America/New_York",
+  "scope": "Catalog metadata and proposed uses only. Check schema, update time, geographic coverage and access terms for each source before ingestion.",
+  "sources": [
+    {
+      "id": "erm2-nwe9",
+      "title": "311 Service Requests from 2020 to Present",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/erm2-nwe9",
+      "evidence": "report",
+      "unit": "Request, filing time and location",
+      "question": "Which blocks see repeat late-night barking or loud music reports?",
+      "limit": "Group repeated reports. Filing time can differ from event time. Never infer silence from no reports.",
+      "pilot": true
+    },
+    {
+      "id": "fudw-fgrp",
+      "title": "NYC Parks Events Listing – Event Listing",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/fudw-fgrp",
+      "evidence": "schedule",
+      "unit": "Event, date, time and free admission flag",
+      "question": "Which parks have listed free Friday concerts?",
+      "limit": "Check the most recent event date. Count unique event occurrences, not rows after joining locations.",
+      "pilot": false
+    },
+    {
+      "id": "cpcm-i88g",
+      "title": "NYC Parks Events Listing – Event Locations",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/cpcm-i88g",
+      "evidence": "location",
+      "unit": "Event ID and location",
+      "question": "Which listed concerts are a short walk away?",
+      "limit": "Join the event listing by event_id. A single event can have multiple locations.",
+      "pilot": false
+    },
+    {
+      "id": "w3wp-dpdi",
+      "title": "NYC Parks Public Events – Upcoming 14 Days",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/w3wp-dpdi",
+      "evidence": "schedule",
+      "unit": "Public Parks events over the coming 14 days",
+      "question": "Where could I hear a concert in the park next weekend?",
+      "limit": "Filter events for music and verify the listing date. The calendar excludes many private venues.",
+      "pilot": true
+    },
+    {
+      "id": "tvpp-9vvx",
+      "title": "NYC Permitted Event Information",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/tvpp-9vvx",
+      "evidence": "permit",
+      "unit": "Approved event applications for the coming month",
+      "question": "Which streets might host a festival or market soon?",
+      "limit": "The permit window can include setup. Neither attendance nor audibility is known.",
+      "pilot": true
+    },
+    {
+      "id": "bkfu-528j",
+      "title": "NYC Permitted Event Information - Historical",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/bkfu-528j",
+      "evidence": "permit",
+      "unit": "Approved event applications since 2008",
+      "question": "Which blocks host recurring seasonal events?",
+      "limit": "Match repeat events carefully. An authorization does not confirm a performance.",
+      "pilot": false
+    },
+    {
+      "id": "6v4b-5gp4",
+      "title": "Public Programs Division Special Events",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/6v4b-5gp4",
+      "evidence": "program",
+      "unit": "Parks program, place, date and attendance where available",
+      "question": "Which outdoor programs have attracted audiences?",
+      "limit": "Limited to the reporting division. Avoid counting calendar entries for the same events twice.",
+      "pilot": false
+    },
+    {
+      "id": "u35m-9t32",
+      "title": "DCLA Cultural Organizations",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/u35m-9t32",
+      "evidence": "directory",
+      "unit": "Cultural organization and discipline",
+      "question": "Are music and theater groups based nearby?",
+      "limit": "A registered address can be an office. Confirm the performance site separately.",
+      "pilot": false
+    },
+    {
+      "id": "gzdv-qiga",
+      "title": "Completed Percent for Art projects with artist information",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/gzdv-qiga",
+      "evidence": "directory",
+      "unit": "Commissioned artwork and location",
+      "question": "Which walks pass public art?",
+      "limit": "This only covers one commissioning program. Confirm access and visibility.",
+      "pilot": false
+    },
+    {
+      "id": "6rrm-vxj9",
+      "title": "NYC Parks Monuments",
+      "group": "Sound, events and culture",
+      "url": "https://data.cityofnewyork.us/d/6rrm-vxj9",
+      "evidence": "directory",
+      "unit": "Individual monument or sculpture",
+      "question": "Where could a walk include sculptures in parks?",
+      "limit": "Coverage is limited to the Parks inventory. Paths and opening times need separate checks.",
+      "pilot": false
+    },
+    {
+      "id": "5zhs-2jue",
+      "title": "BUILDING",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/5zhs-2jue",
+      "evidence": "geometry",
+      "unit": "Footprint, ground elevation, roof height and building identifier (BIN)",
+      "question": "Which buildings could stand between the stage and my window?",
+      "limit": "Check missing heights and units. Window positions, insulation and indoor sound levels are unknown.",
+      "pilot": true
+    },
+    {
+      "id": "f888-ni5f",
+      "title": "Primary Land Use Tax Lot Output - Map (MapPLUTO)",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/f888-ni5f",
+      "evidence": "geometry",
+      "unit": "Tax lot polygon and land use by release",
+      "question": "Which residential lots adjoin industrial land?",
+      "limit": "Several buildings can share a lot. Land use alone says little about hours or activity.",
+      "pilot": false
+    },
+    {
+      "id": "rbx6-tga4",
+      "title": "DOB NOW: Build – Approved Permits",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/rbx6-tga4",
+      "evidence": "permit",
+      "unit": "Approved construction permit and site",
+      "question": "What building work has approval near this route?",
+      "limit": "The permit does not show active work. Check coverage of each work type.",
+      "pilot": false
+    },
+    {
+      "id": "g76y-dcqj",
+      "title": "DOB After Hour Variance Permits",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/g76y-dcqj",
+      "evidence": "permit",
+      "unit": "Building identifier, variance status and authorized time interval",
+      "question": "Which nearby jobs can work during my sleep hours?",
+      "limit": "Join by BIN and filter by status and time. Authorized work may never be audible.",
+      "pilot": true
+    },
+    {
+      "id": "ygpa-z7cr",
+      "title": "Housing Maintenance Code Complaints and Problems",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/ygpa-z7cr",
+      "evidence": "report",
+      "unit": "Building, housing problem and date received",
+      "question": "Where do winter heat complaints recur?",
+      "limit": "A complaint may list several problems. Keep apartment details out of public output.",
+      "pilot": false
+    },
+    {
+      "id": "wvxf-dwi5",
+      "title": "Housing Maintenance Code Violations",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/wvxf-dwi5",
+      "evidence": "inspection",
+      "unit": "Housing code violation and disposition",
+      "question": "Which maintenance issues did inspectors verify?",
+      "limit": "Check dates and status for corrections. An old violation may no longer describe the building.",
+      "pilot": false
+    },
+    {
+      "id": "eabe-havv",
+      "title": "DOB Complaints Received",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/eabe-havv",
+      "evidence": "report",
+      "unit": "Building complaint, inspection and disposition",
+      "question": "Where are building complaints followed by inspections?",
+      "limit": "Some complaints come from 311. Reconcile overlapping records before counting.",
+      "pilot": false
+    },
+    {
+      "id": "hg8x-zxpr",
+      "title": "Affordable Housing Production by Building",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/hg8x-zxpr",
+      "evidence": "program",
+      "unit": "Housing project and building since 2014",
+      "question": "Where has the city financed affordable homes near music venues?",
+      "limit": "Housing production gives no current availability or eligibility information.",
+      "pilot": false
+    },
+    {
+      "id": "5zyy-y8am",
+      "title": "NYC Building Energy and Water Data Disclosure for Local Law 84 2023 to Present (Data for Calendar Year 2022-Present)",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/5zyy-y8am",
+      "evidence": "disclosure",
+      "unit": "Reporting property and calendar year, starting in 2022",
+      "question": "Which comparable properties use less energy per square foot?",
+      "limit": "Property totals can span multiple buildings. Do not infer individual energy bills.",
+      "pilot": false
+    },
+    {
+      "id": "wz6d-d3jb",
+      "title": "Bedbug Reporting",
+      "group": "Buildings and housing",
+      "url": "https://data.cityofnewyork.us/d/wz6d-d3jb",
+      "evidence": "disclosure",
+      "unit": "Multiple dwelling and reporting year",
+      "question": "Which areas have recurring pest reports across several years?",
+      "limit": "Use aggregate trends only. Filings are self-reported, can be missing and describe past conditions.",
+      "pilot": false
+    },
+    {
+      "id": "hxx3-bwgv",
+      "title": "Dog Runs",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/hxx3-bwgv",
+      "evidence": "location",
+      "unit": "Individual fenced dog run",
+      "question": "How far would I walk to let my dog run off leash?",
+      "limit": "Use this for access only. The presence of a dog run says nothing about barking frequency.",
+      "pilot": true
+    },
+    {
+      "id": "j55h-3upk",
+      "title": "Playgrounds with Dedicated Children's Areas (DCAs)",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/j55h-3upk",
+      "evidence": "geometry",
+      "unit": "Dedicated play area within a park",
+      "question": "Can I reach a playground from the nearest park entrance?",
+      "limit": "Check active status and changes in mapping methods. The nearest polygon may sit behind a fence.",
+      "pilot": false
+    },
+    {
+      "id": "qnv7-p7a2",
+      "title": "NYC Parks Drinking Fountains",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/qnv7-p7a2",
+      "evidence": "location",
+      "unit": "Fountain point or group of attached fixtures",
+      "question": "Where could I refill water on a run?",
+      "limit": "Check the inventory date. The map does not confirm water is flowing today.",
+      "pilot": false
+    },
+    {
+      "id": "p78i-pat6",
+      "title": "GreenThumb Garden Info",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/p78i-pat6",
+      "evidence": "directory",
+      "unit": "Community garden",
+      "question": "Which blocks have a garden within walking distance?",
+      "limit": "Confirm visitor hours and membership requirements.",
+      "pilot": false
+    },
+    {
+      "id": "hn5i-inap",
+      "title": "Forestry Tree Points",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/hn5i-inap",
+      "evidence": "location",
+      "unit": "Tree and planting space",
+      "question": "Which walking routes have living street trees nearby?",
+      "limit": "Exclude removed or retired trees. Counts do not measure the size of the canopy.",
+      "pilot": false
+    },
+    {
+      "id": "he6d-2qns",
+      "title": "Land Cover Raster Data (2017) – 6in Resolution",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/he6d-2qns",
+      "evidence": "raster",
+      "unit": "Six-inch land cover grid from 2017",
+      "question": "Where was tree canopy concentrated?",
+      "limit": "Historical imagery needs an update. Estimating hourly shade also requires height and sun position.",
+      "pilot": false
+    },
+    {
+      "id": "9i7c-xyvv",
+      "title": "NYC Stormwater Flood Maps",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/9i7c-xyvv",
+      "evidence": "scenario",
+      "unit": "Flood extents under rainfall and sea-level scenarios",
+      "question": "Where might my route cross standing water during a downpour?",
+      "limit": "Keep scenarios separate. These maps cannot confirm current passability.",
+      "pilot": false
+    },
+    {
+      "id": "enfh-gkve",
+      "title": "Parks Properties",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/enfh-gkve",
+      "evidence": "geometry",
+      "unit": "Park property record",
+      "question": "How much parkland surrounds this block?",
+      "limit": "Property boundaries do not identify entrances. Avoid double counting overlapping polygons.",
+      "pilot": false
+    },
+    {
+      "id": "i7jb-7jku",
+      "title": "Public Restrooms",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/i7jb-7jku",
+      "evidence": "directory",
+      "unit": "Restroom, season, hours and accessibility where supplied",
+      "question": "Which restrooms are listed as accessible and open on my evening walk?",
+      "limit": "Flag missing hours and unexpected closures.",
+      "pilot": false
+    },
+    {
+      "id": "ckaz-6gaa",
+      "title": "NYC Parks Spray Showers",
+      "group": "Parks, water and shade",
+      "url": "https://data.cityofnewyork.us/d/ckaz-6gaa",
+      "evidence": "location",
+      "unit": "Spray shower site",
+      "question": "Where could children cool down on the way home?",
+      "limit": "Seasonal operation and current availability need confirmation.",
+      "pilot": false
+    },
+    {
+      "id": "uiay-nctu",
+      "title": "Open Streets Locations",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/uiay-nctu",
+      "evidence": "schedule",
+      "unit": "Street segment and approved days and hours",
+      "question": "Where could I walk on a pedestrian-priority street on Sunday?",
+      "limit": "Schedules can change and access rules vary. Do not assume every segment is closed to vehicles.",
+      "pilot": false
+    },
+    {
+      "id": "ct66-47at",
+      "title": "Bicycle and Pedestrian Counts",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/ct66-47at",
+      "evidence": "count",
+      "unit": "Counter, travel mode and time",
+      "question": "When does this path get busy?",
+      "limit": "Check the published time zone and sensor outages. Join to the sensor directory by sensor_id.",
+      "pilot": false
+    },
+    {
+      "id": "6up2-gnw8",
+      "title": "Bicycle and Pedestrian Count Sensors",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/6up2-gnw8",
+      "evidence": "location",
+      "unit": "Bicycle or pedestrian counter",
+      "question": "Which paths have actual count data?",
+      "limit": "Only some paths have counters. Flag missing coverage explicitly.",
+      "pilot": false
+    },
+    {
+      "id": "7ym2-wayt",
+      "title": "Automated Traffic Volume Counts",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/7ym2-wayt",
+      "evidence": "count",
+      "unit": "Road segment or bridge and 15-minute sample",
+      "question": "Where did evening vehicle counts run lower on comparable dates?",
+      "limit": "Sampling periods vary. A vehicle count does not establish a sound level.",
+      "pilot": false
+    },
+    {
+      "id": "mzxg-pwib",
+      "title": "New York City Bike Routes",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/mzxg-pwib",
+      "evidence": "geometry",
+      "unit": "Street segment and bicycle facility type",
+      "question": "Can I get to the park on protected lanes?",
+      "limit": "Filter by current status and check for gaps at intersections.",
+      "pilot": false
+    },
+    {
+      "id": "dimy-qyej",
+      "title": "Bicycle Parking Shelters",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/dimy-qyej",
+      "evidence": "location",
+      "unit": "Bicycle parking shelter",
+      "question": "Can I park my bike under cover near a show?",
+      "limit": "The location does not establish whether any spaces are free.",
+      "pilot": false
+    },
+    {
+      "id": "ufzp-rrqu",
+      "title": "Pedestrian Ramp Locations",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/ufzp-rrqu",
+      "evidence": "location",
+      "unit": "Curb ramp",
+      "question": "Which crossings along my route have mapped curb ramps?",
+      "limit": "A ramp does not prove a continuous step-free route or compliant slope.",
+      "pilot": false
+    },
+    {
+      "id": "de3m-c5p4",
+      "title": "Accessible Pedestrian Signal Locations",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/de3m-c5p4",
+      "evidence": "location",
+      "unit": "Pedestrian signal installation",
+      "question": "Which crossings offer audible or tactile signals?",
+      "limit": "Verify present operation. Installation records are not uptime logs.",
+      "pilot": false
+    },
+    {
+      "id": "jknp-skuy",
+      "title": "VZV Speed Humps",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/jknp-skuy",
+      "evidence": "location",
+      "unit": "Street segment and first installation date",
+      "question": "Which blocks received speed humps?",
+      "limit": "Check removals or replacements. Speed changes require separate evidence.",
+      "pilot": false
+    },
+    {
+      "id": "h9gi-nx95",
+      "title": "Motor Vehicle Collisions - Crashes",
+      "group": "Getting around",
+      "url": "https://data.cityofnewyork.us/d/h9gi-nx95",
+      "evidence": "report",
+      "unit": "Recorded crash, time and location where available",
+      "question": "Where have crashes been reported on my commute?",
+      "limit": "A comparison of crash rates also needs pedestrian or vehicle exposure.",
+      "pilot": false
+    },
+    {
+      "id": "rvih-nhyn",
+      "title": "Privately Owned Public Spaces (POPS)",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/rvih-nhyn",
+      "evidence": "directory",
+      "unit": "Publicly accessible private space, amenities and required hours",
+      "question": "Which plaza or indoor public space could I visit for a break?",
+      "limit": "Check current access. Public space can be noisy and hours vary by site.",
+      "pilot": false
+    },
+    {
+      "id": "yjub-udmw",
+      "title": "NYC Wi-Fi Hotspot Locations",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/yjub-udmw",
+      "evidence": "location",
+      "unit": "Hotspot, provider and type",
+      "question": "Where could I work outdoors with Wi-Fi?",
+      "limit": "Some access is limited. Check freshness, service availability and actual signal quality.",
+      "pilot": false
+    },
+    {
+      "id": "43nn-pn8j",
+      "title": "DOHMH New York City Restaurant Inspection Results",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/43nn-pn8j",
+      "evidence": "inspection",
+      "unit": "Restaurant, inspection date and violation where recorded",
+      "question": "What mix of restaurants has operated nearby?",
+      "limit": "Deduplicate businesses by CAMIS. Inspections do not provide opening hours, ambiance or current availability.",
+      "pilot": false
+    },
+    {
+      "id": "ji82-xba5",
+      "title": "Facilities Database",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/ji82-xba5",
+      "evidence": "directory",
+      "unit": "Facility or program site",
+      "question": "How close are libraries and community services?",
+      "limit": "Several programs can share a building. Check source dates and admission rules.",
+      "pilot": false
+    },
+    {
+      "id": "8vwk-6iz2",
+      "title": "NYC Farmers Markets",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/8vwk-6iz2",
+      "evidence": "schedule",
+      "unit": "Market, season, day and hours by year",
+      "question": "Which markets could I walk to on Saturday morning?",
+      "limit": "Filter by year and season. Verify current dates before making a trip.",
+      "pilot": false
+    },
+    {
+      "id": "ud4g-9x9z",
+      "title": "Recognized Shop Healthy Stores",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/ud4g-9x9z",
+      "evidence": "program",
+      "unit": "Store and recognition year",
+      "question": "Which nearby grocers have participated in Shop Healthy?",
+      "limit": "Coverage varies by neighborhood and program year. Awards do not measure current stock or prices.",
+      "pilot": false
+    },
+    {
+      "id": "crns-fw6u",
+      "title": "Directory of NYCHA Community Facilities",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/crns-fw6u",
+      "evidence": "directory",
+      "unit": "Community facility, program and status on NYCHA property",
+      "question": "Where can I find a nearby community program?",
+      "limit": "Confirm the status, schedule and participation rules with the operator.",
+      "pilot": false
+    },
+    {
+      "id": "s4kf-3yrf",
+      "title": "LinkNYC Kiosk Locations",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/s4kf-3yrf",
+      "evidence": "location",
+      "unit": "LinkNYC kiosk",
+      "question": "Where could I charge my phone during a walk?",
+      "limit": "Check deployment and operational status. Do not double count the same site in Wi-Fi data.",
+      "pilot": false
+    },
+    {
+      "id": "xmzf-uf2w",
+      "title": "BPL Branches",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/xmzf-uf2w",
+      "evidence": "directory",
+      "unit": "Brooklyn Public Library branch and listed hours",
+      "question": "Which library can I walk to after work in Brooklyn?",
+      "limit": "Only Brooklyn branches are included. Verify closures and current hours.",
+      "pilot": false
+    },
+    {
+      "id": "y5rm-wagw",
+      "title": "NYC Parks Pools",
+      "group": "Everyday destinations",
+      "url": "https://data.cityofnewyork.us/d/y5rm-wagw",
+      "evidence": "location",
+      "unit": "Parks indoor or outdoor swimming pool",
+      "question": "Where could I swim without taking the subway?",
+      "limit": "Filter by season. Check current operations, entry rules and hours.",
+      "pilot": false
+    }
+  ]
+}
+</script>
+<script>
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  const root=$('nf-sound-study'), scene=root.querySelector('.nf-drawing');
+  const music=$('nf-music'), bark=$('nf-bark'), times=[...document.querySelectorAll('.times button')];
+  let hour=1, focusRow=null;
+  if(window.frameElement?.closest('.canvas-slot')?.querySelector('.painting-actions'))document.body.classList.add('inwall');
+
+  // A decorative skyline drawn behind the schematic, independent of the observations.
+  let seed=338;
+  function rand(){ seed=seed*16807%2147483647; return seed/2147483647; }
+  let city='';
+  for(let j=0;j<86;j++){
+    city+='<circle cx="'+(rand()*800)+'" cy="'+(rand()*280)+'" r="'+(rand()+.24)+'" fill="#ffe8c8" opacity="'+(.2+rand()*.5)+'"/>';
+  }
+  for(let layer=0;layer<2;layer++){
+    for(let x=-8;x<800;){
+      const wid=18+rand()*31,top=257+layer*83+rand()*90;
+      city+='<rect x="'+x+'" y="'+top+'" width="'+wid+'" height="'+(471-top)+'" fill="#0d1c2d" opacity="'+(.29+layer*.31)+'"/>';
+      for(let y=top+8;y<441;y+=10)for(let dx=5;dx<wid-5;dx+=8){
+        if(rand()>.75)city+='<rect x="'+(x+dx)+'" y="'+y+'" width="3" height="4" fill="#ffc889" opacity="'+(.1+rand()*.21)+'"/>';
+      }
+      x+=wid+1;
+    }
+  }
+  $('skyline').innerHTML=city;
+  // Each digit is one paired observation. 0 = neither, 1 = music, 2 = barking, 3 = both.
+  const checks=[
+   [['11113331','13331311','13312313','23123231'],['00132103','02230213','22223212',null]],
+   [['11111113','11103111','10310311','30120131'],['01000001','00021000','02020200',null]],
+   [['10001100','00011000','00000020','20000002'],['00000000','00000200','02000002',null]]
+  ];
+  const paper='var(--paper)',stone='var(--stone)',shade='var(--shade)',wire='var(--wire)',thin='var(--muteline)',ink='var(--ink)';
+  let width=-1;
+  function draw(){
+    const px=Math.round(scene.getBoundingClientRect().width);
+    const w=Math.max(310,Math.min(px,745));
+    if(w<1||width===w)return;
+    width=w;
+    const c=w/2, tight=w<470, f=Math.min(145,Math.max(83,w*.246)), rise=f*.265, step=tight?33:37, peak=12, edge=peak+rise,front=edge+rise, ground=front+4*step;
+    const h=ground+(tight?91:75),pad=Math.min(w*.47,329),ext=Math.min(pad-f-7,115),stageX=c-f-ext*.54, stageY=ground+(tight?42:16),stageS=Math.min(1,Math.max(.68,w/660));
+    scene.setAttribute('viewBox','0 0 '+w+' '+h);
+    scene.style.height=(h*px/w)+'px';
+    const line=(d,col=wire,weight=.9)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+weight+'"/>';
+    const poly=(points,fill,stroke=wire)=>'<polygon points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".85"/>';
+    const label=(x,y,t,anchor='middle',small=false,id='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" '+(small?'class="text-small" ':'')+(id?'id="'+id+'" ':'')+'>'+t+'</text>';
+    function box(x,y,dx,dy,z,scale=.265,top=paper){
+      const a=[x,y],b=[x+dx,y+dx*scale],d=[x-dy,y+dy*scale],e=[x+dx-dy,y+(dx+dy)*scale],low=p=>[p[0],p[1]+z];
+      return poly([d,e,low(e),low(d)],stone)+poly([b,e,low(e),low(b)],shade)+poly([a,b,e,d],top);
+    }
+    function tree(x,y,s){
+      return '<g transform="translate('+x+' '+y+') scale('+s+')">'+
+       '<ellipse cy="1" rx="12" ry="3" fill="'+shade+'"/>'+
+       '<path d="M0 0V-29" fill="none" stroke="'+wire+'" stroke-width="2"/>'+
+       '<path d="M-2-8C-17-8-14-23-9-26C-10-39 5-44 9-29C17-25 14-10 3-8Z" fill="'+stone+'" stroke="'+wire+'" stroke-width=".85"/>'+
+       line('M0-5V-27M0-13L-7-21M0-17L7-24',wire,.8)+'</g>';
+    }
+    const parkGround=ground-5, sx=tight?Math.max(49,stageX):stageX;
+    let html='<title>Fridays matching your sound preferences</title>';
+    const base=[[c-pad,parkGround-14],[c-f-12,ground-rise-step+1],[c,ground-2*rise-26],[c+f+12,ground-rise-step+1],[c+pad,parkGround-14],[c+pad,stageY+5],[c+pad-80*stageS,stageY+29],[c,ground+(tight?47:41)],[c-pad+80*stageS,stageY+29],[c-pad,stageY+5]];
+    html+=poly(base,stone,thin);
+    html+=line('M'+(c-pad)+' '+(stageY+5)+'l'+(80*stageS)+' '+24+'L'+c+' '+(ground+(tight?47:41))+'L'+(c+pad-80*stageS)+' '+(stageY+29)+'l'+80*stageS+' -24',wire);
+    for(let side of [-1,1]){
+      const a=c+side*(f+27),far=c+side*pad;
+      html+=line('M'+(c+side*9)+' '+(ground+19)+'L'+a+' '+(ground-rise+14)+'L'+far+' '+(parkGround-14),thin);
+      for(let i=0;i<4;i++){
+        const x=c+side*(12+i*14), y=ground+20-i*3.7;
+        html+=line('M'+x+' '+y+'l'+(side*16)+' 8',thin,3.4);
+      }
+      if(!tight)html+=tree(far-side*12,ground-4,.87)+tree(far-side*40,ground-17,.63);
+    }
+    html+=box(c,peak,f,f,step*4);
+    html+=poly([[c-10,front-2.65],[c+10,front-2.65],[c+10,ground-2.65],[c,ground],[c-10,ground-2.65]],stone,'none');
+    for(let i=0;i<4;i++){
+      const top=front+step*i, ly=top-rise+step*.5;
+      for(let k=0;k<2;k++){
+        const sign=k?1:-1, dx=c+sign*f, outer=c+sign*(f+8);
+        const m=(f-26)/8;
+        let glasses='';
+        for(let n=0;n<8;n++){
+          const local=17+(k?n:7-n)*m, x=Math.min(sign*local,sign*(local+m-2.7));
+          glasses+='<rect class="nf-glass" x="'+x+'" y="6" width="'+(m-2.7)+'" height="'+(step-14)+'" fill="'+thin+'"/>';
+        }
+        const mark=k+'-'+i;
+        html+='<g id="nf-panel-'+mark+'" class="floor" data-mark="'+mark+'" tabindex="0" role="button"><g transform="matrix(1 '+(-sign*.265)+' 0 1 '+c+' '+top+')"><rect class="pane" x="'+(k?12:-f+5)+'" y="1" height="'+(step-2)+'" width="'+(f-17)+'" rx="3" fill="transparent"/>'+glasses+
+          line('M'+(sign*14)+' '+(step-5)+'H'+sign*(f-7),wire,.85)+
+          line('M'+(sign*12)+' '+step+'H'+sign*f,thin,.8)+'</g></g>';
+        html+=line('M'+(dx+sign*4)+' '+ly+'H'+(outer+sign*5),wire)+label(outer+sign*10,ly+4,'',k?'start':'end',false,'nf-count-'+mark);
+      }
+      html+=label(c,top+step*.5+3,4-i,'middle',true);
+    }
+    html+=poly([[c-f-3,edge-3],[c,front-3],[c+f+3,edge-3],[c+f+3,edge+1],[c,front+1],[c-f-3,edge+1]],shade);
+    html+=poly([[c,peak-4],[c+f+3,edge-3],[c,front-3],[c-f-3,edge-3]],paper);
+    html+=poly([[c,peak+1],[c+f-14,edge-3],[c,front-7],[c-f+14,edge-3]],stone,thin);
+    html+=box(c-f*.21,peak+rise*.22,f*.34,f*.21,rise*.42);
+    html+=box(c+f*.36,peak+rise*.62,f*.18,f*.22,rise*.22);
+    for(let n=0;n<3;n++)html+=line('M'+(c+f*.2+n*4)+' '+(peak+rise*.72+n*1.06)+'l'+(f*.135)+' '+f*.0358,wire,.75);
+    const sideY=tight?19:edge-12;
+    html+=label(tight?8:c-f-17,sideY,'Stage side',tight?'start':'end',tight);
+    html+=label(tight?w-8:c+f+17,sideY,'Dog park side',tight?'end':'start',tight);
+    // Park bandstand, canopy, two speakers and a microphone stand.
+    html+='<g transform="translate('+sx+' '+stageY+') scale('+stageS+')">';
+    html+=box(-18,-17,64,28,5,.29);
+    html+=line('M-44-9V-52M19 9V-34M44 2V-41M-17-17V-61',wire,1.6);
+    html+=poly([[-47,-53],[-17,-64],[49,-44],[19,-33]],paper)+poly([[-47,-53],[19,-33],[19,-28],[-47,-48]],shade)+poly([[19,-33],[49,-44],[49,-39],[19,-28]],stone);
+    for(const dx of [-31,18]){
+      const yy=-11+(dx+31)*.29;
+      html+='<g transform="translate('+dx+' '+yy+')">'+box(0,-20,10,6,17,.29,shade)+
+        '<circle cx="-1" cy="-8" r="3.3" fill="'+wire+'"/><circle cx="-1" cy="-15" r="1.8" fill="'+wire+'"/></g>';
+    }
+    html+=line('M-9-4h12M-3-4v-21l7-1M-6-24l6-2',ink,1.2);
+    html+='</g>';
+    // Fenced exercise area, dog and trees.
+    html+='<g transform="translate('+(w-sx)+' '+stageY+') scale('+stageS+')">';
+    html+=poly([[-52,0],[10,-20],[51,-4],[-10,17]],shade,wire);
+    function fence(x,y,dx,dy,n){
+      let d='M'+x+' '+(y-13)+'l'+dx+' '+dy+'M'+x+' '+(y-6)+'l'+dx+' '+dy;
+      for(let j=0;j<=n;j++)d+='M'+(x+j*dx/n)+' '+(y+j*dy/n)+'v-14';
+      return line(d,wire,.95);
+    }
+    html+=fence(-52,0,62,-20,8)+fence(10,-20,41,16,6)+tree(17,-9,.95)+tree(34,-6,.65);
+    html+='<path fill="'+wire+'" d="M-20-12l-4-3v4l-5 2 1 3 5 1 2 9h2l1-6h8l1 6h2l2-10 4-4-1-2-6 4h-9Z"/>';
+    html+=fence(-52,0,42,17,6)+fence(-10,17,61,-21,8)+'</g>';
+    if(!tight){
+      html+=tree(c-f*.52,ground+12,.77)+tree(c+f*.53,ground+10,.78);
+    }
+    scene.innerHTML=html;
+    refresh();
+  }
+
+  function assess(v,m,d){
+    if(v===null)return null;
+    const checks=[...v].map(Number);
+    const matches=checks.map(n=>(m==='*'||(n&1)===+m)&&(d==='*'||(n>>1)===+d));
+    return {matches,score:matches.filter(Boolean).length,music:checks.filter(n=>n&1).length,bark:checks.filter(n=>n&2).length};
+  }
+  function refresh(){
+    if(width<1)return;
+    const rows=[];
+    $('art').dataset.time=hour;
+    times.forEach((el,i)=>el.setAttribute('aria-pressed',i===hour));
+    $('clock').textContent='FRIDAY  /  '+times[hour].textContent.toUpperCase();
+    checks[hour].forEach((floors,k)=>floors.forEach((v,i)=>{
+      const key=k+'-'+i, band=$('nf-panel-'+key), cnt=$('nf-count-'+key);
+      const data=assess(v,music.value,bark.value);
+      const place=(k?'Dog park side':'Stage side')+' · Floor '+(4-i);
+      band.setAttribute('aria-label',place+(data?' · '+data.score+' of 8 matches':' · No checks'));
+      band.querySelectorAll('.nf-glass').forEach((p,j)=>{
+        const lit=Boolean(data?.matches[j]);
+        p.classList.toggle('on',lit);
+        p.setAttribute('fill',!data?'#112133':lit?'var(--match)':thin);
+      });
+      cnt.textContent=data?data.score+'/8':'—';
+      rows.push({key,band,place,data});
+    }));
+    const high=Math.max(...rows.map(r=>r.data?.score??-1));
+    const wins=rows.filter(r=>r.data?.score===high);
+    const selected=rows.find(r=>r.key===focusRow)||wins[0];
+    const {place,data}=selected;
+    rows.forEach(r=>{
+      r.band.classList.toggle('chosen',r===selected);
+      r.band.setAttribute('aria-pressed',r===selected);
+    });
+    $('status').textContent=focusRow?'Selected floor':high===0?'No matches · Example floor':wins.length===1?'Best match':'Tied for best · 1 of '+wins.length;
+    $('location').textContent=place;
+    $('visits').replaceChildren(...(data?.matches||[]).map(on=>{
+      const bar=document.createElement('i'); if(on)bar.className='yes';return bar;
+    }));
+    $('score').textContent=data?data.score+' of 8 Fridays matched':'No listening checks';
+    $('detail').textContent=data?'Music on '+data.music+'/8 · Barking on '+data.bark+'/8':'Sound at this location is unknown.';
+    $('follow').hidden=!focusRow;
+  }
+  times.forEach((el,i)=>el.onclick=()=>{hour=i;refresh()});
+  for(const el of [music,bark])el.onchange=refresh;
+  function selectRow(e){
+    const row=e.target.closest('.floor');
+    if(!row)return;
+    e.preventDefault();
+    focusRow=focusRow===row.dataset.mark?null:row.dataset.mark;
+    refresh();
+  }
+  scene.addEventListener('click',selectRow);
+  scene.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')selectRow(e)});
+  $('follow').onclick=()=>{focusRow=null;refresh();times[hour].focus()};
+  new ResizeObserver(draw).observe(root);
+  draw();
+
+  const catalog=JSON.parse($('nyc').textContent);
+  const entries=catalog.sources.slice().sort((a,b)=>Number(b.pilot)-Number(a.pilot));
+  const group=$('group'), query=$('query'), pilot=$('pilot');
+  for(const name of new Set(catalog.sources.map(s=>s.group)))group.add(new Option(name,name));
+  function node(tag,txt,cls){
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    el.textContent=txt;
+    return el;
+  }
+  function card(s){
+    const item=document.createElement('article');
+    const link=node('a',s.title+' ↗');
+    link.href=s.url;link.target='_blank';link.rel='noopener noreferrer';
+    const h=document.createElement('h3');h.append(link);
+    const caveat=node('p',s.limit);
+    caveat.prepend(node('strong','Limit · '));
+    item.append(node('div',(s.pilot?'Pilot  /  ':'')+s.evidence+'  /  '+s.id,'eyebrow'),h,node('p',s.question,'question'),node('p',s.unit),caveat);
+    return item;
+  }
+  function filter(){
+    const terms=query.value.toLowerCase().trim().split(/\s+/);
+    return entries.filter(s=>(!group.value||s.group===group.value)&&(!pilot.checked||s.pilot)&&terms.every(t=>Object.values(s).join(' ').toLowerCase().includes(t)));
+  }
+  let limit=6;
+  function render(){
+    const matches=filter(), shown=matches.slice(0,limit);
+    $('list').replaceChildren(...shown.map(card));
+    $('count').textContent=shown.length+' of '+matches.length+' sources shown';
+    $('empty').hidden=matches.length>0;
+    $('more').hidden=shown.length===matches.length;
+    $('more').textContent='Show '+Math.min(10,matches.length-shown.length)+' more sources';
+  }
+  const reset=()=>{limit=6;render()};
+  query.oninput=group.onchange=pilot.onchange=reset;
+  $('more').onclick=()=>{limit+=10;render()};
+  $('clear').onclick=()=>{query.value=group.value='';pilot.checked=false;reset();query.focus()};
+  $('download').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(catalog,null,2)],{type:'application/json'}));
+    a.download='NYC-Open-Data-50.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  };
+  render();
+})();
+</script>
+</body>
+</html>

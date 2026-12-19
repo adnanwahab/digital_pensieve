@@ -361,6 +361,72 @@
   </div>
   <div id="fade" aria-hidden="true"></div>
 
+  <script id="museum-startup-status">
+    // This has no module dependencies: it can report a failed renderer import as
+    // well as a GPU startup failure, even before the scene module can run.
+    (() => {
+      let failure = null, started = false, ready = false;
+      const origin = location.origin;
+      let embeddedParent = null;
+      try {
+        if (window.parent !== window && /^https?:\/\//.test(origin) && window.parent.location.origin === origin) embeddedParent = window.parent;
+      } catch { /* A cross-origin embed receives no museum status or details. */ }
+      const report = () => {
+        if (embeddedParent && failure) embeddedParent.postMessage({ type: 'pensieve:decorator:unavailable', ...failure }, origin);
+      };
+      function unavailable(reason, message) {
+        if (ready || failure) return;
+        failure = { reason, message };
+        document.documentElement.dataset.museumStatus = 'unavailable';
+        document.documentElement.dataset.museumFailureReason = reason;
+        const panel = document.getElementById('err'), text = document.getElementById('errMsg');
+        if (panel) panel.hidden = false;
+        if (text) text.textContent = message;
+        report();
+      }
+      const criticalPaths = ['/vendor/three.module.js', '/vendor/CSS3DRenderer-r128.js',
+        '/mueseum-mode/painting-links.js', '/mueseum-mode/decorator-bridge.js', '/voice-decorator/validation.js'];
+      function isSceneSource(source) {
+        if (typeof source !== 'string' || !source) return false;
+        try {
+          const url = new URL(source.replace(/:\d+(?::\d+)?$/, ''), location.href);
+          if (url.origin !== origin) return false;
+          return url.pathname === location.pathname ? 'scene' : criticalPaths.includes(url.pathname) ? 'module' : false;
+        } catch { return false; }
+      }
+      window.__museumStartup = {
+        begin() { started = true; },
+        unavailable,
+        ready() {
+          ready = true; failure = null;
+          document.documentElement.dataset.museumStatus = 'ready';
+          delete document.documentElement.dataset.museumFailureReason;
+        },
+      };
+      addEventListener('message', event => {
+        // The studio may attach its listener after a fast failure. A getState
+        // ping receives the stored failure instead of waiting for a ready event.
+        if (event.source === embeddedParent && event.origin === origin && event.data?.type === 'pensieve:decorator') report();
+      });
+      addEventListener('error', event => {
+        if (ready || failure) return;
+        if (event.target?.tagName === 'SCRIPT' && event.target.id === 'museum-scene') {
+          unavailable('module', 'The 3D museum renderer could not load. You can still browse the collection or open a painting.');
+        } else if ((started && isSceneSource(event.filename)) || isSceneSource(event.filename) === 'module') {
+          unavailable(started ? 'initialization' : 'module', 'The 3D museum could not finish starting. You can still browse the collection or open a painting.');
+        }
+      }, true);
+      addEventListener('unhandledrejection', event => {
+        if (ready || failure) return;
+        const stack = typeof event.reason?.stack === 'string' ? event.reason.stack : '';
+        const sources = stack.match(/https?:\/\/[^\s)]+/g) || [];
+        if (sources.some(source => isSceneSource(source) === 'module' || (started && isSceneSource(source)))) {
+          unavailable(started ? 'initialization' : 'module', 'The 3D museum could not finish starting. You can still browse the collection or open a painting.');
+        }
+      });
+    })();
+  </script>
+
   <script type="importmap">
     {
       "imports": {
@@ -373,7 +439,7 @@
   <script type="module" src="/mueseum-mode/pensieve-calendar.js?v=1"></script>
 
   <script type="module">
-    import { paintingPath, framePath, copyPaintingLink } from '/mueseum-mode/painting-links.js';
+    import { paintingPath, framePath, copyPaintingLink, paintingFrameAllow } from '/mueseum-mode/painting-links.js?v=decorator-3';
     const select = document.getElementById('ballotArtwork');
     const full = document.getElementById('painting-full');
     const status = document.getElementById('painting-link-status');
@@ -402,21 +468,33 @@
           const copy = document.createElement('button'); copy.textContent = 'Copy Link';
           const link = document.createElement('a'); link.textContent = 'Open Full Screen'; link.href = paintingPath(file); link.target = '_blank'; link.rel = 'noopener'; link.style.color = 'white';
           const message = document.createElement('span'); message.setAttribute('role', 'status'); copy.onclick = () => copyPaintingLink(file, message);
-          const frame = document.createElement('iframe'); frame.title = file; frame.src = framePath(file); frame.allow = 'camera; fullscreen'; frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
+          const frame = document.createElement('iframe'); frame.title = file; frame.allow = paintingFrameAllow(file, true); frame.src = framePath(file); frame.style.cssText = 'display:block;width:100%;height:calc(100% - 45px);border:0;margin-top:12px;background:white';
+          dialog.addEventListener('close', () => {
+            frame.allow = paintingFrameAllow(file, false);
+            frame.src = 'about:blank'; // Stop microphone tracks when the live viewer closes.
+            dialog.remove();
+            window.dispatchEvent(new CustomEvent('museum:viewer-closed'));
+          });
           dialog.append(close, ' ', copy, ' ', link, ' ', message, frame); document.body.append(dialog); dialog.showModal();
+          window.dispatchEvent(new CustomEvent('museum:viewer-opened'));
         }
       } catch { showLinkError('Could not load painting. Open the gallery to retry.'); }
     }
   </script>
-  <script type="module">
+  <script type="module" id="museum-scene">
     import * as THREE from 'three';
-    import { paintingPath, framePath, copyPaintingLink, isStillImage } from '/mueseum-mode/painting-links.js';
+    import { paintingPath, framePath, copyPaintingLink, isStillImage, paintingFrameAllow, isVoicePainting } from '/mueseum-mode/painting-links.js?v=decorator-3';
+    import { installMuseumDecoratorBridge } from '/mueseum-mode/decorator-bridge.js?v=decorator-3';
     import { CSS3DRenderer, CSS3DObject } from '/vendor/CSS3DRenderer-r128.js';
 
+    window.__museumStartup?.begin();
     const T = THREE;
     const errEl = document.getElementById('err');
     const errMsgEl = document.getElementById('errMsg');
-    function fail(msg){ errEl.hidden = false; errMsgEl.textContent = msg; }
+    function fail(msg, reason = 'initialization'){
+      errEl.hidden = false; errMsgEl.textContent = msg;
+      window.__museumStartup?.unavailable(reason, msg);
+    }
 
     const coarse = matchMedia('(pointer:coarse)').matches;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -548,7 +626,7 @@
     try {
       gl = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (e) {
-      fail('This browser could not start WebGL, which the hall needs. Try a recent desktop browser.');
+      fail('This browser could not start WebGL, which the 3D hall needs. Browse the collection or try a local browser with graphics acceleration.', 'webgl');
       throw e;
     }
     gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75));
@@ -749,6 +827,9 @@
     [-200, 200].forEach(x => addBox(7, 5, L - 150, railMat, x, H - 2.5, Z_MID, false, false));
 
     /* ---------- lights ---------- */
+    // Display state is applied to existing scene objects. The animation loop keeps
+    // honoring it, without rebuilding the museum or restarting any painting.
+    const museumAppearance = { intensity: 1, sky: null, background: null };
     const hemi = new T.HemisphereLight(0x5a6e8a, 0x15100c, .32); scene.add(hemi);
     const LDIR = new T.Vector3(5, 22, 6).normalize();
     const sky = new T.DirectionalLight(0x9db8ff, .95);
@@ -877,6 +958,7 @@
     });
 
     function prettyTitle(file){
+      if (file === 'symphonia-last-seraph.html') return 'Symphonia · The Last Seraph';
       let name = file;
       try { name = decodeURI(file); } catch {}
       const base = name.replace(/\/index\.html$/i, '').replace(/\.[^./]+$/, '').split('/').filter(Boolean).pop() || 'Untitled';
@@ -903,10 +985,11 @@
       const g = new T.Group(); g.position.copy(pos); g.rotation.y = rotY; scene.add(g);
       const fw = frame === 'gold' ? 12 : 8, depth = 8;
       const fmat = frame === 'gold' ? goldMat : frame === 'wood' ? woodMat : blackMat;
+      const surround = new T.Group(); g.add(surround);
       [[w + 2 * fw, fw, 0, h / 2 + fw / 2], [w + 2 * fw, fw, 0, -h / 2 - fw / 2], [fw, h, -w / 2 - fw / 2, 0], [fw, h, w / 2 + fw / 2, 0]]
-        .forEach(([bw, bh, bx, by]) => { const m = mesh(new T.BoxGeometry(bw, bh, depth), fmat); m.position.set(bx, by, depth / 2); g.add(m); });
-      const back = mesh(new T.BoxGeometry(w, h, depth * .5), woodMat); back.position.z = depth * .25; g.add(back);
-      const hole = new T.Mesh(new T.PlaneGeometry(w - 1, h - 1), holeMat); hole.position.z = depth * .52; hole.renderOrder = 1; g.add(hole);
+        .forEach(([bw, bh, bx, by]) => { const m = mesh(new T.BoxGeometry(bw, bh, depth), fmat); m.position.set(bx, by, depth / 2); surround.add(m); });
+      const back = mesh(new T.BoxGeometry(w, h, depth * .5), woodMat); back.position.z = depth * .25; surround.add(back);
+      const hole = new T.Mesh(new T.PlaneGeometry(w - 1, h - 1), holeMat); hole.position.z = depth * .52; hole.renderOrder = 1; surround.add(hole);
 
       const ex = {
         kind: 'painting', artwork: ballotArtwork ? artwork : null, index,
@@ -941,6 +1024,7 @@
       iframe.dataset.src = srcUrl || framePath(artwork);
       iframe.allow = 'camera; fullscreen';
       iframe.dataset.active = '0';
+      iframe.allow = paintingFrameAllow(artwork, false, iframe.dataset.src);
       if (ballotArtwork) iframe.dataset.artwork = artwork;
       iframe.title = iframeTitle || `Mueseum painting ${index + 1}: ${artwork}`;
       hookIframe(iframe);
@@ -966,7 +1050,8 @@
       exhibits.push(ex);
       const entry = { iframe, center: ex.center, radius: Math.hypot(w, h) / 2, active: false, lastSeen: 0 };
       iframeEntries.push(entry);
-      ex.frame = { entry, slot, originalSrc: null };   // /edits swaps forks into this frame
+      ex.frame = { entry, slot, originalSrc: null, object: obj, surround, plaque: plq,
+        baseScale: scale, baseWidth: w, baseHeight: h, baseBorder: fw, baseRadius: entry.radius };
       ex.group = g; ex.dims3 = { w, h, fw };           // and hangs a "✦ n forks" badge under it
     }
 
@@ -1386,7 +1471,7 @@
           const free = want.find(s => !basinLights.some(o => o.userData.slot === s));
           if (free) { u.slot = free; u.f = 0; l.position.set(free.xc, UP + 150, free.bz); l.color.set(free.room.color || '#a9c4ff'); }
         } else if (want.includes(u.slot)) u.f = Math.min(1, u.f + dt * 1.5);
-        l.intensity = 1.5 * u.f;
+        l.intensity = 1.5 * u.f * museumAppearance.intensity;
       });
     }
 
@@ -1600,6 +1685,7 @@
       const changed = activeBallotArtwork !== artwork;
       if (ballotArtworkEl.value !== artwork) ballotArtworkEl.value = artwork;
       activeBallotArtwork = artwork;
+      refreshActivePaintingAccess();
       window.dispatchEvent(new CustomEvent('museum:selection', { detail: { artwork } }));
       activeConceptIndex = conceptIndexForArtwork(artwork);
       updateVoteButtonLabel(artwork);
@@ -1656,7 +1742,13 @@
     let modeKey = 'moon';
     const cur = { sky: modes.moon.sky.clone(), skyI: modes.moon.skyI, bg: modes.moon.bg.clone(), hemi: modes.moon.hemi, shaft: modes.moon.shaft.clone(), shaftS: modes.moon.shaftS, exp: modes.moon.exp, dim: modes.moon.dim };
     const bMoon = document.getElementById('b-moon'), bSun = document.getElementById('b-sun'), bBeams = document.getElementById('b-beams');
-    function setMode(k){ modeKey = k; bMoon.setAttribute('aria-pressed', k === 'moon'); bSun.setAttribute('aria-pressed', k === 'sun'); }
+    function setMode(k, keepAppearance = false){
+      modeKey = k;
+      // The museum's own daylight/moonlight controls keep working after a voice
+      // theme. They take back the light palette without touching wall colors.
+      if (!keepAppearance) { museumAppearance.sky = null; museumAppearance.background = null; }
+      bMoon.setAttribute('aria-pressed', k === 'moon'); bSun.setAttribute('aria-pressed', k === 'sun');
+    }
     bMoon.addEventListener('click', () => setMode('moon'));
     bSun.addEventListener('click', () => setMode('sun'));
     bBeams.addEventListener('click', () => {
@@ -1771,7 +1863,7 @@
         win.__museumHooked = true;
         win.addEventListener('keydown', onMoveKeyDown, true);
         win.addEventListener('keyup', onMoveKeyUp, true);
-        doc.addEventListener('mousedown', e => { if (e.button === 2){ e.preventDefault(); startLook(2); } }, true);
+        doc.addEventListener('mousedown', e => { if (e.button === 2 && !win.claimsMuseumKeys){ e.preventDefault(); startLook(2); } }, true);
         doc.addEventListener('mouseup', e => endLook(e.button), true);
         doc.addEventListener('contextmenu', e => e.preventDefault(), true);
       });
@@ -1780,9 +1872,29 @@
     /* ---------- iframe loading: only near + visible paintings run ---------- */
     const frustum = new T.Frustum(), projM = new T.Matrix4(), sphere = new T.Sphere();
     let nextPreload = 0;
+    function syncVoicePaintingFrameAccess(entry, active = entry.active){
+      const iframe = entry.iframe;
+      if (!isVoicePainting(iframe.dataset.artwork)) return false;
+      const selected = active && activeBallotArtwork === iframe.dataset.artwork
+        && !pensieveOpen && !document.getElementById('painting-viewer')?.open;
+      const allow = paintingFrameAllow(iframe.dataset.artwork, selected, iframe.dataset.src);
+      if (iframe.allow === allow) return false;
+      iframe.allow = allow;
+      return true;
+    }
+    function refreshActivePaintingAccess(){
+      for (const entry of iframeEntries) {
+        // Reload only the old/new selected original when permission changes: browsers apply the
+        // container policy on navigation, and unloading ends any live voice call.
+        if (syncVoicePaintingFrameAccess(entry) && entry.active) entry.iframe.src = entry.iframe.dataset.src;
+      }
+    }
+    addEventListener('museum:viewer-opened', refreshActivePaintingAccess);
+    addEventListener('museum:viewer-closed', refreshActivePaintingAccess);
     function setIframeActive(entry, active){
       if (entry.active === active) return;
       const iframe = entry.iframe;
+      syncVoicePaintingFrameAccess(entry, active);
       if (active) { if (!iframe.dataset.src) return; iframe.src = iframe.dataset.src; iframe.dataset.active = '1'; }
       else { iframe.src = 'about:blank'; iframe.dataset.active = '0'; }
       entry.active = active;
@@ -2377,7 +2489,7 @@
 
       nearT += dt; if (nearT > .2 && !glide) { nearT = 0; showPlacard(nearestExhibit()); }
       spotT += dt; if (spotT > .25) { spotT = 0; assignStatueSpots(pos.z); }
-      statueSpots.forEach(s => { s.userData.f = Math.min(1, s.userData.f + dt * 1.5); s.intensity = 4.2 * s.userData.f; });
+      statueSpots.forEach(s => { s.userData.f = Math.min(1, s.userData.f + dt * 1.5); s.intensity = 4.2 * s.userData.f * museumAppearance.intensity; });
       placeSky(Math.round(pos.z / 400) * 400);
 
       ticks.forEach(fn => fn(t));
@@ -2393,11 +2505,11 @@
       }
 
       const m = modes[modeKey], a = 1 - Math.pow(.04, dt);
-      cur.sky.lerp(m.sky, a); cur.bg.lerp(m.bg, a); cur.shaft.lerp(m.shaft, a);
+      cur.sky.lerp(museumAppearance.sky || m.sky, a); cur.bg.lerp(museumAppearance.background || m.bg, a); cur.shaft.lerp(museumAppearance.sky || m.shaft, a);
       cur.skyI += (m.skyI - cur.skyI) * a; cur.hemi += (m.hemi - cur.hemi) * a; cur.shaftS += (m.shaftS - cur.shaftS) * a;
       cur.exp += (m.exp - cur.exp) * a; cur.dim += (m.dim - cur.dim) * a;
-      sky.color.copy(cur.sky); sky.intensity = cur.skyI; scene.background.copy(cur.bg); hemi.intensity = cur.hemi;
-      shaftMat.uniforms.color.value.copy(cur.shaft); shaftMat.uniforms.strength.value = cur.shaftS;
+      sky.color.copy(cur.sky); sky.intensity = cur.skyI * museumAppearance.intensity; scene.background.copy(cur.bg); hemi.intensity = cur.hemi * museumAppearance.intensity;
+      shaftMat.uniforms.color.value.copy(cur.shaft); shaftMat.uniforms.strength.value = cur.shaftS * museumAppearance.intensity;
       gl.toneMappingExposure = cur.exp; holeMat.uniforms.dim.value = cur.dim;
 
       gl.render(scene, camera);
@@ -2417,11 +2529,13 @@
     /* ---------- the Digital Pensieve calendar and the hall ---------- */
     addEventListener('pensieve:open', () => {
       pensieveOpen = true;
+      refreshActivePaintingAccess();
       clearKeys(); drag = null; lookButton = -1;
       if (document.pointerLockElement) document.exitPointerLock();
     });
     addEventListener('pensieve:close', () => {
       pensieveOpen = false;
+      refreshActivePaintingAccess();
       stage.focus({ preventScroll: true });
     });
     addEventListener('pensieve:walk', e => walkToRoom(e.detail?.room));
@@ -2628,7 +2742,7 @@
       const still = edit.kind === 'image' || isStillImage(edit.artwork);
       if (still) iframe.removeAttribute('sandbox'); else iframe.setAttribute('sandbox', EDIT_SANDBOX);
       const src = still ? `/mueseum-mode/image-frame.html?edit=${encodeURIComponent(edit.id)}` : edit.links.file;
-      if (iframe.dataset.src !== src) { iframe.dataset.src = src; if (entry.active) iframe.src = src; }
+      if (iframe.dataset.src !== src) { iframe.dataset.src = src; syncVoicePaintingFrameAccess(entry); if (entry.active) iframe.src = src; }
       slot.classList.add('is-fork');
       setForkTag(slot, edit);
       ed.hung = { ex, edit };
@@ -2641,7 +2755,7 @@
       const { entry, slot, originalSrc } = ed.hung.ex.frame;
       const iframe = entry.iframe;
       iframe.removeAttribute('sandbox');
-      if (originalSrc != null && iframe.dataset.src !== originalSrc) { iframe.dataset.src = originalSrc; if (entry.active) iframe.src = originalSrc; }
+      if (originalSrc != null && iframe.dataset.src !== originalSrc) { iframe.dataset.src = originalSrc; syncVoicePaintingFrameAccess(entry); if (entry.active) iframe.src = originalSrc; }
       slot.classList.remove('is-fork');
       setForkTag(slot, null);
       ed.hung = null; ed.frame = null;
@@ -3039,6 +3153,59 @@
       else loadEdits();
     }
 
+    /* ---------- decorator: update live scene state, never navigate ---------- */
+    const baseStoneColor = stoneMat.color.clone();
+    const appearanceStrengths = new Map();
+    scene.traverse(object => {
+      for (const material of (Array.isArray(object.material) ? object.material : [object.material])) {
+        const uniform = material?.uniforms?.strength;
+        if (uniform && typeof uniform.value === 'number') appearanceStrengths.set(uniform, uniform.value);
+      }
+    });
+    function applyMuseumAppearance(state, palette) {
+      wallMat.color.set(state.wallColor);
+      wingWallMat.color.set(state.wallColor === palette.wall ? palette.wing : state.wallColor);
+      floorMat.color.set(state.floorColor);
+      stoneMat.color.copy(baseStoneColor).multiply(new T.Color(state.floorColor));
+      ceilMat.color.set(palette.ceiling); pilMat.color.set(palette.pilaster);
+      scene.fog.color.set(palette.fog);
+      museumAppearance.intensity = state.lightIntensity;
+      museumAppearance.sky = new T.Color(palette.sky);
+      museumAppearance.background = new T.Color(palette.background);
+      setMode(palette.mode, true);
+      // The first displayed frame already has the new light/color values; later
+      // frames retain ordinary museum animation and the visitor's camera pose.
+      cur.sky.copy(museumAppearance.sky); cur.bg.copy(museumAppearance.background);
+      cur.shaft.copy(museumAppearance.sky);
+      for (const key of ['skyI', 'hemi', 'shaftS', 'exp', 'dim']) cur[key] = modes[palette.mode][key];
+      for (const [uniform, strength] of appearanceStrengths) uniform.value = strength * state.lightIntensity;
+      for (const ex of exhibits) {
+        if (!ex.frame) continue;
+        const f = ex.frame, scale = state.frameScale;
+        f.surround.scale.set(scale, scale, 1);
+        f.object.scale.set(f.baseScale * scale, f.baseScale * scale, f.baseScale);
+        f.plaque.position.x = (f.baseWidth / 2 + f.baseBorder) * scale + 32;
+        f.entry.radius = f.baseRadius * scale;
+        ex.dims3 = { w: f.baseWidth * scale, h: f.baseHeight * scale, fw: f.baseBorder * scale };
+        if (ex.forkBadge) ex.forkBadge.mesh.position.y = -(ex.dims3.h / 2 + ex.dims3.fw + 12);
+      }
+      document.documentElement.dataset.museumTheme = state.theme;
+    }
+    const decoratorBridge = installMuseumDecoratorBridge({
+      applyState: applyMuseumAppearance,
+      selectPainting(painting) {
+        if (!catalogFiles.includes(painting)) return false;
+        const ex = findExhibitByArtwork(painting);
+        if (!ex) return false;
+        document.getElementById('painting-viewer')?.close();
+        goTo(ex);
+        return true;
+      },
+      getSelection: () => activeBallotArtwork,
+    });
+    addEventListener('museum:selection', event => decoratorBridge.notifySelection(event.detail?.artwork));
+
+    window.__museumStartup?.ready();
     requestAnimationFrame(frame);
   </script>
 </body>

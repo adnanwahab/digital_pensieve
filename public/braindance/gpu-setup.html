@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-gpu-access="private-studio"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101618"><title>Braindance · GPU reconstruction</title>
+<style>body{margin:0;background:#101618;color:#dce9e5;font:17px/1.65 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:48px 24px 90px}a{color:#7ce7d4}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;letter-spacing:-.04em}h2{margin-top:2.5rem;font-size:1.5rem}h3{font-size:1.05rem}p,li{color:#b8cbc6}strong{color:#e9faf4}.eyebrow{letter-spacing:.15em;font-size:.8rem;color:#7ce7d4}.callout{border:1px solid #31524e;background:#142724;border-radius:12px;padding:18px 24px;margin:24px 0}.callout p{margin:.5rem 0}code{background:#1e3032;padding:2px 5px;border-radius:4px;font-size:.88em}pre{padding:20px;overflow:auto;background:#091214;border:1px solid #283e3e;border-radius:8px}pre code{padding:0;background:transparent}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;padding:12px;border-bottom:1px solid #2b3c3b;vertical-align:top}th{color:#7ce7d4}.back{display:inline-block;margin-bottom:25px}.muted{font-size:.88rem;color:#93aaa3}button{font:inherit} .tag{display:inline-block;border:1px solid #31524e;border-radius:99px;padding:3px 11px;font-size:.8rem;color:#7ce7d4}</style></head>
+<body><main><a class="back" href="./">Return to Braindance</a><div class="eyebrow">ROOM RECONSTRUCTION</div><h1>A GPU when you need one.</h1><p>Capture locally. Select the photographs you want to send. Reconstruct a shared room, then explore it and attach clues in Three.js.</p>
+<div class="callout"><strong>Connection status</strong><p id="deployment-status">No configured service connection has been confirmed on this page. Local capture, depth previews, and object outlines remain available. The private published Site uses your signed-in account; a standalone deployment can connect with its gateway URL and private case access token.</p></div>
+<h2>What runs where</h2><table><thead><tr><th>Place</th><th>Work</th></tr></thead><tbody><tr><td>Your browser</td><td>Webcam capture, MediaPipe selection, local depth previews, Three.js, and clue editing.</td></tr><tr><td>Private Site</td><td>Uses your account session to forward allowed API requests. Gateway credentials remain in server secrets.</td></tr><tr><td>CPU gateway; Fly is an optional host</td><td>Upload validation, durable job records, status checks, and result downloads.</td></tr><tr><td>Modal GPU worker</td><td>COLMAP camera registration and dense multi-view stereo. One shared worker pool, capped at one L4 GPU.</td></tr></tbody></table>
+<p>Fly has retired its GPU offering. This project keeps Fly as the optional application host and uses Modal for GPU execution. The backend source is included in the <a href="./braindance-source.zip" download>complete source download</a>.</p>
+<h2>Zero to one, with an hour of warmth</h2><pre><code>@app.cls(
+    gpu="L4",
+    min_containers=0,
+    max_containers=1,
+    buffer_containers=0,
+    scaledown_window=3600,
+)
+class RoomWorker:
+    ...</code></pre>
+<p>Reconstruction and explicit warm-up use the same worker pool. When idle, Modal may retain it for up to one hour before scaling to zero. This is an idle policy, not an exact one-hour availability guarantee. Active reconstruction has a separate timeout.</p>
+<p>The app sends no automatic warm-up just because a tab is open. Choose <strong>Start a GPU session</strong> to warm it deliberately, or <strong>Upload frames and reconstruct</strong> to start work. Health checks, status polling, downloaded room viewing, and clue editing do not invoke the GPU.</p>
+<div class="callout"><strong>Warm time is paid time.</strong><p>Modal lists L4 compute at $0.000206 per second, approximately <strong>$0.74 per GPU hour</strong>, before CPU, memory, storage, and network costs. A one-hour warm tail can cost more than a short reconstruction. Prices checked December 7, 2026; see the provider’s current pricing.</p></div>
+<h2>Using the connected service</h2><ol><li>Open the private published Site and sign in with your account. The studio checks its gateway connection automatically; you do not paste a provider key or access token. If the gateway has not been configured yet, the studio reports that state and keeps cloud actions disabled.</li><li>For a standalone copy, enter its deployed gateway URL and private case access token in <strong>GPU service connection</strong>. That token stays in the tab’s memory. This manual connection is separate from the private Site’s account session.</li><li>Capture or import overlapping views from different camera positions. Keep the room still and well lit. Choose 3–60 real room frames; fictional demo screenshots are excluded. The combined upload must be under 64 MiB.</li><li>Only check the same-camera option if the lens, camera settings, and resolution are consistent.</li><li>Choose <strong>Upload frames and reconstruct</strong>. The service returns a job ID; status polling happens on the CPU.</li><li>When ready, choose <strong>Open reconstructed room</strong>. Add clues on the result and export your case to keep a portable copy.</li></ol>
+<p>A partial result can contain sparse geometry when dense reconstruction fails. Blank walls, reflections, blur, moving objects, and insufficient overlap can prevent reconstruction. Dimensions are relative unless the scene has been scaled using a known measurement.</p>
+<h2>Deploying the backend</h2><p>The download includes <code>backend/README.md</code>, pinned dependencies, a CUDA COLMAP image, a Modal worker, a Fly gateway container, and focused API/lifecycle tests. Run deployment commands from the extracted project root.</p>
+<pre><code>python3 -m pip install -r backend/requirements.txt
+python3 -m modal setup
+python3 -m modal environment create braindance
+python3 -m modal deploy -m backend.modal_worker --env braindance
+
+fly auth login
+# Follow backend/README.md to create the app, durable volume,
+# server secrets, and exactly one CPU Machine.
+fly deploy --config backend/fly.toml --ha=false</code></pre>
+<p>For a Fly gateway, runtime Modal credentials and the case access token belong in Fly secrets. Use a runtime credential scoped to the dedicated Modal environment. The gateway refuses reconstruction requests when authentication or provider configuration is missing.</p>
+<p>The private Site stores <code>BRAINDANCE_GATEWAY_URL</code> and <code>BRAINDANCE_GATEWAY_TOKEN</code> as server secrets; its Worker forwards requests after account authentication. Its <code>gpu-config.json</code> response is generated at runtime and contains no secret. For a standalone static copy, set the source <code>dist/gpu-config.json</code> to the gateway URL to prefill the connection field, then enter the private case access token in the UI. Never write a token into that JSON file.</p>
+<p>After changing frontend files or the server proxy, rebuild the private Site with <code>node scripts/build-worker.mjs</code>. The source archive contains <code>worker/index.js</code> and the build script; generated <code>dist/server</code> output is intentionally excluded.</p>
+<h2>Images, jobs, and clues</h2><p>Cloud reconstruction explicitly uploads the selected images. The upload excludes clue notes, source-frame masks, local depth files, and imported scenes. Job records and completed point clouds are stored outside the ephemeral GPU process so they survive worker shutdown. See the backend guide for retention and deletion.</p>
+<p>Clue outlines on individual images stay anchored to their original frame. They are not automatically transferred into the reconstructed room; add new spatial clues on that shared result. The API is a private single-user demonstration service, not a multi-tenant upload platform.</p>
+<h2>Sources</h2><ul><li><a href="https://fly.io/blog/what-are-these-gpus-really/">Fly GPU deprecation notice</a></li><li><a href="https://docs.fly.io/launch/autostop-autostart">Fly CPU autostop and autostart</a></li><li><a href="https://modal.com/docs/guide/scale">Modal scaling controls</a></li><li><a href="https://modal.com/docs/guide/cold-start">Modal warm containers and idle billing</a></li><li><a href="https://modal.com/pricing">Modal pricing</a></li><li><a href="https://colmap.github.io/tutorial.html">COLMAP reconstruction pipeline</a></li></ul>
+<script type="module">
+import { normalizePrivateStudioURL } from './cloud-client.js';
+const privateStudioOnly=document.documentElement?.dataset?.gpuAccess==='private-studio';
+function showPrivateHandoff(config={}){
+  const status=document.getElementById('deployment-status');
+  status.textContent='This museum copy keeps capture, depth previews, and clue editing local. GPU reconstruction takes place in the owner’s private, signed-in studio. Export your case ZIP, open it there, and import the resulting PLY back into the museum. This page has not connected to a GPU service. ';
+  try{
+    const link=document.createElement('a');
+    link.href=normalizePrivateStudioURL(config.privateStudioUrl);
+    link.textContent='Open private GPU studio';link.target='_blank';link.rel='noopener noreferrer';
+    status.append(link);
+  }catch{
+    status.append(document.createTextNode('The private studio link is unavailable. Local features remain usable.'));
+  }
+}
+if(privateStudioOnly)showPrivateHandoff();
+fetch('./gpu-config.json',{cache:'no-store',credentials:'same-origin'})
+  .then(r=>{if(!r.ok)throw new Error('Connection settings unavailable');return r.json()})
+  .then(c=>{
+    const status=document.getElementById('deployment-status');
+    if(c?.authMode==='private-studio'||privateStudioOnly){showPrivateHandoff(c?.authMode==='private-studio'?c:{});return;}
+    const configured=c.deploymentStatus==='configured'||c.deploymentStatus==='deployed';
+    if(c.authMode==='site-session'&&c.apiUrl==='same-origin'){
+      status.textContent=configured
+        ?'Account-authenticated gateway routing is configured. Return to the studio; it checks gateway readiness automatically using your signed-in account. No pasted token is needed. Configuration alone does not establish that a GPU reconstruction has succeeded.'
+        :'This private Site uses your signed-in account, but its reconstruction gateway has not been connected yet. No pasted token is needed. Local capture, depth previews, and object outlines remain available.';
+    }else if(c.apiUrl&&configured){
+      status.textContent='A standalone gateway URL is configured. Return to the studio, enter the private case access token supplied for that gateway, and check the connection before uploading. Configuration alone does not establish that a GPU reconstruction has succeeded.';
+    }
+  }).catch(()=>{if(privateStudioOnly)showPrivateHandoff();});
+</script>
+</main></body></html>

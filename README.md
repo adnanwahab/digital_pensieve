@@ -1,5 +1,158 @@
-email gif startup
-voice agent dashboard
+| Your project | Responsibility |
+| --- | --- |
+| Digital Pensieve | Record and reconstruct past events |
+| Helios | Deliberate, interpret and propose improvements to laws |
+| Civic Synthesis | Review and decide proposed legal changes |
+| HappyBearLandia | Simulate possible future consequences |
+
+![Past: Pensieve reconstructs; present: Helios deliberates; future: HappyBearLandia simulates. Together they support evidence-informed decision-making.](docs/images/evidence-informed-decision-making.png)
+
+## Applications
+
+| Industry | Application |
+| --- | --- |
+| Software engineering | Replay coding sessions and reconstruct bugs |
+| Meetings | Revisit discussions and trace decisions |
+| Medicine | Review procedures and train practitioners |
+| Manufacturing | Reconstruct failures and identify bottlenecks |
+| Education | Replay expert demonstrations from different perspectives |
+| Insurance | Document damage and resolve factual disputes |
+| Science | Reproduce experiments with synchronized measurements |
+| Government | Trace policy decisions to evidence and deliberation |
+| Law | Compare testimony against authenticated recordings |
+
+## Braindance — three scenes
+
+**Aim:** Reduce factual uncertainty, improve accountability and make well-supported decisions significantly easier to reach.
+
+1. Following a cat around.
+2. Cooking with Mom.
+3. Talking to a computer and using an iframe for productivity improvements, including keybindings and Day9 feedback.
+
+**Future research:** Explore aligning ambient sensors and other available, consented sensor streams with existing hippocampal recordings, where such research data is available. A suitable brain–computer interface, including a possible future Neuralink interface, could help navigate or study these aligned records. Current [Neuralink Telepathy](https://neuralink.com/trials/device-control/) supports movement-based computer control; it does not provide a readable archive of hippocampal memories. See the [Braindance research proposal](https://adnanwahab.com/blog/braindance-sensors-memory).
+
+### Science-fiction memory systems: inspirations and roadmap
+
+**Vision:** Combine the **Pensieve** (explorable recollections), **Braindance** (sensor replay), **Holodeck** (interactive simulation), and **Minority Report** (alternative future scenarios) in a *Living Memory Engine*. Preserve the critical distinction between what was **recorded**, what a person **remembers**, what a model **inferred**, and what was **simulated**.
+
+| Fictional memory system | Work | Capability to learn from | Important limitation |
+| --- | --- | --- | --- |
+| Pensieve | Harry Potter | Walk through and interrogate a spatial memory | Recollection can be incomplete or edited |
+| Braindance | Cyberpunk 2077 | Synchronized audio/video/sensor timeline with selectable clues and viewpoints | Unseen details cannot be observed directly |
+| The Grain | Black Mirror: *The Entire History of You* | Search and replay personal audiovisual history | Privacy, consent, obsessive replay, surveillance |
+| Animus | Assassin's Creed | Interactive historical reconstruction | DNA does not encode cinematic ancestral memories |
+| Precognition archive | Minority Report | Explore competing future scenarios | Forecasts are not facts |
+| Rekall | Total Recall | Simulate vivid experiences | Vividness does not prove authenticity |
+| Selective erasure | Eternal Sunshine of the Spotless Mind | Let people forget, archive and revoke access | Deletion and consent matter as much as retention |
+| Cortical stacks | Altered Carbon | Portable identities and versioned histories | Copying data is not proven continuity of consciousness |
+| Holodeck | Star Trek | Explorable collaborative simulations | Generated environments must carry source labels |
+| SQUID | Strange Days | First-person immersive experience recordings | Capturing another person's subjectivity is not established |
+| Imago | A Memory Called Empire | Expert mentorship and externalized knowledge | An assistant is not an actual transferred personality |
+| Memory remixing | Remember Me | Explore how altered narratives affect beliefs | Editing a narrative does not change historical truth |
+| Partitioned memory | Severance | Compartmentalized access and identity | Strict privacy and autonomy concerns |
+| Other Memory | Dune | Compare perspectives spanning generations | Inherited autobiographical memory is fiction |
+| Mind scanning | SOMA | Question digital identity and copying | A digital replica is not proven conscious |
+
+#### What is plausible, and when?
+
+These are **speculative forecasts as of December 2026**, not guarantees or product schedules:
+
+- **Now / 2026–2029:** Searchable personal archives, speech/transcript indexing, multimodal timelines, camera-based 3D reconstruction (e.g. photogrammetry, radiance fields / Gaussian splatting), and exploratory Three.js/WebGPU memory rooms.
+- **2028–2035 (possible):** More seamless multi-sensor capture, collaborative immersive replay, and better reconstruction from moving cameras. Completeness still depends on sensor coverage and calibration.
+- **2035–2050+ (highly uncertain):** More capable neural sensory decoding and targeted memory interventions. Existing brain-computer interfaces and memory-stimulation studies do **not** amount to reading out arbitrary remembered experiences.
+- **Unknown / perhaps impossible:** Full first-person subjective memory transfer, ancestral genetic memory playback, reliable implantation of detailed autobiographical experiences, or consciousness copying.
+
+Relevant starting points: [Meta Project Aria](https://www.projectaria.com/), [COLMAP](https://colmap.github.io/), [3D Gaussian Splatting research](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), and the local [Braindance video capture](docs/braindance-webcam-video.md) / [Gaussian splat upgrade](docs/braindance-gaussian-splats.md) designs.
+
+#### Living Memory Engine — proposed architecture
+
+```text
+Opt-in capture: video / audio / photos / sensors / documents
+    → Timestamp, authenticate, preserve originals and consent metadata
+    → Synchronize and index observations, transcripts and events
+    → Reconstruct 3D geometry and time-varying objects (with uncertainty)
+    → Explore: Three.js/WebGPU first-person scene + D3 timeline / evidence graph
+    → Ask questions / compare witnesses / challenge interpretations
+    → Simulate alternative explanations and possible futures in a separate mode
+    → Export provenance-linked findings, not an artificially certain narrative
+```
+
+**Five product capabilities:**
+
+1. **Memory theater:** Navigate reconstructed places, select whole semantic objects and inspect evidence for each item's geometry, label, timestamp and inferred properties.
+2. **Sensory timeline:** Scrub all available frames and toggle synchronized audio, tracked objects, cameras, sensor measurements, transcripts and documents.
+3. **Truth inspector:** Label each assertion **recorded / witness-reported / inferred / simulated**, with citations or frame ranges, uncertainty, model version and editable corrections.
+4. **Alternative histories:** Compare competing explanations and policy scenarios without overwriting source observations or presenting simulation as fact.
+5. **Shared memory room:** Consent-based multi-user annotation, granular sharing, access revocation and export or deletion controls.
+
+**Design safeguards:** Preserve immutable source originals where appropriate and lawful; maintain chain of custody for evidentiary workflows; separate raw evidence from model-generated reconstructions; display missing views and ambiguous geometry; allow privacy-sensitive retention settings and consent withdrawal; never imply that a plausible 3D render proves an event occurred. Recorded dialogue may verify words without proving intention, tone or motive. These tools aid investigation and understanding, not replace independent verification or legal judgment.
+
+**North star:** *Remember what was recorded. Show what was inferred. Explore what might have happened. Never confuse the three.*
+
+### Webcam video and multi-photo reconstruction with OpenAI
+
+[Open the Braindance museum exhibit](https://digital-pensieve.fly.dev/visualizations/braindance-room-investigator.html) and choose **Scene reconstruction w/ OpenAI**. The **BRAINDANCE · VIDEO / MULTI-PHOTO OPENAI SCENE** modal accepts **live webcam capture**, **webcam video recording (no audio)**, **an imported local MP4/WebM**, **2–36 imported photographs**, or **previously captured Braindance frames**.
+
+**Video → selected keyframes → one editable Three.js room:** The modal previews the webcam or local video without uploading it. Webcam video recording extracts local frames approximately every **2 seconds**, up to **36** per clip. Video-file import samples up to 36 seekable frames across a clip of at most **2 minutes**. You can select or deselect frames in a thumbnail timeline; the default chooses up to **8 evenly spaced views**, and the OpenAI API accepts **2–12 checked frames** per reconstruction. Click the explicit consent checkbox and **Scene reconstruction w/ OpenAI** to upload *only those selected JPEG images*. The original video is never included in the API request, and can be downloaded locally after webcam recording.
+
+The comparison remains **side by side**: first and last selected reference images, the selectable keyframe strip and playable original video are on the left, while the OpenAI-inferred, orbitable **Three.js geometry** is on the right. Click a furniture part to inspect its label and observed/inferred description, export a self-contained GLB, or choose **Use scene in Braindance** to add clue pins.
+
+**Gaussian splats are included in that same video modal.** On the right, immediately below the Three.js viewport, find the **Photorealistic room · Gaussian splats** section and choose **Open a trained Gaussian splat**. Import an existing trained `.ply`, `.spz`, `.splat`, or `.ksplat` to preview it with the Spark renderer next to the selected video frames. Then choose **Use Gaussian splat in Braindance** to open the same splat in the main room viewer and place clue pins. **Export GLB** is for the OpenAI-generated primitive geometry, not for trained Gaussian splats. The original splat remains in its supported file format.
+
+The separate **Photorealistic room · Gaussian splats** importer is still visible in the left capture panel, below **One 3D room · all frames**. Both buttons use the same existing local renderer. The OpenAI button does **not** train splats; first use a separate Gaussian-splat training workflow from registered views. See [training and supported formats](docs/braindance-gaussian-splats.md).
+
+The Bun/Fly backend calls the OpenAI **Responses API** with multiple `input_image` items in chronological order and optional capture timestamps, producing a *schema-validated* room/object description (rather than model-authored executable JavaScript). Room materials, primitive furniture parts, approximate dimensions, camera defaults, uncertainty and evidence provenance are constrained before being converted into Three.js. Preserve the bed/mattress, pillows, headboard, desk, shelves, floor, walls, windows and relative layout **only when supported by the source views**.
+
+**Security and cost:** The browser must explicitly authorize the selected images. The API key stays in the Fly/Bun server (`OPENAI_API_KEY`, never the browser). The server accepts at most 12 JPEG/PNG/WebP frames (1 MiB per image, 16 MiB request), blocks cross-site POSTs, permits one concurrent request, and limits use to **2 requests per IP per hour / 12 per process per UTC day**. The optional `BRAINDANCE_SCENE_ACCESS_TOKEN` configures an owner-only access code; otherwise the endpoint is available to museum visitors within these in-memory quotas. Video processing and unselected frames remain local.
+
+**Accuracy:** This is **AI semantic scene approximation**, *not* continuous video streaming to the Responses API, metric SLAM, COLMAP registration, Gaussian splatting, an accurate scan, or forensic measurement. More viewpoints can help the model understand object identity and room layout, but do not automatically recover accurate camera poses or hidden surfaces. Use **One 3D room · all frames** and the separate Modal/COLMAP GPU reconstruction for geometric registration; use trained Gaussian splats for photographic appearance.
+
+The default prompt reuses this accessible Braindance conversation's goal of a coherent, revisitable room with selectable furniture and clues. The separate linked [Create Threejs Room Scene conversation](https://chatgpt.com/c/6b16f01b-5ccc-83e9-8386-91a3bda0a57f) could not be read through the available browser connection; paste any unique instructions from it into **Reconstruction priorities**.
+
+**Local development:** run `bun run server.ts` in the repository with your own `OPENAI_API_KEY` in `.env.local` (never commit it), then open `http://localhost:8080/visualizations/braindance-room-investigator.html`. Browser camera permissions normally work on localhost. See [video and OpenAI scene architecture](docs/braindance-openai-two-photo.md) and [multi-view GPU scanning](docs/braindance-webcam-video.md).
+
+
+## CatCam Atlas — 100 cats reconstruct one neighborhood
+
+[Open CatCam Atlas](https://digital-pensieve.fly.dev/visualizations/catcam-neighborhood.html) · [See the museum painting](https://digital-pensieve.fly.dev/?painting=catcam-neighborhood.html)
+
+A Three.js neighborhood has **100 independently roaming simulated cats and 100 virtual camera views**, plus a live synthetic RGB-D stitch map and a holographic field showing camera cones, observation overlap and coverage. Choose **Real Video / SLAM** to attach **actual local webcam feeds, uploaded video clips or photos**: extract overlapping real video keyframes, browse their per-camera capture timeline, and export a Braindance v1 ZIP that the existing **private COLMAP GPU studio** can import. After private reconstruction, import a COLMAP colored PLY, text-exported `images.txt` camera trajectories, or a separately trained Gaussian-splat PLY/SPZ and orbit the real scene.
+
+**Grounding:** The original 100-camera scene uses known simulated poses; the real-media input does not acquire 3D geometry in-browser. Registered geometry is estimated by **offline COLMAP structure-from-motion**, not live SLAM. Gaussian-splat training requires a separate authorized GPU step and is **not automatically deployed** by this static exhibit. Real camera source footage never uploads without the user's explicit action in the private studio. Capture is capped at 60 sample frames per job. [Implementation, privacy, source limits and setup](docs/catcam-multicamera-reconstruction.md).
+
+
+# Emberdeep — cellular spellcraft exploration
+
+Open `/emberdeep/` or its museum painting at `/visualizations/emberdeep.html` for a Noita-inspired pixel cavern. Recover three sigils and awaken the far gate. Five spells change the actual material grid: fire burns timber and oil, water flows and quenches flame into steam, frost freezes pools, lightning conducts through connected water and crystal, and Burrow excavates stone with falling sand debris.
+
+Move with A/D or arrows, levitate with Space/W, aim and hold the mouse to cast, select spells with 1–5 or the wheel, and press E near a sigil or gate. H opens the field guide; P pauses. Touch controls are available on narrow screens and touch devices. The simulation is a simplified cellular game model, with no external services or keys required.
+
+Source is in `sites/emberdeep/dist/`. Run `node scripts/sync-emberdeep.mjs` after edits to refresh the museum copy. Run `node --test test/emberdeep.test.mjs test/emberdeep-game.test.mjs` for material rules, movement, flight, casting, checkpoints, and the complete expedition flow.
+
+# Symphonia · The Last Seraph
+
+[Play the Symphonia battle](https://digital-pensieve.fly.dev/visualizations/symphonia-last-seraph.html) or [open its museum painting](https://digital-pensieve.fly.dev/?painting=symphonia-last-seraph.html). Command Lloyd, Genis, Colette, and Raine against Mithos through three phases, with elemental artes, party switching, Unison attacks, and optional voice incantations.
+
+Three.js WebGPU with a WebGL2 fallback, original procedural art and audio, and locally bundled assets. No API key or game-specific backend is needed. See [controls, party abilities, voice, and development](docs/symphonia-last-seraph.md).
+
+# Pensieve Terminal
+
+[Open the local workspace](https://digital-pensieve.fly.dev/pensieve-lab/) or [visit its museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=pensieve-terminal.html). A terminal, voice adapter, and graphical controls share a real WebAssembly simulation engine and SQLite collection persisted through OPFS. Compare matched synthetic futures, search memories, select a 1–5 GB collection budget, export experiments, and synchronize a folder you control.
+
+The budget is a cap, not reserved storage. Folder synchronization uses your chosen files and existing provider; the model is explicitly synthetic. See [commands, architecture, storage limits, synchronization, offline use, and tests](docs/pensieve-lab/README.md).
+
+# Aurora Karaoke
+
+[Sing in Aurora Karaoke](https://digital-pensieve.fly.dev/visualizations/aurora-karaoke.html) or [open its museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=aurora-karaoke.html). Three original songs combine local Web Audio pitch detection, a Three.js particle stage, a D3 melody timeline, streaks, sustain bonuses, and star power.
+
+The existing Bun backend serves the game and its local assets. No API key or audio upload is needed. Use headphones, allow the microphone when prompted, or choose the simulated demo. See [gameplay, implementation, and Chrome troubleshooting](docs/aurora-karaoke.md).
+
+# Echo Swarm
+
+[Play Echo Swarm](https://digital-pensieve.fly.dev/visualizations/echo-swarm.html) or [find it in the museum](https://digital-pensieve.fly.dev/?painting=echo-swarm.html). Speak or type to choreograph up to 24,000 particles, combine formations and colors, or complete five Echo Trials.
+
+The frontend is one standalone HTML file. The existing Bun server hosts the OpenAI Realtime and typed-command endpoints at `/api/echo-swarm/*`, using its server-side `OPENAI_API_KEY`. See [Echo Swarm setup, development, and microphone troubleshooting](docs/echo-swarm.md).
+
 # Charmed Circle voice input
 
 Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P73SFuynQ5ooChp68AVWPL). Code: [`public/charmed-circle/voice.js`](public/charmed-circle/voice.js) plus a command table at the bottom of each fight.
@@ -160,6 +313,16 @@ bun run dev        # http://localhost:8080, restarts when server.ts changes
 
 Edits to files in `public/` show up on the next browser reload.
 
+## Contraption Lab — Voice Workshop
+
+The 57-part Rube Goldberg workshop from the [source ChatGPT conversation](https://chatgpt.com/c/6b1611f1-6cc8-83ea-8887-9d79cb39cff7) is available at [the live workshop](https://digital-pensieve.fly.dev/visualizations/contraption-voice-workshop.html) or [its museum painting](https://digital-pensieve.fly.dev/?painting=contraption-voice-workshop.html). For local development, open `http://localhost:8080/contraption-voice-workshop/`. It also appears in the searchable gallery under **Games & meaning**. The standalone painting is `/visualizations/contraption-voice-workshop.html`.
+
+Press **Run machine** to watch the starter contraption. The three starters are **The domino effect**, **Air mail**, and **The cheese-powered cannon**; **Empty workbench** starts a new invention. Jolt handles rigid bodies and constraints, while Three.js draws the workshop. Parts can be placed, dragged, rotated, and connected with ropes or belts.
+
+Type commands such as `Place a bowling ball at minus 10 16`, `Add five dominoes at 0 5`, or `Run the machine` into the command field. The microphone accepts the same commands in browsers with speech recognition, usually Chrome or Edge, after microphone permission is granted. The browser's speech service may process audio remotely. Typed commands remain available when voice recognition cannot start.
+
+The editable source is `sites/contraption-voice-workshop/dist/`. After changes, run `node scripts/sync-contraption-voice-workshop.mjs` to refresh `public/contraption-voice-workshop/` and `/visualizations/contraption-voice-workshop.html`.
+
 ## Deploy to Fly.io
 
 ```sh
@@ -202,6 +365,20 @@ The other way in is on foot. Turn around at the entrance: a doorway leads up a s
 | Everyone's memories | Comments left on paintings (`/api/ballot`). These reset whenever the server restarts. |
 
 Add, rename or reorder rooms in `public/memories/rooms.json`; `slot` sets the order of the doors from left to right. The calendar is `public/mueseum-mode/pensieve-calendar.js` and `.css`; the stairs and rooms are built in `public/mueseum-mode/index.html`.
+
+### Memento (2000): Memory, identity, and the reliability of external memory
+
+[Memento](https://en.wikipedia.org/wiki/Memento_(film)) offers a philosophical design reference for the Digital Pensieve.
+
+| Concept | Meaning in Memento |
+| --- | --- |
+| Memory | Our recollection of reality is imperfect. |
+| Identity | Who are we without our memories? |
+| Self-deception | We can selectively preserve information that supports our preferred beliefs. |
+| Confirmation bias | We interpret evidence according to existing assumptions. |
+| Purpose | Leonard needs a mission more than he needs its resolution. |
+| Free will | His past self controls his future self through recorded information. |
+| External memory | Recording information does not guarantee its truthfulness. |
 
 ## Permanent painting links and searchable gallery
 
@@ -421,3 +598,13 @@ Any cost estimate must state its assumptions: participation rate, messages per p
 6. Scale only after independent load tests, security reviews, governance agreements, and sustainable funding.
 
 **Design north star:** universal access, voluntary participation, private choices, meaningful deliberation, and verifiable collective outcomes.
+
+## Particle Universe Laboratory
+
+[Open Particle Universe](https://digital-pensieve.fly.dev/visualizations/particle-universe.html) · [Museum painting](https://digital-pensieve.fly.dev/mueseum-mode/?painting=particle-universe.html) · [Rules and measured evidence](https://digital-pensieve.fly.dev/particle-universe/guide.html)
+
+Explore 50 WebGPU simulations, including all 30 original Particle Compute Atlas demos. A source-backed catalog describes 100 governing mechanisms and 1,000 explicit seeded presets, each with four real GPU preview frames. Compose 16 rule layers, edit a 1–8 species interaction matrix, compare independent experiments, and export PNG or JSON. Three.js renders the actual compute buffers on the same GPU; D3 displays measured populations, traits, energy and model state.
+
+The original [Emergence Engine](https://digital-pensieve.fly.dev/visualizations/emergent-particle-lab.html) and [30-demo atlas](https://digital-pensieve.fly.dev/visualizations/particle-compute-atlas.html) remain separate museum entries. WebGPU is required; unsupported devices receive a clear message. Numerical assumptions and the device-specific verification results are inspectable in the guide and validation manifest.
+
+Run `bun test`, then use the reproducible browser checks under `test/particle-atlas-*` and `test/particle-universe-*`. The browser tests require Playwright 1.63.0 and pngjs 7.0.0; `PARTICLE_ATLAS_BASE` selects the local or production museum and `PARTICLE_ATLAS_CHROMIUM` can select an installed Chromium binary. Native GPU and software WebGPU evidence are labeled separately. The existing Fly.io workflow verifies health, every exhibit asset, discovery, gallery and museum routes against the deployed source.

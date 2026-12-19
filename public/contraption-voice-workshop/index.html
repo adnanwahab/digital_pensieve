@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#121a23">
+  <meta name="description" content="Build delightfully complicated chain reactions with 57 parts, real Jolt physics, Three.js, and your voice.">
+  <title>Contraption Lab — Make a little chaos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e8ff8c'/%3E%3Cpath d='M12 44h40M18 43V27h10v16M36 43V16h10v27' fill='none' stroke='%23121a23' stroke-width='5'/%3E%3Ccircle cx='22' cy='16' r='6' fill='%23f67650'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button class="brand" id="homeButton" aria-label="About Contraption Lab"><span class="brand-mark"><svg viewBox="0 0 36 36" fill="none"><path d="M5 29h26M9 29V17h7v12M23 29V8h7v21" stroke="currentColor" stroke-width="2.7"/><circle cx="12.5" cy="8" r="4" fill="currentColor"/></svg></span><span>CONTRAPTION<span class="brand-bottom">LAB <span class="brand-note">make a little chaos.</span></span></span></button>
+      <div class="mode-switch"><button id="buildMode" class="active">Build</button><button id="testMode">Experiment</button></div>
+      <div class="header-actions"><button id="soundButton" class="icon-btn" title="Enable sound effects" aria-label="Enable sound effects"><span data-icon="sound"></span></button><button id="helpButton" class="icon-btn" title="How to play" aria-label="How to play"><span data-icon="help"></span></button><button id="resetButton" class="soft-btn"><span data-icon="reset"></span><span>Reset</span></button><button id="runButton" class="run-btn" disabled><span data-icon="play"></span><span>Run machine</span><kbd>SPACE</kbd></button></div>
+    </header>
+
+    <div class="workbench">
+      <aside class="parts-panel" id="partsPanel">
+        <div class="panel-heading"><div><span class="eyebrow">YOUR INGREDIENTS</span><h1>Parts drawer <span id="paletteCount">57</span></h1></div><button id="hideParts" class="icon-btn mobile-only" aria-label="Close parts drawer">×</button></div>
+        <div class="search"><span data-icon="search"></span><input id="partSearch" type="search" placeholder="Find a part…" aria-label="Search parts"></div>
+        <nav id="categories" class="categories" aria-label="Part categories"></nav>
+        <div class="parts-scroll"><div id="partsGrid" class="parts-grid"></div><p id="noParts" hidden>No matching parts. Try “ball” or “fan”.</p></div>
+        <div class="drawer-footer"><span class="small-mark">✦</span><p>Choose a part. Click to place.<br><span>Or just tell your machine.</span></p></div>
+      </aside>
+
+      <main class="main-panel">
+        <div class="bench-toolbar">
+          <div class="machine-selector"><button id="showParts" class="icon-btn mobile-only" aria-label="Open parts drawer"><span data-icon="grid"></span></button><span class="eyebrow desktop-label">STARTER MACHINE</span><select id="demoSelect" aria-label="Choose starter machine"><option value="domino">The domino effect</option><option value="balloon">Air mail</option><option value="cannon">The cheese-powered cannon</option><option value="blank">Empty workbench</option></select></div>
+          <div class="bench-actions"><button id="saveButton" class="text-btn" title="Download your machine"><span data-icon="save"></span><span>Save</span></button><button id="loadButton" class="text-btn" title="Open a saved machine"><span data-icon="folder"></span><span>Open</span></button><input id="fileInput" type="file" accept=".json,application/json" hidden><button id="clearButton" class="text-btn"><span data-icon="plus"></span><span>New</span></button></div>
+        </div>
+
+        <section id="stage" class="stage" aria-label="Interactive three-dimensional contraption workbench">
+          <canvas id="scene" tabindex="0" aria-label="Machine editor. Select a part in the drawer, then click to place it. Drag parts to move them."></canvas>
+          <div class="stage-heading" id="stageHeading"><div class="experiment-tag"><span></span> EXPERIMENT 001</div><h2 id="machineTitle">One small ring.<br>One big machine.</h2><p id="machineSubtitle">A ball, a few dominoes, and an unnecessarily good time.</p></div>
+          <div class="run-status"><span id="runState" class="state-chip">BUILD MODE</span><div><b id="elapsed">00.00</b><span>s</span></div></div>
+          <div id="worldLabels" class="world-labels"></div>
+          <div id="loading" class="loading"><span class="spinner"></span><strong>Winding up the workshop</strong><span>Loading the physics engine…</span></div>
+          <div id="fatalError" class="fatal-error" hidden><strong>The workshop couldn’t start.</strong><p id="fatalMessage"></p><button class="run-btn" id="retryButton">Try again</button></div>
+          <div id="inspector" class="inspector" hidden>
+            <div class="inspector-top"><span class="eyebrow">SELECTED PART</span><button id="closeInspector" class="icon-btn" aria-label="Deselect part">×</button></div>
+            <div class="selected-heading"><span id="selectedIcon"></span><h3 id="selectedName">Ball</h3></div><p id="selectedDescription"></p>
+            <div class="property-row"><label>X <input type="number" step="0.25" min="-19" max="19" id="partX" aria-label="Part X position"></label><label>Y <input type="number" step="0.25" min="0" max="25" id="partY" aria-label="Part Y position"></label></div>
+            <label class="angle-label">Rotation <span><input id="partAngle" type="number" step="15" aria-label="Part rotation in degrees">°</span></label>
+            <div class="inspector-buttons"><button id="rotateLeft" title="Rotate left 15 degrees" aria-label="Rotate left"><span data-icon="rotate"></span></button><button id="rotateRight" title="Rotate right 15 degrees" aria-label="Rotate right"><span data-icon="rotate" class="flip"></span></button><button id="duplicateButton" title="Duplicate selected part" aria-label="Duplicate"><span data-icon="copy"></span></button><button id="deleteButton" title="Delete selected part" aria-label="Delete"><span data-icon="trash"></span></button></div>
+            <label id="powerLabel" class="toggle-label"><input type="checkbox" id="partPowered"> Starts powered</label>
+            <button id="triggerButton" class="trigger-btn">Activate this part</button>
+          </div>
+          <div id="successCard" class="success-card" hidden><span class="success-symbol">✦</span><div><span class="eyebrow">BEAUTIFULLY UNNECESSARY</span><h3>You made it happen.</h3><p id="successText">The bell has rung. What will you build next?</p></div><button id="dismissSuccess" aria-label="Dismiss celebration">×</button></div>
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          <div id="connectionHint" class="connection-hint" hidden>Choose the first part to connect.</div>
+          <div class="stage-bottom">
+            <div class="edit-tools"><button id="selectTool" class="tool-btn active" title="Select and move (Escape)" aria-label="Select and move"><span data-icon="cursor"></span></button><button id="ropeTool" class="tool-btn" title="Connect with a rope" aria-label="Rope connection"><span data-icon="rope"></span></button><button id="beltTool" class="tool-btn" title="Connect power or mechanical drive" aria-label="Belt and power connection"><span data-icon="link"></span></button><span class="separator"></span><button id="undoButton" class="tool-btn" title="Undo (Ctrl Z)" aria-label="Undo"><span data-icon="undo"></span></button><button id="redoButton" class="tool-btn" title="Redo (Ctrl Shift Z)" aria-label="Redo"><span data-icon="undo" class="flip"></span></button><span class="separator"></span><button id="snapButton" class="tool-btn active" title="Toggle grid snapping" aria-label="Grid snapping" aria-pressed="true"><span data-icon="grid"></span></button></div>
+            <div class="view-tools"><button id="zoomOut" aria-label="Zoom out">−</button><button id="fitButton" title="Fit workbench">Fit</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+          </div>
+          <div id="cursorCoords" class="cursor-coords">X 0.0 · Y 0.0</div>
+        </section>
+
+        <div class="simulation-strip"><div class="goal-status"><span id="goalIcon" data-icon="flag"></span><span id="goalText"><b>The mission:</b> ring the bell.</span></div><div class="sim-settings"><label><span data-icon="speed"></span><select id="speedSelect" aria-label="Simulation speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× speed</option><option value="2">2×</option></select></label><label class="gravity-control">Gravity <input id="gravityInput" type="range" min="0" max="20" step="0.5" value="9.8" aria-label="Gravity"><span id="gravityValue">9.8</span></label><button id="stepButton" class="text-btn" title="Advance one frame">Step</button></div></div>
+
+        <div class="voice-panel"><button id="micButton" class="mic-button" title="Start voice control" aria-label="Start voice control"><span data-icon="mic"></span></button><div class="command-area"><div class="command-heading"><span>YOUR VOICE. YOUR MACHINE.</span><span id="voiceStatus">Click the mic to speak, or type below</span></div><form id="commandForm"><input id="commandInput" autocomplete="off" spellcheck="false" aria-label="Machine command" placeholder='Try “place five dominoes at 0 5”'><button type="submit" title="Run command" aria-label="Run command"><span data-icon="enter"></span></button></form><div class="command-examples"><button data-command="add a balloon top right">“add a balloon top right”</button><button data-command="place five dominoes at 0 5">“place five dominoes at 0 5”</button><button data-command="run the machine">“run the machine”</button></div></div></div>
+        <footer class="statusbar"><span><i id="engineDot"></i><span id="engineStatus">Warming up Jolt…</span></span><span id="partCount">0 parts</span><span id="lastEvent">Ready for your next bright idea.</span><button id="shortcutsButton">Keyboard shortcuts</button></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="helpDialog"><button class="dialog-close" id="closeHelp" aria-label="Close help">×</button><span class="eyebrow">WELCOME TO YOUR WORKSHOP</span><h2>Big ideas.<br>Tiny chain reactions.</h2><p>Build a delightfully overcomplicated machine using a broad palette inspired by <em>The Incredible Machine</em>. Every model is made for this workshop.</p><div class="help-grid"><section><h3>Make something move</h3><p>Select a part, then click the board. Drag placed parts to move them. Select a part to rotate it, duplicate it, or change its starting power.</p><p><b>Run</b> starts physics. <b>Pause</b> freezes time. <b>Reset</b> restores your original construction. Editing after a run returns to that construction.</p></section><section><h3>Connect the dots</h3><p>Choose <b>Rope</b>, then click two parts for a physical tether. Use a pulley as a fixed anchor. Choose <b>Belt</b> to send power or a trigger from the first part to the second.</p><p>Fans push, magnets pull metal, trampolines bounce, switches trigger, and the mouse heads for cheese. Select a device and press <b>Activate</b> to experiment.</p></section><section><h3>Tell it what to do</h3><p>“Place a bowling ball at minus 10 16”<br>“Add five dominoes at 0 5”<br>“Put a balloon above the fan”<br>“Rotate it 30 degrees”<br>“Slow motion” / “Run the machine”</p><p class="fine-print">Voice requires microphone permission and a supported browser, usually Chrome or Edge. Your browser’s speech service may process audio remotely. Typed commands always work.</p></section><section><h3>Keep your inventions</h3><p>Your latest build is saved in this browser. Use <b>Save</b> to download a machine file and <b>Open</b> to restore or share one.</p><div class="shortcut-list"><span><kbd>Space</kbd> Run / pause</span><span><kbd>R</kbd> Rotate 15°</span><span><kbd>Esc</kbd> Select tool</span><span><kbd>Delete</kbd> Remove part</span><span><kbd>Ctrl Z</kbd> Undo</span><span><kbd>Ctrl D</kbd> Duplicate</span></div></section></div><div class="help-footer">Jolt handles rigid bodies and constraints. Cartoon gadgets use forces and trigger rules. Belts transmit activation; pulley anchors use distance tethers.</div><button id="letsBuild" class="run-btn">Let’s build something</button></dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

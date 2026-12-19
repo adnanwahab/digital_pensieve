@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b141c">
+  <meta name="description" content="A local Pensieve workspace: command a WebAssembly simulation, compare a hundred synthetic futures, and keep a searchable SQLite collection on your device.">
+  <title>Pensieve Terminal — A hundred possible futures</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#command-input">Skip to terminal</a>
+  <header class="masthead">
+    <a class="brand" href="/gallery.html" aria-label="Digital Pensieve gallery">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 3 32 11v14l-14 8L4 25V11Z" stroke="currentColor"/><path d="m4 11 14 8 14-8M18 19v14M11 7l14 8v14" stroke="currentColor" opacity=".55"/><circle cx="18" cy="18" r="4" fill="currentColor"/></svg>
+      <span>digital pensieve<span class="brand-sub">THE LOCAL WORKSPACE</span></span>
+    </a>
+    <nav class="header-actions" aria-label="Workspace navigation">
+      <span class="connection"><i aria-hidden="true"></i><span id="status-text" role="status">Opening your workspace…</span></span>
+      <button id="offline-btn" class="quiet-button" type="button" title="Cache the workspace for use without a connection">Keep offline <span aria-hidden="true">↓</span></button>
+      <a class="own-tab-link" href="/pensieve-lab/" target="_blank" rel="noopener">Open in own tab <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 12 8-8M4 4h8v8" stroke="currentColor" stroke-width="1.3"/></svg></span></a>
+      <a class="museum-link" href="/mueseum-mode/?painting=pensieve-terminal.html">Back to museum <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 12 8-8M4 4h8v8" stroke="currentColor" stroke-width="1.3"/></svg></span></a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <aside class="collection-sidebar" aria-label="Local collection">
+      <div class="collection-heading"><span class="eyebrow">YOUR COLLECTION</span><h2>The possibility<br>notebook<span class="mint">.</span></h2><p>A place for worlds, experiments, and the thoughts between them.</p></div>
+
+      <section class="sidebar-section worlds-section" aria-labelledby="worlds-heading">
+        <div class="section-heading"><h3 id="worlds-heading">Worlds</h3><span id="world-count" class="count">02</span></div>
+        <div id="world-list" class="world-list"><p class="empty-note">Opening saved worlds…</p></div>
+        <button class="text-button" type="button" data-command="pensieve worlds list">List worlds <span aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="sidebar-section" aria-labelledby="experiments-heading">
+        <div class="section-heading"><h3 id="experiments-heading">Experiments</h3><span id="experiment-count" class="count">00</span></div>
+        <div id="experiment-list" class="experiment-list"><p class="empty-note">Your first run starts a history.</p></div>
+      </section>
+
+      <section class="storage-section" aria-labelledby="storage-heading">
+        <div class="section-heading"><h3 id="storage-heading">On this device</h3><span class="small-glyph" aria-hidden="true">▱</span></div>
+        <span id="storage-mode" class="storage-mode">Opening SQLite…</span>
+        <div class="storage-total"><strong id="storage-used">—</strong><span>collection size</span></div>
+        <label class="budget-label" for="budget-select">Collection budget <select id="budget-select"><option value="1000000000">1 GB</option><option value="2000000000">2 GB</option><option value="5000000000">5 GB</option></select></label>
+        <progress id="budget-meter" value="0" max="1000000000" aria-label="Collection storage used"></progress>
+        <p class="microcopy">A limit you choose. Space is used as you add data.</p>
+        <dl class="storage-details"><div><dt>Browser estimate</dt><dd id="storage-quota">—</dd></div><div><dt>Persistence</dt><dd id="storage-persistent">Checking…</dd></div></dl>
+        <button id="persist-btn" class="subtle-button full-width" type="button">Keep local data <span aria-hidden="true">◇</span></button>
+        <div class="file-actions"><button id="export-btn" class="text-button" type="button">Export collection <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 12 8-8M4 4h8v8" stroke="currentColor" stroke-width="1.3"/></svg></span></button><button id="import-btn" class="text-button" type="button">Import <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m12 4-8 8M4 4v8h8" stroke="currentColor" stroke-width="1.3"/></svg></span></button><input id="import-input" type="file" accept="application/json,application/x-ndjson,.json,.jsonl" hidden></div>
+        <p id="storage-limit" class="microcopy storage-limit" hidden></p>
+      </section>
+    </aside>
+
+    <section class="experiment-stage" aria-labelledby="workspace-title">
+      <div class="stage-heading"><div><div class="eyebrow"><span class="section-number">01 /</span> THE FUTURES LAB</div><h1>An idea.<br>A hundred futures.</h1><p>Run a world. Change an assumption. See what follows.</p></div><span class="engine-badge" id="engine-status">ENGINE LOADING</span></div>
+
+      <div class="simulation-controls" aria-label="Simulation settings">
+        <label for="seed-input"><span>SEED</span><input id="seed-input" type="number" min="0" max="4294967295" step="1" value="42" inputmode="numeric"></label>
+        <label for="runs-input"><span>FUTURES</span><select id="runs-input"><option value="25">25</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option></select></label>
+        <button id="run-btn" class="primary-button" type="button"><span class="play-symbol" aria-hidden="true"><svg viewBox="0 0 12 12" fill="currentColor"><path d="m3 2 7 4-7 4Z"/></svg></span><span id="run-label">Run 100 futures</span><span class="button-shortcut" aria-hidden="true">↵</span></button>
+      </div>
+
+      <div class="world-stage">
+        <div class="world-toolbar"><div class="scenario-tabs" role="group" aria-label="View scenario"><button id="view-baseline" type="button" aria-pressed="false" data-scenario="baseline"><i class="legend-dot baseline-dot" aria-hidden="true"></i>Baseline</button><button id="view-policy" type="button" aria-pressed="true" data-scenario="flood-policy"><i class="legend-dot policy-dot" aria-hidden="true"></i>Flood policy</button></div><label class="rain-control"><input id="rain-toggle" type="checkbox" checked><span>Rain</span></label></div>
+        <canvas id="world-canvas" aria-label="Illustrated river district. Run a simulation to show the selected world's resilience over time."></canvas>
+        <div class="scene-annotation"><span class="coordinate">DISTRICT 042 / RIVER COMMONS</span><strong id="scene-world-title">A little more room for the river.</strong><span id="scene-description">Illustrated district · awaiting your first experiment</span></div>
+        <div class="scene-key"><span class="scene-key-dot" aria-hidden="true"></span><span id="scene-key-text">Flood policy selected</span></div>
+      </div>
+
+      <div class="timeline-control"><div><label for="year-slider">Explore time</label><output id="year-value" for="year-slider">Year 0</output></div><input id="year-slider" type="range" min="0" max="10" value="0" step="1"><span id="year-end">10 years</span></div>
+
+      <div class="metrics" aria-label="Selected world results"><div><span>FINAL RESILIENCE</span><strong id="resilience-value">—<small>/ 100</small></strong><p id="resilience-detail">Awaiting an experiment</p></div><div><span>CUMULATIVE DAMAGE</span><strong id="damage-value">—</strong><p>Illustrative model units</p></div><div><span>POLICY COST</span><strong id="cost-value">—</strong><p>Illustrative model units</p></div></div>
+
+      <section class="comparison-panel" aria-labelledby="comparison-heading">
+        <div class="comparison-heading"><div><div class="eyebrow">A FAIR COMPARISON</div><h2 id="comparison-heading">Same weather. Different choices.</h2></div><div class="difference"><strong id="impact-value">—</strong><span>resilience difference</span></div></div>
+        <div class="chart-wrap"><svg id="comparison-chart" viewBox="0 0 800 185" role="img" aria-label="Resilience over time for baseline and flood policy"><text x="400" y="96" text-anchor="middle" class="chart-empty">Run an experiment to reveal the futures.</text></svg></div>
+        <div class="chart-footer"><div class="chart-legend"><span><i class="legend-dot baseline-dot" aria-hidden="true"></i>Baseline</span><span><i class="legend-dot policy-dot" aria-hidden="true"></i>Flood policy</span></div><span id="chart-caption">Mean + middle 80% of futures</span></div>
+        <p class="model-note"><span aria-hidden="true">◌</span> A seeded, synthetic model for exploring software and assumptions. These results are not real-world forecasts.</p>
+        <details class="model-details"><summary>Look inside the model <span aria-hidden="true">＋</span></summary><div id="model-assumptions"><p>Each future uses the same random conditions for both scenarios. Run an experiment to inspect the model assumptions.</p></div></details>
+      </section>
+    </section>
+
+    <aside class="workbench-sidebar" aria-label="Terminal and memories">
+      <section class="terminal" aria-labelledby="terminal-heading">
+        <div class="terminal-heading"><h2 id="terminal-heading"><span class="terminal-icon" aria-hidden="true">›_</span> PENSIEVE TERMINAL</h2><span class="terminal-version">v1.0</span></div>
+        <div class="terminal-intro"><span class="mint">A thought is a starting point.</span><br>Type a command, speak, or use the controls. It all meets here.</div>
+        <ol id="terminal-log" class="terminal-log" aria-live="polite" aria-relevant="additions" aria-label="Command history"></ol>
+        <form id="command-form" class="command-form"><label class="sr-only" for="command-input">Pensieve command</label><span class="prompt" aria-hidden="true">❯</span><input id="command-input" type="text" placeholder="pensieve help" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" aria-label="Run command">↵</button></form>
+        <div class="terminal-actions"><button id="voice-btn" type="button" class="voice-button" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M4 8v2a6 6 0 0 0 12 0V8M10 16v3M7 19h6" stroke="currentColor" stroke-width="1.5"/></svg><span id="voice-label">Speak a command</span></button><button type="button" class="terminal-help" data-command="pensieve help" aria-label="Show terminal help">?</button></div>
+        <p id="voice-status" class="microcopy voice-note">Browser speech may use an online service. Listening starts only when you click.</p>
+      </section>
+
+      <section class="try-section" aria-labelledby="try-heading"><div class="section-heading"><h3 id="try-heading">Try a thought</h3><span class="count"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m12 4-8 8M4 4v8h8" stroke="currentColor" stroke-width="1.3"/></svg></span></div><button type="button" class="command-example" data-command="pensieve compare baseline flood-policy"><span>Compare those two futures</span><code>pensieve compare…</code><i aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 12 8-8M4 4h8v8" stroke="currentColor" stroke-width="1.3"/></svg></i></button><button type="button" class="command-example" data-command='pensieve memories search "gravity"'><span>Find a memory about gravity</span><code>pensieve memories search…</code><i aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 12 8-8M4 4h8v8" stroke="currentColor" stroke-width="1.3"/></svg></i></button></section>
+
+      <section class="memories-section" aria-labelledby="memories-heading"><div class="section-heading"><h3 id="memories-heading">Loose thoughts</h3><span id="memory-count" class="count">00</span></div><div id="memory-list" class="memory-list"><p class="empty-note">A thought saved now can start another world later.</p></div><label class="sr-only" for="memory-input">Memory to save</label><div class="memory-composer"><textarea id="memory-input" rows="2" maxlength="2000" placeholder="What would you like to remember?"></textarea><button id="memory-save-btn" type="button" aria-label="Save memory">＋</button></div></section>
+
+      <section class="sync-section" aria-labelledby="sync-heading"><div class="section-heading"><h3 id="sync-heading">A collection that travels</h3><span class="small-glyph" aria-hidden="true">⇄</span></div><p>Connect a folder you control. Merge another device’s collection without losing conflicting versions.</p><div class="sync-actions"><button id="sync-connect-btn" class="subtle-button" type="button">Choose sync folder</button><button id="sync-now-btn" class="icon-button" type="button" title="Sync now" aria-label="Sync now" disabled>⇄</button></div><p id="sync-status" class="sync-status" role="status">No folder connected</p></section>
+    </aside>
+  </main>
+  <footer class="workspace-footer"><span>DIGITAL PENSIEVE <span aria-hidden="true">/</span> AN EXPERIMENT IN POSSIBLE WORLDS</span><span>Your data, on your device. <span class="mint">Make room for an idea.</span></span></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

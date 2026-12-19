@@ -10,6 +10,8 @@ const pages = [
   'pours/2026-12-05/eight-billion-blogs.html',
   'pours/2026-12-05/helios-law-town.html',
   'pours/2026-12-05/simulate-before-you-legislate.html',
+  'signal-sphere-journal.html',
+  'golden-geodesic.html',
   'dreamcaster.html',
   'mini-symphony-research-orchestra.html',
   'helios-research-commons.html',
@@ -19,10 +21,13 @@ const pages = [
   'public-proposal-workshop.html',
   'conversation-current-if-then.html',
   'nyc-311-sla-accountability.html',
+  'civic-311/neighborhood-suitability-atlas.html',
   'citizen-lives-wants-memories.html',
   'github-pr-merge-audit.html',
   'comlink-meridian.html',
   'pachinko.html',
+  'chimefall-pachinko.html',
+  'frostbanner-ridge.html',
   'life-read-for-grace.html',
   'dynamicland-every-city.html',
   'aqueduct-into-brains.html',
@@ -42,6 +47,7 @@ const pages = [
   'a-million-voices.html',
   'read-the-footnotes.html',
   'prime-radiant-dashboard.html',
+  'source-particle-study.html',
 ];
 const images = ['comlink-meridian-concept.jpg'];
 let server, port, stderr = '';
@@ -121,6 +127,26 @@ test('each HTML exhibit is titled, described, safe, and has valid inline JavaScr
       assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
     }
   }
+});
+
+test('Neighborhood Suitability Atlas keeps simulated checks separate from the 50 public sources', async () => {
+  const path = 'civic-311/neighborhood-suitability-atlas.html';
+  const html = await readFile('public/visualizations/' + path, 'utf8');
+  const { collection, filterCollection } = await import('../public/gallery/model.js');
+  const items = filterCollection(collection([path]), '311 music', 'Society & democracy');
+  assert.equal(items[0]?.title, 'Neighborhood Suitability Atlas');
+  const data = JSON.parse(html.match(/<script type="application\/json" id="nyc">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(data.sources.length, 50);
+  assert.equal(new Set(data.sources.map(s => s.id)).size, 50);
+  assert.equal(data.sources.filter(s => s.pilot).length, 6);
+  for (const s of data.sources) assert.equal(s.url, 'https://data.cityofnewyork.us/d/' + s.id);
+  const fn = html.slice(html.indexOf('function assess('), html.indexOf('function refresh('));
+  const assess = new Function(fn + '\nreturn assess;')();
+  assert.equal(assess(null, '0', '0'), null);
+  assert.equal(assess('11111113', '1', '0').score, 7);
+  assert.equal(assess('00000000', '0', '0').score, 8);
+  assert.equal(assess('01230123', '*', '*').score, 8);
+  assert.deepEqual(assess('0123', '1', '0').matches, [false, true, false, false]);
 });
 
 test('Range of Visions hangs in the hall, is described, and stays quiet inside a museum frame', async () => {
@@ -605,4 +631,23 @@ test('Domino Five Worlds loads the vendored Jolt and three.js builds, so it runs
     assert.match(asset.headers.get('content-type') || '', /javascript/, path);
     assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
   }
+});
+
+test('Frostbanner squad separates tactical questions, confirmation and individual assignments', async () => {
+  const html = await readFile('public/visualizations/frostbanner-ridge.html', 'utf8');
+  const section = (start, end) => html.split('// ' + start + '.js\n')[1].split('// ' + end + '.js\n')[0];
+  const loadGame = new Function('module', section('engine', 'world') + '\n' +
+    section('commands', 'render') + '\nreturn { Game, Squad3 };');
+  const { Game, Squad3 } = loadGame(undefined);
+  const state = Game.create(1800000000000);
+  const ask = phrase => Squad3.respond(phrase, state);
+  const orders = async phrase => (await ask(phrase)).actions.map(a => [a.id, a.mode]);
+  assert.deepEqual(await orders("What's the plan?"), []);
+  assert.deepEqual(await orders('Do it'), [[4, 'take'], [2, 'mid'], [1, 'guard']]);
+  assert.deepEqual(await orders('Rogue grab the flag and Miso follow me'), [[4, 'take'], [3, 'follow']]);
+  assert.deepEqual(await orders('Send her to the middle bridge instead'), [[3, 'mid']]);
+  state.flags[0].carrier = 12;
+  const report = await ask('Who has our flag?');
+  assert.match(report.reply, /Gus/);
+  assert.deepEqual(report.actions, []);
 });

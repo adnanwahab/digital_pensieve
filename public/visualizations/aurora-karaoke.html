@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0919">
+  <meta name="description" content="A little karaoke. A whole universe. Sing original songs into a reactive Three.js particle stage with local pitch detection and arcade bonuses.">
+  <title>Aurora — a karaoke universe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23130e26'/%3E%3Cpath d='M32 8 38 26 56 32 38 38 32 56 26 38 8 32 26 26Z' fill='%23b99aff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/aurora-karaoke/styles.css">
+  <script src="/vendor/periodic-d3-7.9.0.min.js" defer></script>
+  <script type="module" src="/aurora-karaoke/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/visualizations/aurora-karaoke.html" aria-label="Aurora Karaoke home"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 1 23.7 14.3 37 19 23.7 23.7 19 37 14.3 23.7 1 19 14.3 14.3Z" fill="currentColor"/></svg><span>aurora<span class="brand-small">KARAOKE</span></span></a>
+      <div class="top-actions"><a class="text-button" id="open-game-tab" href="/visualizations/aurora-karaoke.html" target="_blank" rel="noopener" hidden>Open in its own tab</a><span class="headphone-hint">Headphones make the magic better</span><button class="text-button" id="help-button" type="button">How to play <span class="help-icon">?</span></button></div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div><p class="eyebrow">YOUR VOICE. YOUR UNIVERSE.</p><h1 id="page-title">Find your <span>frequency.</span></h1><p class="intro-copy">Hit the notes. Light up the cosmos.</p></div>
+        <div class="personal-best"><span class="small-label">PERSONAL BEST</span><strong id="personal-best">—</strong><span id="best-track">Your first encore awaits</span></div>
+      </section>
+
+      <div class="game-layout">
+        <div class="performance-column">
+          <section class="stage-panel" aria-label="Interactive karaoke stage">
+            <div class="scorebar">
+              <div class="score-metric"><span class="small-label" id="score-label">SCORE</span><strong id="score">000,000</strong></div>
+              <div class="score-metric compact"><span class="small-label">ON PITCH</span><strong id="accuracy">—<small>%</small></strong></div>
+              <div class="score-metric compact"><span class="small-label">STREAK</span><strong id="combo">0<small> notes</small></strong></div>
+              <span class="multiplier" id="multiplier">×1</span>
+            </div>
+            <div id="stage" class="stage" aria-label="A luminous particle universe responds to your pitch and accuracy" role="img"></div>
+            <div class="stage-status"><span id="mode-badge" class="mode-badge">READY WHEN YOU ARE</span><span id="stage-theme-label">AURORA</span></div>
+            <div class="feedback" id="feedback" aria-hidden="true"><span id="feedback-label">Make some stardust.</span><small id="feedback-points"></small></div>
+            <div class="countdown" id="countdown" hidden aria-live="polite"></div>
+            <div class="lyrics" id="lyrics"><p class="lyric-cue" id="lyric-cue">YOUR STAGE IS WAITING</p><p class="current-lyric" id="current-lyric">A little karaoke.<br>A whole universe.</p><p class="next-lyric" id="next-lyric">Choose a song. Let your voice take it from here.</p></div>
+            <div class="stage-bottom"><div class="fever-label"><span id="fever-label">✧ STAR POWER</span><span id="fever-percent">0%</span></div><div class="fever-meter" role="progressbar" aria-label="Star power charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fever-fill"></div></div></div>
+          </section>
+
+          <section class="pitch-panel" aria-labelledby="pitch-title">
+            <div class="panel-heading"><div><h2 id="pitch-title">Follow the frequency</h2><p>Keep your voice inside the glowing notes.</p></div><div class="chart-legend"><span><i class="target-swatch"></i>Melody</span><span><i class="voice-swatch"></i>Your voice</span></div></div>
+            <div id="pitch-chart" class="pitch-chart" aria-label="Scrolling target melody and measured voice pitch"></div>
+            <div class="pitch-readout"><span>YOU <strong id="your-note">—</strong></span><span>TARGET <strong id="target-note">C4</strong></span><span id="pitch-advice">Sing a clear “ah” to find your note</span><span id="cents-reading">— cents</span></div>
+          </section>
+
+          <div class="transport">
+            <button type="button" class="transport-button" id="pause-button" disabled aria-label="Pause song"><span id="pause-icon">Ⅱ</span> <span id="pause-text">Pause</span></button>
+            <button type="button" class="transport-button" id="stop-button" disabled>■ <span>Stop</span></button>
+            <span id="elapsed">0:00</span><div class="song-progress" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="song-progress-fill"></div></div><span id="duration">0:00</span>
+            <button type="button" id="sound-button" class="sound-button" aria-label="Mute accompaniment" aria-pressed="false">Sound on</button>
+          </div>
+        </div>
+
+        <aside class="control-panel" aria-label="Karaoke controls">
+          <div class="set-heading"><span class="eyebrow">TONIGHT’S SETLIST</span><span class="original-badge">3 ORIGINALS</span></div>
+          <div id="song-list" class="song-list" aria-label="Choose a song"></div>
+          <div class="selected-info"><span id="selected-song-meta">SYNTH POP · 96 BPM</span><span id="range-label">C4–A4</span></div>
+
+          <div class="mic-section"><div class="mic-heading"><span>Microphone</span><button id="mic-button" class="text-button" type="button">Enable mic</button></div><div class="input-meter" aria-hidden="true"><div id="input-level"></div></div><p class="mic-state" id="mic-state">Off · audio stays on your device</p></div>
+
+          <div class="start-actions"><button type="button" class="primary-button" id="start-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Start singing</button><button type="button" class="demo-button" id="demo-button"><span aria-hidden="true">▷</span> Try the demo</button></div>
+          <p class="start-hint">Demo uses a simulated singer. No mic needed.</p>
+          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+          <div class="divider"></div>
+          <div class="control-row"><label for="transpose">Vocal range</label><select id="transpose"><option value="-12">Low · one octave down</option><option value="-5">Mid-low · −5 semitones</option><option value="0" selected>Original key</option><option value="5">High · +5 semitones</option></select></div>
+          <label class="toggle-row"><span>Guide melody <small>A piano-like voice to follow</small></span><input id="guide-toggle" type="checkbox" checked role="switch"><span class="toggle-track" aria-hidden="true"></span></label>
+          <label class="toggle-row"><span>Octave friendly <small>Sing higher or lower, same note</small></span><input id="octave-toggle" type="checkbox" checked role="switch"><span class="toggle-track" aria-hidden="true"></span></label>
+
+          <div class="theme-controls"><span class="small-label">SET THE SCENE</span><div class="theme-options" role="group" aria-label="Visual theme"><button type="button" data-theme="aurora" class="theme-button selected" aria-pressed="true"><span class="theme-dot aurora"></span>Aurora</button><button type="button" data-theme="solar" class="theme-button" aria-pressed="false"><span class="theme-dot solar"></span>Solar</button><button type="button" data-theme="nebula" class="theme-button" aria-pressed="false"><span class="theme-dot nebula"></span>Nebula</button></div></div>
+
+          <details class="fine-tuning"><summary>Fine-tune your stage</summary><div class="fine-content"><label for="volume">Accompaniment <output id="volume-value">45%</output></label><input type="range" id="volume" min="0" max="100" value="45"><label for="tolerance">Pitch window <output id="tolerance-value">±50 cents</output></label><input type="range" id="tolerance" min="25" max="100" step="5" value="50"><label for="latency">Extra input delay <output id="latency-value">0 ms</output></label><input type="range" id="latency" min="0" max="300" step="10" value="0"><p class="fine-help">If your voice appears late, raise input delay. One semitone = 100 cents.</p><label class="plain-check"><input id="motion-toggle" type="checkbox">Gentle motion</label></div></details>
+        </aside>
+      </div>
+
+      <section class="bonus-strip" aria-label="Ways to earn bonus points"><div><span class="bonus-mark">✦</span><p><strong>Find your note</strong><span>Precision earns perfect notes</span></p></div><div><span class="bonus-mark">∞</span><p><strong>Hold that feeling</strong><span>Sustain notes for extra points</span></p></div><div><span class="bonus-mark">×4</span><p><strong>Keep the streak</strong><span>Build a four-times multiplier</span></p></div><div><span class="bonus-mark">✧</span><p><strong>Become a supernova</strong><span>Star power doubles your points</span></p></div></section>
+    </main>
+    <footer><span>Made of sound. Powered by you.</span><span>Web Audio · Three.js · D3 <span class="footer-sep">/</span> No recordings. No uploads.</span></footer>
+  </div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title"><button class="dialog-close" type="button" data-close aria-label="Close instructions">×</button><p class="eyebrow">LET’S MAKE SOME STARDUST</p><h2 id="help-title">The universe is listening.</h2><ol><li><strong>Put on headphones.</strong> This keeps the backing melody out of your microphone.</li><li><strong>Choose a song and tap Start singing.</strong> Allow microphone access when your browser asks. Four beats count you in.</li><li><strong>Follow the words and glowing notes.</strong> The white trail is your voice. Higher on the chart means a higher pitch. Humming or singing “ah” works too.</li><li><strong>Keep it steady.</strong> Accurate notes build your streak. Long, accurate holds earn sustain bonuses. Fill star power for six seconds of double points.</li></ol><p>Need a different key? Change Vocal range before starting. Octave friendly accepts the same note in another octave. The demo shows simulated results and never replaces your personal best.</p><div class="help-note"><strong>Private by design.</strong> Microphone audio is analyzed locally. We don’t record it or send it anywhere. Stop or finish a song to release the mic.</div><p class="fine-help">Scoring compares pitch and timing, not lyrics. This version includes three original practice songs, rather than a commercial song catalog.</p><button type="button" class="primary-button" data-close>Let’s sing</button></dialog>
+  <dialog id="results-dialog" aria-labelledby="results-title"><button class="dialog-close" type="button" data-close aria-label="Close results">×</button><p class="eyebrow" id="result-mode">YOUR ENCORE</p><h2 id="results-title">You made stardust.</h2><p id="result-song"></p><div class="result-score" id="result-score">0</div><div class="result-stats"><div><strong id="result-accuracy">0%</strong><span>on pitch</span></div><div><strong id="result-streak">0</strong><span>best streak</span></div><div><strong id="result-perfect">0</strong><span>perfect notes</span></div></div><div id="result-chart" class="result-chart" aria-label="Per-note accuracy for this performance"></div><p id="result-advice"></p><button type="button" class="primary-button" id="again-button">One more song</button></dialog>
+  <div class="sr-only" id="announcements" aria-live="polite"></div>
+  <noscript><p class="notice">This karaoke game needs JavaScript to animate the stage and analyze pitch.</p></noscript>
+</body>
+</html>
