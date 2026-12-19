@@ -193,7 +193,7 @@ input::placeholder{color:#9cb6d2}
 <div id="dock"><div id="hotbar" class="box"></div></div>
 <button id="squad" class="box" aria-label="Your squad, ten teammates (Q)" title="Squad orders (Q)"><canvas id="party" width="90" height="45"></canvas><span>Squad <em>10</em></span></button>
 <div id="sidelinks"><button id="jump3" class="box">Jump</button><button id="status3" title="Graphics and camera settings">View</button><button id="voiceEdit" class="box" title="Speech settings and on-device AI">Squad voice</button></div>
-<div id="tips3" hidden>WASD move · Drag to orbit · F jump</div>
+<div id="tips3" hidden>WASD move · Drag to orbit · Space jump</div>
 <div id="spoken" hidden aria-live="polite"></div>
 <a id="fullGame" hidden target="_blank" rel="noopener">Play with voice</a>
 <div id="tip" hidden class="box"></div>
@@ -221,7 +221,7 @@ const roster=[
 const red=['Freya','Gus','Zee','Mochi','Ash','Quill','Ro','Juno','Wisp','Pepper','Odin'];
 const starts=[[615,685],[420,598],[775,580],[501,779],[900,709],[326,818],[715,852],[577,519],[808,456],[955,535],[219,616]];
 const modes={guard:'Defend base',take:'Get the flag',follow:'Follow me',push:'Attack',escort:'Escort carrier',hunt:'Recover flag',mid:'Hold bridge',free:'Class role'};
-const spells={travel:['Travel',0,0,'Fast flight • Drop roots and run at 165% speed.'],bear:['Bear',0,0,'Armor • Take 55% less damage. Heavy melee strike.'],cat:['Cat',0,0,'Pounce • Fast movement and powerful close attacks.'],bloom:['Lifebloom',4,15,'Heal yourself or a selected ally over 6 seconds.'],cyclone:['Cyclone',8,24,'Lift an enemy out of combat for 3 seconds.'],roots:['Roots',6,18,'Hold an enemy in place for 5 seconds.'],strike:['Strike',0.8,0,'Hit a nearby enemy. Hold Space to keep attacking.']};
+const spells={travel:['Travel',0,0,'Fast flight • Drop roots and run at 165% speed.'],bear:['Bear',0,0,'Armor • Take 55% less damage. Heavy melee strike.'],cat:['Cat',0,0,'Pounce • Fast movement and powerful close attacks.'],bloom:['Lifebloom',4,15,'Heal yourself or a selected ally over 6 seconds.'],cyclone:['Cyclone',8,24,'Lift an enemy out of combat for 3 seconds.'],roots:['Roots',6,18,'Hold an enemy in place for 5 seconds.'],strike:['Strike',0.8,0,'Hit a nearby enemy. Hold F to keep attacking.']};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const base=t=>({x:t?W-313:313,y:674});
@@ -3436,7 +3436,7 @@ function makeBar(){
   Ridge.banner(ctx,5,42,1.21,i,1.25,true);ctx.restore()
  }
  bar.forEach((key,i)=>{
-  const [name,cd,cost,desc]=spells[key],b=document.createElement('button'),hot=i===6?'Space':i+1;
+  const [name,cd,cost,desc]=spells[key],b=document.createElement('button'),hot=i===6?'F':i+1;
   b.className='skill';b.setAttribute('aria-label',name+' ('+hot+')');
   b.innerHTML='<canvas width="64" height="64"></canvas><span>'+name+'</span><small>'+hot+'</small><div class="cd"></div>';
   drawSpell(b.firstChild.getContext('2d'),key,0,0,64);
@@ -3488,7 +3488,7 @@ function direction(){
 function frame(now){
  if(keys.has('r')||keys.has('e'))View.orbit((keys.has('r')?1:-1)*5,0);let x=direction();
  if(!online)Game.advance(s,Date.now(),{...x,auto:auto||document.hidden},emit);
- if(keys.has(' ')&&now-lastHold>390&&!(s.units[0].cd.strike>s.now)){cast('strike');lastHold=now}
+ if(keys.has('f')&&now-lastHold>390&&!(s.units[0].cd.strike>s.now)){cast('strike');lastHold=now}
  View.draw(s,chosen,now,online);
  if(now-prevTime>80){sync(now);prevTime=now}
  if(now-lastSave>2100){save();lastSave=now}
@@ -3505,7 +3505,7 @@ function show(title,html){
 function pill(name,id){return '<button class="pill" id="'+id+'">'+name+'</button>'}
 function stat(a,b){return '<div class="row stat"><span>'+a+'</span><span>'+b+'</span></div>'}
 function help(){
- show('How to play','<p>Cross the river and steal the red flag. Bring it to the teal stand while your flag is home. Touch a dropped flag to return it. Score the most captures in five minutes to win.</p><h3>Control Pip</h3><p>Move with WASD, arrow keys or a click on snow. Drag to orbit, scroll to zoom and press C to reset the camera. F jumps. On touchscreens drag on the left to move and on the right to look. Follow cabin stairs to the roof, or use the hillside tunnels for cover. Click a penguin to target it. Hold Space to strike. Tab selects a nearby enemy. Escape clears your target.</p><h3>Talk to your squad</h3><p>Hold V or tap the mic. Say “Rogue, get the flag”, “Everyone, follow me” or “Mage, defend base”. Combine orders like “Rogue get the flag and priest follow me”. Ask “Who needs healing?” or “What’s the plan?” and follow up with “Do it”. Open Squad voice for speech options. Press Enter to type. Press Q to give orders by hand.</p><h3>Cast by voice or key</h3>'+bar.map((k,i)=>'<p><b>'+(i===6?'Space':i+1)+' · '+spells[k][0]+'</b>  '+spells[k][3]+'</p>').join('')+'<p>Say “Bear form”, “Lifebloom me” or “Roots nearest”. Use a form twice to return to druid. Select allies for healing and enemies for attacks, or use automatic targeting.</p><h3>Ten-day campaign</h3><p>Tap the score to see results. '+campaignCopy()+'</p><p>'+privacy()+'</p><div class="btns">'+pill('Campaign','history')+pill('Squad orders','orders')+'</div>');
+ show('How to play','<p>Cross the river and steal the red flag. Bring it to the teal stand while your flag is home. Touch a dropped flag to return it. Score the most captures in five minutes to win.</p><h3>Control Pip</h3><p>Move with WASD, arrow keys or a click on snow. Drag to orbit, scroll to zoom and press C to reset the camera. Space jumps. On touchscreens drag on the left to move and on the right to look. Follow cabin stairs to the roof, or use the hillside tunnels for cover. Click a penguin to target it. Hold F to strike. Tab selects a nearby enemy. Escape clears your target.</p><h3>Talk to your squad</h3><p>Hold V or tap the mic. Say “Rogue, get the flag”, “Everyone, follow me” or “Mage, defend base”. Combine orders like “Rogue get the flag and priest follow me”. Ask “Who needs healing?” or “What’s the plan?” and follow up with “Do it”. Open Squad voice for speech options. Press Enter to type. Press Q to give orders by hand.</p><h3>Cast by voice or key</h3>'+bar.map((k,i)=>'<p><b>'+(i===6?'Space':i+1)+' · '+spells[k][0]+'</b>  '+spells[k][3]+'</p>').join('')+'<p>Say “Bear form”, “Lifebloom me” or “Roots nearest”. Use a form twice to return to druid. Select allies for healing and enemies for attacks, or use automatic targeting.</p><h3>Ten-day campaign</h3><p>Tap the score to see results. '+campaignCopy()+'</p><p>'+privacy()+'</p><div class="btns">'+pill('Campaign','history')+pill('Squad orders','orders')+'</div>');
  el('history').onclick=campaign;el('orders').onclick=()=>squad()
 }
 function campaignCopy(){return online?'The server simulates the campaign continuously. Your druid switches to autopilot after five seconds without a connected player.':'Progress saves in this browser. When you return, the game simulates time away, using shorter calculations for full missed rounds.'}
@@ -3586,9 +3586,9 @@ window.addEventListener('keydown',e=>{
  if(![...moves,' ','e','r','f','c','v','q','enter','tab','escape','1','2','3','4','5','6','m','?','h'].includes(k))return;
  e.preventDefault();if(e.repeat)return;
  if(moves.includes(k)){auto=false;keys.add(k);if(online)post(direction());return}
- if(k===' '){keys.add(k);lastHold=performance.now();cast('strike')}
+ if(k==='f'){keys.add(k);lastHold=performance.now();cast('strike')}
  else if(k==='v')listen(true);
- else if(k==='f'&&!s.units[0].dead)View.jump();
+ else if(k===' '&&!s.units[0].dead)View.jump();
  else if(k==='c')View.resetCamera();
  else if(k==='e'||k==='r')keys.add(k);
  else if(k==='q')squad();
