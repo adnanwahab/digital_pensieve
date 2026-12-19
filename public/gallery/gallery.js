@@ -1,10 +1,11 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=chimefall-pachinko-20261217';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=frostbanner-ridge-20261218';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
 $('search').value = params.get('q') || '';
 const make = (tag, className, text) => {const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
 function illustratedThumbnail(item) {
+  if (item.path === 'frostbanner-ridge.html') return '/gallery/frostbanner-ridge.svg';
   if (item.path === 'chimefall-pachinko.html') return '/gallery/chimefall-pachinko.svg';
   if (item.path === 'arcana-spells.html') return '/gallery/arcana-spells.webp';
   let hash=0;for(const c of item.path)hash=(hash*31+c.charCodeAt(0))>>>0;

@@ -27,6 +27,7 @@ const pages = [
   'comlink-meridian.html',
   'pachinko.html',
   'chimefall-pachinko.html',
+  'frostbanner-ridge.html',
   'life-read-for-grace.html',
   'dynamicland-every-city.html',
   'aqueduct-into-brains.html',
@@ -630,4 +631,23 @@ test('Domino Five Worlds loads the vendored Jolt and three.js builds, so it runs
     assert.match(asset.headers.get('content-type') || '', /javascript/, path);
     assert.ok((await asset.arrayBuffer()).byteLength > min, path + ' was truncated');
   }
+});
+
+test('Frostbanner squad separates tactical questions, confirmation and individual assignments', async () => {
+  const html = await readFile('public/visualizations/frostbanner-ridge.html', 'utf8');
+  const section = (start, end) => html.split('// ' + start + '.js\n')[1].split('// ' + end + '.js\n')[0];
+  const loadGame = new Function('module', section('engine', 'world') + '\n' +
+    section('commands', 'render') + '\nreturn { Game, Squad3 };');
+  const { Game, Squad3 } = loadGame(undefined);
+  const state = Game.create(1800000000000);
+  const ask = phrase => Squad3.respond(phrase, state);
+  const orders = async phrase => (await ask(phrase)).actions.map(a => [a.id, a.mode]);
+  assert.deepEqual(await orders("What's the plan?"), []);
+  assert.deepEqual(await orders('Do it'), [[4, 'take'], [2, 'mid'], [1, 'guard']]);
+  assert.deepEqual(await orders('Rogue grab the flag and Miso follow me'), [[4, 'take'], [3, 'follow']]);
+  assert.deepEqual(await orders('Send her to the middle bridge instead'), [[3, 'mid']]);
+  state.flags[0].carrier = 12;
+  const report = await ask('Who has our flag?');
+  assert.match(report.reply, /Gus/);
+  assert.deepEqual(report.actions, []);
 });

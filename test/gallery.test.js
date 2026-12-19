@@ -235,3 +235,12 @@ test('Chimefall Pachinko has its own searchable game and permanent links', () =>
  expect(artworkUrl(path)).toBe('/visualizations/chimefall-pachinko.html');
  expect(museumUrl(path)).toBe('/?painting=chimefall-pachinko.html');
 });
+
+test('Frostbanner Ridge is searchable as a voice game and has a direct link', () => {
+ const path = 'frostbanner-ridge.html';
+ const matches = filterCollection(collection([path, path]), 'penguin voice druid', 'Games & meaning');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Frostbanner Ridge 3D');
+ expect(artworkUrl(path)).toBe('/visualizations/frostbanner-ridge.html');
+ expect(museumUrl(path)).toBe('/?painting=frostbanner-ridge.html');
+});
