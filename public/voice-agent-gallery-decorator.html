@@ -59,7 +59,27 @@
     font: inherit;
   }
   button.voice.listening { background: #3a1a1a; border-color: #c45; }
-  #status { margin-top: 8px; color: var(--muted); font-size: 13px; }
+  form.command { display: flex; gap: 8px; margin-top: 10px; }
+  form.command input {
+    flex: 1;
+    min-width: 0;
+    background: #1e222a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+  }
+  form.command button {
+    background: #1e222a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  #status { margin-top: 8px; color: var(--muted); font-size: 13px; min-height: 2.6em; }
   .log, .proposals {
     flex: 1;
     overflow-y: auto;
@@ -69,6 +89,8 @@
   .entry { margin: 8px 0; padding: 8px 10px; background: #1a1d24; border-radius: 6px; font-size: 13.5px; }
   .entry .cmd { color: var(--accent); }
   .entry .change { color: var(--good); margin-top: 4px; }
+  .entry.mic { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c9c2; }
+  .entry.mic .cmd { color: var(--warn); font-size: 11px; }
   .proposals { border-top: 1px solid var(--border); max-height: 40%; }
   .proposal { margin: 6px 0; padding: 8px; background: #1a1d24; border-radius: 6px; font-size: 12.5px; }
   .proposal pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-all; color: var(--muted); font-size: 11px; }
@@ -115,11 +137,15 @@
 </header>
 <div class="sidebar">
   <div class="voice-bar">
-    <button class="voice" id="voiceBtn" type="button">Start listening</button>
-    <div id="status">Ready. Say something like “add a dark theme” or “feature the periodic table”.</div>
+    <button class="voice" id="voiceBtn" type="button" aria-pressed="false">Start listening</button>
+    <form class="command" id="commandForm">
+      <input id="commandInput" type="text" placeholder="Or type: add a dark theme" autocomplete="off" enterkeyhint="send">
+      <button type="submit">Send</button>
+    </form>
+    <div id="status" aria-live="polite">Ready. Say something like “add a dark theme” or “feature the periodic table”.</div>
   </div>
   <div class="log" id="log">
-    <h2>Commands & changes</h2>
+    <h2>Mic log</h2>
   </div>
   <div class="proposals" id="proposals">
     <h2>Proposed changes</h2>
@@ -140,18 +166,42 @@ const logEl = document.getElementById('log');
 const proposalsEl = document.getElementById('proposals');
 const saveBtn = document.getElementById('saveBtn');
 const frame = document.getElementById('galleryFrame');
+const commandForm = document.getElementById('commandForm');
+const commandInput = document.getElementById('commandInput');
 
 let recognition = null;
 let listening = false;
 let proposals = [];
 let busy = false;
+let restartTimer = 0;
+let heardFinal = '';
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
 
 function log(cmd, change) {
   const div = document.createElement('div');
   div.className = 'entry';
-  div.innerHTML = `<div class="cmd">${cmd}</div>` + (change ? `<div class="change">${change}</div>` : '');
+  div.innerHTML = `<div class="cmd">${esc(cmd)}</div>` + (change ? `<div class="change">${esc(change)}</div>` : '');
   logEl.appendChild(div);
   logEl.scrollTop = logEl.scrollHeight;
+}
+
+function micLog(message) {
+  const div = document.createElement('div');
+  div.className = 'entry mic';
+  const clock = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  div.innerHTML = `<div class="cmd">${esc(clock)}</div><div>${esc(message)}</div>`;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+  console.log('[voice]', message);
+}
+
+function setListeningUi(on) {
+  voiceBtn.textContent = on ? 'Stop listening' : 'Start listening';
+  voiceBtn.classList.toggle('listening', on);
+  voiceBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
 function renderProposals() {
@@ -183,7 +233,7 @@ async function handleCommand(text) {
       body: JSON.stringify({ command: text })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Agent failed');
+    if (!res.ok) throw new Error(String(data.error || 'Agent failed').replace(/^Error:\s*/, ''));
     const changes = data.changes || [];
     proposals = changes;
     renderProposals();
@@ -204,49 +254,240 @@ async function handleCommand(text) {
   } catch (err) {
     log(text, 'Error: ' + err.message);
     statusEl.textContent = 'Error: ' + err.message;
+    return;
   } finally {
     busy = false;
-    if (listening) statusEl.textContent = 'Listening…';
-    else statusEl.textContent = 'Ready';
+  }
+  if (listening) statusEl.textContent = 'Listening…';
+}
+
+function speechCtor() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
+// A separate getUserMedia stream, if left open or closed in the same turn, makes Chrome
+// report "listening" while the recognizer receives no audio. Only use it to unlock a prompt.
+async function ensureMicPermission() {
+  let state = 'unknown';
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      state = (await navigator.permissions.query({ name: 'microphone' })).state;
+    }
+  } catch (err) {
+    micLog('Permission query failed: ' + (err && err.message ? err.message : err));
+  }
+  micLog('Microphone permission: ' + state);
+  if (state === 'granted') return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micLog('This browser has no getUserMedia. Speech recognition will ask on its own.');
+    return;
+  }
+  micLog('Requesting microphone access…');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const tracks = stream.getTracks().map(track => track.label || track.kind);
+  stream.getTracks().forEach(track => track.stop());
+  micLog('Microphone access granted (' + (tracks.join(', ') || 'audio') + '). Released it so speech recognition can open it.');
+  await new Promise(resolve => setTimeout(resolve, 300));
+}
+
+let pendingInterim = '';
+let utteranceSent = false;
+let audioSeen = false;
+let silenceTimer = 0;
+
+function sendHeard(text, why) {
+  const cleaned = text.trim();
+  if (!cleaned || cleaned === heardFinal) return;
+  heardFinal = cleaned;
+  utteranceSent = true;
+  pendingInterim = '';
+  commandInput.value = cleaned;
+  statusEl.textContent = 'Heard: “' + cleaned + '”';
+  micLog(why + ': “' + cleaned + '”');
+  handleCommand(cleaned);
+}
+
+function armRecognizer(useLocal) {
+  const SR = speechCtor();
+  const rec = new SR();
+  rec.lang = 'en-US';
+  // One phrase at a time. Continuous mode on Chrome often stays "listening" and never emits a final result.
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  if (useLocal) {
+    try { rec.processLocally = true; } catch (err) { micLog('On-device recognition is not available: ' + err.message); }
+  }
+  const note = (name) => () => micLog(name);
+  rec.onaudiostart = () => { audioSeen = true; micLog('Audio capture started'); };
+  rec.onsoundstart = note('Sound detected');
+  rec.onspeechstart = note('Speech detected');
+  rec.onspeechend = note('Speech ended');
+  rec.onsoundend = note('Sound ended');
+  rec.onaudioend = note('Audio capture ended');
+  rec.onnomatch = note('No match for that audio');
+  rec.onstart = () => {
+    heardFinal = '';
+    pendingInterim = '';
+    utteranceSent = false;
+    audioSeen = false;
+    statusEl.textContent = 'Listening… say a decoration, then pause.';
+    micLog('Recognizer started' + (useLocal ? ' (on this device)' : ' (browser speech service)'));
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      if (listening && !audioSeen) {
+        micLog('The recognizer is on, but the browser has not opened the microphone. Allow the mic for localhost, or type a command.');
+        statusEl.textContent = 'Listening, but no microphone audio yet. See the mic log.';
+      }
+    }, 2000);
+  };
+  rec.onresult = (event) => {
+    let interim = '';
+    let finals = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const said = event.results[i][0].transcript;
+      const confidence = event.results[i][0].confidence;
+      if (event.results[i].isFinal) finals += said;
+      else interim += said;
+      micLog((event.results[i].isFinal ? 'Final' : 'Interim') + ' "' + said.trim() + '" (confidence ' + (typeof confidence === 'number' ? confidence.toFixed(2) : '?') + ')');
+    }
+    const live = (finals || interim).trim();
+    if (live) {
+      statusEl.textContent = 'Hearing: “' + live + '”';
+      commandInput.value = live;
+    }
+    if (!finals.trim()) {
+      pendingInterim = interim.trim();
+      return;
+    }
+    sendHeard(finals, 'Final transcript');
+  };
+  rec.onerror = (event) => {
+    const code = event.error || 'unknown';
+    micLog('Recognizer error: ' + code + (event.message ? ' — ' + event.message : ''));
+    if (code === 'no-speech' || code === 'aborted') return;
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      statusEl.textContent = 'Microphone blocked. Allow it for localhost in the address bar, or type a command.';
+      listening = false;
+      setListeningUi(false);
+      return;
+    }
+    if (code === 'audio-capture') {
+      statusEl.textContent = 'No microphone found. Type a command instead.';
+      listening = false;
+      setListeningUi(false);
+      return;
+    }
+    if (code === 'network') {
+      statusEl.textContent = 'The browser speech service reported a network error. Details are in the mic log.';
+      return;
+    }
+    statusEl.textContent = 'Mic error: ' + code + '. Details are in the mic log.';
+  };
+  rec.onend = () => {
+    clearTimeout(silenceTimer);
+    micLog('Recognizer ended' + (audioSeen ? '' : ' without audio'));
+    if (!utteranceSent && pendingInterim) sendHeard(pendingInterim, 'No final result, using the last interim');
+    if (!listening) return;
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      if (!listening) return;
+      micLog('Starting the next phrase…');
+      try { rec.start(); }
+      catch (err) {
+        micLog('Restart failed (' + (err && err.message ? err.message : err) + '). Creating a new recognizer.');
+        try {
+          recognition = armRecognizer(useLocal);
+          recognition.start();
+        } catch (again) {
+          listening = false;
+          setListeningUi(false);
+          statusEl.textContent = 'Listening stopped. Click Start listening again, or type a command.';
+          micLog('Could not restart: ' + (again && again.message ? again.message : again));
+        }
+      }
+    }, 400);
+  };
+  recognition = rec;
+  return rec;
+}
+
+async function wantsOnDevice() {
+  const SR = speechCtor();
+  if (!SR || typeof SR.available !== 'function') return false;
+  try {
+    const availability = await SR.available({ langs: ['en-US'], processLocally: true });
+    return availability === 'available';
+  } catch (err) {
+    return false;
   }
 }
 
-function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+async function startVoice() {
+  const SR = speechCtor();
   if (!SR) {
-    statusEl.textContent = 'Speech recognition not supported in this browser.';
+    statusEl.textContent = 'This browser has no speech recognition. Type a command below.';
+    commandInput.focus();
     return;
   }
-  recognition = new SR();
-  recognition.continuous = true;
-  recognition.interimResults = false;
-  recognition.onresult = (e) => {
-    const last = e.results[e.results.length - 1];
-    if (last.isFinal) {
-      const text = last[0].transcript.trim();
-      if (text) handleCommand(text);
-    }
-  };
-  recognition.onerror = (e) => { statusEl.textContent = 'Mic error: ' + e.error; };
-  recognition.onend = () => {
-    if (listening) recognition.start();
-  };
-  recognition.start();
   listening = true;
-  voiceBtn.textContent = 'Stop listening';
-  voiceBtn.classList.add('listening');
-  statusEl.textContent = 'Listening…';
+  heardFinal = '';
+  pendingInterim = '';
+  setListeningUi(true);
+  statusEl.textContent = 'Starting microphone…';
+  micLog('Start listening clicked');
+  try {
+    await ensureMicPermission();
+  } catch (err) {
+    listening = false;
+    setListeningUi(false);
+    statusEl.textContent = 'Microphone was blocked. Allow it for localhost, or type a command.';
+    micLog('Microphone request failed: ' + (err && err.message ? err.message : err));
+    return;
+  }
+  const useLocal = await wantsOnDevice();
+  micLog(useLocal ? 'Using on-device recognition.' : 'Using the browser speech service. On-device recognition is not available.');
+  try {
+    armRecognizer(useLocal).start();
+  } catch (err) {
+    listening = false;
+    setListeningUi(false);
+    statusEl.textContent = 'Could not start listening (' + (err && err.message ? err.message : err) + '). Type a command instead.';
+    micLog('start() threw: ' + (err && err.message ? err.message : err));
+  }
 }
 
 function stopVoice() {
-  if (recognition) recognition.stop();
   listening = false;
-  voiceBtn.textContent = 'Start listening';
-  voiceBtn.classList.remove('listening');
+  clearTimeout(restartTimer);
+  clearTimeout(silenceTimer);
+  micLog('Stop listening clicked');
+  if (recognition) {
+    try { recognition.stop(); } catch (err) { micLog('stop() threw: ' + (err && err.message ? err.message : err)); }
+  }
+  recognition = null;
+  heardFinal = '';
+  pendingInterim = '';
+  setListeningUi(false);
   statusEl.textContent = 'Ready';
 }
 
-voiceBtn.addEventListener('click', () => listening ? stopVoice() : startVoice());
+micLog(speechCtor()
+  ? 'Speech recognition is available. Press Start listening. Events are listed here.'
+  : 'This browser has no speech recognition. Type a command instead.');
+
+voiceBtn.addEventListener('click', () => {
+  if (listening) stopVoice();
+  else startVoice();
+});
+
+commandForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = commandInput.value.trim();
+  if (!text) return;
+  commandInput.value = '';
+  handleCommand(text);
+});
 
 saveBtn.addEventListener('click', async () => {
   if (!proposals.length) return;

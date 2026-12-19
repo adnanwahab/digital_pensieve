@@ -1,3 +1,5 @@
+email gif startup
+voice agent dashboard
 # Charmed Circle voice input
 
 Plan for review: [Charmed Circle: Voice input plan](https://claude.ai/artifact/P73SFuynQ5ooChp68AVWPL). Code: [`public/charmed-circle/voice.js`](public/charmed-circle/voice.js) plus a command table at the bottom of each fight.
@@ -51,6 +53,19 @@ bossfights, story, minigames
 story: defeat the bosses to get your ex back?
 bosses may represent concepts to learn to get her back.
 or each boss may have a concept.
+mystery story
+golden saucer
+http://localhost:8080/charmed-circle#warden
+play games simulatenously - swap while waiting on mana
+
+voice controls and keyboard / mouse / touch input simulatenous
+
+celestial being game - roleplay as aeolia schenberg - make recordings and send them to future -- and see how people respond
+
+multi screen games - 3 iframes
+  - do stuff in one screen and then the other
+  - have paralell awareness
+
 
 
 1. voice boss fights?

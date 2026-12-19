@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaPipe Iris demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE   precise and quiet, like an eye-exam instrument
+   IDEA    a slit-lamp readout: one large viewing stage, two magnified eye lenses, calibrated dials
+   PICTURE the tracked video itself, eyelids in red and irises in blue (MediaPipe Iris's own colours)
+   COLOUR  blue-black ground, iris blue lead, eyelid red accent; TYPE Instrument Sans with tabular figures
+   LAYOUT  stage + lenses on the left, readouts in a right rail; stacks below 920px */
+:root{color-scheme:dark;--bg:#071018;--panel:#0d1823;--panel2:#122131;--line:#1c2d3d;--ink:#e7eef5;--mute:#8ea3b6;--iris:#49c2ff;--lid:#ff5c63;--good:#7ddea6;--warn:#f5c451}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,.btn{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;white-space:nowrap}
+button:hover,.btn:hover{border-color:#30485e}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--iris);outline-offset:2px}
+button.primary{background:var(--iris);color:#03131f;border-color:transparent}
+button.ghost{background:transparent;min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+a{color:var(--iris)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;max-width:1440px;margin:0 auto;padding:clamp(22px,3.4vw,44px) max(4vw,16px) 18px}
+.top h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.015em;text-wrap:balance}
+.top p{margin:0;max-width:68ch;color:var(--mute)}
+.status{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--ink);white-space:nowrap}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.status[data-s=busy] i{background:var(--warn);animation:pulse 1.2s ease-in-out infinite}
+.status[data-s=ok] i{background:var(--good)}
+.status[data-s=err] i{background:var(--lid)}
+@keyframes pulse{50%{opacity:.3}}
+.alert{max-width:1440px;margin:0 auto 16px;padding:0 max(4vw,16px)}
+.alert>div{background:#2a1216;border:1px solid #5a2229;border-radius:14px;padding:14px 18px}
+.alert p{margin:0 0 10px}.alert .row{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<header class="top">
+  <div>
+    <h1>Iris tracking, live in the browser</h1>
+    <p>MediaPipe's Face Landmarker returns 478 face points, and the last ten sit on the irises. This demo draws eyelid and iris contours, estimates your distance from the camera with MediaPipe Iris's depth-from-iris method, and shows rough gaze and blinks. Video never leaves your device.</p>
+  </div>
+  <div id="status" class="status" data-s="busy" role="status" aria-live="polite"><i></i><span id="statusText">Loading MediaPipe…</span></div>
+</header>
+<div id="modelErr" class="alert" hidden>
+  <div>
+    <p><b>The face model didn't load.</b> <span id="modelErrMsg"></span></p>
+    <p>Check your connection and retry. Sandboxed previews block downloads, so open this file directly in Chrome, Edge, Firefox or Safari. Offline, you can load <code>face_landmarker.task</code> from disk.</p>
+    <div class="row"><button id="retry" type="button">Retry</button><label class="btn">Load model file<input id="modelFile" class="vh" type="file" accept=".task,application/octet-stream"></label></div>
+  </div>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:20px;max-width:1440px;margin:0 auto;padding:0 max(4vw,16px) 28px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-height:72vh;background:#02070c;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage.drag{outline:2px dashed var(--iris);outline-offset:-10px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(110% 90% at 50% 38%,#10273a 0%,#02070c 72%);z-index:2}
+.empty svg{width:min(300px,56%);height:auto;display:block;margin:0 auto 14px}
+.empty .big{font-size:clamp(19px,2.3vw,25px);font-weight:600;margin:0 0 14px}
+.empty .small{font-size:14px;color:var(--mute);margin:12px 0 0}
+.iris-move{animation:look 7s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(0)}28%{transform:translateX(-24px)}62%{transform:translateX(22px)}}
+.stageMsg{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:10px 14px;border-radius:12px;background:rgba(7,16,24,.92);border:1px solid var(--line);font-size:14px;z-index:3}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:15px;color:var(--mute);cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--iris)}
+.legend{margin-left:auto;display:flex;gap:14px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
+.eyes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.eyes figure{margin:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#02070c}
+.eyes canvas{display:block;width:100%;height:auto}
+.eyes figcaption{position:absolute;left:10px;top:8px;font-size:13px;font-weight:600;background:rgba(2,7,12,.66);padding:2px 9px;border-radius:999px}
+@media(max-width:520px){.eyes{grid-template-columns:minmax(0,1fr)}.legend{margin-left:0}}
+</style>
+<main class="grid">
+  <section aria-label="Camera and eye views">
+    <div id="stage" class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="view" width="1280" height="720" aria-label="Video with iris and eyelid overlay"></canvas>
+      <div id="empty" class="empty">
+        <div>
+          <svg viewBox="0 0 240 120" aria-hidden="true">
+            <defs><clipPath id="lidClip"><path d="M14 60Q120-6 226 60Q120 126 14 60Z"/></clipPath></defs>
+            <path d="M14 60Q120-6 226 60Q120 126 14 60Z" fill="#0b1a27"/>
+            <g clip-path="url(#lidClip)"><g class="iris-move">
+              <circle cx="120" cy="60" r="31" fill="#123b57" stroke="#49c2ff" stroke-width="2.5"/>
+              <circle cx="120" cy="60" r="12" fill="#02070c"/>
+              <g fill="#49c2ff"><circle cx="151" cy="60" r="3.2"/><circle cx="120" cy="29" r="3.2"/><circle cx="89" cy="60" r="3.2"/><circle cx="120" cy="91" r="3.2"/></g>
+              <circle cx="120" cy="60" r="2.6" fill="#fff"/>
+            </g></g>
+            <path d="M14 60Q120-6 226 60Q120 126 14 60Z" fill="none" stroke="#ff5c63" stroke-width="2.5"/>
+          </svg>
+          <p class="big">Point your camera at a face</p>
+          <button id="camBtn2" class="primary" type="button">Start camera</button>
+          <p class="small">or drop a photo or video anywhere on the page</p>
+        </div>
+      </div>
+      <p id="stageMsg" class="stageMsg" hidden></p>
+    </div>
+    <div class="controls">
+      <button id="camBtn" class="primary" type="button">Start camera</button>
+      <label class="btn">Open photo or video<input class="vh" type="file" accept="image/*,video/*" data-file></label>
+      <button id="snapBtn" type="button" disabled>Save snapshot</button>
+      <label class="tog"><input type="checkbox" id="mirror" checked>Mirror</label>
+      <label class="tog"><input type="checkbox" id="mesh">Face mesh</label>
+      <div class="legend" aria-hidden="true"><span><i style="background:var(--lid)"></i>Eyelids</span><span><i style="background:var(--iris)"></i>Irises</span></div>
+    </div>
+    <div class="eyes">
+      <figure><canvas id="eyeA" width="480" height="270"></canvas><figcaption id="capA">Left eye</figcaption></figure>
+      <figure><canvas id="eyeB" width="480" height="270"></canvas><figcaption id="capB">Right eye</figcaption></figure>
+    </div>
+  </section>
+
+  <style>
+  .rail{display:grid;gap:14px;align-content:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .card h2{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 4px}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.hrow h2{margin:0}
+  .metric{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0;font-size:clamp(40px,4.6vw,54px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+  .metric small{font-size:17px;font-weight:500;color:var(--mute);letter-spacing:0}
+  .metric.sm{font-size:34px}
+  .sub{margin:8px 0 12px;color:var(--mute);font-size:14px}
+  .fov{display:grid;grid-template-columns:auto minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+  .fov output{color:var(--ink);text-align:right;white-space:nowrap}
+  input[type=range]{accent-color:var(--iris);width:100%;height:44px;margin:0}
+  .cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:14px;color:var(--mute)}
+  .cal input{width:86px}
+  input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:#06101a;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+  .note{margin:10px 0 0;font-size:13px;color:var(--mute)}
+  #gaze{display:block;width:100%;height:auto;border-radius:12px;background:#06101a;border:1px solid var(--line)}
+  .bars{display:grid;gap:10px;margin:8px 0 14px}
+  .bar{display:grid;grid-template-columns:50px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+  .bar b{display:block;height:10px;border-radius:6px;background:#06101a;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0;background:var(--lid);transition:width .12s linear}
+  .bar em{font-style:normal;text-align:right;color:var(--ink)}
+  .perf{margin:2px 4px 0;font-size:13px;color:var(--mute)}
+  </style>
+  <aside class="rail" aria-label="Measurements">
+    <section class="card">
+      <h2>Distance from camera</h2>
+      <p class="metric"><span id="dist">—</span><small id="distIn"></small></p>
+      <p class="sub" id="distEyes">Almost every adult iris is about 11.7 mm across, so its size in pixels gives depth.</p>
+      <div class="fov"><label for="fov">Camera field of view</label><input type="range" id="fov" min="30" max="120" step="0.5" value="63"><output id="fovOut" for="fov">63°</output></div>
+      <form id="calForm" class="cal">
+        <label for="calD">I'm sitting</label>
+        <input id="calD" type="number" inputmode="decimal" min="5" max="400" step="any" value="50">
+        <select id="calU" aria-label="Unit"><option value="cm">cm</option><option value="in">in</option></select>
+        <span>away</span>
+        <button id="calBtn" type="submit" disabled>Calibrate</button>
+      </form>
+      <p class="note" id="calNote">Measure from your eyes to the camera and calibrate once. The field of view is remembered in this browser.</p>
+    </section>
+    <section class="card">
+      <div class="hrow"><h2>Gaze, roughly</h2><button id="recenter" class="ghost" type="button" disabled>Recenter</button></div>
+      <canvas id="gaze" width="440" height="230" aria-label="Gaze direction pad"></canvas>
+      <p class="note">Where the iris centers sit between the eye corners. Look straight at the camera and press Recenter.</p>
+    </section>
+    <section class="card">
+      <h2>Eyelids and blinks</h2>
+      <div class="bars">
+        <div class="bar"><span>Left</span><b><i id="openL"></i></b><em id="openLv">—</em></div>
+        <div class="bar"><span>Right</span><b><i id="openR"></i></b><em id="openRv">—</em></div>
+      </div>
+      <p class="metric sm"><span id="blinks">0</span><small id="blinkSub">blinks</small></p>
+      <p class="note">Openness is the eyelid gap divided by the eye's width.</p>
+    </section>
+    <p class="perf" id="perf">Waiting for a camera, photo or video</p>
+  </aside>
+</main>
+
+<style>
+.about{border-top:1px solid var(--line);max-width:1440px;margin:8px auto 0;padding:clamp(24px,3.4vw,44px) max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px}
+@media(max-width:920px){.about{grid-template-columns:minmax(0,1fr)}}
+.about h2{font-size:22px;line-height:1.2;margin:0 0 12px}
+.about ul{margin:0;padding-left:18px;color:var(--mute)}.about li{margin-bottom:10px}.about li b{color:var(--ink)}
+pre{margin:0;background:#050d15;border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+</style>
+<section class="about">
+  <div>
+    <h2>How it works</h2>
+    <ul>
+      <li><b>Landmarks.</b> Face Landmarker in <code>@mediapipe/tasks-vision</code> predicts 478 points per face. Indices 468–472 are the subject's right iris (center, then four on the rim) and 473–477 the left.</li>
+      <li><b>Distance.</b> distance ≈ focal length (px) × 11.7 mm ÷ iris diameter (px), measured along the ray to each eye. That is MediaPipe Iris's depth-from-iris formula; it needs the camera's field of view, so calibrate once at a known distance.</li>
+      <li><b>Gaze and blinks.</b> Iris center position between the eye corners, and eyelid gap over eye width. Fine for UI experiments; not a calibrated eye tracker.</li>
+      <li><b>Background.</b> The original MediaPipe Iris (2020) shipped as a C++, Android and iOS graph with an in-browser demo in the old MediaPipe Visualizer. In JavaScript today the same iris points come from Face Landmarker. <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/web_js">Face Landmarker web guide</a> · <a href="https://research.google/blog/mediapipe-iris-real-time-iris-tracking-depth-estimation/">MediaPipe Iris announcement</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="hrow"><h2>Minimal code</h2><button id="copy" class="ghost" type="button">Copy</button></div>
+<pre><code id="snippet">import { FaceLandmarker, FilesetResolver } from
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+
+const vision = await FilesetResolver.forVisionTasks(
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
+const landmarker = await FaceLandmarker.createFromOptions(vision, {
+  baseOptions: {
+    modelAssetPath: "https://huggingface.co/litert-community/MediaPipe-FaceLandmarker/resolve/main/face_landmarker.task",
+    delegate: "GPU",
+  },
+  runningMode: "VIDEO",
+  numFaces: 1,
+});
+
+// each video frame
+const { faceLandmarks } = landmarker.detectForVideo(video, performance.now());
+const lm = faceLandmarks[0];           // 478 points, x and y in 0..1
+const rightIris = lm.slice(468, 473);  // [center, 4 rim points], subject's right
+const leftIris  = lm.slice(473, 478);  // [center, 4 rim points], subject's left
+
+// depth from iris: f = focal length in px, d = iris diameter in px
+const distanceMm = f * 11.7 / d;</code></pre>
+  </div>
+</section>
+
+<script type="module">
+{
+const VERSION = "1.2.3";
+const CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}`;
+const MODEL_URLS = [
+  "https://huggingface.co/litert-community/MediaPipe-FaceLandmarker/resolve/main/face_landmarker.task",
+  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+];
+const MODEL_BYTES = 3758596;
+const IRIS_MM = 11.7;
+const LID = "#ff5c63", IRIS = "#49c2ff";
+const GAIN_X = 8, GAIN_Y = 11;
+
+// Face Landmarker indices, named from the subject's point of view.
+// axis = [corner on the image's left, corner on the image's right] for an unmirrored upright face.
+const EYES = {
+  right: { iris: [468, 469, 470, 471, 472], upper: [33, 246, 161, 160, 159, 158, 157, 173, 133], lower: [33, 7, 163, 144, 145, 153, 154, 155, 133], axis: [33, 133], pairs: [[160, 144], [159, 145], [158, 153]] },
+  left: { iris: [473, 474, 475, 476, 477], upper: [263, 466, 388, 387, 386, 385, 384, 398, 362], lower: [263, 249, 390, 373, 374, 380, 381, 382, 362], axis: [362, 263], pairs: [[387, 373], [386, 374], [385, 380]] },
+};
+
+const $ = (id) => document.getElementById(id);
+const view = $("view"), vctx = view.getContext("2d");
+const video = $("video");
+const eyeCv = [$("eyeA"), $("eyeB")];
+const gazeCv = $("gaze");
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let FL = null, vision = null, lmk = null, modelBuf = null, delegate = "", mode = "VIDEO";
+let booting = false, switching = false, cpuRetried = false;
+let src = null;
+let lastVideoTime = -1, lastTs = 0, looping = false;
+let latest = null, inferMs = 0, fps = 0, fpsCount = 0, fpsT0 = performance.now(), uiT = 0;
+const CENTER0 = { u: 0.5, v: -0.06 }; // typical resting iris position for a straight-ahead look
+let sm = {}, center = { ...CENTER0, n: 0 }, trail = [];
+const blink = { base: null, closed: false, t0: 0, count: 0, times: [], since: 0 };
+let fov = clampNum(+store.get("iris.fov", 63), 30, 120);
+
+function clampNum(x, a, b) { return Math.min(b, Math.max(a, Number.isFinite(x) ? x : a)); }
+const ema = (prev, x, a) => (prev == null ? x : prev + (x - prev) * a);
+const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const px = (p, W, H) => ({ x: p.x * W, y: p.y * H });
+const mb = (n) => (n / 1048576).toFixed(1);
+
+function friendlyError(e) {
+  const m = String(e && e.message ? e.message : e);
+  if (/zip archive|model_asset_bundle/i.test(m)) return "That file isn't a face_landmarker.task model.";
+  if (/Failed to fetch|NetworkError|Load failed|dynamically imported/i.test(m)) return "The download was blocked, or you're offline.";
+  return m.split(/\n|===/)[0].trim().slice(0, 160);
+}
+function status(text, s = "busy") { $("statusText").textContent = text; $("status").dataset.s = s; }
+function stageMsg(text) { const el = $("stageMsg"); el.textContent = text || ""; el.hidden = !text; }
+
+/* ---------- loading ---------- */
+async function fetchModel(onProgress) {
+  let lastErr;
+  for (const url of MODEL_URLS) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
+      const total = +res.headers.get("content-length") || MODEL_BYTES;
+      if (!res.body) return new Uint8Array(await res.arrayBuffer());
+      const reader = res.body.getReader(), chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.length; onProgress(got, Math.max(total, got));
+      }
+      const buf = new Uint8Array(got);
+      let o = 0;
+      for (const c of chunks) { buf.set(c, o); o += c.length; }
+      return buf;
+    } catch (e) { lastErr = e; console.warn("Model download failed:", url, e); }
+  }
+  throw lastErr || new Error("No model URL worked");
+}
+
+async function create(d) {
+  const l = await FL.createFromOptions(vision, {
+    baseOptions: { modelAssetBuffer: modelBuf.slice(), delegate: d },
+    runningMode: "VIDEO",
+    numFaces: 1,
+  });
+  delegate = d; mode = "VIDEO";
+  return l;
+}
+
+async function boot(localBuf) {
+  if (booting) return;
+  booting = true;
+  $("modelErr").hidden = true;
+  try {
+    if (!FL) {
+      status("Loading MediaPipe…");
+      const mp = await import(`${CDN}/vision_bundle.mjs`);
+      FL = mp.FaceLandmarker;
+      vision = await mp.FilesetResolver.forVisionTasks(`${CDN}/wasm`);
+    }
+    if (localBuf) modelBuf = localBuf;
+    if (!modelBuf) modelBuf = await fetchModel((got, total) => status(`Downloading model · ${mb(got)} of ${mb(total)} MB`));
+    status("Starting face landmarker…");
+    if (lmk) { try { lmk.close(); } catch {} lmk = null; }
+    try { lmk = await create("GPU"); }
+    catch (e) { console.warn("GPU delegate unavailable, using CPU.", e); lmk = await create("CPU"); }
+    status(`Ready · ${delegate}`, "ok");
+    if (src && src.kind === "image") await analyzeImage();
+    else if (src) stageMsg("");
+  } catch (e) {
+    console.error(e);
+    status("Model not loaded", "err");
+    $("modelErrMsg").textContent = friendlyError(e);
+    $("modelErr").hidden = false;
+  } finally { booting = false; }
+}
+
+/* ---------- sources ---------- */
+function stopSource() {
+  if (src && src.stream) src.stream.getTracks().forEach((t) => t.stop());
+  if (src && src.url) URL.revokeObjectURL(src.url);
+  video.pause();
+  video.srcObject = null;
+  video.removeAttribute("src");
+  src = null; latest = null; lastVideoTime = -1;
+  $("camBtn").textContent = "Start camera";
+}
+
+function showEmpty() {
+  $("empty").hidden = false; $("snapBtn").disabled = true; stageMsg("");
+  resetMetrics(); render(); updateUI(true);
+}
+
+function useSource(s, mirror) {
+  src = s;
+  const W = s.el.videoWidth || s.el.naturalWidth || 1280, H = s.el.videoHeight || s.el.naturalHeight || 720;
+  sizeView(W, H);
+  $("mirror").checked = mirror;
+  $("empty").hidden = true;
+  $("snapBtn").disabled = false;
+  $("camBtn").textContent = s.kind === "camera" ? "Stop camera" : "Start camera";
+  resetMetrics();
+  stageMsg(!lmk && booting ? "The model is still loading. Tracking starts as soon as it's ready." : "");
+  if (s.kind === "image") { render(); updateUI(true); } else loop();
+}
+
+function sizeView(W, H) {
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  $("stage").style.aspectRatio = `${W} / ${H}`;
+}
+
+async function startCamera() {
+  if (src && src.kind === "camera") { stopSource(); showEmpty(); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    $("empty").hidden = true;
+    stageMsg("Camera access needs a secure page: https://, localhost, or this file opened directly in your browser. You can still open a photo or video.");
+    return;
+  }
+  $("camBtn").disabled = $("camBtn2").disabled = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    stopSource();
+    video.srcObject = stream;
+    await video.play();
+    useSource({ kind: "camera", el: video, stream }, true);
+  } catch (e) {
+    const n = e && e.name;
+    $("empty").hidden = true;
+    stageMsg(n === "NotAllowedError" ? "Camera access was blocked. Allow it from the address bar, or open a photo or video. Embedded previews often block cameras; open this file directly in your browser."
+      : n === "NotFoundError" ? "No camera was found. Open a photo or video instead."
+      : `The camera didn't start (${n || e}). Close other apps that use it and try again.`);
+  } finally { $("camBtn").disabled = $("camBtn2").disabled = false; }
+}
+
+async function openFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    if (/^video\//.test(file.type) || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name)) {
+      stopSource();
+      video.muted = true; video.loop = true; video.src = url;
+      await video.play();
+      useSource({ kind: "video", el: video, url }, false);
+    } else if (/^image\//.test(file.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name)) {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      stopSource();
+      useSource({ kind: "image", el: img, url }, false);
+      await analyzeImage();
+    } else {
+      URL.revokeObjectURL(url);
+      stageMsg("That file isn't a photo or a video.");
+    }
+  } catch (e) {
+    URL.revokeObjectURL(url);
+    $("empty").hidden = !!src;
+    stageMsg("Your browser couldn't open that file. Try a JPEG, PNG, MP4 or WebM.");
+    console.error(e);
+  }
+}
+
+/* ---------- detection ---------- */
+let switchP = null;
+async function ensureMode(m) {
+  while (switchP) await switchP;
+  if (mode === m || !lmk) return;
+  switching = true;
+  switchP = lmk.setOptions({ runningMode: m })
+    .then(() => { mode = m; })
+    .catch(onDetectError)
+    .finally(() => { switching = false; switchP = null; });
+  await switchP;
+}
+
+// requestVideoFrameCallback tells us when the camera delivers a new frame, so the model runs
+// once per camera frame instead of once per screen refresh. Without it, fall back to currentTime.
+const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+let frameFlag = false, rvfcSeen = -1e9, dirty = false;
+if (hasRVFC) {
+  const arm = () => video.requestVideoFrameCallback(() => { frameFlag = true; rvfcSeen = performance.now(); arm(); });
+  arm();
+}
+
+function loop() {
+  if (looping) return;
+  looping = true;
+  const tick = () => {
+    if (!src || src.kind === "image") { looping = false; return; }
+    const v = src.el;
+    if (v.videoWidth && (v.videoWidth !== view.width || v.videoHeight !== view.height)) sizeView(v.videoWidth, v.videoHeight);
+    const useFlag = hasRVFC && performance.now() - rvfcSeen < 1000;
+    const fresh = v.readyState >= 2 && (useFlag ? frameFlag : v.currentTime !== lastVideoTime);
+    if (fresh) {
+      frameFlag = false;
+      lastVideoTime = v.currentTime;
+      if (lmk && !switching) {
+        if (mode !== "VIDEO") ensureMode("VIDEO");
+        else {
+          const ts = Math.max(performance.now(), lastTs + 1);
+          lastTs = ts;
+          const t0 = performance.now();
+          let res = null;
+          try { res = lmk.detectForVideo(v, ts); } catch (e) { onDetectError(e); }
+          if (res) { inferMs = performance.now() - t0; ingest(res, v.videoWidth, v.videoHeight, true); countFrame(); }
+        }
+      }
+    }
+    if (fresh || dirty) { dirty = false; render(); }
+    updateUI();
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+async function analyzeImage() {
+  if (!src || src.kind !== "image") return;
+  if (!lmk) { render(); return; }
+  await ensureMode("IMAGE");
+  if (mode !== "IMAGE" || !src || src.kind !== "image") return;
+  const t0 = performance.now();
+  let res = null;
+  try { res = lmk.detect(src.el); } catch (e) { onDetectError(e); return; }
+  inferMs = performance.now() - t0;
+  ingest(res, src.el.naturalWidth, src.el.naturalHeight, false);
+  stageMsg(latest ? "" : "No face found in this image. Try a clearer, front-facing photo.");
+  render();
+  updateUI(true);
+}
+
+async function onDetectError(e) {
+  console.error(e);
+  if (delegate === "GPU" && !cpuRetried && modelBuf) {
+    cpuRetried = true;
+    status("GPU failed, switching to CPU…");
+    const old = lmk; lmk = null;
+    try { old && old.close(); } catch {}
+    try {
+      lmk = await create("CPU");
+      status("Ready · CPU", "ok");
+      if (src && src.kind === "image") analyzeImage();
+    } catch (e2) { console.error(e2); status("Face landmarker failed to start", "err"); }
+  } else status("Detection error, see console", "err");
+}
+
+function countFrame() {
+  fpsCount++;
+  const now = performance.now();
+  if (now - fpsT0 >= 1000) { fps = fpsCount * 1000 / (now - fpsT0); fpsCount = 0; fpsT0 = now; }
+}
+
+/* ---------- measurements ---------- */
+function analyze(nlm, W, H) {
+  const P = (i) => px(nlm[i], W, H);
+  const eyes = {};
+  for (const side of ["left", "right"]) {
+    const E = EYES[side];
+    const c = P(E.iris[0]);
+    const ring = E.iris.slice(1).map(P);
+    const diam = (dist(ring[0], ring[2]) + dist(ring[1], ring[3])) / 2;
+    const r = ring.reduce((s, p) => s + dist(c, p), 0) / 4;
+    const a = P(E.axis[0]), b = P(E.axis[1]);
+    const bx = b.x - a.x, by = b.y - a.y, L2 = bx * bx + by * by || 1, L = Math.sqrt(L2);
+    const u = ((c.x - a.x) * bx + (c.y - a.y) * by) / L2;
+    const v = ((c.y - a.y) * bx - (c.x - a.x) * by) / L2;
+    // eyelid gap measured across the eye axis, so sideways offsets between paired points don't count
+    const nx = -by / L, ny = bx / L;
+    const open = E.pairs.reduce((s, [p, q]) => { const g = P(p), h = P(q); return s + Math.abs((g.x - h.x) * nx + (g.y - h.y) * ny); }, 0) / E.pairs.length / L;
+    eyes[side] = { c, ring, diam, r, u, v, open, width: L, a, b };
+  }
+  return { eyes };
+}
+
+const focalPx = (W) => (W / 2) / Math.tan((fov * Math.PI) / 360);
+function depthMm(e, diam, W, H) {
+  const off = Math.hypot(e.c.x - W / 2, e.c.y - H / 2);
+  return (IRIS_MM * Math.hypot(focalPx(W), off)) / diam;
+}
+
+function resetMetrics() {
+  sm = {}; trail = []; latest = null;
+  center = { ...CENTER0, n: 0 };
+  Object.assign(blink, { base: null, closed: false, t0: 0, count: 0, times: [], since: performance.now() });
+  fps = 0; fpsCount = 0; fpsT0 = performance.now();
+}
+
+function ingest(res, W, H, live) {
+  const nlm = res && res.faceLandmarks && res.faceLandmarks[0];
+  if (!nlm || nlm.length < 478) { latest = null; blink.closed = false; return; }
+  const a = analyze(nlm, W, H);
+  latest = { nlm, a, W, H };
+  const k = live ? 0.22 : 1, L = a.eyes.left, R = a.eyes.right;
+  sm.diamL = ema(sm.diamL, L.diam, k);
+  sm.diamR = ema(sm.diamR, R.diam, k);
+  sm.dL = depthMm(L, sm.diamL, W, H);
+  sm.dR = depthMm(R, sm.diamR, W, H);
+  sm.dist = (sm.dL + sm.dR) / 2;
+  sm.openL = ema(sm.openL, L.open, live ? 0.6 : 1);
+  sm.openR = ema(sm.openR, R.open, live ? 0.6 : 1);
+  const U = (L.u + R.u) / 2, V = (L.v + R.v) / 2;
+  sm.u = ema(sm.u, U, live ? 0.35 : 1);
+  sm.v = ema(sm.v, V, live ? 0.35 : 1);
+  if (live && center.n < 20) {
+    center.n++;
+    center.u += (U - center.u) / (center.n === 1 ? 1 : center.n);
+    center.v += (V - center.v) / (center.n === 1 ? 1 : center.n);
+  }
+  trail.push([clampNum((sm.u - center.u) * GAIN_X, -1, 1), clampNum((sm.v - center.v) * GAIN_Y, -1, 1)]);
+  if (trail.length > 28) trail.shift();
+  if (live) updateBlink((L.open + R.open) / 2, performance.now());
+}
+
+function updateBlink(open, t) {
+  if (blink.base == null) blink.base = open;
+  const r = open / blink.base;
+  if (!blink.closed) {
+    blink.base += (open - blink.base) * (open > blink.base ? 0.08 : 0.01);
+    if (r < 0.5) { blink.closed = true; blink.t0 = t; }
+  } else if (r > 0.75) {
+    blink.closed = false;
+    if (t - blink.t0 < 700) { blink.count++; blink.times.push(t); }
+  }
+}
+
+/* ---------- drawing ---------- */
+function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke(); }
+function dot(c, p, r) { c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.fill(); }
+
+function drawEyeShapes(c, nlm, W, H, T, lw, dr) {
+  for (const side of ["left", "right"]) {
+    const E = EYES[side], e = latest.a.eyes[side];
+    c.lineJoin = "round"; c.lineCap = "round"; c.lineWidth = lw; c.strokeStyle = LID;
+    poly(c, E.upper.map((i) => T(px(nlm[i], W, H))));
+    poly(c, E.lower.map((i) => T(px(nlm[i], W, H))));
+    const cc = T(e.c), rr = dist(cc, T({ x: e.c.x + e.r, y: e.c.y }));
+    c.strokeStyle = IRIS; c.beginPath(); c.arc(cc.x, cc.y, rr, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = IRIS; e.ring.forEach((p) => dot(c, T(p), dr));
+    c.fillStyle = "#ffffff"; dot(c, cc, dr * 0.85);
+  }
+}
+
+function render() {
+  const W = view.width, H = view.height, c = vctx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = "#02070c"; c.fillRect(0, 0, W, H);
+  const mir = $("mirror").checked;
+  if (src) {
+    c.save();
+    if (mir) { c.translate(W, 0); c.scale(-1, 1); }
+    c.drawImage(src.el, 0, 0, W, H);
+    const L = latest;
+    if (L && L.W === W && L.H === H) {
+      const k = Math.max(1, Math.min(W, H) / 540);
+      if ($("mesh").checked) {
+        c.fillStyle = "rgba(125,222,166,.8)";
+        for (let i = 0; i < 468; i++) { const p = L.nlm[i]; c.fillRect(p.x * W - k, p.y * H - k, k * 2, k * 2); }
+      }
+      drawEyeShapes(c, L.nlm, W, H, (p) => p, 1.7 * k, 1.9 * k);
+    }
+    c.restore();
+    if (L && L.W === W && L.H === H && sm.dist) drawDistanceTag(c, L, W, H, mir);
+  }
+  renderEyes(mir);
+  renderGaze(mir);
+}
+
+function drawDistanceTag(c, L, W, H, mir) {
+  const k = Math.max(1, Math.min(W, H) / 540);
+  const top = px(L.nlm[10], W, H);
+  const text = `${Math.round(sm.dist / 10)} cm`;
+  c.font = `600 ${Math.round(17 * k)}px "Instrument Sans", system-ui, sans-serif`;
+  const tw = c.measureText(text).width, ph = 30 * k, pw = tw + 24 * k;
+  const x = clampNum((mir ? W - top.x : top.x) - pw / 2, 4, W - pw - 4);
+  const y = clampNum(top.y - ph - 14 * k, 4, H - ph - 4);
+  c.fillStyle = "rgba(7,16,24,.8)"; c.strokeStyle = "rgba(73,194,255,.7)"; c.lineWidth = 1.5 * k;
+  c.beginPath(); c.roundRect ? c.roundRect(x, y, pw, ph, ph / 2) : c.rect(x, y, pw, ph); c.fill(); c.stroke();
+  c.fillStyle = "#e7eef5"; c.textBaseline = "middle"; c.fillText(text, x + 12 * k, y + ph / 2 + 1);
+}
+
+function renderEyes(mir) {
+  const order = mir ? ["left", "right"] : ["right", "left"];
+  order.forEach((side, i) => {
+    const cv = eyeCv[i], c = cv.getContext("2d"), w = cv.width, h = cv.height;
+    const cap = $(i ? "capB" : "capA");
+    const label = side === "left" ? "Left eye" : "Right eye";
+    if (cap.textContent !== label) cap.textContent = label;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = "#02070c"; c.fillRect(0, 0, w, h);
+    const L = latest;
+    if (!src || !L || L.W !== view.width || L.H !== view.height) {
+      c.fillStyle = "#8ea3b6"; c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(src ? "No eye in view" : "Eye close-up", w / 2, h / 2); c.textAlign = "start";
+      return;
+    }
+    const e = L.a.eyes[side];
+    const cx = (e.a.x + e.b.x) / 2, cy = (e.a.y + e.b.y) / 2;
+    const sw = e.width * 1.9, sh = (sw * h) / w, sx = cx - sw / 2, sy = cy - sh / 2, s = w / sw;
+    c.save();
+    if (mir) { c.translate(w, 0); c.scale(-1, 1); }
+    c.imageSmoothingQuality = "high";
+    const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(L.W, sx + sw), y1 = Math.min(L.H, sy + sh);
+    if (x1 > x0 && y1 > y0) c.drawImage(src.el, x0, y0, x1 - x0, y1 - y0, (x0 - sx) * s, (y0 - sy) * s, (x1 - x0) * s, (y1 - y0) * s);
+    const T = (p) => ({ x: (p.x - sx) * s, y: (p.y - sy) * s });
+    drawEyeShapes(c, L.nlm, L.W, L.H, T, 2.6, 4);
+    c.restore();
+    c.font = '600 17px "Instrument Sans", system-ui, sans-serif'; c.textBaseline = "alphabetic";
+    const t = `iris ${e.diam.toFixed(1)} px`;
+    c.fillStyle = "rgba(2,7,12,.66)"; c.fillRect(8, h - 34, c.measureText(t).width + 20, 26);
+    c.fillStyle = "#e7eef5"; c.fillText(t, 18, h - 15);
+  });
+}
+
+function renderGaze(mir) {
+  const c = gazeCv.getContext("2d"), w = gazeCv.width, h = gazeCv.height, m = 18;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = "#1c2d3d"; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(w / 2, m); c.lineTo(w / 2, h - m); c.moveTo(m, h / 2); c.lineTo(w - m, h / 2); c.stroke();
+  for (const f of [0.33, 0.66, 1]) { c.beginPath(); c.ellipse(w / 2, h / 2, (w / 2 - m) * f, (h / 2 - m) * f, 0, 0, Math.PI * 2); c.stroke(); }
+  if (!latest || !trail.length) return;
+  const P = ([gx, gy]) => ({ x: w / 2 + (mir ? -gx : gx) * (w / 2 - m), y: h / 2 + gy * (h / 2 - m) });
+  trail.forEach((t, i) => { c.fillStyle = `rgba(73,194,255,${(0.35 * (i + 1)) / trail.length})`; dot(c, P(t), 4); });
+  const p = P(trail[trail.length - 1]);
+  c.fillStyle = IRIS; dot(c, p, 9);
+  c.fillStyle = "#02070c"; dot(c, p, 3.5);
+}
+
+/* ---------- readouts ---------- */
+function updateUI(force) {
+  const now = performance.now();
+  if (!force && now - uiT < 120) return;
+  uiT = now;
+  const has = !!latest;
+  $("calBtn").disabled = !has;
+  $("recenter").disabled = !has || !src || src.kind === "image";
+  if (has && sm.dist) {
+    const cm = sm.dist / 10;
+    $("dist").textContent = `${Math.round(cm)} cm`;
+    $("distIn").textContent = `${Math.round(cm / 2.54)} in`;
+    $("distEyes").textContent = `Left eye ${(sm.dL / 10).toFixed(1)} cm, right eye ${(sm.dR / 10).toFixed(1)} cm. Iris widths ${sm.diamL.toFixed(1)} and ${sm.diamR.toFixed(1)} px.`;
+  } else {
+    $("dist").textContent = "—"; $("distIn").textContent = "";
+  }
+  for (const [id, val] of [["L", sm.openL], ["R", sm.openR]]) {
+    $(`open${id}`).style.width = has && val != null ? `${Math.round(Math.min(val / 0.4, 1) * 100)}%` : "0%";
+    $(`open${id}v`).textContent = has && val != null ? val.toFixed(2) : "—";
+  }
+  const live = src && src.kind !== "image";
+  $("blinks").textContent = live ? String(blink.count) : "—";
+  const perMin = blink.times.filter((t) => now - t < 60000).length;
+  const word = blink.count === 1 ? "blink" : "blinks";
+  $("blinkSub").textContent = !live ? "blinks need video" : now - blink.since > 15000 ? `${word} · ${perMin} in the last minute` : word;
+  if (src && lmk) {
+    if (has) status(`Tracking · ${delegate}`, "ok");
+    else if (!switching) status(src.kind === "image" ? `No face found · ${delegate}` : `Looking for a face · ${delegate}`, "idle");
+  }
+  $("perf").textContent = src
+    ? `${delegate || "model loading"} · ${inferMs.toFixed(1)} ms per frame${live ? ` · ${Math.round(fps)} fps` : ""} · ${view.width}×${view.height}`
+    : "Waiting for a camera, photo or video";
+}
+
+function setFov(v, save) {
+  fov = clampNum(v, 30, 120);
+  $("fov").value = String(fov);
+  $("fovOut").textContent = `${fov.toFixed(1).replace(/\.0$/, "")}°`;
+  if (save) store.set("iris.fov", fov);
+  if (latest) { sm.dL = depthMm(latest.a.eyes.left, sm.diamL, latest.W, latest.H); sm.dR = depthMm(latest.a.eyes.right, sm.diamR, latest.W, latest.H); sm.dist = (sm.dL + sm.dR) / 2; }
+  if (src && src.kind === "image") render();
+  updateUI(true);
+}
+
+/* ---------- events ---------- */
+$("camBtn").addEventListener("click", startCamera);
+$("camBtn2").addEventListener("click", startCamera);
+document.querySelectorAll("[data-file]").forEach((inp) => inp.addEventListener("change", () => { openFile(inp.files[0]); inp.value = ""; }));
+$("mirror").addEventListener("change", () => { dirty = true; if (src && src.kind === "image") render(); });
+$("mesh").addEventListener("change", () => { dirty = true; if (src && src.kind === "image") render(); });
+$("fov").addEventListener("input", (e) => setFov(+e.target.value, true));
+$("recenter").addEventListener("click", () => { if (sm.u != null) { center = { u: sm.u, v: sm.v, n: 99 }; trail = []; } });
+$("retry").addEventListener("click", () => { modelBuf = null; boot(); });
+$("modelFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (f) boot(new Uint8Array(await f.arrayBuffer()));
+});
+
+$("calForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (!latest) return;
+  const d = parseFloat($("calD").value);
+  if (!(d > 0)) { $("calNote").textContent = "Enter your distance from the camera first."; return; }
+  const mm = $("calU").value === "in" ? d * 25.4 : d * 10;
+  const { W, H } = latest;
+  const fs = [["left", sm.diamL], ["right", sm.diamR]].map(([side, diam]) => {
+    const e = latest.a.eyes[side];
+    const off = Math.hypot(e.c.x - W / 2, e.c.y - H / 2);
+    const ray = (mm * diam) / IRIS_MM;
+    return Math.sqrt(Math.max(ray * ray - off * off, 1));
+  });
+  const f = (fs[0] + fs[1]) / 2;
+  setFov((2 * Math.atan(W / 2 / f) * 180) / Math.PI, true);
+  $("calNote").textContent = `Calibrated: ${fov.toFixed(1)}° field of view, focal length ${Math.round(f)} px at ${W} px wide. Saved in this browser.`;
+});
+
+$("snapBtn").addEventListener("click", () => {
+  view.toBlob((b) => {
+    if (!b) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    const d = new Date(), p2 = (n) => String(n).padStart(2, "0");
+    a.download = `iris-snapshot-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.png`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, "image/png");
+});
+
+$("copy").addEventListener("click", async () => {
+  const btn = $("copy");
+  try { await navigator.clipboard.writeText($("snippet").textContent); btn.textContent = "Copied"; }
+  catch {
+    const r = document.createRange(); r.selectNodeContents($("snippet"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    btn.textContent = "Selected, press Ctrl+C";
+  }
+  setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+});
+
+let dragDepth = 0;
+addEventListener("dragenter", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { dragDepth++; $("stage").classList.add("drag"); } });
+addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("stage").classList.remove("drag"); });
+addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+addEventListener("drop", (e) => {
+  if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+  e.preventDefault(); dragDepth = 0; $("stage").classList.remove("drag");
+  openFile(e.dataTransfer.files[0]);
+});
+
+setFov(fov, false);
+render();
+boot();
+}
+</script>
+</body>
+</html>
