@@ -38,6 +38,10 @@ const featuredMetadata = Object.freeze({
     title: 'Starfall — A Glittering Sky',
     description: 'A rainbow river winds through silver clouds beneath a crescent moon. Drag to look around, tap to scatter stars, or turn on the chimes. Choose from five palettes in this Three.js and WebGPU particle study inspired by Jen Panepinto’s Notae Ex Spatio.'
   },
+  'phase-shift.html': {
+    title: 'Phase Shift',
+    description: 'A wave lifts 22 wireframe cubes from a 13 × 13 grid. Slow the loop, separate the RGB outlines, or save a frame as an SVG. An interactive D3 study inspired by @M_Pierini.'
+  },
   'golden-geodesic.html': {
     title: 'The Golden Geodesic',
     description: 'Rotate a sphere of blue triangles around a spiral of particles. Click the mesh to open a gap, then follow the gold rim as the surface knits itself back together. This interactive Three.js and D3 animation illustrates a spherical memory model.'

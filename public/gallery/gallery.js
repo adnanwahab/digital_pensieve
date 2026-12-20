@@ -9,6 +9,7 @@ function illustratedThumbnail(item) {
   if (item.path === 'frostbanner-ridge.html') return '/gallery/frostbanner-ridge.svg';
   if (item.path === 'chimefall-pachinko.html') return '/gallery/chimefall-pachinko.svg';
   if (item.path === 'arcana-spells.html') return '/gallery/arcana-spells.webp';
+  if (item.path === 'phase-shift.html') return '/gallery/phase-shift.svg';
   let hash=0;for(const c of item.path)hash=(hash*31+c.charCodeAt(0))>>>0;
   const hue=hash%360;
   // Illustrations deliberately avoid pretending to be screenshots of live exhibits.
