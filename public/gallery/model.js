@@ -26,6 +26,10 @@ const civicComicMetadata = Object.fromEntries(civicComics.map(([file, title, des
 export const BRAINDANCE_IMPACT_NOTE = 'Braindance explores how shared, inspectable 3D reconstructions could make complex evidence easier to understand, test, and discuss. Lawyers and judges could compare competing accounts in spatial context; financial analysts and researchers across academia and industry could revisit physical conditions, examine assumptions, and communicate findings more clearly. The ambition is faster evidence review, less avoidable ambiguity, and decisions whose factual basis is easier to explain and challenge. Effects on case duration, factual errors, and mistrials remain to be measured.';
 
 const featuredMetadata = Object.freeze({
+  'prism-iris.html': {
+    title: 'Prism Iris',
+    description: 'A holographic anime eye follows your pointer. Tap to bring its glass rings into focus, or press Space to freeze the shifting reflections. A five-second Three.js and D3 loop inspired by Keigo Inoue.'
+  },
   'prism-swarm.html': {
     title: 'Prism Swarm',
     description: 'Spin a glass cube to explore six particle portals. Stir the grains with your pointer, press Space to send a pulse into the nebula, or turn on spatial audio. Built with Three.js and WebGPU, with a WebGL 2 fallback. Inspired by Luis Bizarro’s Vitrine.'

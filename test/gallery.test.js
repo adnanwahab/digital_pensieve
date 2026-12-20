@@ -186,6 +186,17 @@ test('The Clip Museum is titled and found by what it does', () => {
  expect(filterCollection(collection(['The Clip Museum.html','ocean_jump.html']),'youtube museum','').map(i=>i.path)).toEqual(['The Clip Museum.html']);
 });
 
+test('Prism Iris is searchable separately from Prism Swarm and opens as a live painting', () => {
+ const file = 'prism-iris.html';
+ const items = collection([file, 'prism-swarm.html']);
+ const matches = filterCollection(items, 'prism holographic eye D3', 'Art & experiments');
+ expect(matches.map(item => item.path)).toEqual([file]);
+ expect(matches[0].title).toBe('Prism Iris');
+ expect(matches[0].image).toBe(false);
+ expect(museumUrl(file)).toBe('/?painting=prism-iris.html');
+ expect(artworkUrl(file)).toBe('/visualizations/prism-iris.html');
+});
+
 test('Prism Swarm has a single searchable live exhibit and stable museum links', async () => {
  const path='prism-swarm.html';
  const matches=filterCollection(collection([path,path,'prismatic-arc.html']),'particle portals WebGPU','Art & experiments');
