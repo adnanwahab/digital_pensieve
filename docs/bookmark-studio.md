@@ -1,6 +1,6 @@
 # Bookmark Studio
 
-Run `bun run server.ts` and open [Bookmark Studio](http://localhost:8080/staging/bookmarks). The page starts with eight synthetic examples. It has no entry in the museum gallery. The interface is public when deployed. There is no public bookmark feed.
+Run `bun run server.ts` and open [Bookmark Studio](http://localhost:8080/staging/bookmarks). The [museum exhibit](http://localhost:8080/?painting=bookmark-studio.html) plays eight sample scenes. Choose **Open studio** to open the full interface in a new tab. The studio starts with the same synthetic examples and blocks framing to keep local notes and connection controls out of the hall. There is no public bookmark feed.
 
 ## Use a Reflect folder
 

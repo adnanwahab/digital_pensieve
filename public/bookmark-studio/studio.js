@@ -1,4 +1,4 @@
-import { parseBookmarks, validDate, styles, describe } from './model.js';
+import { parseBookmarks, validDate, styles, describe, samples } from './model.js';
 import { openGraph } from './folder.js';
 import { createStage } from './scenes.js';
 
@@ -28,9 +28,6 @@ function today() {
   const d = new Date();
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 }
-const samples = ['A flower in motion','Ocean wave interference','A planet with rings','Flight of a flock',
-  'City at dusk','The geometry of silk','Neural connections','A mountain range'].map((text,i) =>
-  ({text,author:'',url:'',id:String(26+i)}));
 const embedded = $('seedData') ? JSON.parse($('seedData').textContent) : null;
 const stage = createStage(document.querySelector('#stage canvas'));
 let rows = [], selected = -1, paused = matchMedia('(prefers-reduced-motion: reduce)').matches;

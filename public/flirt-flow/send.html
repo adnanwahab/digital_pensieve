@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flirt Flow · share iPhone screen</title>
+  <style>
+    :root { --pink: #ff8fb8; --bg: #0b0710; --card: #171020; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: #f6dce8; font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 20px; }
+    h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.01em; }
+    h1 span { color: var(--pink); }
+    ol { padding-left: 20px; opacity: .85; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; background: var(--pink); color: #2a0f1c; }
+    button.stop { background: #3a2433; color: #f6dce8; }
+    button[hidden] { display: none; }
+    #state { margin-left: 12px; opacity: .8; }
+    .preview { margin-top: 20px; background: var(--card); border-radius: 18px; padding: 12px; display: grid; place-items: center; min-height: 200px; }
+    video { max-width: 100%; max-height: 70vh; border-radius: 12px; }
+    code { background: var(--card); padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><span>Flirt Flow</span> · share</h1>
+    <ol>
+      <li>Open the <b>iPhone Mirroring</b> app on this Mac.</li>
+      <li>Press <b>Share iPhone screen</b> and pick the <b>iPhone Mirroring</b> window.</li>
+      <li>Watch it at <a id="viewLink" href="./" style="color:var(--pink)">/flirt-flow/</a> on any device.</li>
+    </ol>
+    <p>
+      <button id="go">Share iPhone screen</button>
+      <button id="stop" class="stop" hidden>Stop sharing</button>
+      <span id="state">Not sharing.</span>
+    </p>
+    <div class="preview"><video id="preview" autoplay playsinline muted></video></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const room = params.get("room") || "flirt-flow";
+    const key = params.get("key") || "";
+    const $ = (id) => document.getElementById(id);
+    if (room !== "flirt-flow") $("viewLink").href = `./?room=${encodeURIComponent(room)}`;
+
+    let lk = null;
+    let track = null;
+
+    function setState(text, live = false) {
+      $("state").textContent = text;
+      $("go").hidden = live;
+      $("stop").hidden = !live;
+    }
+
+    async function share() {
+      const { Room, LocalVideoTrack, Track, VideoPresets } = window.LivekitClient;
+      setState("Getting a token…");
+      const q = new URLSearchParams({ role: "publisher", room });
+      if (key) q.set("key", key);
+      const res = await fetch(`/api/flirt-flow/token?${q}`);
+      const info = await res.json();
+      if (!res.ok) return setState(info.error || res.statusText);
+
+      // The browser shows its picker; choose the "iPhone Mirroring" window.
+      const media = await navigator.mediaDevices.getDisplayMedia({
+        video: { displaySurface: "window", frameRate: { ideal: 30, max: 60 } },
+        audio: false,
+        selfBrowserSurface: "exclude",
+        surfaceSwitching: "include",
+      });
+      const [mst] = media.getVideoTracks();
+      mst.contentHint = "motion";
+      mst.addEventListener("ended", stop);
+
+      lk = new Room({ dynacast: true });
+      await lk.connect(info.url, info.token);
+      track = new LocalVideoTrack(mst);
+      await lk.localParticipant.publishTrack(track, {
+        source: Track.Source.ScreenShare,
+        simulcast: false,
+        videoEncoding: { maxBitrate: 4_000_000, maxFramerate: 30 },
+      });
+      track.attach($("preview"));
+      setState(`Live in room "${room}".`, true);
+    }
+
+    async function stop() {
+      if (track) { track.detach(); track.stop(); track = null; }
+      if (lk) { await lk.disconnect(); lk = null; }
+      setState("Not sharing.");
+    }
+
+    $("go").onclick = () => share().catch((err) => setState(String(err?.message || err)));
+    $("stop").onclick = stop;
+  </script>
+</body>
+</html>

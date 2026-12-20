@@ -38,6 +38,14 @@ const featuredMetadata = Object.freeze({
     title: 'Starfall — A Glittering Sky',
     description: 'A rainbow river winds through silver clouds beneath a crescent moon. Drag to look around, tap to scatter stars, or turn on the chimes. Choose from five palettes in this Three.js and WebGPU particle study inspired by Jen Panepinto’s Notae Ex Spatio.'
   },
+  'bookmark-studio.html': {
+    title: 'Bookmark Studio',
+    description: 'Spin a luminous flower, explore a city or remix a flock. These eight Three.js and D3 scenes start with sample bookmarks. Open the studio to turn X bookmarks from your own Reflect Open daily notes into a private collection.'
+  },
+  'golden-geodesic.html': {
+    title: 'The Golden Geodesic',
+    description: 'Rotate a sphere of blue triangles around a spiral of particles. Click the mesh to open a gap, then follow the gold rim as the surface knits itself back together. This interactive Three.js and D3 animation illustrates a spherical memory model.'
+  },
   'archon-thoughts-chaos.html': {
     title: 'Archon — Thoughts & Chaos',
     description: 'An original StarCraft II–inspired psionic storm in Three.js and D3: orbit the Archon, raise the chaos intensity, trigger energy pulses, and cast your own thoughts into a draggable force network. Fictional interactive art, not a literal model of minds.'
@@ -71,6 +79,10 @@ const featuredMetadata = Object.freeze({
     description: 'An interactive Three.js and D3 painting with a seated observer, five sensory channels, and four groups of fictional people pulling symbolic strings that change the simulated environment. Explore influence without implying literal mind control.'
   },
 
+  'civic-311/neighborhood-suitability-atlas.html': {
+    title: 'Neighborhood Suitability Atlas',
+    description: 'Choose when you want to hear live music or avoid barking. Compare two sides of a building across eight simulated Fridays, then explore 50 NYC Open Data sources, including 311 noise reports and park events.'
+  },
   'reddit-made-helios.html': { title: 'reddit made helios', description: 'A community-inspired Helios field note with a live planet-formation experiment and a searchable Bills mockup: the original 100 proposals plus Bill 311 on open service-request data.' },
   'source-particle-study.html': {
     title: 'Source — Particle Study',
@@ -90,6 +102,18 @@ const featuredMetadata = Object.freeze({
   'witty-banter-simulator.html': {
     title: 'Quip — Witty Banter Simulator',
     description: 'A browser-local scripted banter simulator with four personalities, five scenes, adjustable sass, suggested comebacks, and autoplay. Trade friendly one-liners or watch both sides spar.'
+  },
+  'wildshift.html': {
+    title: 'Wildshift — Escape from the Kestrel',
+    description: 'Steal a morphing cube and escape a prison ship in this first-person Three.js game. Slip through a vent as a gecko, claw through a lock as a panther and fly over a security barrier as a falcon. Defeat the warden to reach the last escape pod. Supports WebGPU and WebGL 2.'
+  },
+  'frostbanner-ridge.html': {
+    title: 'Frostbanner Ridge 3D',
+    description: 'Play a shapeshifting druid and lead ten penguin teammates by voice in a snowy capture-the-flag match. Hold V to ask for a plan, call spells or send your rogue through the village. Drag to orbit the Three.js world, with WebGPU and WebGL 2 support.'
+  },
+  'chimefall-pachinko.html': {
+    title: 'Chimefall Pachinko',
+    description: 'Time a drop into the red pocket on each of three spinning plates. Follow one steel ball down the musical tower for a 5,000-point jackpot, or launch it through the pin board and catch the golden star. Built with Three.js and Jolt Physics.'
   },
   'midnight-pickup.html': {
     title: 'Midnight Pickup',
@@ -256,6 +280,10 @@ const featuredMetadata = Object.freeze({
     title: 'Range of Visions',
     description: 'A twilight archery range where every letter you type or speak is loosed as an arrow at a bullseye, and every finished word rises into the sky as a vision made of glowing particles.'
   },
+  'psychic-counsel.html': {
+    title: 'Psychic Counsel — Mind Over Malpractice',
+    description: 'Investigate an altered memory in a first-person law office. Read minds, throw mugs with telekinesis and make a simulated audience laugh.'
+  },
   'comlink-meridian.html': {
     title: 'Comlink Meridian — First-Person Simulator',
     description: 'Walk through a simulated city with a persistent augmented-reality comlink, Atlas dialogue that changes the scene, adjustable realism, and interactive pedestrians with branching conversations.'
@@ -343,13 +371,18 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'rainbow-avatar-arena.html') return 'Games & meaning';
+  if (path === 'wildshift.html') return 'Games & meaning';
+  if (path === 'frostbanner-ridge.html') return 'Games & meaning';
+  if (path === 'chimefall-pachinko.html') return 'Games & meaning';
   if (path === 'midnight-pickup.html') return 'Games & meaning';
   if (path === 'underclay.html') return 'Games & meaning';
   if (path === 'consensus-chamber.html') return 'Society & democracy';
+  if (path === 'bookmark-studio.html') return 'Memory & mind';
   if (path === 'neural-museum.html') return 'Memory & mind';
   if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';
   if (/^(particle-universe|particle-compute-atlas|emergent-particle-lab)\.html$/.test(path)) return 'Science & discovery';
+  if (path === 'golden-geodesic.html') return 'Science & discovery';
   if (path === 'braindance-room-investigator.html') return 'Science & discovery';
   if (/^shadow-storm\.html$/i.test(path)) return 'Games & meaning';
   if (path === 'disagreement-observatory.html') return 'Memory & mind';

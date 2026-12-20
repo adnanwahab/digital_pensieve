@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { createEdits, detectEditTrigger, isEditId } from "./edits.ts";
 import { decorateGallery, galleryDecoratorHealth, GalleryDecoratorError } from "./mini-symphony.ts";
+import { handleFlirtFlowToken } from "./flirt-flow-token.ts";
 import { createEchoSwarmHandler } from "./echo-swarm/server.mjs";
 import { createBattlegroundsHandler } from "./battlegrounds/server.mjs";
 import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
@@ -55,7 +56,7 @@ const empressCurator = createEmpressCuratorHandler({ env: process.env });
 const braindanceOpenAI = createBraindanceSceneHandler({ env: process.env });
 const DEAR_CONGRESS_BASE = process.env.DEAR_CONGRESS_BASE ?? "https://dear-congress.fly.dev";
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".svg"]);
-const gzCache = new Map<string, ArrayBuffer>();
+const gzCache = new Map<string, { mtimeMs: number; body: ArrayBuffer }>();
 
 const BALLOT_MAX_ARTWORK_LENGTH = 200;
 const BALLOT_MAX_AUTHOR_LENGTH = 80;
@@ -733,14 +734,18 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
     headers.set("Referrer-Policy", "no-referrer");
   }
   if (wantsGzip && COMPRESSIBLE.has(extname(filePath))) {
+    const mtimeMs = file.lastModified;
     let gz = gzCache.get(filePath);
-    if (!gz) {
+    if (!gz || gz.mtimeMs !== mtimeMs) {
       const packed = Bun.gzipSync(new Uint8Array(await file.arrayBuffer()));
-      gz = packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength) as ArrayBuffer;
+      gz = {
+        mtimeMs,
+        body: packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength) as ArrayBuffer,
+      };
       gzCache.set(filePath, gz);
     }
     headers.set("Content-Encoding", "gzip");
-    return new Response(gz, { headers });
+    return new Response(gz.body, { headers });
   }
   return new Response(file, { headers });
 }
@@ -799,6 +804,12 @@ const server = Bun.serve({
     const { pathname } = url;
 
     if (pathname === "/healthz") return new Response("ok\n");
+    if ((req.method === "GET" || req.method === "HEAD") &&
+        (pathname === "/warsong-gulch" || pathname === "/warsong-gulch/")) {
+      return new Response(null, { status: 307, headers: {
+        Location: "/visualizations/frostbanner-ridge.html" + url.search, ...apiHeaders()
+      } });
+    }
     if (pathname === "/staging/bookmarks" || pathname === "/staging/bookmarks/") {
       return (await serveFile(req, "/bookmark-studio/index.html")) ?? new Response("Not found", { status: 404 });
     }
@@ -828,6 +839,10 @@ const server = Bun.serve({
     // /api/edits*, /edits/<id>/file
     const editResponse = await edits.handle(req, url);
     if (editResponse) return editResponse;
+
+    // /api/flirt-flow/token: LiveKit tokens for public/flirt-flow (keys stay server-side)
+    const flirtFlowResponse = await handleFlirtFlowToken(req, url);
+    if (flirtFlowResponse) return flirtFlowResponse;
 
     if (pathname === "/api/visualizations") {
       try {

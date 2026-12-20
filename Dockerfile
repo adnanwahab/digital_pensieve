@@ -1,6 +1,6 @@
 FROM oven/bun:1.2-alpine
 WORKDIR /app
-COPY server.ts edits.ts mini-symphony.ts ./
+COPY server.ts edits.ts mini-symphony.ts flirt-flow-token.ts ./
 COPY braindance ./braindance
 COPY bookmark-studio ./bookmark-studio
 COPY echo-swarm ./echo-swarm

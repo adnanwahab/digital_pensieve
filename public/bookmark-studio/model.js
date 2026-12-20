@@ -50,6 +50,10 @@ export function parseBookmarks(markdown) {
   return [...posts.values()];
 }
 
+export const samples = ['A flower in motion','Ocean wave interference','A planet with rings','Flight of a flock',
+  'City at dusk','The geometry of silk','Neural connections','A mountain range'].map((text,i) =>
+  ({text,author:'',url:'',id:String(26+i)}));
+
 export const styles = {
   bloom: ['Bloom', 'Orchid', 'Corolla', 'Dahlia', 'Lotus'],
   orbit: ['Orbit', 'Eclipse', 'Transit', 'Orrery', 'Satellite'],

@@ -31,6 +31,15 @@ test('search combines terms and category and handles no matches', () => {
  expect(filterCollection(items,'','').length).toBe(3);
  expect(filterCollection(items,'no match','').length).toBe(0);
 });
+test('Golden Geodesic has a searchable science entry and permanent museum links', () => {
+ const file='golden-geodesic.html';
+ const [item]=collection([file]);
+ expect(item.title).toBe('The Golden Geodesic');
+ expect(filterCollection([item],'geodesic sphere memory','Science & discovery')).toHaveLength(1);
+ expect(artworkUrl(file)).toBe('/visualizations/golden-geodesic.html');
+ expect(museumUrl(file)).toBe('/?painting=golden-geodesic.html');
+});
+
 test('Prime Radiant dashboard is titled and searchable in Society & democracy', () => {
  const [item]=collection(['prime-radiant-dashboard.html']);
  expect(item.title).toBe('Prime Radiant Dashboard');
@@ -214,4 +223,24 @@ test('Source is searchable by artist and opens in the museum or on its own', () 
  expect(filterCollection(items,'Crego crystal','Art & experiments')).toEqual(items);
  expect(artworkUrl(file)).toBe('/visualizations/source-particle-study.html');
  expect(museumUrl(file)).toBe('/?painting=source-particle-study.html');
+});
+
+test('Chimefall Pachinko has its own searchable game and permanent links', () => {
+ const path = 'chimefall-pachinko.html';
+ const items = collection(['pachinko.html', 'pachinko-lab.html', path, path]);
+ expect(items).toHaveLength(3);
+ const matches = filterCollection(items, 'pachinko musical tower jolt', 'Games & meaning');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Chimefall Pachinko');
+ expect(artworkUrl(path)).toBe('/visualizations/chimefall-pachinko.html');
+ expect(museumUrl(path)).toBe('/?painting=chimefall-pachinko.html');
+});
+
+test('Frostbanner Ridge is searchable as a voice game and has a direct link', () => {
+ const path = 'frostbanner-ridge.html';
+ const matches = filterCollection(collection([path, path]), 'penguin voice druid', 'Games & meaning');
+ expect(matches).toHaveLength(1);
+ expect(matches[0].title).toBe('Frostbanner Ridge 3D');
+ expect(artworkUrl(path)).toBe('/visualizations/frostbanner-ridge.html');
+ expect(museumUrl(path)).toBe('/?painting=frostbanner-ridge.html');
 });

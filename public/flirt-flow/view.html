@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flirt Flow · viewer</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0710; color: #f6dce8; font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    body { display: grid; place-items: center; overflow: hidden; }
+    video { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; display: none; background: #000; }
+    video.live { display: block; }
+    #status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none; }
+    #status.hidden { display: none; }
+    #status b { display: block; font-size: 18px; margin-bottom: 6px; color: #ff8fb8; }
+    #status small { opacity: .7; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff8fb8; margin-right: 6px; animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .25; } }
+  </style>
+</head>
+<body>
+  <video id="screen" autoplay playsinline muted></video>
+  <div id="status"><div><b><span class="dot"></span>Connecting…</b><small></small></div></div>
+
+  <!-- LiveKit browser SDK (UMD build exposes window.LivekitClient) -->
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const room = params.get("room") || "flirt-flow";
+    const video = document.getElementById("screen");
+    const statusEl = document.getElementById("status");
+
+    function show(title, detail = "") {
+      statusEl.classList.remove("hidden");
+      statusEl.querySelector("b").innerHTML = `<span class="dot"></span>${title}`;
+      statusEl.querySelector("small").textContent = detail;
+    }
+
+    async function start() {
+      const { Room, RoomEvent, Track } = window.LivekitClient;
+      const res = await fetch(`/api/flirt-flow/token?role=viewer&room=${encodeURIComponent(room)}`);
+      const info = await res.json();
+      if (!res.ok) return show("Can't connect", info.error || res.statusText);
+
+      const lk = new Room({ adaptiveStream: true, dynacast: true });
+      let current = null;
+
+      const attach = (track) => {
+        if (track.kind !== Track.Kind.Video) return;
+        if (current && current !== track) current.detach(video);
+        current = track;
+        track.attach(video);
+        video.classList.add("live");
+        statusEl.classList.add("hidden");
+      };
+      const detach = (track) => {
+        if (track !== current) return;
+        track.detach(video);
+        current = null;
+        video.classList.remove("live");
+        show("Waiting for the iPhone screen…", "Open /flirt-flow/send.html on the Mac and share the iPhone Mirroring window.");
+      };
+
+      lk.on(RoomEvent.TrackSubscribed, attach)
+        .on(RoomEvent.TrackUnsubscribed, detach)
+        .on(RoomEvent.Disconnected, () => { show("Disconnected", "Retrying in 3 s…"); setTimeout(start, 3000); });
+
+      await lk.connect(info.url, info.token, { autoSubscribe: true });
+      show("Waiting for the iPhone screen…", "Open /flirt-flow/send.html on the Mac and share the iPhone Mirroring window.");
+      for (const p of lk.remoteParticipants.values()) {
+        for (const pub of p.trackPublications.values()) if (pub.track) attach(pub.track);
+      }
+    }
+
+    start().catch((err) => show("Can't connect", String(err?.message || err)));
+  </script>
+</body>
+</html>
