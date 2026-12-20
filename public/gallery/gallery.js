@@ -1,10 +1,11 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=wildshift-20261219';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=prism-iris-20261219';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
 $('search').value = params.get('q') || '';
 const make = (tag, className, text) => {const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
 function illustratedThumbnail(item) {
+  if (item.path === 'prism-iris.html') return '/gallery/prism-iris.webp';
   if (item.path === 'wildshift.html') return '/gallery/wildshift.svg';
   if (item.path === 'frostbanner-ridge.html') return '/gallery/frostbanner-ridge.svg';
   if (item.path === 'chimefall-pachinko.html') return '/gallery/chimefall-pachinko.svg';
