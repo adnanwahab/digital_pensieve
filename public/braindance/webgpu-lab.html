@@ -99,6 +99,8 @@ const renderer=new THREE.WebGPURenderer({antialias:true,powerPreference:'high-pe
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.16;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
 el('viewport').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -126,19 +128,27 @@ for(const x of [-3.2,-1.3,1.2,3.1]){
 }
 const grid=new THREE.GridHelper(9,18,'#2d8592','#1e4352');placeholder.add(grid);
 const light=new THREE.DirectionalLight('#d6f3ff',1.55);light.position.set(3,8,6);scene.add(light);
-scene.add(new THREE.AmbientLight('#86c7d7',.85));scene.add(placeholder);
+const ambientLight=new THREE.AmbientLight('#86c7d7',.85);scene.add(ambientLight);scene.add(placeholder);
+light.shadow.mapSize.set(2048,2048);light.shadow.camera.left=-11;light.shadow.camera.right=11;
+light.shadow.camera.top=11;light.shadow.camera.bottom=-11;light.shadow.camera.near=.5;light.shadow.camera.far=35;
+light.shadow.bias=-.0003;light.shadow.normalBias=.025;
 let currentSplat=null;
 let caseDiorama=null,sceneMode='case',followRecorder=false,refPhotoUrl=null;
 function setMode(mode){
  if(mode==='scan'&&!currentSplat){statusMessage('Import an SPZ or load the sample first.');return;}
  sceneMode=mode;followRecorder=false;el('recorder-view').textContent='Recorder POV';
  if(caseDiorama)caseDiorama.world.visible=mode==='case';
- scene.fog=(mode==='case'&&current)?new THREE.FogExp2(current.visual_reconstruction.palette.fog,.018):null;
+ const hero=mode==='case'&&current?.id==='cp2077-yorinobu-suite';
+ scene.fog=(mode==='case'&&current)?new THREE.FogExp2(current.visual_reconstruction.palette.fog,hero?.009:.018):null;
+ scene.environment=mode==='case'?caseDiorama?.environment||null:null;
+ scene.environmentIntensity=hero?.55:1;
+ ambientLight.intensity=hero?.32:.85;light.intensity=hero?2.3:1.55;
+ light.color.set(hero?'#ffe2bf':'#d6f3ff');light.position.set(...(hero?[2,4.1,5]:[3,8,6]));light.castShadow=hero;
  if(currentSplat)currentSplat.visible=mode==='scan';
  placeholder.visible=!caseDiorama&&!currentSplat;
  el('case-mode').classList.toggle('active',mode==='case');
  el('scan-mode').classList.toggle('active',mode==='scan');
- el('scene-legend').textContent=mode==='case'?'PROCEDURAL SCENE RECONSTRUCTION · NOT PIXEL MATCHED':'STATIC GAUSSIAN SPLAT · NOT A TIME RECORDING';
+ el('scene-legend').textContent=mode==='case'?(hero?'ORIGINAL PBR ASSET STUDY · NOT PIXEL MATCHED':'PROCEDURAL SCENE RECONSTRUCTION · NOT PIXEL MATCHED'):'STATIC GAUSSIAN SPLAT · NOT A TIME RECORDING';
 }
 function showCaseCamera(){
  if(!caseDiorama)return;
@@ -162,6 +172,16 @@ let editorTime=0;
 let previous=0;
 let lastListSecond=-1;
 let roomCenter=new THREE.Vector3(0,1,0);
+window.__braindanceAssetsReady=false;
+window.__braindanceAssetState=null;
+window.__braindanceCaptureMetadata=()=>({
+ sceneId:current?.id||null,mode:sceneMode,editorTime,layer,
+ camera:{position:camera.position.toArray(),target:controls.target.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,aspect:camera.aspect},
+ renderer:{backend:window.__braindanceGpuBackend||'initializing',width:renderer.domElement.width,height:renderer.domElement.height,pixelRatio:renderer.getPixelRatio(),toneMappingExposure:renderer.toneMappingExposure,
+   calls:renderer.info.render?.calls??renderer.info.render?.drawCalls??null,triangles:renderer.info.render?.triangles??null,geometries:renderer.info.memory?.geometries??null,textures:renderer.info.memory?.textures??null},
+ assets:caseDiorama?JSON.parse(JSON.stringify(caseDiorama.assetState)):null,
+ replacements:caseDiorama?JSON.parse(JSON.stringify(caseDiorama.replacements)):[]
+});
 function cameraView(position,target){
  camera.position.copy(position);controls.target.copy(target);camera.lookAt(target);controls.update();
 }
@@ -322,12 +342,24 @@ function setScene(id){
  still.hidden=!screenshot?.source_page;
  if(screenshot?.source_page)still.href=screenshot.source_page;
  if(caseDiorama){scene.remove(caseDiorama.world);caseDiorama.dispose();caseDiorama=null;}
+ window.__braindanceAssetsReady=false;window.__braindanceAssetState=null;
  try{
    caseDiorama=createBraindanceDiorama(current);scene.add(caseDiorama.world);
+   const building=caseDiorama;
+   window.__braindanceAssetState=building.assetState;
+   window.__braindanceSceneReady=building.assetsReady.then(()=>{
+     if(caseDiorama!==building)return false;
+     window.__braindanceAssetsReady=true;
+     if(sceneMode==='case'&&building.assetState.total){
+       const a=building.assetState;
+       statusMessage(a.failed?'Detailed assets '+a.loaded+'/'+a.total+' loaded; '+a.failed+' unavailable. Procedural fallbacks remain visible.':'Original PBR study: '+a.instances+' detailed model instances loaded · '+current.events.length+' preserved clue anchors. Not pixel matched.');
+     }
+     return true;
+   });
    roomCenter.set(...caseDiorama.spawnCamera.target);
    scene.background=new THREE.Color(current.visual_reconstruction.palette.fog);
    setMode('case');showCaseCamera();
-   statusMessage('Scene-specific approximation: '+current.title+' · '+current.events.length+' clue anchors. Geometry is not pixel-accurate.');
+   statusMessage('Scene-specific approximation: '+current.title+' · '+current.events.length+' clue anchors. '+(building.assetState.total?'Loading detailed original models; fallbacks are visible.':'Geometry is not pixel-accurate.'));
  }catch(e){console.error(e);statusMessage('3D case building failed: '+e.message);}
  updateReferenceVideo();
  el('answer').hidden=true;
