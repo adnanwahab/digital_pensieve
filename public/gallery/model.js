@@ -99,6 +99,10 @@ const featuredMetadata = Object.freeze({
     title: 'Quip — Witty Banter Simulator',
     description: 'A browser-local scripted banter simulator with four personalities, five scenes, adjustable sass, suggested comebacks, and autoplay. Trade friendly one-liners or watch both sides spar.'
   },
+  'wildshift.html': {
+    title: 'Wildshift — Escape from the Kestrel',
+    description: 'Steal a morphing cube and escape a prison ship in this first-person Three.js game. Slip through a vent as a gecko, claw through a lock as a panther and fly over a security barrier as a falcon. Defeat the warden to reach the last escape pod. Supports WebGPU and WebGL 2.'
+  },
   'frostbanner-ridge.html': {
     title: 'Frostbanner Ridge 3D',
     description: 'Play a shapeshifting druid and lead ten penguin teammates by voice in a snowy capture-the-flag match. Hold V to ask for a plan, call spells or send your rogue through the village. Drag to orbit the Three.js world, with WebGPU and WebGL 2 support.'
@@ -363,6 +367,7 @@ export const titleFor = path => {
 };
 export function categoryFor(path) {
   if (path === 'rainbow-avatar-arena.html') return 'Games & meaning';
+  if (path === 'wildshift.html') return 'Games & meaning';
   if (path === 'frostbanner-ridge.html') return 'Games & meaning';
   if (path === 'chimefall-pachinko.html') return 'Games & meaning';
   if (path === 'midnight-pickup.html') return 'Games & meaning';
