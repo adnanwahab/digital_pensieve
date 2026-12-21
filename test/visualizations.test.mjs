@@ -12,6 +12,7 @@ const pages = [
   'pours/2026-12-05/simulate-before-you-legislate.html',
   'signal-sphere-journal.html',
   'golden-geodesic.html',
+  'bookmark-studio.html',
   'dreamcaster.html',
   'mini-symphony-research-orchestra.html',
   'helios-research-commons.html',
@@ -127,6 +128,34 @@ test('each HTML exhibit is titled, described, safe, and has valid inline JavaScr
       assert.doesNotThrow(() => new Function(source), page + ' contains invalid JavaScript');
     }
   }
+});
+
+test('Bookmark Studio opens private imports separately from the sample exhibit', async () => {
+  const url = 'http://127.0.0.1:' + port;
+  const { collection, filterCollection, museumUrl } = await import('../public/gallery/model.js');
+  const { samples, describe } = await import('../public/bookmark-studio/model.js');
+  const file = 'bookmark-studio.html';
+  const [item] = filterCollection(collection([file]), 'reflect bookmarks', 'Memory & mind');
+  assert.equal(item.title, 'Bookmark Studio');
+  assert.equal(museumUrl(file), '/?painting=bookmark-studio.html');
+  assert.equal(samples.length, 8);
+  assert.ok(samples.every(s => !s.url && !s.author && s.id.length < 4));
+  assert.equal(new Set(samples.map(s => describe(s).kind)).size, 8);
+  const preview = await (await fetch(url + '/visualizations/' + file)).text();
+  assert.match(preview, /href="\/staging\/bookmarks" target="_blank" rel="noopener noreferrer"/);
+  assert.doesNotMatch(preview, /seedData|showDirectoryPicker|api\/staging|x\.com\//);
+  for (const path of ['/staging/bookmarks', '/staging/bookmarks/']) {
+    const res = await fetch(url + path);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+    assert.match(res.headers.get('cache-control'), /no-store/);
+    const html = await res.text();
+    assert.match(html, /Watch folder/);
+    assert.doesNotMatch(html, /seedData|x\.com\//);
+  }
+  const thumb = await fetch(url + '/gallery/bookmark-studio.webp');
+  assert.equal(thumb.status, 200);
+  assert.match(thumb.headers.get('content-type'), /image\/webp/);
 });
 
 test('Neighborhood Suitability Atlas keeps simulated checks separate from the 50 public sources', async () => {

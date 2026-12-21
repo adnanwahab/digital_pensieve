@@ -1,4 +1,4 @@
-import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=wildshift-20261219';
+import {collection,filterCollection,museumUrl,artworkUrl} from './model.js?v=bookmark-studio-20261219';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let items = [], category = params.get('category') || '', loaded = false;
@@ -8,6 +8,7 @@ function illustratedThumbnail(item) {
   if (item.path === 'wildshift.html') return '/gallery/wildshift.svg';
   if (item.path === 'frostbanner-ridge.html') return '/gallery/frostbanner-ridge.svg';
   if (item.path === 'chimefall-pachinko.html') return '/gallery/chimefall-pachinko.svg';
+  if (item.path === 'bookmark-studio.html') return '/gallery/bookmark-studio.webp';
   if (item.path === 'arcana-spells.html') return '/gallery/arcana-spells.webp';
   let hash=0;for(const c of item.path)hash=(hash*31+c.charCodeAt(0))>>>0;
   const hue=hash%360;

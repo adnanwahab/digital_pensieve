@@ -38,6 +38,10 @@ const featuredMetadata = Object.freeze({
     title: 'Starfall — A Glittering Sky',
     description: 'A rainbow river winds through silver clouds beneath a crescent moon. Drag to look around, tap to scatter stars, or turn on the chimes. Choose from five palettes in this Three.js and WebGPU particle study inspired by Jen Panepinto’s Notae Ex Spatio.'
   },
+  'bookmark-studio.html': {
+    title: 'Bookmark Studio',
+    description: 'Spin a luminous flower, explore a city or remix a flock. These eight Three.js and D3 scenes start with sample bookmarks. Open the studio to turn X bookmarks from your own Reflect Open daily notes into a private collection.'
+  },
   'golden-geodesic.html': {
     title: 'The Golden Geodesic',
     description: 'Rotate a sphere of blue triangles around a spiral of particles. Click the mesh to open a gap, then follow the gold rim as the surface knits itself back together. This interactive Three.js and D3 animation illustrates a spherical memory model.'
@@ -373,6 +377,7 @@ export function categoryFor(path) {
   if (path === 'midnight-pickup.html') return 'Games & meaning';
   if (path === 'underclay.html') return 'Games & meaning';
   if (path === 'consensus-chamber.html') return 'Society & democracy';
+  if (path === 'bookmark-studio.html') return 'Memory & mind';
   if (path === 'neural-museum.html') return 'Memory & mind';
   if (path === 'earth-splat-webgpu-mapbox.html') return 'Worlds & simulation';
   if (path === 'reddit-made-helios.html') return 'Society & democracy';

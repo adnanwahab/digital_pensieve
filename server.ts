@@ -11,6 +11,7 @@ import { createKantoVoiceHandler } from "./kanto-voice/server.mjs";
 import { createLivingPensieveHandler } from "./living-pensieve/server.mjs";
 import { createEmpressCuratorHandler } from "./empress-curator/server.mjs";
 import { createBraindanceSceneHandler } from "./braindance/openai-scene-server.ts";
+import { createBookmarkHandler } from "./bookmark-studio/server.mjs";
 
 function loadDotEnvFile(filePath: string) {
   if (!existsSync(filePath)) return;
@@ -46,6 +47,7 @@ loadDotEnvFile(join(PROJECT_ROOT, ".env.local"));
 const ROOT = join(PROJECT_ROOT, "public");
 const VISUALIZATIONS_DIR = join(ROOT, "visualizations");
 const PORT = Number(process.env.PORT ?? 8080);
+const bookmarks = createBookmarkHandler();
 const echoSwarm = createEchoSwarmHandler({ env: process.env });
 const battlegrounds = createBattlegroundsHandler({ env: process.env });
 const kantoVoice = createKantoVoiceHandler({ env: process.env });
@@ -112,6 +114,7 @@ const ballotStore = new Map<string, BallotEntry>();
 const edits = createEdits({ visualizationsDir: VISUALIZATIONS_DIR });
 
 function cacheControl(path: string): string {
+  if (path.startsWith("/bookmark-studio/")) return "no-store";
   if ((path.startsWith("/particle-compute-atlas/") || path.startsWith("/particle-universe/"))) return "no-cache";
   if (path.startsWith("/braindance/")) return "no-cache"; // keep the capture, worker modules and private-studio config in sync
   if (path.startsWith("/pensieve-lab/")) return "no-cache"; // keep the workspace, workers and Wasm engine in sync
@@ -726,6 +729,10 @@ async function serveFile(req: Request, urlPath: string): Promise<Response | null
   }
 
   const wantsGzip = (req.headers.get("accept-encoding") ?? "").includes("gzip");
+  if (urlPath === "/bookmark-studio/index.html") {
+    headers.set("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'");
+    headers.set("Referrer-Policy", "no-referrer");
+  }
   if (wantsGzip && COMPRESSIBLE.has(extname(filePath))) {
     const mtimeMs = file.lastModified;
     let gz = gzCache.get(filePath);
@@ -803,6 +810,10 @@ const server = Bun.serve({
         Location: "/visualizations/frostbanner-ridge.html" + url.search, ...apiHeaders()
       } });
     }
+    if (pathname === "/staging/bookmarks" || pathname === "/staging/bookmarks/") {
+      return (await serveFile(req, "/bookmark-studio/index.html")) ?? new Response("Not found", { status: 404 });
+    }
+    if (pathname === "/api/staging/bookmarks") return await bookmarks(req);
     if (pathname === "/karaoke" || pathname === "/karaoke/") {
       return new Response(null, { status: 307, headers: { Location: "/visualizations/aurora-karaoke.html", ...apiHeaders() } });
     }

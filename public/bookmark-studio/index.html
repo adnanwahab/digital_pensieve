@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Bookmark Studio · Digital Pensieve</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/bookmark-studio/studio.css">
+  <script src="/vendor/periodic-d3-7.9.0.min.js"></script>
+  <script type="module" src="/bookmark-studio/studio.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="37" height="37" viewBox="-18 -18 36 36" fill="none" stroke="#d75830" stroke-width="1.6" aria-hidden="true">
+        <ellipse rx="7" ry="16"/><ellipse rx="7" ry="16" transform="rotate(45)"/>
+        <ellipse rx="7" ry="16" transform="rotate(90)"/><ellipse rx="7" ry="16" transform="rotate(135)"/>
+      </svg>
+      <span>Bookmark Studio</span><small>Staging</small>
+    </div>
+    <div class="tools">
+      <button id="source" title="Source and sync settings"><i data-icon="link"></i><span id="status">Sample set</span></button>
+      <button id="import"><i data-icon="upload"></i>Import note</button>
+      <button id="connect" class="primary"><i data-icon="folder"></i>Watch folder</button>
+      <input id="file" hidden type="file" accept=".md,.markdown,text/markdown,text/plain">
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="asideHead">
+        <div class="dateRow">
+          <label id="calendar"><i data-icon="calendar"></i><span id="day"></span><input type="date" id="date" aria-label="Select date"></label>
+          <div class="dayNav">
+            <button id="previousDay" title="Previous day" aria-label="Previous day"><i data-icon="back"></i></button>
+            <button id="nextDay" title="Next day" aria-label="Next day"><i data-icon="next"></i></button>
+          </div>
+        </div>
+        <div class="shelf"><span>Bookmarks <b id="count"></b></span>
+          <button id="searchBtn" aria-label="Search bookmarks" title="Search bookmarks"><i data-icon="search"></i></button>
+        </div>
+        <input type="search" id="search" placeholder="Search scenes, posts or IDs" aria-label="Search scenes, posts or IDs" hidden>
+      </div>
+      <nav id="list" aria-label="Bookmark demos"></nav>
+      <div class="asideFoot"><span id="sync"></span><button id="refresh" hidden aria-label="Refresh bookmarks" title="Refresh now"><i data-icon="refresh"></i></button></div>
+    </aside>
+    <section class="workspace" aria-label="Demo inspector">
+      <div id="stage">
+        <canvas aria-label="Interactive bookmark scene. Drag to rotate."></canvas>
+        <div class="top">
+          <div><div class="eyebrow" id="position"></div><h1 id="title"></h1></div>
+          <div class="rounds">
+            <button id="reset" aria-label="Reset camera" title="Reset camera"><i data-icon="reset"></i></button>
+            <button id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div id="empty" hidden><h2>No bookmarks</h2><p id="notice" role="status"></p><button id="emptySource">Choose a source</button></div>
+        <div class="bottom">
+          <div class="transport">
+            <button id="prev" aria-label="Previous demo" title="Previous demo (←)"><i data-icon="prev"></i></button>
+            <button id="play" aria-label="Pause" title="Pause"><i data-icon="pause"></i></button>
+            <button id="next" aria-label="Next demo" title="Next demo (→)"><i data-icon="skip"></i></button>
+          </div>
+          <div class="drag"><i data-icon="move"></i>Drag to rotate</div>
+          <button id="remix"><i data-icon="sliders"></i>Remix</button>
+        </div>
+        <div id="mixer" hidden>
+          <div class="line"><strong>Scene settings</strong><button id="closeMixer" aria-label="Close settings"><i data-icon="close"></i></button></div>
+          <form id="inspire" class="line">
+            <input type="text" id="idea" placeholder="Try ocean, city or flock" maxlength="160" aria-label="Words to shape this scene" autocomplete="off">
+            <button>Apply</button>
+          </form>
+          <label>Form <select id="kind" aria-label="Form"></select></label>
+          <label>Density <input type="range" id="density" min=".3" max="2" step=".01"></label>
+          <label>Speed <input type="range" id="speed" min=".3" max="2" step=".01"></label>
+          <div class="line"><button id="restore">Original</button><button id="variation">New variation</button></div>
+        </div>
+      </div>
+      <div id="detail">
+        <div class="sourceText"><div id="credit"></div><div id="caption"></div></div>
+        <a id="post" href="#" target="_blank" rel="noopener noreferrer">View on X <i data-icon="out"></i></a>
+      </div>
+      <div id="sequence">
+        <div class="line"><span class="eyebrow">Daily sequence</span><span id="sequenceHint"></span></div>
+        <div id="strip" aria-label="Jump to demo"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="sources" aria-labelledby="sourceTitle">
+    <div class="line"><h2 id="sourceTitle">Bookmark source</h2><button id="close" aria-label="Close dialog"><i data-icon="close"></i></button></div>
+    <p id="explain"></p>
+    <p>Choose your Reflect graph or its <code>daily</code> folder. The studio reads the selected date’s X bookmarks and can use matching text and colors from <code>assets/x</code> when you choose the graph. Folder data stays on this device.</p>
+    <div class="line"><button id="chooseFolder" class="primary">Watch folder</button><button id="chooseNote">Choose .md file</button></div>
+    <div id="remote">
+      <hr><strong>Private GitHub backup</strong>
+      <p>Requires a configured server. Enter only the staging key. It stays in memory for this tab.</p>
+      <form id="unlock" class="line">
+        <input id="key" type="password" placeholder="Staging key" aria-label="Staging key" autocomplete="off" minlength="32" required>
+        <button class="primary">Connect</button>
+      </form>
+    </div>
+    <hr><div class="line"><span id="mode"></span><button id="samples">Load sample set</button></div>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+</body>
+</html>
